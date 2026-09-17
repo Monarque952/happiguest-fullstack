@@ -1,0 +1,83 @@
+package com.happiguest.core.di
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import com.happiguest.feature.audit.AuditViewModel
+import com.happiguest.feature.auth.AuthViewModel
+import com.happiguest.feature.checkin.CheckInViewModel
+import com.happiguest.feature.dashboard.DashboardViewModel
+import com.happiguest.feature.invitations.InvitationViewModel
+import com.happiguest.feature.scanner.ScannerViewModel
+import com.happiguest.feature.settings.SettingsViewModel
+import com.happiguest.feature.tables.TableViewModel
+
+class AppViewModelFactory(
+    private val container: AppContainer
+) : ViewModelProvider.Factory {
+
+    @Suppress("UNCHECKED_CAST")
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        return when {
+            modelClass.isAssignableFrom(AuthViewModel::class.java) -> {
+                AuthViewModel(
+                    authRepository = container.authRepository
+                ) as T
+            }
+            modelClass.isAssignableFrom(DashboardViewModel::class.java) -> {
+                DashboardViewModel(
+                    statisticsRepository = container.statisticsRepository,
+                    checkInRepository = container.checkInRepository,
+                    authRepository = container.authRepository
+                ) as T
+            }
+            modelClass.isAssignableFrom(ScannerViewModel::class.java) -> {
+                ScannerViewModel(
+                    invitationRepository = container.invitationRepository,
+                    checkInRepository = container.checkInRepository,
+                    authRepository = container.authRepository
+                ) as T
+            }
+            modelClass.isAssignableFrom(InvitationViewModel::class.java) -> {
+                InvitationViewModel(
+                    invitationRepository = container.invitationRepository,
+                    tableRepository = container.tableRepository,
+                    checkInRepository = container.checkInRepository,
+                    auditRepository = container.auditRepository,
+                    authRepository = container.authRepository
+                ) as T
+            }
+            modelClass.isAssignableFrom(TableViewModel::class.java) -> {
+                TableViewModel(
+                    tableRepository = container.tableRepository,
+                    invitationRepository = container.invitationRepository,
+                    auditRepository = container.auditRepository,
+                    authRepository = container.authRepository
+                ) as T
+            }
+            modelClass.isAssignableFrom(CheckInViewModel::class.java) -> {
+                CheckInViewModel(
+                    checkInRepository = container.checkInRepository,
+                    invitationRepository = container.invitationRepository,
+                    auditRepository = container.auditRepository,
+                    authRepository = container.authRepository
+                ) as T
+            }
+            modelClass.isAssignableFrom(AuditViewModel::class.java) -> {
+                AuditViewModel(
+                    auditRepository = container.auditRepository
+                ) as T
+            }
+            modelClass.isAssignableFrom(SettingsViewModel::class.java) -> {
+                SettingsViewModel(
+                    settingsRepository = container.settingsRepository,
+                    invitationRepository = container.invitationRepository,
+                    checkInRepository = container.checkInRepository,
+                    tableRepository = container.tableRepository,
+                    auditRepository = container.auditRepository,
+                    authRepository = container.authRepository
+                ) as T
+            }
+            else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
+        }
+    }
+}

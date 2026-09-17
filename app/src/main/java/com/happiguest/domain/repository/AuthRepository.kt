@@ -1,0 +1,12 @@
+package com.happiguest.domain.repository
+
+import com.happiguest.domain.model.User
+import kotlinx.coroutines.flow.Flow
+
+interface AuthRepository {
+    fun observeCurrentUser(): Flow<User?>
+    suspend fun getCurrentUser(): User?
+    suspend fun login(username: String, password: String): Result<User>
+    suspend fun logout(): Result<Unit>
+    suspend fun switchRoleForDemo(user: User): Result<Unit>
+}

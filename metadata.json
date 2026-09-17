@@ -1,0 +1,5 @@
+{
+  "name": "HappiGuest",
+  "description": "Application native de gestion et contrôle des invitations pour l'événement Landry & Winnie",
+  "requestFramePermissions": []
+}
