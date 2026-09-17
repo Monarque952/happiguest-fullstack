@@ -92,13 +92,16 @@ fun InvitationFormScreen(
     var selectedTableName by remember { mutableStateOf("") }
     var phone by remember { mutableStateOf("") }
     var notes by remember { mutableStateOf("") }
+    var singleGuestId by remember { mutableStateOf<String?>(null) }
+    var coupleGuestId1 by remember { mutableStateOf<String?>(null) }
+    var coupleGuestId2 by remember { mutableStateOf<String?>(null) }
 
     // Couple specific guest names
     var coupleGuest1 by remember { mutableStateOf("") }
     var coupleGuest2 by remember { mutableStateOf("") }
 
     // Group specific guest names
-    val groupGuestNames = remember { mutableStateListOf<String>() }
+    val groupGuestDrafts = remember { mutableStateListOf<GuestDraft>() }
     var newGuestInput by remember { mutableStateOf("") }
 
     var displayNameError by remember { mutableStateOf<String?>(null) }
@@ -125,11 +128,15 @@ fun InvitationFormScreen(
             phone = existing.phone
             notes = existing.notes
             if (existing.type == InvitationType.COUPLE) {
+                coupleGuestId1 = existing.guests.getOrNull(0)?.id
+                coupleGuestId2 = existing.guests.getOrNull(1)?.id
                 coupleGuest1 = existing.guests.getOrNull(0)?.name ?: existing.displayName
                 coupleGuest2 = existing.guests.getOrNull(1)?.name ?: ""
             } else if (existing.type == InvitationType.GROUP) {
-                groupGuestNames.clear()
-                existing.guests.forEach { groupGuestNames.add(it.name) }
+                groupGuestDrafts.clear()
+                existing.guests.forEach { groupGuestDrafts.add(GuestDraft(it.id, it.name)) }
+            } else {
+                singleGuestId = existing.guests.firstOrNull()?.id
             }
         }
     }
@@ -345,7 +352,7 @@ fun InvitationFormScreen(
                             text = when (selectedType) {
                                 InvitationType.SINGLE -> "Nom de l'invité principal"
                                 InvitationType.COUPLE -> "Noms des deux conjoints / invités"
-                                InvitationType.GROUP -> "Liste des invités du groupe (${groupGuestNames.size})"
+                                InvitationType.GROUP -> "Liste des invités du groupe (${groupGuestDrafts.size})"
                             },
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
@@ -416,7 +423,7 @@ fun InvitationFormScreen(
                                     IconButton(
                                         onClick = {
                                             if (newGuestInput.trim().isNotEmpty()) {
-                                                groupGuestNames.add(newGuestInput.trim())
+                                                groupGuestDrafts.add(GuestDraft(name = newGuestInput.trim()))
                                                 newGuestInput = ""
                                             }
                                         },
@@ -433,12 +440,12 @@ fun InvitationFormScreen(
                                     }
                                 }
 
-                                if (groupGuestNames.isNotEmpty()) {
+                                if (groupGuestDrafts.isNotEmpty()) {
                                     Spacer(modifier = Modifier.height(12.dp))
                                     HorizontalDivider(color = BorderSubtle, thickness = 0.5.dp)
                                     Spacer(modifier = Modifier.height(8.dp))
 
-                                    groupGuestNames.forEachIndexed { index, name ->
+                                    groupGuestDrafts.forEachIndexed { index, draft ->
                                         Row(
                                             modifier = Modifier
                                                 .fillMaxWidth()
@@ -447,12 +454,12 @@ fun InvitationFormScreen(
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             Text(
-                                                text = "${index + 1}. $name",
+                                                text = "${index + 1}. ${draft.name}",
                                                 style = MaterialTheme.typography.bodyMedium,
                                                 color = CharcoalText
                                             )
                                             IconButton(
-                                                onClick = { groupGuestNames.removeAt(index) },
+                                                onClick = { groupGuestDrafts.removeAt(index) },
                                                 modifier = Modifier.size(24.dp)
                                             ) {
                                                 Icon(
@@ -593,12 +600,12 @@ fun InvitationFormScreen(
                     generalErrorMessage = null
 
                     val compiledGuests = when (selectedType) {
-                        InvitationType.SINGLE -> listOf(displayName.trim())
-                        InvitationType.COUPLE -> listOfNotNull(
-                            coupleGuest1.trim().ifBlank { null },
-                            coupleGuest2.trim().ifBlank { null }
-                        ).ifEmpty { listOf(displayName.trim()) }
-                        InvitationType.GROUP -> groupGuestNames.toList().ifEmpty { listOf(displayName.trim()) }
+                        InvitationType.SINGLE -> listOf(GuestDraft(singleGuestId, displayName))
+                        InvitationType.COUPLE -> listOf(
+                            GuestDraft(coupleGuestId1, coupleGuest1),
+                            GuestDraft(coupleGuestId2, coupleGuest2)
+                        )
+                        InvitationType.GROUP -> groupGuestDrafts.toList().ifEmpty { listOf(GuestDraft(name = displayName)) }
                     }
 
                     viewModel.saveInvitation(
@@ -611,7 +618,7 @@ fun InvitationFormScreen(
                         tableName = selectedTableName,
                         phone = phone,
                         notes = notes,
-                        guestNames = compiledGuests,
+                        guestDrafts = compiledGuests,
                         onSuccess = {
                             isSaving = false
                             onDone()

@@ -165,7 +165,7 @@ class InvitationViewModel(
         tableName: String,
         phone: String,
         notes: String,
-        guestNames: List<String>,
+        guestDrafts: List<GuestDraft>,
         onSuccess: () -> Unit,
         onError: (String) -> Unit
     ) {
@@ -199,20 +199,6 @@ class InvitationViewModel(
                 InvitationType.GROUP -> capacity.coerceAtLeast(1)
             }
 
-            // Ensure guest list matches capacity or names provided
-            val filteredNames = guestNames.map { it.trim() }.filter { it.isNotBlank() }
-            val guests = if (filteredNames.isEmpty()) {
-                listOf(Guest(id = "g-${System.currentTimeMillis()}-0", invitationId = id ?: "", name = displayName.trim()))
-            } else {
-                filteredNames.mapIndexed { index, name ->
-                    Guest(
-                        id = "g-${System.currentTimeMillis()}-$index",
-                        invitationId = id ?: "",
-                        name = name
-                    )
-                }
-            }
-
             if (id.isNullOrBlank()) {
                 // Create with scanned / typed opaque QR
                 val newInv = Invitation(
@@ -227,7 +213,7 @@ class InvitationViewModel(
                     phone = phone.trim(),
                     notes = notes.trim(),
                     status = InvitationStatus.ACTIVE,
-                    guests = guests
+                    guests = mergeGuestDrafts("pending", emptyList(), guestDrafts)
                 )
 
                 val result = invitationRepository.createInvitation(newInv)
@@ -259,7 +245,7 @@ class InvitationViewModel(
                         tableName = tableName,
                         phone = phone.trim(),
                         notes = notes.trim(),
-                        guests = guests
+                        guests = mergeGuestDrafts(existing.id, existing.guests, guestDrafts)
                     )
                     val result = invitationRepository.updateInvitation(updated)
                     result.fold(
@@ -326,7 +312,9 @@ class InvitationViewModel(
                     loadInvitationDetail(invitationId)
                     onSuccess()
                 },
-                onFailure = { }
+                onFailure = { error ->
+                    onError(error.message ?: "Erreur lors du changement de statut")
+                }
             )
         }
     }

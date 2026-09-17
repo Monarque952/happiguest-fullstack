@@ -99,7 +99,7 @@ class FakeInvitationRepository(
             val existingInvitation = current[index]
             val existingGuestsById = existingInvitation.guests.associateBy { it.id }
             val properGuests = invitation.guests.mapIndexed { i, guest ->
-                val stableExisting = existingGuestsById[guest.id] ?: existingInvitation.guests.getOrNull(i)
+                val stableExisting = existingGuestsById[guest.id]
                 guest.copy(
                     id = stableExisting?.id ?: "g-${invitation.id}-${System.nanoTime()}-$i",
                     invitationId = invitation.id
