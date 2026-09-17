@@ -12,8 +12,15 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+sealed interface SessionState {
+    data object Loading : SessionState
+    data class Authenticated(val user: User) : SessionState
+    data object Unauthenticated : SessionState
+}
+
 data class AuthUiState(
     val currentUser: User? = null,
+    val sessionState: SessionState = SessionState.Loading,
     val isLoading: Boolean = false,
     val errorMessage: String? = null
 )
@@ -26,13 +33,25 @@ class AuthViewModel(
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
 
     init {
-        checkCurrentUser()
+        restoreSession()
     }
 
-    private fun checkCurrentUser() {
+    private fun restoreSession() {
         viewModelScope.launch {
-            val user = authRepository.getCurrentUser()
-            _uiState.update { it.copy(currentUser = user) }
+            runCatching { authRepository.getCurrentUser() }
+                .onSuccess { user ->
+                    _uiState.update {
+                        it.copy(
+                            currentUser = user,
+                            sessionState = user?.let(SessionState::Authenticated) ?: SessionState.Unauthenticated
+                        )
+                    }
+                }
+                .onFailure { error ->
+                    _uiState.update {
+                        it.copy(currentUser = null, sessionState = SessionState.Unauthenticated, errorMessage = error.message)
+                    }
+                }
         }
     }
 
@@ -51,7 +70,13 @@ class AuthViewModel(
             val result = authRepository.login(username, pin)
             result.fold(
                 onSuccess = { user ->
-                    _uiState.update { it.copy(currentUser = user, isLoading = false) }
+                    _uiState.update {
+                        it.copy(
+                            currentUser = user,
+                            sessionState = SessionState.Authenticated(user),
+                            isLoading = false
+                        )
+                    }
                     onLoginSuccess()
                 },
                 onFailure = { error ->
@@ -64,7 +89,7 @@ class AuthViewModel(
     fun logout(onLoggedOut: () -> Unit) {
         viewModelScope.launch {
             authRepository.logout()
-            _uiState.update { it.copy(currentUser = null) }
+            _uiState.update { it.copy(currentUser = null, sessionState = SessionState.Unauthenticated) }
             onLoggedOut()
         }
     }
