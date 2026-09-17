@@ -18,7 +18,7 @@ class UserRoleTest {
     fun supervisorGetsCorrectionCapabilitiesButNotPreparation() {
         assertTrue(UserRole.SUPERVISOR.canReverseCheckIn)
         assertTrue(UserRole.SUPERVISOR.canBlockInvitation)
-        assertTrue(UserRole.SUPERVISOR.canCancelInvitation)
+        assertFalse(UserRole.SUPERVISOR.canCancelInvitation)
         assertTrue(UserRole.SUPERVISOR.canViewAudit)
         assertFalse(UserRole.SUPERVISOR.canAccessPreparation)
         assertFalse(UserRole.SUPERVISOR.canManageTables)

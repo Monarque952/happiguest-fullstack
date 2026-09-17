@@ -22,6 +22,7 @@ class RouteAccessPolicyTest {
         assertTrue(isRouteAllowed(Screen.Audit.route, UserRole.SUPERVISOR))
         assertTrue(isRouteAllowed(Screen.CheckInReverse.route, UserRole.SUPERVISOR))
         assertFalse(isRouteAllowed(Screen.InvitationForm.route, UserRole.SUPERVISOR))
+        assertFalse(isRouteAllowed(Screen.InvitationCancel.createRoute("inv-1"), UserRole.SUPERVISOR))
         assertFalse(isRouteAllowed(Screen.Tables.route, UserRole.SUPERVISOR))
     }
 

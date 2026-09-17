@@ -18,6 +18,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.navArgument
 import com.happiguest.HappiGuestApplication
 import com.happiguest.core.designsystem.theme.IvoryBackground
+import com.happiguest.core.designsystem.component.LoadingState
 import com.happiguest.core.di.AppViewModelFactory
 import com.happiguest.domain.model.UserRole
 import com.happiguest.feature.audit.AuditLogScreen
@@ -40,6 +41,7 @@ import com.happiguest.feature.invitations.InvitationListScreen
 import com.happiguest.feature.invitations.InvitationViewModel
 import com.happiguest.feature.profile.ProfileScreen
 import com.happiguest.feature.scanner.ManualQrScreen
+import com.happiguest.feature.scanner.ManualSearchViewModel
 import com.happiguest.feature.scanner.ScanDecisionScreen
 import com.happiguest.feature.scanner.ScannerScreen
 import com.happiguest.feature.scanner.ScannerViewModel
@@ -60,25 +62,35 @@ fun AppNavHost(
     val app = context.applicationContext as HappiGuestApplication
     val container = app.container
     val factory = AppViewModelFactory(container)
+    val authViewModel: AuthViewModel = viewModel(factory = factory)
+    val authState by authViewModel.uiState.collectAsStateWithLifecycle()
+
+    if (authState.sessionState is com.happiguest.feature.auth.SessionState.Loading) {
+        LoadingState(modifier = Modifier.fillMaxSize(), message = "Restauration de la session...")
+        return
+    }
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
     val dashboardViewModel: DashboardViewModel = viewModel(factory = factory)
     val scannerViewModel: ScannerViewModel = viewModel(factory = factory)
+    val manualSearchViewModel: ManualSearchViewModel = viewModel(factory = factory)
     val invitationViewModel: InvitationViewModel = viewModel(factory = factory)
     val tableViewModel: TableViewModel = viewModel(factory = factory)
     val checkInViewModel: CheckInViewModel = viewModel(factory = factory)
     val auditViewModel: AuditViewModel = viewModel(factory = factory)
-    val authViewModel: AuthViewModel = viewModel(factory = factory)
     val settingsViewModel: SettingsViewModel = viewModel(factory = factory)
 
-    val authState by authViewModel.uiState.collectAsStateWithLifecycle()
     val scannerState by scannerViewModel.uiState.collectAsStateWithLifecycle()
     val currentUser = authState.currentUser
     val userRole = currentUser?.role
 
     val routeAllowed = isRouteAllowed(currentRoute, userRole)
+
+    LaunchedEffect(currentUser) {
+        scannerViewModel.onSessionChanged(currentUser)
+    }
 
     LaunchedEffect(currentRoute, currentUser) {
         if (!routeAllowed) {
@@ -123,7 +135,11 @@ fun AppNavHost(
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = if (currentUser == null) Screen.Login.route else Screen.Dashboard.route,
+            startDestination = if (authState.sessionState is com.happiguest.feature.auth.SessionState.Authenticated) {
+                Screen.Dashboard.route
+            } else {
+                Screen.Login.route
+            },
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
@@ -219,7 +235,7 @@ fun AppNavHost(
             // MANUAL QR ENTRY
             composable(Screen.ManualQr.route) {
                 ManualQrScreen(
-                    invitationRepository = container.invitationRepository,
+                    viewModel = manualSearchViewModel,
                     onQrSubmitted = { qr ->
                         scannerViewModel.loadInvitationForDecision(qr)
                         navController.navigate(Screen.ScanDecision.route)
@@ -260,17 +276,15 @@ fun AppNavHost(
 
             // INVITATIONS ROOT
             composable(Screen.Invitations.route) {
-                InvitationListScreen(
-                    viewModel = invitationViewModel,
-                    onInvitationClick = { id ->
-                        navController.navigate(Screen.InvitationDetail.createRoute(id))
-                    },
-                    onCreateInvitationClick = {
-                        if (userRole?.canManageInvitations == true) {
-                            navController.navigate(Screen.InvitationForm.createRoute(null))
+                ProtectedRoute(allowed = routeAllowed, onBackClick = { navController.popBackStack() }) {
+                    InvitationListScreen(
+                        viewModel = invitationViewModel,
+                        onInvitationClick = { id -> navController.navigate(Screen.InvitationDetail.createRoute(id)) },
+                        onCreateInvitationClick = {
+                            if (userRole?.canManageInvitations == true) navController.navigate(Screen.InvitationForm.createRoute(null))
                         }
-                    }
-                )
+                    )
+                }
             }
 
             // INVITATION DETAIL
@@ -279,36 +293,22 @@ fun AppNavHost(
                 arguments = listOf(navArgument("invitationId") { type = NavType.StringType })
             ) { backStackEntry ->
                 val invitationId = backStackEntry.arguments?.getString("invitationId") ?: ""
-                InvitationDetailScreen(
-                    invitationId = invitationId,
-                    viewModel = invitationViewModel,
-                    currentUser = currentUser,
-                    onEditClick = { id ->
-                        if (userRole?.canManageInvitations == true) {
-                            navController.navigate(Screen.InvitationForm.createRoute(id))
-                        }
-                    },
-                    onManualCheckInClick = { qr ->
-                        scannerViewModel.loadInvitationForDecision(qr)
-                        navController.navigate(Screen.ScanDecision.route)
-                    },
-                    onBlockClick = { id ->
-                        if (userRole?.canBlockInvitation == true) {
-                            navController.navigate(Screen.InvitationBlock.createRoute(id))
-                        }
-                    },
-                    onCancelClick = { id ->
-                        if (userRole?.canCancelInvitation == true) {
-                            navController.navigate(Screen.InvitationCancel.createRoute(id))
-                        }
-                    },
-                    onDeleteClick = { id ->
-                        if (userRole?.canDeleteInvitation == true) {
-                            navController.navigate(Screen.InvitationDelete.createRoute(id))
-                        }
-                    },
-                    onBackClick = { navController.popBackStack() }
-                )
+                ProtectedRoute(allowed = routeAllowed, onBackClick = { navController.popBackStack() }) {
+                    InvitationDetailScreen(
+                        invitationId = invitationId,
+                        viewModel = invitationViewModel,
+                        currentUser = currentUser,
+                        onEditClick = { id -> if (userRole?.canManageInvitations == true) navController.navigate(Screen.InvitationForm.createRoute(id)) },
+                        onManualCheckInClick = { qr ->
+                            scannerViewModel.loadInvitationForDecision(qr)
+                            navController.navigate(Screen.ScanDecision.route)
+                        },
+                        onBlockClick = { id -> if (userRole?.canBlockInvitation == true) navController.navigate(Screen.InvitationBlock.createRoute(id)) },
+                        onCancelClick = { id -> if (userRole?.canCancelInvitation == true) navController.navigate(Screen.InvitationCancel.createRoute(id)) },
+                        onDeleteClick = { id -> if (userRole?.canDeleteInvitation == true) navController.navigate(Screen.InvitationDelete.createRoute(id)) },
+                        onBackClick = { navController.popBackStack() }
+                    )
+                }
             }
 
             // INVITATION FORM (Create / Edit)
@@ -325,17 +325,19 @@ fun AppNavHost(
                 val invitationId = backStackEntry.arguments?.getString("invitationId")
                 val initialQrValue = if (invitationId.isNullOrBlank()) scannerState.lastScannedCode else null
 
-                InvitationFormScreen(
-                    invitationId = invitationId,
-                    initialQrValue = initialQrValue,
-                    viewModel = invitationViewModel,
-                    onSaved = { navController.popBackStack() },
-                    onSaveAndScanNext = {
-                        scannerViewModel.resetForNextScan()
-                        navController.popBackStack(Screen.Scanner.route, false)
-                    },
-                    onBackClick = { navController.popBackStack() }
-                )
+                ProtectedRoute(allowed = routeAllowed, onBackClick = { navController.popBackStack() }) {
+                    InvitationFormScreen(
+                        invitationId = invitationId,
+                        initialQrValue = initialQrValue,
+                        viewModel = invitationViewModel,
+                        onSaved = { navController.popBackStack() },
+                        onSaveAndScanNext = {
+                            scannerViewModel.resetForNextScan()
+                            navController.popBackStack(Screen.Scanner.route, false)
+                        },
+                        onBackClick = { navController.popBackStack() }
+                    )
+                }
             }
 
             // INVITATION BLOCK
@@ -344,12 +346,14 @@ fun AppNavHost(
                 arguments = listOf(navArgument("invitationId") { type = NavType.StringType })
             ) { backStackEntry ->
                 val invitationId = backStackEntry.arguments?.getString("invitationId") ?: ""
-                InvitationBlockScreen(
-                    invitationId = invitationId,
-                    viewModel = invitationViewModel,
-                    onCompleted = { navController.popBackStack() },
-                    onBackClick = { navController.popBackStack() }
-                )
+                ProtectedRoute(allowed = routeAllowed, onBackClick = { navController.popBackStack() }) {
+                    InvitationBlockScreen(
+                        invitationId = invitationId,
+                        viewModel = invitationViewModel,
+                        onCompleted = { navController.popBackStack() },
+                        onBackClick = { navController.popBackStack() }
+                    )
+                }
             }
 
             // INVITATION CANCEL
@@ -358,12 +362,14 @@ fun AppNavHost(
                 arguments = listOf(navArgument("invitationId") { type = NavType.StringType })
             ) { backStackEntry ->
                 val invitationId = backStackEntry.arguments?.getString("invitationId") ?: ""
-                InvitationCancelScreen(
-                    invitationId = invitationId,
-                    viewModel = invitationViewModel,
-                    onCompleted = { navController.popBackStack(Screen.Invitations.route, false) },
-                    onBackClick = { navController.popBackStack() }
-                )
+                ProtectedRoute(allowed = routeAllowed, onBackClick = { navController.popBackStack() }) {
+                    InvitationCancelScreen(
+                        invitationId = invitationId,
+                        viewModel = invitationViewModel,
+                        onCompleted = { navController.popBackStack(Screen.Invitations.route, false) },
+                        onBackClick = { navController.popBackStack() }
+                    )
+                }
             }
 
             // INVITATION DELETE
@@ -372,29 +378,27 @@ fun AppNavHost(
                 arguments = listOf(navArgument("invitationId") { type = NavType.StringType })
             ) { backStackEntry ->
                 val invitationId = backStackEntry.arguments?.getString("invitationId") ?: ""
-                InvitationDeleteScreen(
-                    invitationId = invitationId,
-                    viewModel = invitationViewModel,
-                    onDeleted = {
-                        navController.popBackStack(Screen.Invitations.route, false)
-                    },
-                    onBackClick = { navController.popBackStack() }
-                )
+                ProtectedRoute(allowed = routeAllowed, onBackClick = { navController.popBackStack() }) {
+                    InvitationDeleteScreen(
+                        invitationId = invitationId,
+                        viewModel = invitationViewModel,
+                        onDeleted = { navController.popBackStack(Screen.Invitations.route, false) },
+                        onBackClick = { navController.popBackStack() }
+                    )
+                }
             }
 
             // TABLES ROOT
             composable(Screen.Tables.route) {
-                TableListScreen(
-                    viewModel = tableViewModel,
-                    onTableClick = { id ->
-                        navController.navigate(Screen.TableDetail.createRoute(id))
-                    },
-                    onCreateTableClick = {
-                        if (userRole?.canManageTables == true) {
-                            navController.navigate(Screen.TableForm.createRoute(null))
+                ProtectedRoute(allowed = routeAllowed, onBackClick = { navController.popBackStack() }) {
+                    TableListScreen(
+                        viewModel = tableViewModel,
+                        onTableClick = { id -> navController.navigate(Screen.TableDetail.createRoute(id)) },
+                        onCreateTableClick = {
+                            if (userRole?.canManageTables == true) navController.navigate(Screen.TableForm.createRoute(null))
                         }
-                    }
-                )
+                    )
+                }
             }
 
             // TABLE DETAIL
@@ -403,24 +407,16 @@ fun AppNavHost(
                 arguments = listOf(navArgument("tableId") { type = NavType.StringType })
             ) { backStackEntry ->
                 val tableId = backStackEntry.arguments?.getString("tableId") ?: ""
-                TableDetailScreen(
-                    tableId = tableId,
-                    viewModel = tableViewModel,
-                    onEditClick = { id ->
-                        if (userRole?.canManageTables == true) {
-                            navController.navigate(Screen.TableForm.createRoute(id))
-                        }
-                    },
-                    onDeleteClick = { id ->
-                        if (userRole?.canManageTables == true) {
-                            navController.navigate(Screen.TableDelete.createRoute(id))
-                        }
-                    },
-                    onInvitationClick = { id ->
-                        navController.navigate(Screen.InvitationDetail.createRoute(id))
-                    },
-                    onBackClick = { navController.popBackStack() }
-                )
+                ProtectedRoute(allowed = routeAllowed, onBackClick = { navController.popBackStack() }) {
+                    TableDetailScreen(
+                        tableId = tableId,
+                        viewModel = tableViewModel,
+                        onEditClick = { id -> if (userRole?.canManageTables == true) navController.navigate(Screen.TableForm.createRoute(id)) },
+                        onDeleteClick = { id -> if (userRole?.canManageTables == true) navController.navigate(Screen.TableDelete.createRoute(id)) },
+                        onInvitationClick = { id -> navController.navigate(Screen.InvitationDetail.createRoute(id)) },
+                        onBackClick = { navController.popBackStack() }
+                    )
+                }
             }
 
             // TABLE FORM (Create / Edit)
@@ -435,12 +431,14 @@ fun AppNavHost(
                 )
             ) { backStackEntry ->
                 val tableId = backStackEntry.arguments?.getString("tableId")
-                TableFormScreen(
-                    tableId = tableId,
-                    viewModel = tableViewModel,
-                    onSaved = { navController.popBackStack() },
-                    onBackClick = { navController.popBackStack() }
-                )
+                ProtectedRoute(allowed = routeAllowed, onBackClick = { navController.popBackStack() }) {
+                    TableFormScreen(
+                        tableId = tableId,
+                        viewModel = tableViewModel,
+                        onSaved = { navController.popBackStack() },
+                        onBackClick = { navController.popBackStack() }
+                    )
+                }
             }
 
             // TABLE DELETE
@@ -449,32 +447,32 @@ fun AppNavHost(
                 arguments = listOf(navArgument("tableId") { type = NavType.StringType })
             ) { backStackEntry ->
                 val tableId = backStackEntry.arguments?.getString("tableId") ?: ""
-                TableDeleteScreen(
-                    tableId = tableId,
-                    viewModel = tableViewModel,
-                    onDeleted = {
-                        navController.popBackStack(Screen.Tables.route, false)
-                    },
-                    onBackClick = { navController.popBackStack() }
-                )
+                ProtectedRoute(allowed = routeAllowed, onBackClick = { navController.popBackStack() }) {
+                    TableDeleteScreen(
+                        tableId = tableId,
+                        viewModel = tableViewModel,
+                        onDeleted = { navController.popBackStack(Screen.Tables.route, false) },
+                        onBackClick = { navController.popBackStack() }
+                    )
+                }
             }
 
             // AUDIT & LOGS ROOT
             composable(Screen.Audit.route) {
-                AuditLogScreen(
-                    viewModel = auditViewModel
-                )
+                ProtectedRoute(allowed = routeAllowed, onBackClick = { navController.popBackStack() }) {
+                    AuditLogScreen(viewModel = auditViewModel)
+                }
             }
 
             // CHECK-IN LIST
             composable(Screen.CheckInList.route) {
-                CheckInListScreen(
-                    viewModel = checkInViewModel,
-                    onCheckInClick = { id ->
-                        navController.navigate(Screen.CheckInDetail.createRoute(id))
-                    },
-                    onBackClick = { navController.popBackStack() }
-                )
+                ProtectedRoute(allowed = routeAllowed, onBackClick = { navController.popBackStack() }) {
+                    CheckInListScreen(
+                        viewModel = checkInViewModel,
+                        onCheckInClick = { id -> navController.navigate(Screen.CheckInDetail.createRoute(id)) },
+                        onBackClick = { navController.popBackStack() }
+                    )
+                }
             }
 
             // CHECK-IN DETAIL
@@ -483,17 +481,17 @@ fun AppNavHost(
                 arguments = listOf(navArgument("checkInId") { type = NavType.StringType })
             ) { backStackEntry ->
                 val checkInId = backStackEntry.arguments?.getString("checkInId") ?: ""
-                CheckInDetailScreen(
-                    checkInId = checkInId,
-                    viewModel = checkInViewModel,
-                    onViewInvitationClick = { id ->
-                        navController.navigate(Screen.InvitationDetail.createRoute(id))
-                    },
-                    onReverseClick = if (userRole?.canReverseCheckIn == true) {
-                        { id -> navController.navigate(Screen.CheckInReverse.createRoute(id)) }
-                    } else null,
-                    onBackClick = { navController.popBackStack() }
-                )
+                ProtectedRoute(allowed = routeAllowed, onBackClick = { navController.popBackStack() }) {
+                    CheckInDetailScreen(
+                        checkInId = checkInId,
+                        viewModel = checkInViewModel,
+                        onViewInvitationClick = { id -> navController.navigate(Screen.InvitationDetail.createRoute(id)) },
+                        onReverseClick = if (userRole?.canReverseCheckIn == true) {
+                            { id -> navController.navigate(Screen.CheckInReverse.createRoute(id)) }
+                        } else null,
+                        onBackClick = { navController.popBackStack() }
+                    )
+                }
             }
 
             // STATISTICS
@@ -502,21 +500,22 @@ fun AppNavHost(
                 arguments = listOf(navArgument("checkInId") { type = NavType.StringType })
             ) { backStackEntry ->
                 val checkInId = backStackEntry.arguments?.getString("checkInId") ?: ""
-                CheckInReverseScreen(
-                    checkInId = checkInId,
-                    viewModel = checkInViewModel,
-                    currentUser = currentUser,
-                    onCompleted = { navController.popBackStack(Screen.CheckInList.route, false) },
-                    onBackClick = { navController.popBackStack() }
-                )
+                ProtectedRoute(allowed = routeAllowed, onBackClick = { navController.popBackStack() }) {
+                    CheckInReverseScreen(
+                        checkInId = checkInId,
+                        viewModel = checkInViewModel,
+                        currentUser = currentUser,
+                        onCompleted = { navController.popBackStack(Screen.CheckInList.route, false) },
+                        onBackClick = { navController.popBackStack() }
+                    )
+                }
             }
 
             // STATISTICS
             composable(Screen.Statistics.route) {
-                StatisticsScreen(
-                    viewModel = dashboardViewModel,
-                    onBackClick = { navController.popBackStack() }
-                )
+                ProtectedRoute(allowed = routeAllowed, onBackClick = { navController.popBackStack() }) {
+                    StatisticsScreen(viewModel = dashboardViewModel, onBackClick = { navController.popBackStack() })
+                }
             }
         }
     }
