@@ -37,12 +37,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,6 +48,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.happiguest.core.designsystem.component.AppTopBar
 import com.happiguest.core.designsystem.component.FlatContainer
 import com.happiguest.core.designsystem.component.InvitationTypeBadge
@@ -68,34 +64,18 @@ import com.happiguest.core.designsystem.theme.IvoryBackground
 import com.happiguest.core.designsystem.theme.IvorySurface
 import com.happiguest.core.designsystem.theme.IvorySurfaceAlt
 import com.happiguest.domain.model.Invitation
-import com.happiguest.domain.repository.InvitationRepository
-import kotlinx.coroutines.launch
 
 @Composable
 fun ManualQrScreen(
-    invitationRepository: InvitationRepository,
+    viewModel: ManualSearchViewModel,
     onQrSubmitted: (String) -> Unit,
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var searchInput by remember { mutableStateOf("") }
-    var searchResults by remember { mutableStateOf<List<Invitation>>(emptyList()) }
-    var isSearching by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
-
-    // Trigger search when query changes
-    LaunchedEffect(searchInput) {
-        val trimmed = searchInput.trim()
-        if (trimmed.isEmpty()) {
-            val all = invitationRepository.getInvitations().getOrDefault(emptyList())
-            searchResults = all.take(10)
-        } else {
-            isSearching = true
-            val results = invitationRepository.searchInvitations(searchInput).getOrDefault(emptyList())
-            searchResults = results
-            isSearching = false
-        }
-    }
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val searchInput = uiState.query
+    val searchResults = (uiState.state as? ManualSearchState.Success)?.invitations ?: emptyList()
+    val isSearching = uiState.state is ManualSearchState.Loading
 
     Scaffold(
         topBar = {
@@ -138,7 +118,7 @@ fun ManualQrScreen(
 
                         OutlinedTextField(
                             value = searchInput,
-                            onValueChange = { searchInput = it },
+                            onValueChange = viewModel::updateQuery,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("input_manual_search"),
@@ -153,7 +133,7 @@ fun ManualQrScreen(
                             },
                             trailingIcon = {
                                 if (searchInput.isNotBlank()) {
-                                    IconButton(onClick = { searchInput = "" }) {
+                                    IconButton(onClick = { viewModel.updateQuery("") }) {
                                         Icon(
                                             imageVector = Icons.Default.Clear,
                                             contentDescription = "Effacer",
@@ -193,7 +173,15 @@ fun ManualQrScreen(
                 )
             }
 
-            if (searchResults.isEmpty()) {
+            if (uiState.state is ManualSearchState.Error) {
+                item {
+                    Text(
+                        text = (uiState.state as ManualSearchState.Error).message,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+            } else if (!isSearching && searchResults.isEmpty()) {
                 item {
                     FlatContainer {
                         Column(
@@ -218,7 +206,7 @@ fun ManualQrScreen(
                         }
                     }
                 }
-            } else {
+            } else if (searchResults.isNotEmpty()) {
                 items(searchResults, key = { it.id }) { inv ->
                     ManualSearchResultItem(
                         invitation = inv,

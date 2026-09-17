@@ -8,6 +8,7 @@ import com.happiguest.feature.checkin.CheckInViewModel
 import com.happiguest.feature.dashboard.DashboardViewModel
 import com.happiguest.feature.invitations.InvitationViewModel
 import com.happiguest.feature.scanner.ScannerViewModel
+import com.happiguest.feature.scanner.ManualSearchViewModel
 import com.happiguest.feature.settings.SettingsViewModel
 import com.happiguest.feature.tables.TableViewModel
 
@@ -36,6 +37,9 @@ class AppViewModelFactory(
                     checkInRepository = container.checkInRepository,
                     authRepository = container.authRepository
                 ) as T
+            }
+            modelClass.isAssignableFrom(ManualSearchViewModel::class.java) -> {
+                ManualSearchViewModel(container.invitationRepository) as T
             }
             modelClass.isAssignableFrom(InvitationViewModel::class.java) -> {
                 InvitationViewModel(
