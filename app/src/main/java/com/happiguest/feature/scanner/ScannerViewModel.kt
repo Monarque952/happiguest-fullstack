@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.happiguest.domain.model.CheckInResult
 import com.happiguest.domain.model.Invitation
+import com.happiguest.domain.model.UserRole
 import com.happiguest.domain.repository.AuthRepository
 import com.happiguest.domain.repository.CheckInRepository
 import com.happiguest.domain.repository.InvitationRepository
@@ -26,6 +27,7 @@ sealed interface ScanNavigationEvent {
 
 data class ScannerUiState(
     val scannerMode: ScannerMode = ScannerMode.ACCESS_CONTROL,
+    val lastHandledMode: ScannerMode? = null,
     val isScanningActive: Boolean = true,
     val torchEnabled: Boolean = false,
     val isProcessing: Boolean = false,
@@ -50,10 +52,43 @@ class ScannerViewModel(
     val navigationEvents: SharedFlow<ScanNavigationEvent> = _navigationEvents.asSharedFlow()
 
     private var lastScanTimestamp = 0L
+    private var currentRole: UserRole? = null
+    private var currentSessionUserId: String? = null
+
+    init {
+        viewModelScope.launch {
+            authRepository.observeCurrentUser().collect { user ->
+                onSessionChanged(user)
+            }
+        }
+    }
+
+    fun onSessionChanged(user: com.happiguest.domain.model.User?) {
+        val sessionChanged = currentSessionUserId != user?.id
+        currentSessionUserId = user?.id
+        currentRole = user?.role
+        if (sessionChanged || user?.role?.canAccessPreparation != true) {
+            _uiState.update { state ->
+                state.copy(
+                    scannerMode = if (user?.role?.canAccessPreparation == true) state.scannerMode else ScannerMode.ACCESS_CONTROL,
+                    isScanningActive = true,
+                    isProcessing = false,
+                    lastScannedCode = null,
+                    currentInvitation = null,
+                    preparationExistingInvitation = null,
+                    selectedCountToAdmit = 1,
+                    checkInResult = null,
+                    refusalNotes = ""
+                )
+            }
+            lastScanTimestamp = 0L
+        }
+    }
 
     fun setScannerMode(mode: ScannerMode) {
         viewModelScope.launch {
-            if (mode == ScannerMode.PREPARATION && authRepository.getCurrentUser()?.role?.canAccessPreparation != true) {
+            val role = authRepository.getCurrentUser()?.role ?: currentRole
+            if (mode == ScannerMode.PREPARATION && role?.canAccessPreparation != true) {
                 return@launch
             }
             _uiState.update { it.copy(scannerMode = mode) }
@@ -74,34 +109,44 @@ class ScannerViewModel(
 
         if (qrValue.isBlank()) return
 
-        _uiState.update { it.copy(isScanningActive = false, lastScannedCode = qrValue) }
+        viewModelScope.launch {
+            currentRole = authRepository.getCurrentUser()?.role
+            _uiState.update { it.copy(isScanningActive = false, lastScannedCode = qrValue) }
 
-        if (_uiState.value.scannerMode == ScannerMode.PREPARATION) {
-            handlePreparationScan(qrValue)
-        } else {
-            handleAccessControlScan(qrValue)
+            val preparationAllowed = currentRole?.canAccessPreparation == true
+            if (_uiState.value.scannerMode == ScannerMode.PREPARATION && preparationAllowed) {
+                _uiState.update { it.copy(lastHandledMode = ScannerMode.PREPARATION) }
+                handlePreparationScan(qrValue)
+            } else {
+                if (_uiState.value.scannerMode == ScannerMode.PREPARATION && !preparationAllowed) {
+                    _uiState.update { it.copy(scannerMode = ScannerMode.ACCESS_CONTROL) }
+                }
+                _uiState.update { it.copy(lastHandledMode = ScannerMode.ACCESS_CONTROL) }
+                handleAccessControlScan(qrValue)
+            }
         }
     }
 
-    private fun handlePreparationScan(qrValue: String) {
-        viewModelScope.launch {
-            _uiState.update { it.copy(isProcessing = true) }
-            val result = invitationRepository.findByQr(qrValue)
-            val existing = result.getOrNull()
+    private suspend fun handlePreparationScan(qrValue: String) {
+        if (currentRole?.canAccessPreparation != true) {
+            _uiState.update { it.copy(scannerMode = ScannerMode.ACCESS_CONTROL) }
+            handleAccessControlScan(qrValue)
+            return
+        }
+        _uiState.update { it.copy(isProcessing = true) }
+        val result = invitationRepository.findByQr(qrValue)
+        val existing = result.getOrNull()
 
-            if (existing != null) {
-                // QR is already associated with an invitation
-                _uiState.update {
-                    it.copy(
-                        isProcessing = false,
-                        preparationExistingInvitation = existing
-                    )
-                }
-            } else {
-                // Unknown QR in preparation mode -> Open creation form immediately!
-                _uiState.update { it.copy(isProcessing = false) }
-                _navigationEvents.emit(ScanNavigationEvent.NavigateToCreateInvitation(qrValue))
+        if (existing != null) {
+            _uiState.update {
+                it.copy(
+                    isProcessing = false,
+                    preparationExistingInvitation = existing
+                )
             }
+        } else {
+            _uiState.update { it.copy(isProcessing = false) }
+            _navigationEvents.emit(ScanNavigationEvent.NavigateToCreateInvitation(qrValue))
         }
     }
 
@@ -142,33 +187,31 @@ class ScannerViewModel(
         }
     }
 
-    private fun handleAccessControlScan(qrValue: String) {
-        viewModelScope.launch {
-            _uiState.update { it.copy(isProcessing = true) }
-            val result = invitationRepository.findByQr(qrValue)
-            val invitation = result.getOrNull()
+    private suspend fun handleAccessControlScan(qrValue: String) {
+        _uiState.update { it.copy(isProcessing = true) }
+        val result = invitationRepository.findByQr(qrValue)
+        val invitation = result.getOrNull()
 
-            if (invitation != null) {
-                val initialCount = if (invitation.remainingCount > 0) 1 else 0
-                _uiState.update {
-                    it.copy(
-                        isProcessing = false,
-                        currentInvitation = invitation,
-                        selectedCountToAdmit = initialCount.coerceAtLeast(1),
-                        checkInResult = null
-                    )
-                }
-            } else {
-                _uiState.update {
-                    it.copy(
-                        isProcessing = false,
-                        currentInvitation = null,
-                        checkInResult = CheckInResult.UnknownInvitation(qrValue)
-                    )
-                }
+        if (invitation != null) {
+            val initialCount = if (invitation.remainingCount > 0) 1 else 0
+            _uiState.update {
+                it.copy(
+                    isProcessing = false,
+                    currentInvitation = invitation,
+                    selectedCountToAdmit = initialCount.coerceAtLeast(1),
+                    checkInResult = null
+                )
             }
-            _navigationEvents.emit(ScanNavigationEvent.NavigateToDecision(qrValue))
+        } else {
+            _uiState.update {
+                it.copy(
+                    isProcessing = false,
+                    currentInvitation = null,
+                    checkInResult = CheckInResult.UnknownInvitation(qrValue)
+                )
+            }
         }
+        _navigationEvents.emit(ScanNavigationEvent.NavigateToDecision(qrValue))
     }
 
     fun updateCountToAdmit(newCount: Int) {

@@ -7,7 +7,11 @@ import com.happiguest.data.fake.FakeInvitationRepository
 import com.happiguest.data.fake.FakeTableRepository
 import com.happiguest.domain.model.UserRole
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -15,6 +19,7 @@ import org.junit.Test
 class ScannerViewModelTest {
     @Test
     fun agentCannotActivatePreparationMode() = runTest {
+        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
         val audit = FakeAuditRepository()
         val auth = FakeAuthRepository(audit)
         auth.login("agent.jean", "agent123")
@@ -26,5 +31,33 @@ class ScannerViewModelTest {
 
         assertEquals(ScannerMode.ACCESS_CONTROL, viewModel.uiState.value.scannerMode)
         assertEquals(UserRole.AGENT, auth.getCurrentUser()!!.role)
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun preparationModeIsResetWhenAdminLogsOutAndAgentLogsIn() = runTest {
+        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+        val audit = FakeAuditRepository()
+        val auth = FakeAuthRepository(audit)
+        auth.login("admin.landry", "admin123")
+        val invitations = FakeInvitationRepository(FakeTableRepository())
+        val viewModel = ScannerViewModel(invitations, FakeCheckInRepository(invitations, audit), auth)
+
+        viewModel.setScannerMode(ScannerMode.PREPARATION)
+        advanceUntilIdle()
+        assertEquals(ScannerMode.PREPARATION, viewModel.uiState.value.scannerMode)
+
+        auth.logout()
+        viewModel.onSessionChanged(null)
+        auth.login("agent.jean", "agent123")
+        viewModel.onSessionChanged(auth.getCurrentUser())
+        advanceUntilIdle()
+
+        assertEquals(ScannerMode.ACCESS_CONTROL, viewModel.uiState.value.scannerMode)
+        viewModel.onQrScanned("UNKNOWN-QR")
+        advanceUntilIdle()
+        assertEquals(ScannerMode.ACCESS_CONTROL, viewModel.uiState.value.scannerMode)
+        assertEquals(ScannerMode.ACCESS_CONTROL, viewModel.uiState.value.lastHandledMode)
+        Dispatchers.resetMain()
     }
 }
