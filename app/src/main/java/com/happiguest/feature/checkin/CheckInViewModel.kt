@@ -67,7 +67,7 @@ class CheckInViewModel(
         agentId: String,
         agentName: String,
         onSuccess: () -> Unit,
-        onError: (String) -> Unit = {}
+        onError: (String) -> Unit
     ) {
         viewModelScope.launch {
             if (authRepository.getCurrentUser()?.role?.canReverseCheckIn != true) {
@@ -103,6 +103,7 @@ class CheckInViewModel(
                             actionMessage = err.message ?: "Échec de l'annulation"
                         )
                     }
+                    onError(err.message ?: "Échec de l'annulation")
                 }
             )
         }
