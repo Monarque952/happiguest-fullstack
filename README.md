@@ -47,7 +47,9 @@ Le scanner utilise CameraX et ML Kit Barcode Scanning avec `Barcode.FORMAT_QR_CO
 
 ## Tests et lancement
 
-Les tests unitaires couvrent les QR exacts et case-sensitive, doublons, QR inconnus, capacités Single/Couple/Group, capacité restante, résultats de contrôle, concurrence, auth, rôles, annulation, reverse et stabilité des Guest IDs. Un test Robolectric vérifie également le nom de l’application.
+Les tests unitaires couvrent les QR exacts et case-sensitive, doublons, QR inconnus, capacités Single/Couple/Group, capacité restante, résultats de contrôle, concurrence, auth, rôles, routes protégées, annulation ADMIN-only, reverse, recherche manuelle, restauration de session et stabilité des Guest IDs.
+
+L’état frontend Phase 0.1 est stabilisé avant tout branchement backend : changement de session sécurisé pour le scanner, destinations sensibles protégées avant composition et propagation des erreurs d’actions vers l’UI.
 
 Prérequis : JDK 21 Android Studio, SDK Android et `ANDROID_HOME` configuré.
 
