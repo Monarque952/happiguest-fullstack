@@ -55,6 +55,7 @@ fun InvitationBlockScreen(
     val state by viewModel.detailState.collectAsStateWithLifecycle()
     var reasonInput by remember { mutableStateOf("") }
     var isProcessing by remember { mutableStateOf(false) }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(invitationId) {
         viewModel.loadInvitationDetail(invitationId)
@@ -111,8 +112,10 @@ fun InvitationBlockScreen(
 
                         OutlinedTextField(
                             value = reasonInput,
-                            onValueChange = { reasonInput = it },
+                            onValueChange = { reasonInput = it; errorMessage = null },
                             label = { Text("Motif de l'opération (pour le journal d'audit)") },
+                            supportingText = { errorMessage?.let { Text(it) } },
+                            isError = errorMessage != null,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("input_block_reason"),
@@ -141,6 +144,10 @@ fun InvitationBlockScreen(
                                 onSuccess = {
                                     isProcessing = false
                                     onCompleted()
+                                },
+                                onError = {
+                                    isProcessing = false
+                                    errorMessage = it
                                 }
                             )
                         },
@@ -160,6 +167,10 @@ fun InvitationBlockScreen(
                                 onSuccess = {
                                     isProcessing = false
                                     onCompleted()
+                                },
+                                onError = {
+                                    isProcessing = false
+                                    errorMessage = it
                                 }
                             )
                         },

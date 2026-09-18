@@ -272,15 +272,17 @@ class InvitationViewModel(
         invitationId: String,
         newStatus: InvitationStatus,
         reason: String,
-        onSuccess: () -> Unit
-        , onError: (String) -> Unit = {}
+        onSuccess: () -> Unit,
+        onError: (String) -> Unit
     ) {
         viewModelScope.launch {
             val user = authRepository.getCurrentUser()
             val allowed = when (newStatus) {
                 InvitationStatus.CANCELLED -> user?.role?.canCancelInvitation == true
-                InvitationStatus.BLOCKED -> user?.role?.canBlockInvitation == true
-                else -> user?.role?.canBlockInvitation == true
+                InvitationStatus.BLOCKED,
+                InvitationStatus.ACTIVE,
+                InvitationStatus.PARTIALLY_USED -> user?.role?.canBlockInvitation == true
+                InvitationStatus.USED -> false
             }
             if (!allowed) {
                 onError("Action non autorisée pour ce rôle.")

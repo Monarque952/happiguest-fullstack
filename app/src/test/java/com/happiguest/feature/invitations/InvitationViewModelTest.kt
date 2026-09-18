@@ -59,6 +59,28 @@ class InvitationViewModelTest {
         Dispatchers.resetMain()
     }
 
+    @Test
+    fun usedStatusCannotBeSetThroughStatusAction() = runTest {
+        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+        val audit = FakeAuditRepository()
+        val auth = FakeAuthRepository(audit)
+        auth.login("admin.landry", "admin123")
+        val tables = FakeTableRepository()
+        val invitations = FakeInvitationRepository(tables)
+        val created = invitations.createInvitation(
+            Invitation("status-vm", "STATUS-VM", "Status", InvitationType.SINGLE, 1)
+        ).getOrThrow()
+        val vm = InvitationViewModel(invitations, tables, FakeCheckInRepository(invitations, audit), audit, auth)
+        var message: String? = null
+
+        vm.changeStatus(created.id, InvitationStatus.USED, "Invalid transition", {}, onError = { message = it })
+        advanceUntilIdle()
+
+        assertEquals("Action non autorisée pour ce rôle.", message)
+        assertEquals(InvitationStatus.ACTIVE, invitations.getInvitationById(created.id).getOrThrow().status)
+        Dispatchers.resetMain()
+    }
+
     private class FailingStatusRepository : InvitationRepository by FakeInvitationRepository(FakeTableRepository()) {
         override suspend fun updateStatus(id: String, newStatus: InvitationStatus): Result<Invitation> =
             Result.failure(IllegalStateException("status failed"))
