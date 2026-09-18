@@ -12,6 +12,8 @@ class DatabaseFactory(
     lateinit var dataSource: HikariDataSource
         private set
 
+    fun isConnected(): Boolean = ::dataSource.isInitialized && !dataSource.isClosed
+
     fun connect() {
         val hikari =
             HikariConfig().apply {

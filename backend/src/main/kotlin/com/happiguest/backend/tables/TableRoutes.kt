@@ -1,8 +1,12 @@
 package com.happiguest.backend.tables
 
+import com.happiguest.backend.common.ApiException
+import com.happiguest.backend.common.ErrorCode
 import com.happiguest.backend.common.Role
+import com.happiguest.backend.common.parseUuidOrThrow
 import com.happiguest.backend.common.requestId
 import com.happiguest.backend.common.requireRole
+import com.happiguest.backend.database.DatabaseFactory
 import io.ktor.server.auth.authenticate
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
@@ -14,36 +18,37 @@ import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 import java.util.UUID
 
-fun Route.tableRoutes(service: TableService) =
-    authenticate("auth-jwt") {
-        route("/api/v1/tables") {
-            get {
-                call.requireRole(Role.AGENT, Role.SUPERVISOR, Role.ADMIN)
-                call.respond(service.list())
-            }
-            get("/{id}") {
-                call.requireRole(Role.AGENT, Role.SUPERVISOR, Role.ADMIN)
-                call.respond(
-                    service.get(UUID.fromString(call.parameters["id"])) ?: io.ktor.server.plugins
-                        .NotFoundException(),
-                )
-            }
-            post {
-                val (actor, _) = call.requireRole(Role.ADMIN)
-                call.respond(service.create(call.receive(), UUID.fromString(actor), call.requestId()))
-            }
-            patch("/{id}") {
-                val (actor, _) = call.requireRole(Role.ADMIN)
-                call.respond(
-                    service.update(UUID.fromString(call.parameters["id"]), call.receive(), UUID.fromString(actor), call.requestId()),
-                )
-            }
-            delete("/{id}") {
-                val (actor, _) = call.requireRole(Role.ADMIN)
-                service.delete(UUID.fromString(call.parameters["id"]), UUID.fromString(actor), call.requestId())
-                call.respond(
-                    mapOf("deleted" to true),
-                )
-            }
+fun Route.tableRoutes(
+    service: TableService,
+    database: DatabaseFactory,
+) = authenticate("auth-jwt") {
+    route("/api/v1/tables") {
+        get {
+            call.requireRole(database, Role.AGENT, Role.SUPERVISOR, Role.ADMIN)
+            call.respond(service.list())
+        }
+        get("/{id}") {
+            call.requireRole(database, Role.AGENT, Role.SUPERVISOR, Role.ADMIN)
+            call.respond(
+                service.get(parseUuidOrThrow(call.parameters["id"], "id")) ?: throw ApiException(404, ErrorCode.NOT_FOUND, "Table introuvable."),
+            )
+        }
+        post {
+            val (actor, _) = call.requireRole(database, Role.ADMIN)
+            call.respond(service.create(call.receive(), parseUuidOrThrow(actor, "actor"), call.requestId()))
+        }
+        patch("/{id}") {
+            val (actor, _) = call.requireRole(database, Role.ADMIN)
+            call.respond(
+                service.update(parseUuidOrThrow(call.parameters["id"], "id"), call.receive(), parseUuidOrThrow(actor, "actor"), call.requestId()),
+            )
+        }
+        delete("/{id}") {
+            val (actor, _) = call.requireRole(database, Role.ADMIN)
+            service.delete(parseUuidOrThrow(call.parameters["id"], "id"), parseUuidOrThrow(actor, "actor"), call.requestId())
+            call.respond(
+                mapOf("deleted" to true),
+            )
         }
     }
+}

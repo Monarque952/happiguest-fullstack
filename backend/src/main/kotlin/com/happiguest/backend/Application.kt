@@ -35,8 +35,6 @@ import io.ktor.server.auth.jwt.JWTPrincipal
 import io.ktor.server.auth.jwt.jwt
 import io.ktor.server.engine.embeddedServer
 import io.ktor.server.netty.Netty
-import io.ktor.server.plugins.callid.CallId
-import io.ktor.server.plugins.callid.generate
 import io.ktor.server.plugins.calllogging.CallLogging
 import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.server.plugins.statuspages.StatusPages
@@ -51,7 +49,7 @@ fun Application.module(
     config: AppConfig = AppConfig.fromEnvironment(),
     database: DatabaseFactory = DatabaseFactory(config),
 ) {
-    database.connect()
+    if (!database.isConnected()) database.connect()
     monitor.subscribe(ApplicationStopped) { database.close() }
     val authService = AuthService(database, config)
     authService.bootstrapAdmin()
@@ -70,9 +68,8 @@ fun Application.module(
             },
         )
     }
-    install(CallLogging)
-    install(CallId) {
-        generate { UUID.randomUUID().toString() }
+    install(CallLogging) {
+        mdc("requestId") { applicationCall -> applicationCall.requestId() }
     }
     install(io.ktor.server.auth.Authentication) {
         jwt("auth-jwt") {
@@ -108,13 +105,13 @@ fun Application.module(
     }
 
     routing {
-        authRoutes(authService)
-        tableRoutes(tableService)
-        invitationRoutes(invitationService)
-        checkInRoutes(checkInService)
-        userRoutes(userService)
-        auditRoutes(auditService)
-        statisticsRoutes(statisticsService)
+        authRoutes(authService, database)
+        tableRoutes(tableService, database)
+        invitationRoutes(invitationService, database)
+        checkInRoutes(checkInService, database)
+        userRoutes(userService, database)
+        auditRoutes(auditService, database)
+        statisticsRoutes(statisticsService, database)
         get("/health") { call.respond(mapOf("status" to "ok")) }
         get("/openapi.yaml") {
             call.respondText(
