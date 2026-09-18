@@ -1,0 +1,10 @@
+CREATE INDEX idx_refresh_tokens_user ON refresh_tokens(user_id);
+CREATE INDEX idx_invitations_display_name ON invitations(display_name);
+CREATE INDEX idx_invitations_table ON invitations(table_id);
+CREATE INDEX idx_guests_invitation ON guests(invitation_id);
+CREATE INDEX idx_check_ins_invitation ON check_ins(invitation_id);
+CREATE INDEX idx_check_ins_agent ON check_ins(agent_user_id);
+CREATE INDEX idx_check_ins_created ON check_ins(created_at);
+CREATE INDEX idx_access_refusals_created ON access_refusals(created_at);
+CREATE INDEX idx_audit_logs_created ON audit_logs(created_at);
+CREATE INDEX idx_audit_logs_action ON audit_logs(action);

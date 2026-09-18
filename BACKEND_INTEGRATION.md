@@ -1,94 +1,75 @@
 # HappiGuest — Backend Integration Contract
 
-Ce document prépare la Phase 1. Il ne décrit pas une implémentation présente : la Phase 0 utilise uniquement les FakeRepository locaux et ne contient aucun serveur, endpoint, PostgreSQL, JWT, client réseau ou RemoteRepository.
+Contrat de la future Phase 2 Android ↔ API. La Phase 1 construit le backend mais ne modifie pas les FakeRepository et ne crée aucun client réseau Android.
 
-## Architecture contractuelle
+## Base et transport
 
-L’UI Compose et les ViewModels dépendent des interfaces du domaine :
+- Base métier : `/api/v1`.
+- Endpoints techniques : `GET /health`, `GET /ready`, `GET /openapi.yaml`.
+- JSON uniquement ; dates/heures UTC ISO-8601 ; identifiants UUID.
+- Production publique derrière HTTPS. HTTP local est accepté pour un réseau d’événement isolé.
+- Chaque requête reçoit `X-Request-ID` ou en génère un ; l’ID apparaît dans les erreurs et l’audit.
 
-- `AuthRepository` : session courante, connexion username/password exacts et logout.
-- `InvitationRepository` : observation, recherche, création, mise à jour, statut, annulation et association des invités.
-- `CheckInRepository` : résolution/contrôle, refus, historique et reverse check-in.
-- `TableRepository` : tables, capacité et compteurs d’occupation.
-- `AuditRepository` : journal immuable des opérations sensibles.
-- `StatisticsRepository` : statistiques dérivées des invitations, passages et tables.
-- `SettingsRepository` : préférences locales de l’application.
+## Authentification
 
-La future implémentation distante devra seulement implémenter ces contrats et être fournie par `AppContainer`. Les écrans, la navigation et les ViewModels ne doivent pas être réécrits.
+`POST /api/v1/auth/login` reçoit `{username,password,deviceId?}` et renvoie `{accessToken,refreshToken,accessTokenExpiresAt,user}`. Les access tokens JWT durent par défaut 15 minutes et contiennent l’ID utilisateur, le rôle, l’émetteur, l’audience, l’émission et l’expiration. Aucun secret ou mot de passe n’est placé dans le JWT.
 
-## Identifiant QR
+`POST /api/v1/auth/refresh` reçoit le refresh token et effectue une rotation. Le token brut n’est jamais stocké en base. `POST /api/v1/auth/logout` révoque la session. `GET /api/v1/auth/me` renvoie l’utilisateur authentifié.
 
-`qrValue` est :
+Les rôles serveur sont strictement `AGENT`, `SUPERVISOR`, `ADMIN`. Le rôle du body client n’est jamais une preuve d’autorisation.
 
-- required ;
-- unique ;
-- immutable après création de l’invitation ;
-- opaque ;
-- case-sensitive ;
-- conservé exactement tel que scanné.
+## Règles QR et invitations
 
-Exemple :
+`qrValue` est required, unique, opaque, immutable, case-sensitive et conservé exactement. Le backend ne génère jamais de QR. Exemple exact :
 
 ```text
 I1.yCOwiaPXkVxmnoUpqAK-V9kN48_U5IsAoKoyGO0l3Q4
 ```
 
-Le système ne génère jamais de QR. Le QR existe déjà sur le support d’invitation et sert d’identifiant de rapprochement. Les opérations `uppercase`, `lowercase`, `trim` appliquées à la valeur non vide et les comparaisons `ignoreCase` sont interdites. Les routes URI ne doivent pas transporter la valeur brute.
+Les QR ne sont jamais normalisés avec `lowercase`, `uppercase`, `trim` ou comparaison insensible à la casse. Ils ne sont pas transportés dans une URL et ne doivent pas apparaître dans les logs.
 
-## Invitations et invités
+`POST /api/v1/invitations/resolve` reçoit `{qrValue}` et compare exactement. Un QR inconnu renvoie `UNKNOWN_INVITATION`.
 
-Une invitation expose un identifiant interne, `qrValue`, libellé, type `SINGLE|COUPLE|GROUP`, capacité, nombre admis, table, invités, téléphone facultatif, notes et statut `ACTIVE|PARTIALLY_USED|USED|BLOCKED|CANCELLED`.
+`GET /api/v1/invitations?query=&page=&size=` recherche les champs humains : libellé, invité, table et téléphone. `POST /api/v1/invitations` est ADMIN-only. Le PATCH `/api/v1/invitations/{id}` ne possède aucun champ `qrValue`; le serveur conserve toujours l’original.
 
-`remainingCount = max(0, capacity - admittedCount)`. Une mise à jour conserve les IDs des invités existants et crée un ID uniquement pour un nouvel invité ; chaque invité référence toujours le bon `invitationId`.
+Les invités portent `{id, invitationId, name}`. Un ID fourni est conservé, un invité sans ID reçoit un UUID et un invité absent est supprimé explicitement.
 
-La création avec un QR déjà associé retourne un conflit. Une modification ne peut pas changer le QR. Une invitation `CANCELLED` ne peut jamais être admise.
+Statuts : `ACTIVE`, `PARTIALLY_USED`, `USED`, `BLOCKED`, `CANCELLED`. `remainingCount = capacity - admittedCount`, borné à zéro pour la représentation. BLOCKED et CANCELLED refusent tout nouveau check-in.
 
-## Contrôle et concurrence
+## Tables et permissions
 
-Le scan et la recherche ne consomment rien. L’admission exige une confirmation humaine et transmet le QR exact ou l’identifiant interne selon le contrat du repository. L’opération doit être atomique : deux admissions concurrentes sur `0/1` ne peuvent pas produire `2/1`.
+- `GET /api/v1/tables`, `GET /api/v1/tables/{id}` : rôles authentifiés.
+- `POST`, `PATCH`, `DELETE /api/v1/tables...` : ADMIN-only.
+- `POST /api/v1/invitations/{id}/block` et `/unblock` : SUPERVISOR ou ADMIN.
+- `POST /api/v1/invitations/{id}/cancel` avec `{reason}` : ADMIN-only.
+- `GET /api/v1/users`, `POST /api/v1/users`, `PATCH`, `/disable`, `/enable`, `/reset-password` : ADMIN-only.
 
-Résultats de contrôle futurs :
+Une table référencée ne peut pas être supprimée. Les opérations sensibles sont auditées.
 
-```text
-Success
-AlreadyUsed
-CapacityExceeded
-Blocked
-Cancelled
-UnknownInvitation
-Conflict
-Unauthorized
-ServerError
-```
+## Check-in et idempotence
 
-`reverseCheckIn` ne supprime jamais silencieusement un passage : il le marque `REVERSED`, restaure la capacité correspondante et conserve le motif.
+`POST /api/v1/check-ins` reçoit `{invitationId,persons,deviceId?,clientRequestId?}`. L’identité de l’agent vient exclusivement du JWT. `Idempotency-Key` est prévu pour la Phase 2 et `clientRequestId` est persisté pour l’admission.
 
-## Authentification et permissions
+La transaction PostgreSQL verrouille l’invitation avec `SELECT ... FOR UPDATE`, recharge le statut et le compteur, vérifie `persons > 0` et la capacité, insère le passage, incrémente le compteur, recalcule le statut, écrit l’audit et stocke la réponse idempotente. Deux admissions concurrentes sur 0/1 donnent exactement une réussite et une erreur, jamais 2/1.
 
-La session présente ouvre Dashboard, sinon Login. Logout invalide la session et la pile de navigation. Les rôles sont `AGENT`, `SUPERVISOR` et `ADMIN`. Les permissions doivent être contrôlées côté domaine/use-case et côté routes, pas seulement par masquage de boutons. Le QR complet est une donnée sensible et doit rester limité aux opérations administratives nécessaires.
+Résultats métier : `Success`, `AlreadyUsed`, `CapacityExceeded`, `Blocked`, `Cancelled`, `UnknownInvitation`, `Conflict`, `Unauthorized`, `ServerError`. Les erreurs HTTP sont enveloppées dans `{error:{code,message,requestId,details}}`.
 
-## Audit obligatoire
+`POST /api/v1/check-ins/{id}/reverse` est SUPERVISOR/ADMIN et exige une raison. Le check-in original reste en base avec `reversedAt`, `reversedBy` et `reverseReason`; un second reverse renvoie `CONFLICT`.
 
-Les actions normalisées sont :
+`POST /api/v1/access-refusals` persiste un refus. Pour un QR inconnu, seul un fingerprint SHA-256 est stocké. Les mots de passe, tokens et QR bruts ne sont jamais mis dans les logs ou métadonnées d’audit.
 
-```text
-LOGIN
-LOGOUT
-INVITATION_CREATED
-INVITATION_UPDATED
-INVITATION_CANCELLED
-INVITATION_BLOCKED
-INVITATION_UNBLOCKED
-CHECKIN_CREATED
-CHECKIN_REVERSED
-TABLE_CREATED
-TABLE_UPDATED
-TABLE_DELETED
-UNKNOWN_QR_SCANNED
-```
+## Historique, audit et statistiques
 
-Chaque opération est journalisée une seule fois au niveau responsable de l’opération ; les ViewModels ne doivent pas dupliquer les événements émis par un repository.
+- `GET /api/v1/check-ins` : historique paginé, autorisation selon rôle.
+- `GET /api/v1/audit?page=&size=&action=` : SUPERVISOR/ADMIN, append-only, sans endpoint de suppression.
+- `GET /api/v1/statistics/dashboard` : SUPERVISOR/ADMIN, agrégats PostgreSQL : invitations, personnes attendues/admisses/restantes, statuts et refus.
 
-## Phase 1
+Actions d’audit : `LOGIN`, `LOGOUT`, `USER_CREATED`, `USER_UPDATED`, `USER_DISABLED`, `INVITATION_CREATED`, `INVITATION_UPDATED`, `INVITATION_CANCELLED`, `INVITATION_BLOCKED`, `INVITATION_UNBLOCKED`, `CHECKIN_CREATED`, `CHECKIN_REVERSED`, `TABLE_CREATED`, `TABLE_UPDATED`, `TABLE_DELETED`, `UNKNOWN_QR_SCANNED`, `ACCESS_REFUSAL`.
 
-La Phase 1 pourra ajouter des DTO, une authentification distante, la gestion des erreurs réseau et des implémentations `RemoteRepository` derrière les interfaces existantes. Elle devra préserver les invariants QR, capacité, concurrence, audit, permissions et IDs invités définis ici.
+## Erreurs
+
+Le backend utilise notamment `VALIDATION_ERROR`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `UNKNOWN_INVITATION`, `ALREADY_USED`, `CAPACITY_EXCEEDED`, `BLOCKED`, `CANCELLED`, `CONFLICT`, `IDEMPOTENCY_CONFLICT`, `INVALID_CREDENTIALS`, `ACCOUNT_DISABLED`, `RATE_LIMITED` et `INTERNAL_ERROR`.
+
+## Phase 2
+
+La Phase 2 implémentera les RemoteRepository Android, la session distante, la configuration réseau HTTPS, le mapping des réponses et les retries/idempotence côté client. Elle ne doit pas déplacer l’autorité des permissions, de la capacité, de la concurrence ou de l’audit hors du backend.
