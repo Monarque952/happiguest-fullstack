@@ -11,7 +11,7 @@ data class GuestInput(
 @Serializable
 data class InvitationDto(
     val id: String,
-    val qrValue: String,
+    val qrValue: String? = null,
     val displayName: String,
     val type: String,
     val capacity: Int,

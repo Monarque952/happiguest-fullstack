@@ -82,7 +82,7 @@ class TableService(
             """
             SELECT t.id, t.name, t.capacity, t.notes,
               COUNT(DISTINCT i.id) invitation_count,
-              COALESCE(SUM(i.admitted_count), 0) assigned_guests_count
+              COALESCE(SUM(i.capacity), 0) assigned_guests_count
             FROM event_tables t LEFT JOIN invitations i ON i.table_id = t.id
             ${if (id == null) "" else "WHERE t.id = ?"}
             GROUP BY t.id ORDER BY t.name

@@ -3,6 +3,8 @@ package com.happiguest.backend.invitations
 import com.happiguest.backend.audit.writeAudit
 import com.happiguest.backend.common.ApiException
 import com.happiguest.backend.common.ErrorCode
+import com.happiguest.backend.common.Role
+import com.happiguest.backend.common.parseUuidOrThrow
 import com.happiguest.backend.database.DatabaseFactory
 import java.security.MessageDigest
 import java.sql.Connection
@@ -15,9 +17,10 @@ class InvitationService(
         qrValue: String,
         actor: UUID,
         requestId: String,
+        role: Role,
     ): InvitationDto? =
         database.transaction {
-            val invitation = findByQr(qrValue)
+            val invitation = findByQr(qrValue, role == Role.ADMIN)
             if (invitation == null) {
                 val fingerprint = MessageDigest.getInstance("SHA-256").digest(qrValue.toByteArray()).joinToString("") { "%02x".format(it) }
                 writeAudit(actor, "UNKNOWN_QR_SCANNED", "INVITATION", null, "{\"qrFingerprint\":\"$fingerprint\"}", requestId)
@@ -25,12 +28,16 @@ class InvitationService(
             invitation
         }
 
-    fun get(id: UUID): InvitationDto? = database.transaction { findById(id) }
+    fun get(
+        id: UUID,
+        role: Role,
+    ): InvitationDto? = database.transaction { findById(id, role == Role.ADMIN) }
 
     fun search(
         query: String,
         page: Int,
         size: Int,
+        role: Role = Role.ADMIN,
     ): List<InvitationDto> =
         database.transaction {
             val safeSize = size.coerceIn(1, 100)
@@ -48,7 +55,7 @@ class InvitationService(
                 statement.setInt(5, safeSize)
                 statement.setInt(6, page.coerceAtLeast(0) * safeSize)
                 statement.executeQuery().use { rows ->
-                    while (rows.next()) findById(rows.getObject(1, UUID::class.java))?.let { result += it }
+                    while (rows.next()) findById(rows.getObject(1, UUID::class.java), role == Role.ADMIN)?.let { result += it }
                 }
             }
             result
@@ -81,21 +88,27 @@ class InvitationService(
         database.transaction {
             validate(null, body.displayName, body.type, body.capacity, body.guests)
             val current = findById(id) ?: throw ApiException(404, ErrorCode.NOT_FOUND, "Invitation introuvable.")
-            if (body.capacity <
-                current.admittedCount
-            ) {
+            if (body.capacity < current.admittedCount) {
                 throw ApiException(409, ErrorCode.CONFLICT, "La capacité ne peut pas être inférieure aux entrées déjà admises.")
             }
+            val status =
+                if (current.status == "BLOCKED" || current.status == "CANCELLED") {
+                    current.status
+                } else {
+                    operationalStatus(current.admittedCount, body.capacity)
+                }
             prepareStatement(
-                "UPDATE invitations SET display_name = ?, type = ?, capacity = ?, table_id = ?, phone = ?, notes = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+                "UPDATE invitations SET display_name = ?, type = ?, capacity = ?, admitted_count = ?, status = ?, table_id = ?, phone = ?, notes = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
             ).use {
                 it.setString(1, body.displayName.trim())
                 it.setString(2, body.type)
                 it.setInt(3, body.capacity)
-                it.setObject(4, body.tableId?.let(UUID::fromString))
-                it.setString(5, body.phone)
-                it.setString(6, body.notes)
-                it.setObject(7, id)
+                it.setInt(4, current.admittedCount)
+                it.setString(5, status)
+                it.setObject(6, body.tableId?.let { tableId -> parseUuidOrThrow(tableId, "tableId") })
+                it.setString(7, body.phone)
+                it.setString(8, body.notes)
+                it.setObject(9, id)
                 it.executeUpdate()
             }
             reconcileGuests(id, body.guests)
@@ -105,32 +118,51 @@ class InvitationService(
 
     fun changeStatus(
         id: UUID,
-        status: String,
+        command: String,
         reason: String?,
         actor: UUID,
         requestId: String,
+        role: Role = Role.ADMIN,
     ): InvitationDto =
         database.transaction {
-            if (findById(id) == null) throw ApiException(404, ErrorCode.NOT_FOUND, "Invitation introuvable.")
-            if (status == "CANCELLED" &&
+            val current = lockState(id) ?: throw ApiException(404, ErrorCode.NOT_FOUND, "Invitation introuvable.")
+            if (command == "CANCEL" &&
                 reason.isNullOrBlank()
             ) {
                 throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Une raison est obligatoire pour annuler.")
             }
             val action =
-                when (status) {
+                when (command) {
                     "BLOCKED" -> "INVITATION_BLOCKED"
-                    "ACTIVE" -> "INVITATION_UNBLOCKED"
-                    "CANCELLED" -> "INVITATION_CANCELLED"
+                    "UNBLOCK" -> "INVITATION_UNBLOCKED"
+                    "CANCEL" -> "INVITATION_CANCELLED"
                     else -> throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Statut non commandable.")
                 }
+            if (current.status == "CANCELLED" && command != "CANCEL") {
+                throw ApiException(409, ErrorCode.CONFLICT, "Une invitation annulée est terminale.")
+            }
+            val nextStatus =
+                when (command) {
+                    "BLOCKED" -> "BLOCKED"
+                    "UNBLOCK" -> statusAfterUnblock(current.status, current.admittedCount, current.capacity)
+                    "CANCEL" -> "CANCELLED"
+                    else -> error("unreachable")
+                }
             prepareStatement("UPDATE invitations SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?").use {
-                it.setString(1, status)
+                it.setString(1, nextStatus)
                 it.setObject(2, id)
                 it.executeUpdate()
             }
             writeAudit(actor, action, "INVITATION", id, requestId = requestId)
-            findById(id)!!
+            findById(id, includeQr = role == Role.ADMIN)!!
+        }
+
+    private fun Connection.lockState(id: UUID): InvitationState? =
+        prepareStatement("SELECT status, capacity, admitted_count FROM invitations WHERE id = ? FOR UPDATE").use { statement ->
+            statement.setObject(1, id)
+            statement.executeQuery().use { rows ->
+                if (rows.next()) InvitationState(rows.getString("status"), rows.getInt("capacity"), rows.getInt("admitted_count")) else null
+            }
         }
 
     private fun Connection.insertInvitation(
@@ -151,7 +183,7 @@ class InvitationService(
             it.setString(3, name.trim())
             it.setString(4, type)
             it.setInt(5, capacity)
-            it.setObject(6, tableId?.let(UUID::fromString))
+            it.setObject(6, tableId?.let { value -> parseUuidOrThrow(value, "tableId") })
             it.setString(7, phone)
             it.setString(8, notes)
             it.executeUpdate()
@@ -176,7 +208,17 @@ class InvitationService(
         invitationId: UUID,
         drafts: List<GuestInput>,
     ) {
-        val retained = drafts.mapNotNull { it.id }.map(UUID::fromString).toSet()
+        val retained = drafts.mapNotNull { it.id }.map { parseUuidOrThrow(it, "guestId") }.toSet()
+        retained.forEach { guestId ->
+            prepareStatement("SELECT invitation_id FROM guests WHERE id = ?").use { statement ->
+                statement.setObject(1, guestId)
+                statement.executeQuery().use { rows ->
+                    if (!rows.next() || rows.getObject("invitation_id", UUID::class.java) != invitationId) {
+                        throw ApiException(409, ErrorCode.CONFLICT, "Le guest ne appartient pas à cette invitation.")
+                    }
+                }
+            }
+        }
         if (retained.isEmpty()) {
             prepareStatement("DELETE FROM guests WHERE invitation_id = ?").use {
                 it.setObject(1, invitationId)
@@ -190,25 +232,39 @@ class InvitationService(
             }
         }
         drafts.forEach { draft ->
-            val id = draft.id?.let(UUID::fromString) ?: UUID.randomUUID()
-            prepareStatement(
-                "INSERT INTO guests(id, invitation_id, name) VALUES (?, ?, ?) ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, updated_at = CURRENT_TIMESTAMP",
-            ).use {
-                it.setObject(1, id)
-                it.setObject(2, invitationId)
-                it.setString(3, draft.name.trim())
-                it.executeUpdate()
+            val id = draft.id?.let { parseUuidOrThrow(it, "guestId") }
+            if (id == null) {
+                prepareStatement("INSERT INTO guests(id, invitation_id, name) VALUES (?, ?, ?)").use {
+                    it.setObject(1, UUID.randomUUID())
+                    it.setObject(2, invitationId)
+                    it.setString(3, draft.name.trim())
+                    it.executeUpdate()
+                }
+            } else {
+                prepareStatement("UPDATE guests SET name = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND invitation_id = ?").use {
+                    it.setString(1, draft.name.trim())
+                    it.setObject(2, id)
+                    it.setObject(3, invitationId)
+                    it.executeUpdate()
+                }
             }
         }
     }
 
-    private fun Connection.findByQr(qr: String): InvitationDto? = find("i.qr_value = ?", qr)
+    private fun Connection.findByQr(
+        qr: String,
+        includeQr: Boolean,
+    ): InvitationDto? = find("i.qr_value = ?", qr, includeQr)
 
-    private fun Connection.findById(id: UUID): InvitationDto? = find("i.id = ?", id)
+    private fun Connection.findById(
+        id: UUID,
+        includeQr: Boolean = true,
+    ): InvitationDto? = find("i.id = ?", id, includeQr)
 
     private fun Connection.find(
         predicate: String,
         value: Any,
+        includeQr: Boolean = true,
     ): InvitationDto? {
         prepareStatement(
             "SELECT i.id, i.qr_value, i.display_name, i.type, i.capacity, i.admitted_count, i.table_id, i.phone, i.notes, i.status FROM invitations i WHERE $predicate",
@@ -231,7 +287,7 @@ class InvitationService(
                 val admitted = rows.getInt("admitted_count")
                 return InvitationDto(
                     id.toString(),
-                    rows.getString("qr_value"),
+                    if (includeQr) rows.getString("qr_value") else null,
                     rows.getString("display_name"),
                     rows.getString("type"),
                     capacity,
@@ -263,4 +319,10 @@ class InvitationService(
             throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Données d'invitation invalides.")
         }
     }
+
+    private data class InvitationState(
+        val status: String,
+        val capacity: Int,
+        val admittedCount: Int,
+    )
 }

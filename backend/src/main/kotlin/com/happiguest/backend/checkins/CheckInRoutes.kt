@@ -1,8 +1,11 @@
 package com.happiguest.backend.checkins
 
 import com.happiguest.backend.common.Role
+import com.happiguest.backend.common.canonicalIdempotencyKey
+import com.happiguest.backend.common.parseUuidOrThrow
 import com.happiguest.backend.common.requestId
 import com.happiguest.backend.common.requireRole
+import com.happiguest.backend.database.DatabaseFactory
 import io.ktor.server.auth.authenticate
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
@@ -12,41 +15,45 @@ import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 import java.util.UUID
 
-fun Route.checkInRoutes(service: CheckInService) =
-    authenticate("auth-jwt") {
-        route("/api/v1/check-ins") {
-            get {
-                call.requireRole(Role.SUPERVISOR, Role.ADMIN)
-                call.respond(
-                    service.history(
-                        call.request.queryParameters["page"]?.toIntOrNull() ?: 0,
-                        call.request.queryParameters["size"]?.toIntOrNull() ?: 50,
-                    ),
-                )
-            }
-            post {
-                val (actor, _) = call.requireRole(Role.AGENT, Role.SUPERVISOR, Role.ADMIN)
-                val body = call.receive<CheckInRequest>()
-                val key = call.request.headers["Idempotency-Key"]
-                call.respond(service.checkIn(body.copy(clientRequestId = body.clientRequestId ?: key), UUID.fromString(actor), call.requestId()))
-            }
-            post("/{id}/reverse") {
-                val (actor, _) = call.requireRole(Role.SUPERVISOR, Role.ADMIN)
-                service.reverse(
-                    UUID.fromString(call.parameters["id"]),
-                    call.receive<ReverseRequest>().reason,
-                    UUID.fromString(actor),
-                    call.requestId(),
-                )
-                call.respond(mapOf("reversed" to true))
-            }
+fun Route.checkInRoutes(
+    service: CheckInService,
+    database: DatabaseFactory,
+) = authenticate("auth-jwt") {
+    route("/api/v1/check-ins") {
+        get {
+            val (actor, role) = call.requireRole(database, Role.AGENT, Role.SUPERVISOR, Role.ADMIN)
+            call.respond(
+                service.history(
+                    parseUuidOrThrow(actor, "actor"),
+                    role,
+                    call.request.queryParameters["page"]?.toIntOrNull() ?: 0,
+                    call.request.queryParameters["size"]?.toIntOrNull() ?: 50,
+                ),
+            )
         }
-        route("/api/v1/access-refusals") {
-            post {
-                val (actor, _) = call.requireRole(Role.AGENT, Role.SUPERVISOR, Role.ADMIN)
-                val body = call.receive<RefusalRequest>()
-                val key = call.request.headers["Idempotency-Key"]
-                call.respond(service.refusal(body.copy(clientRequestId = body.clientRequestId ?: key), UUID.fromString(actor), call.requestId()))
-            }
+        post {
+            val (actor, _) = call.requireRole(database, Role.AGENT, Role.SUPERVISOR, Role.ADMIN)
+            val body = call.receive<CheckInRequest>()
+            val key = canonicalIdempotencyKey(call.request.headers["Idempotency-Key"], body.clientRequestId)
+            call.respond(service.checkIn(body.copy(clientRequestId = body.clientRequestId ?: key), parseUuidOrThrow(actor, "actor"), call.requestId()))
+        }
+        post("/{id}/reverse") {
+            val (actor, _) = call.requireRole(database, Role.SUPERVISOR, Role.ADMIN)
+            service.reverse(
+                parseUuidOrThrow(call.parameters["id"], "id"),
+                call.receive<ReverseRequest>().reason,
+                parseUuidOrThrow(actor, "actor"),
+                call.requestId(),
+            )
+            call.respond(mapOf("reversed" to true))
         }
     }
+    route("/api/v1/access-refusals") {
+        post {
+            val (actor, _) = call.requireRole(database, Role.AGENT, Role.SUPERVISOR, Role.ADMIN)
+            val body = call.receive<RefusalRequest>()
+            val key = canonicalIdempotencyKey(call.request.headers["Idempotency-Key"], body.clientRequestId)
+            call.respond(service.refusal(body.copy(clientRequestId = body.clientRequestId ?: key), parseUuidOrThrow(actor, "actor"), call.requestId()))
+        }
+    }
+}

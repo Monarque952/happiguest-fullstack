@@ -1,8 +1,8 @@
 openapi: 3.0.3
 info:
   title: HappiGuest Backend API
-  version: 1.0.0
-  description: API serveur HappiGuest avant intégration Android Phase 2.
+  version: 1.1.0
+  description: API serveur HappiGuest durcie avant intégration Android Phase 2. Le backend reste l'autorité sur les sessions, rôles, QR, capacité, concurrence et idempotence.
 servers:
   - url: /
 paths:
@@ -24,10 +24,13 @@ paths:
   /api/v1/auth/refresh:
     post:
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/RefreshRequest' } } } }
-      responses: { '200': { description: Rotated session, content: { application/json: { schema: { $ref: '#/components/schemas/AuthResponse' } } } } }
+      responses:
+        '200': { description: Rotated session, content: { application/json: { schema: { $ref: '#/components/schemas/AuthResponse' } } } }
+        '401': { $ref: '#/components/responses/Error' }
   /api/v1/auth/logout:
     post:
-      responses: { '204': { description: Session revoked } }
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/LogoutRequest' } } } }
+      responses: { '204': { description: Session revoked }, '401': { $ref: '#/components/responses/Error' } }
   /api/v1/auth/me:
     get:
       security: [{ bearerAuth: [] }]
@@ -39,7 +42,7 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ResolveQrRequest' } } } }
       responses:
         '200': { description: Invitation found, content: { application/json: { schema: { $ref: '#/components/schemas/Invitation' } } } }
-        '404': { description: UNKNOWN_INVITATION }
+        '404': { $ref: '#/components/responses/Error' }
   /api/v1/invitations:
     get:
       security: [{ bearerAuth: [] }]
@@ -51,13 +54,19 @@ paths:
     post:
       security: [{ bearerAuth: [] }]
       description: ADMIN only. qrValue is supplied by the event invitation and never generated.
-      responses: { '200': { description: Created invitation } }
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/CreateInvitationRequest' } } } }
+      responses: { '200': { description: Created invitation, content: { application/json: { schema: { $ref: '#/components/schemas/Invitation' } } } }, '400': { $ref: '#/components/responses/Error' }, '409': { $ref: '#/components/responses/Error' } }
   /api/v1/invitations/{id}:
+    get:
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Invitation detail, content: { application/json: { schema: { $ref: '#/components/schemas/Invitation' } } } }, '400': { $ref: '#/components/responses/Error' }, '404': { $ref: '#/components/responses/Error' } }
     patch:
       security: [{ bearerAuth: [] }]
       description: ADMIN only. The update schema intentionally has no qrValue property.
       parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
-      responses: { '200': { description: Updated invitation } }
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/UpdateInvitationRequest' } } } }
+      responses: { '200': { description: Updated invitation, content: { application/json: { schema: { $ref: '#/components/schemas/Invitation' } } } }, '400': { $ref: '#/components/responses/Error' }, '409': { $ref: '#/components/responses/Error' } }
   /api/v1/invitations/{id}/block:
     post:
       security: [{ bearerAuth: [] }]
@@ -69,12 +78,44 @@ paths:
   /api/v1/invitations/{id}/cancel:
     post:
       security: [{ bearerAuth: [] }]
-      responses: { '200': { description: ADMIN only; reason required } }
-  /api/v1/check-ins:
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/StatusReasonRequest' } } } }
+      responses: { '200': { description: ADMIN only; reason required }, '409': { $ref: '#/components/responses/Error' } }
+  /api/v1/tables:
+    get:
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: Tables, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Table' } } } } } }
     post:
       security: [{ bearerAuth: [] }]
-      parameters: [{ name: Idempotency-Key, in: header, schema: { type: string, format: uuid } }]
-      responses: { '200': { description: Admission result, content: { application/json: { schema: { $ref: '#/components/schemas/CheckInResponse' } } } } }
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/TableRequest' } } } }
+      responses: { '200': { description: Created table, content: { application/json: { schema: { $ref: '#/components/schemas/Table' } } } }, '403': { $ref: '#/components/responses/Error' } }
+  /api/v1/tables/{id}:
+    get:
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Table, content: { application/json: { schema: { $ref: '#/components/schemas/Table' } } } }, '400': { $ref: '#/components/responses/Error' }, '404': { $ref: '#/components/responses/Error' } }
+    patch:
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/TableRequest' } } } }
+      responses: { '200': { description: Updated table }, '409': { $ref: '#/components/responses/Error' } }
+    delete:
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Deleted table }, '409': { $ref: '#/components/responses/Error' } }
+  /api/v1/check-ins:
+    get:
+      security: [{ bearerAuth: [] }]
+      description: AGENT receives only own history; SUPERVISOR and ADMIN receive global history.
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 0 } }
+        - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+        - { name: agentId, in: query, schema: { type: string, format: uuid }, description: Ignored for AGENT; server forces the authenticated user }
+      responses: { '200': { description: Check-in history, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/CheckInHistory' } } } } } }
+    post:
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: Idempotency-Key, in: header, schema: { type: string, maxLength: 200 }, description: Canonical idempotency key. If clientRequestId is also sent it must match. }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/CheckInRequest' } } } }
+      responses: { '200': { description: Admission result or identical replay, content: { application/json: { schema: { $ref: '#/components/schemas/CheckInResponse' } } } }, '409': { $ref: '#/components/responses/Error' } }
   /api/v1/check-ins/{id}/reverse:
     post:
       security: [{ bearerAuth: [] }]
@@ -83,15 +124,48 @@ paths:
   /api/v1/access-refusals:
     post:
       security: [{ bearerAuth: [] }]
-      responses: { '200': { description: Refusal persisted; unknown QR is fingerprinted } }
+      parameters: [{ name: Idempotency-Key, in: header, schema: { type: string, maxLength: 200 } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/RefusalRequest' } } } }
+      responses: { '200': { description: Refusal persisted or identical replay, content: { application/json: { schema: { $ref: '#/components/schemas/RefusalResponse' } } } }, '409': { $ref: '#/components/responses/Error' } }
   /api/v1/statistics/dashboard:
     get:
       security: [{ bearerAuth: [] }]
-      responses: { '200': { description: Dashboard aggregates } }
+      description: Operational dashboard available to AGENT, SUPERVISOR and ADMIN. It does not expose audit records or QR credentials.
+      responses: { '200': { description: Dashboard aggregates, content: { application/json: { schema: { $ref: '#/components/schemas/DashboardStatistics' } } } } }
   /api/v1/audit:
     get:
       security: [{ bearerAuth: [] }]
       responses: { '200': { description: Paginated audit; SUPERVISOR or ADMIN } }
+  /api/v1/users:
+    get:
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: Users, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/User' } } } } } }
+    post:
+      security: [{ bearerAuth: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/CreateUserRequest' } } } }
+      responses: { '200': { description: Created user }, '403': { $ref: '#/components/responses/Error' } }
+  /api/v1/users/{id}:
+    patch:
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/UpdateUserRequest' } } } }
+      responses: { '200': { description: Updated user } }
+  /api/v1/users/{id}/disable:
+    post:
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Disabled user } }
+  /api/v1/users/{id}/enable:
+    post:
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Enabled user } }
+  /api/v1/users/{id}/reset-password:
+    post:
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ResetPasswordRequest' } } } }
+      responses: { '200': { description: Password reset and sessions revoked } }
 components:
   securitySchemes:
     bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
@@ -108,6 +182,26 @@ components:
       type: object
       required: [refreshToken]
       properties: { refreshToken: { type: string } }
+    LogoutRequest:
+      type: object
+      required: [refreshToken]
+      properties: { refreshToken: { type: string } }
+    User:
+      type: object
+      required: [id, username, displayName, role, active]
+      properties: { id: { type: string, format: uuid }, username: { type: string }, displayName: { type: string }, role: { type: string, enum: [AGENT, SUPERVISOR, ADMIN] }, active: { type: boolean } }
+    CreateUserRequest:
+      type: object
+      required: [username, displayName, password, role]
+      properties: { username: { type: string }, displayName: { type: string }, password: { type: string, format: password, minLength: 10 }, role: { type: string, enum: [AGENT, SUPERVISOR, ADMIN] } }
+    UpdateUserRequest:
+      type: object
+      required: [displayName, role]
+      properties: { displayName: { type: string }, role: { type: string, enum: [AGENT, SUPERVISOR, ADMIN] } }
+    ResetPasswordRequest:
+      type: object
+      required: [password]
+      properties: { password: { type: string, format: password, minLength: 10 } }
     AuthResponse:
       type: object
       required: [accessToken, refreshToken, accessTokenExpiresAt, user]
@@ -118,8 +212,58 @@ components:
       properties: { qrValue: { type: string, description: Opaque case-sensitive existing QR credential } }
     Invitation:
       type: object
-      required: [id, qrValue, displayName, type, capacity, admittedCount, remainingCount, status]
-      properties: { id: { type: string, format: uuid }, qrValue: { type: string }, displayName: { type: string }, type: { type: string, enum: [SINGLE, COUPLE, GROUP] }, capacity: { type: integer, minimum: 1 }, admittedCount: { type: integer, minimum: 0 }, remainingCount: { type: integer, minimum: 0 }, status: { type: string, enum: [ACTIVE, PARTIALLY_USED, USED, BLOCKED, CANCELLED] } }
+      required: [id, displayName, type, capacity, admittedCount, remainingCount, status, guests]
+      description: qrValue is returned only to ADMIN. AGENT and SUPERVISOR responses omit it.
+      properties: { id: { type: string, format: uuid }, qrValue: { type: string, nullable: true }, displayName: { type: string }, type: { type: string, enum: [SINGLE, COUPLE, GROUP] }, capacity: { type: integer, minimum: 1 }, admittedCount: { type: integer, minimum: 0 }, remainingCount: { type: integer, minimum: 0 }, tableId: { type: string, format: uuid, nullable: true }, phone: { type: string, nullable: true }, notes: { type: string, nullable: true }, status: { type: string, enum: [ACTIVE, PARTIALLY_USED, USED, BLOCKED, CANCELLED] }, guests: { type: array, items: { $ref: '#/components/schemas/Guest' } } }
+    Guest:
+      type: object
+      required: [id, name]
+      properties: { id: { type: string, format: uuid }, name: { type: string } }
+    CreateInvitationRequest:
+      type: object
+      required: [qrValue, displayName, type, capacity]
+      properties: { qrValue: { type: string, description: Existing opaque QR; never generated by the backend }, displayName: { type: string }, type: { type: string, enum: [SINGLE, COUPLE, GROUP] }, capacity: { type: integer, minimum: 1 }, tableId: { type: string, format: uuid, nullable: true }, phone: { type: string, nullable: true }, notes: { type: string, nullable: true }, guests: { type: array, items: { $ref: '#/components/schemas/GuestInput' } } }
+    UpdateInvitationRequest:
+      type: object
+      required: [displayName, type, capacity]
+      description: qrValue is intentionally absent and immutable.
+      properties: { displayName: { type: string }, type: { type: string, enum: [SINGLE, COUPLE, GROUP] }, capacity: { type: integer, minimum: 1 }, tableId: { type: string, format: uuid, nullable: true }, phone: { type: string, nullable: true }, notes: { type: string, nullable: true }, guests: { type: array, items: { $ref: '#/components/schemas/GuestInput' } } }
+    GuestInput:
+      type: object
+      required: [name]
+      properties: { id: { type: string, format: uuid, nullable: true }, name: { type: string } }
+    StatusReasonRequest:
+      type: object
+      required: [reason]
+      properties: { reason: { type: string, minLength: 1 } }
+    Table:
+      type: object
+      required: [id, name, invitationCount, assignedGuestsCount]
+      properties: { id: { type: string, format: uuid }, name: { type: string }, capacity: { type: integer, nullable: true }, notes: { type: string, nullable: true }, invitationCount: { type: integer }, assignedGuestsCount: { type: integer, description: Sum of invitation capacities assigned to this table } }
+    TableRequest:
+      type: object
+      required: [name]
+      properties: { name: { type: string }, capacity: { type: integer, minimum: 1, nullable: true }, notes: { type: string, nullable: true } }
+    CheckInRequest:
+      type: object
+      required: [invitationId, persons]
+      properties: { invitationId: { type: string, format: uuid }, persons: { type: integer, minimum: 1 }, deviceId: { type: string, nullable: true }, clientRequestId: { type: string, nullable: true, description: Compatibility fallback for Idempotency-Key } }
+    CheckInHistory:
+      type: object
+      required: [id, invitationId, persons, agentUserId, createdAt]
+      properties: { id: { type: string, format: uuid }, invitationId: { type: string, format: uuid }, persons: { type: integer }, agentUserId: { type: string, format: uuid }, createdAt: { type: string, format: date-time }, reversedAt: { type: string, format: date-time, nullable: true }, reverseReason: { type: string, nullable: true } }
+    RefusalRequest:
+      type: object
+      required: [reason]
+      properties: { invitationId: { type: string, format: uuid, nullable: true }, qrValue: { type: string, nullable: true, description: Never persisted or logged in raw form }, reason: { type: string }, deviceId: { type: string, nullable: true }, clientRequestId: { type: string, nullable: true } }
+    RefusalResponse:
+      type: object
+      required: [refusalId, createdAt]
+      properties: { refusalId: { type: string, format: uuid }, createdAt: { type: string, format: date-time } }
+    DashboardStatistics:
+      type: object
+      required: [invitationsTotal, peopleExpected, peopleAdmitted, peopleRemaining, invitationsActive, invitationsPartiallyUsed, invitationsUsed, invitationsBlocked, invitationsCancelled, refusedAttempts]
+      properties: { invitationsTotal: { type: integer }, peopleExpected: { type: integer }, peopleAdmitted: { type: integer }, peopleRemaining: { type: integer }, invitationsActive: { type: integer }, invitationsPartiallyUsed: { type: integer }, invitationsUsed: { type: integer }, invitationsBlocked: { type: integer }, invitationsCancelled: { type: integer }, refusedAttempts: { type: integer } }
     CheckInResponse:
       type: object
       required: [checkInId, invitationId, persons, admittedCount, remainingCount, invitationStatus, createdAt]

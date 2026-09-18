@@ -1,19 +1,21 @@
 package com.happiguest.backend.auth
 
+import com.happiguest.backend.common.currentUser
 import com.happiguest.backend.common.requestId
+import com.happiguest.backend.database.DatabaseFactory
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.auth.authenticate
-import io.ktor.server.auth.jwt.JWTPrincipal
-import io.ktor.server.auth.principal
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.route
-import java.util.UUID
 
-fun Route.authRoutes(service: AuthService) {
+fun Route.authRoutes(
+    service: AuthService,
+    database: DatabaseFactory,
+) {
     route("/api/v1/auth") {
         post("/login") {
             val body = call.receive<LoginRequest>()
@@ -30,12 +32,8 @@ fun Route.authRoutes(service: AuthService) {
         }
         authenticate("auth-jwt") {
             get("/me") {
-                val principal = call.principal<JWTPrincipal>() ?: error("Missing principal")
-                val user =
-                    service.findUserById(UUID.fromString(principal.payload.subject))
-                        ?: io.ktor.server.plugins
-                            .NotFoundException()
-                call.respond(user)
+                val user = call.currentUser(database)
+                call.respond(PublicUser(user.id.toString(), user.username, user.displayName, user.role.name, true))
             }
         }
     }
