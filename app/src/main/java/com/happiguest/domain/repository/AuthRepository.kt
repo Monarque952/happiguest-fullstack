@@ -7,6 +7,8 @@ interface AuthRepository {
     fun observeCurrentUser(): Flow<User?>
     suspend fun getCurrentUser(): User?
     suspend fun login(username: String, password: String): Result<User>
+    suspend fun restoreSession(): Result<User?> = Result.success(getCurrentUser())
+    suspend fun getCachedUser(): User? = getCurrentUser()
     suspend fun logout(): Result<Unit>
     suspend fun switchRoleForDemo(user: User): Result<Unit>
 }

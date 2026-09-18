@@ -1,0 +1,161 @@
+package com.happiguest.data.remote
+
+import com.happiguest.domain.model.CheckIn
+import com.happiguest.domain.model.CheckInResult
+import com.happiguest.domain.model.CheckInStatus
+import com.happiguest.domain.repository.CheckInRepository
+import com.happiguest.domain.repository.InvitationRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import java.util.UUID
+
+class RemoteCheckInRepository(
+    private val client: RemoteHttpClient,
+    private val invitationRepository: InvitationRepository,
+) : CheckInRepository {
+    private val checkIns = MutableStateFlow<List<CheckIn>>(emptyList())
+
+    override fun observeCheckIns(): Flow<List<CheckIn>> = checkIns.asStateFlow()
+
+    override suspend fun getCheckIns(): Result<List<CheckIn>> = runCatching {
+        client.get<List<CheckInHistoryDto>>("api/v1/check-ins").map { it.toDomain() }.also { checkIns.value = it }
+    }
+
+    override suspend fun getCheckInsByInvitation(invitationId: String): Result<List<CheckIn>> =
+        getCheckIns().map { list -> list.filter { it.invitationId == invitationId } }
+
+    override suspend fun performCheckIn(
+        qrValue: String,
+        countToAdmit: Int,
+        agentId: String,
+        agentName: String,
+        notes: String?,
+    ): CheckInResult {
+        val invitation = invitationRepository.findByQr(qrValue).getOrElse { return it.toCheckInResult() }
+            ?: return CheckInResult.UnknownInvitation(qrValue)
+        return submitCheckIn(invitation.id, invitation, countToAdmit, agentName, notes)
+    }
+
+    override suspend fun performManualCheckIn(
+        invitationId: String,
+        countToAdmit: Int,
+        agentId: String,
+        agentName: String,
+        notes: String?,
+    ): CheckInResult {
+        val invitation = invitationRepository.getInvitationById(invitationId).getOrElse { return it.toCheckInResult() }
+        return submitCheckIn(invitationId, invitation, countToAdmit, agentName, notes)
+    }
+
+    private suspend fun submitCheckIn(
+        invitationId: String,
+        invitation: com.happiguest.domain.model.Invitation,
+        count: Int,
+        agentName: String,
+        notes: String?,
+    ): CheckInResult {
+        val key = UUID.randomUUID().toString()
+        val body = CheckInRequestDto(invitationId, count, deviceId = "android")
+        val response = runCatching {
+            client.post<CheckInResponseDto>("api/v1/check-ins", body, idempotencyKey = key)
+        }.recoverCatching { error ->
+            if (error is RemoteNetworkException) {
+                client.post<CheckInResponseDto>("api/v1/check-ins", body, idempotencyKey = key)
+            } else {
+                throw error
+            }
+        }.getOrElse { return it.toCheckInResult(invitation) }
+        val updated = invitationRepository.getInvitationById(invitationId).getOrElse { invitation }
+        val checkIn = CheckIn(
+            id = response.checkInId,
+            invitationId = response.invitationId,
+            invitationName = invitation.displayName,
+            countAdmitted = response.persons,
+            agentId = "",
+            agentName = agentName,
+            timestamp = response.createdAt.toEpochMillis(),
+            status = CheckInStatus.ACCEPTED,
+            notes = notes,
+        )
+        checkIns.value = listOf(checkIn) + checkIns.value.filterNot { it.id == checkIn.id }
+        return CheckInResult.Success(checkIn, updated, "Entrée enregistrée.")
+    }
+
+    override suspend fun recordRefusal(
+        qrValue: String,
+        reason: String,
+        agentId: String,
+        agentName: String,
+        invitationId: String?,
+        invitationName: String?,
+    ): Result<CheckIn> {
+        val key = UUID.randomUUID().toString()
+        val body = RefusalRequestDto(invitationId, qrValue.takeIf(String::isNotBlank), reason, "android")
+        return runCatching {
+            val response = client.post<RefusalResponseDto>("api/v1/access-refusals", body, idempotencyKey = key)
+            CheckIn(
+                id = response.refusalId,
+                invitationId = invitationId,
+                invitationName = invitationName.orEmpty(),
+                countAdmitted = 0,
+                agentId = "",
+                agentName = agentName,
+                timestamp = response.createdAt.toEpochMillis(),
+                status = CheckInStatus.REFUSED,
+                refusalReason = reason,
+            )
+        }
+    }
+
+    override suspend fun reverseCheckIn(
+        checkInId: String,
+        reason: String,
+        agentId: String,
+        agentName: String,
+    ): Result<CheckIn> = runCatching {
+        client.post<Map<String, Boolean>>("api/v1/check-ins/${checkInId}/reverse", ReverseRequestDto(reason))
+        val original = getCheckIns().getOrThrow().firstOrNull { it.id == checkInId }
+            ?: CheckIn(checkInId, null, "", 0, "", agentName)
+        original.copy(status = CheckInStatus.REVERSED, notes = reason)
+    }
+
+    override suspend fun searchCheckIns(query: String, statusFilter: CheckInStatus?): Result<List<CheckIn>> =
+        getCheckIns().map { list ->
+            list.filter { checkIn ->
+                (query.isBlank() || checkIn.invitationName.contains(query, true) || checkIn.agentName.contains(query, true)) &&
+                    (statusFilter == null || checkIn.status == statusFilter)
+            }
+        }
+
+    override suspend fun resetDemoData(): Result<Unit> =
+        Result.failure(UnsupportedOperationException("Les données de démonstration sont désactivées."))
+
+    private fun CheckInHistoryDto.toDomain(): CheckIn = CheckIn(
+        id = id,
+        invitationId = invitationId,
+        invitationName = invitationId,
+        countAdmitted = persons,
+        agentId = agentUserId,
+        agentName = agentUserId,
+        timestamp = createdAt.toEpochMillis(),
+        status = if (reversedAt == null) CheckInStatus.ACCEPTED else CheckInStatus.REVERSED,
+        notes = reverseReason,
+    )
+
+    private fun Throwable.toCheckInResult(invitation: com.happiguest.domain.model.Invitation? = null): CheckInResult {
+        return when (this) {
+            is RemoteNetworkException -> CheckInResult.NetworkError(message ?: "Erreur réseau.")
+            is RemoteApiException -> when (code) {
+                "ALREADY_USED" -> invitation?.let { CheckInResult.AlreadyUsed(it) } ?: CheckInResult.ServerError(message = message)
+                "CAPACITY_EXCEEDED" -> invitation?.let { CheckInResult.CapacityExceeded(it, 0, it.remainingCount) } ?: CheckInResult.ServerError(message = message)
+                "BLOCKED" -> invitation?.let { CheckInResult.Blocked(it) } ?: CheckInResult.ServerError(message = message)
+                "CANCELLED" -> invitation?.let { CheckInResult.Cancelled(it) } ?: CheckInResult.ServerError(message = message)
+                "FORBIDDEN", "UNAUTHORIZED", "ACCOUNT_DISABLED" -> CheckInResult.Unauthorized(message)
+                "CONFLICT", "IDEMPOTENCY_CONFLICT" -> CheckInResult.Conflict(message)
+                else -> CheckInResult.ServerError(message, statusCode)
+            }
+            else -> CheckInResult.ServerError(message ?: "Erreur serveur.")
+        }
+    }
+}

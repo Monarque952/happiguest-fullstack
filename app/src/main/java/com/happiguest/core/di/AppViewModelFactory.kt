@@ -74,10 +74,6 @@ class AppViewModelFactory(
             modelClass.isAssignableFrom(SettingsViewModel::class.java) -> {
                 SettingsViewModel(
                     settingsRepository = container.settingsRepository,
-                    invitationRepository = container.invitationRepository,
-                    checkInRepository = container.checkInRepository,
-                    tableRepository = container.tableRepository,
-                    auditRepository = container.auditRepository,
                     authRepository = container.authRepository
                 ) as T
             }
