@@ -3,7 +3,6 @@ package com.happiguest.feature.invitations
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.happiguest.domain.model.AuditAction
 import com.happiguest.domain.model.CheckIn
 import com.happiguest.domain.model.EventTable
 import com.happiguest.domain.model.Guest
@@ -62,6 +61,7 @@ class InvitationViewModel(
     fun loadInvitations() {
         viewModelScope.launch {
             _listState.update { it.copy(isLoading = true) }
+            invitationRepository.getInvitations()
             invitationRepository.observeInvitations().collect { allList ->
                 filterAndEmitList(allList, _listState.value.searchQuery, _listState.value.selectedStatusFilter, _listState.value.selectedTypeFilter)
             }
@@ -190,9 +190,6 @@ class InvitationViewModel(
                 onError("Action non autorisée pour ce rôle.")
                 return@launch
             }
-            val userId = user?.id ?: "agent-1"
-            val userName = user?.displayName ?: "Opérateur"
-
             val effectiveCapacity = when (type) {
                 InvitationType.SINGLE -> 1
                 InvitationType.COUPLE -> 2
@@ -218,17 +215,7 @@ class InvitationViewModel(
 
                 val result = invitationRepository.createInvitation(newInv)
                 result.fold(
-                    onSuccess = { created ->
-                        auditRepository.recordLog(
-                            userId = userId,
-                            userName = userName,
-                            action = AuditAction.INVITATION_CREATED,
-                            invitationId = created.id,
-                            invitationName = created.displayName,
-                            description = "Création de l'invitation (${created.type.label}, ${created.capacity} pers.) avec QR: ${qrValue.take(12)}..."
-                        )
-                        onSuccess()
-                    },
+                    onSuccess = { onSuccess() },
                     onFailure = { onError(it.message ?: "Erreur lors de la création") }
                 )
             } else {
@@ -250,14 +237,6 @@ class InvitationViewModel(
                     val result = invitationRepository.updateInvitation(updated)
                     result.fold(
                         onSuccess = {
-                            auditRepository.recordLog(
-                                userId = userId,
-                                userName = userName,
-                                action = AuditAction.INVITATION_UPDATED,
-                                invitationId = updated.id,
-                                invitationName = updated.displayName,
-                                description = "Mise à jour de l'invitation ${updated.displayName}"
-                            )
                             loadInvitationDetail(id)
                             onSuccess()
                         },
@@ -292,25 +271,9 @@ class InvitationViewModel(
                 onError("Le motif est obligatoire.")
                 return@launch
             }
-            val userId = user?.id ?: "agent-1"
-            val userName = user?.displayName ?: "Opérateur"
-
             val result = invitationRepository.updateStatus(invitationId, newStatus)
             result.fold(
                 onSuccess = { updated ->
-                    val action = when (newStatus) {
-                        InvitationStatus.BLOCKED -> AuditAction.INVITATION_BLOCKED
-                        InvitationStatus.CANCELLED -> AuditAction.INVITATION_CANCELLED
-                        else -> AuditAction.INVITATION_UNBLOCKED
-                    }
-                    auditRepository.recordLog(
-                        userId = userId,
-                        userName = userName,
-                        action = action,
-                        invitationId = updated.id,
-                        invitationName = updated.displayName,
-                        description = "Statut changé en ${newStatus.label}. Motif : $reason"
-                    )
                     loadInvitationDetail(invitationId)
                     onSuccess()
                 },
@@ -332,25 +295,9 @@ class InvitationViewModel(
                 onError("Action non autorisée pour ce rôle.")
                 return@launch
             }
-            val userId = user?.id ?: "agent-1"
-            val userName = user?.displayName ?: "Opérateur"
-            val inv = invitationRepository.getInvitationById(invitationId).getOrNull()
-
             val result = invitationRepository.deleteInvitation(invitationId)
             result.fold(
-                onSuccess = {
-                    if (inv != null) {
-                        auditRepository.recordLog(
-                            userId = userId,
-                            userName = userName,
-                            action = AuditAction.INVITATION_DELETED,
-                            invitationId = inv.id,
-                            invitationName = inv.displayName,
-                            description = "Suppression définitive de l'invitation ${inv.displayName}"
-                        )
-                    }
-                    onSuccess()
-                },
+                onSuccess = { onSuccess() },
                 onFailure = { onError(it.message ?: "Erreur de suppression") }
             )
         }

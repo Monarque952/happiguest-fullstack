@@ -70,7 +70,6 @@ fun SettingsScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val settings = uiState.settings
-    var showResetConfirmationView by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -184,83 +183,6 @@ fun SettingsScreen(
                             checked = !settings.isOnlineSimulated,
                             onCheckedChange = { viewModel.setOfflineMode(it) }
                         )
-                    }
-                }
-            }
-
-            // Demo Data Reset Section
-            if (uiState.currentUser?.role?.canAccessPreparation == true) {
-                item {
-                    FlatContainer {
-                        Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-                            Text(
-                                text = "Données de Démonstration",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = StatusBlockedRed
-                            )
-
-                            Spacer(modifier = Modifier.height(6.dp))
-
-                            Text(
-                                text = "Réinitialise toutes les invitations, émargements et tables à leur état de démonstration initial.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = CharcoalMuted
-                            )
-
-                            Spacer(modifier = Modifier.height(14.dp))
-
-                            if (!showResetConfirmationView) {
-                                SecondaryButton(
-                                    text = "Réinitialiser les données de démo",
-                                    onClick = { showResetConfirmationView = true },
-                                    icon = Icons.Default.Refresh,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                            } else {
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(IvoryBackground)
-                                        .border(BorderStroke(1.dp, BorderSubtle), RoundedCornerShape(8.dp))
-                                        .padding(12.dp),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Text(
-                                        text = "Confirmer la réinitialisation ?",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = CharcoalText
-                                    )
-                                    Text(
-                                        text = "Les invitations créées ou modifiées et les pointages de test seront réinitialisés.",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = CharcoalMuted
-                                    )
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
-                                        SecondaryButton(
-                                            text = "Annuler",
-                                            onClick = { showResetConfirmationView = false },
-                                            modifier = Modifier.weight(1f)
-                                        )
-                                        DangerButton(
-                                            text = "Oui, réinitialiser",
-                                            onClick = {
-                                                viewModel.resetDemoData {
-                                                    showResetConfirmationView = false
-                                                }
-                                            },
-                                            loading = uiState.isResetting,
-                                            modifier = Modifier.weight(1f)
-                                        )
-                                    }
-                                }
-                            }
-                        }
                     }
                 }
             }

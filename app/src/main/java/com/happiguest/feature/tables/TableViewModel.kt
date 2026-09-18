@@ -2,7 +2,6 @@ package com.happiguest.feature.tables
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.happiguest.domain.model.AuditAction
 import com.happiguest.domain.model.EventTable
 import com.happiguest.domain.model.Invitation
 import com.happiguest.domain.repository.AuditRepository
@@ -48,6 +47,7 @@ class TableViewModel(
 
     fun loadTables() {
         viewModelScope.launch {
+            tableRepository.getTables()
             _listState.update { it.copy(isLoading = true) }
             tableRepository.observeTables().collect { allTables ->
                 val q = _listState.value.searchQuery.trim().lowercase()
@@ -115,10 +115,6 @@ class TableViewModel(
                 onError("Action non autorisée pour ce rôle.")
                 return@launch
             }
-            val user = authRepository.getCurrentUser()
-            val userId = user?.id ?: "agent-1"
-            val userName = user?.displayName ?: "Opérateur"
-
             if (id.isNullOrBlank()) {
                 val newTable = EventTable(
                     id = "tbl-${System.currentTimeMillis()}",
@@ -128,15 +124,7 @@ class TableViewModel(
                 )
                 val result = tableRepository.createTable(newTable)
                 result.fold(
-                    onSuccess = {
-                        auditRepository.recordLog(
-                            userId = userId,
-                            userName = userName,
-                            action = AuditAction.TABLE_CREATED,
-                            description = "Création de la table: ${newTable.name}"
-                        )
-                        onSuccess()
-                    },
+                    onSuccess = { onSuccess() },
                     onFailure = { onError(it.message ?: "Erreur de création") }
                 )
             } else {
@@ -150,12 +138,6 @@ class TableViewModel(
                     val result = tableRepository.updateTable(updated)
                     result.fold(
                         onSuccess = {
-                            auditRepository.recordLog(
-                                userId = userId,
-                                userName = userName,
-                                action = AuditAction.TABLE_UPDATED,
-                                description = "Modification de la table: ${updated.name}"
-                            )
                             loadTableDetail(id)
                             onSuccess()
                         },
@@ -176,24 +158,9 @@ class TableViewModel(
                 onError("Action non autorisée pour ce rôle.")
                 return@launch
             }
-            val user = authRepository.getCurrentUser()
-            val userId = user?.id ?: "agent-1"
-            val userName = user?.displayName ?: "Opérateur"
-            val table = tableRepository.getTableById(tableId).getOrNull()
-
             val result = tableRepository.deleteTable(tableId)
             result.fold(
-                onSuccess = {
-                    if (table != null) {
-                        auditRepository.recordLog(
-                            userId = userId,
-                            userName = userName,
-                            action = AuditAction.TABLE_DELETED,
-                            description = "Suppression de la table: ${table.name}"
-                        )
-                    }
-                    onSuccess()
-                },
+                onSuccess = { onSuccess() },
                 onFailure = { onError(it.message ?: "Erreur de suppression") }
             )
         }

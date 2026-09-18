@@ -39,6 +39,9 @@ class DashboardViewModel(
     }
 
     private fun observeData() {
+        viewModelScope.launch { statisticsRepository.getStatistics() }
+        viewModelScope.launch { checkInRepository.getCheckIns() }
+
         viewModelScope.launch {
             statisticsRepository.observeStatistics().collect { stats ->
                 _uiState.update { it.copy(statistics = stats) }

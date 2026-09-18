@@ -68,7 +68,6 @@ import com.happiguest.core.designsystem.theme.IvorySurfaceAlt
 import com.happiguest.core.designsystem.theme.StatusActiveGreen
 import com.happiguest.core.designsystem.theme.StatusActiveGreenBg
 import com.happiguest.core.designsystem.theme.StatusActiveGreenBorder
-import com.happiguest.domain.model.UserRole
 
 @Composable
 fun LoginScreen(
@@ -77,8 +76,8 @@ fun LoginScreen(
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    var username by remember { mutableStateOf("agent") }
-    var password by remember { mutableStateOf("agent123") }
+    var username by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
 
     Scaffold(
         containerColor = IvoryBackground,
@@ -130,56 +129,6 @@ fun LoginScreen(
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
-            }
-
-            // Quick Role Selection
-            item {
-                FlatContainer {
-                    Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-                        Text(
-                            text = "Sélection rapide du profil opérationnel",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = CharcoalText
-                        )
-
-                        Spacer(modifier = Modifier.height(4.dp))
-
-                        Text(
-                            text = "Choisissez un profil prédéfini pour accéder immédiatement à l'application :",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = CharcoalMuted
-                        )
-
-                        Spacer(modifier = Modifier.height(14.dp))
-
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            RoleSelectionCard(
-                                role = UserRole.AGENT,
-                                name = "David Makengo",
-                                description = "Contrôle d'accès, scan billets et recherche",
-                                icon = Icons.Default.Badge,
-                                onClick = { viewModel.loginAs(UserRole.AGENT, onLoginSuccess) }
-                            )
-
-                            RoleSelectionCard(
-                                role = UserRole.SUPERVISOR,
-                                name = "Sarah Mutombo",
-                                description = "Agent + préparation QR, ajouts, blocage/déblocage",
-                                icon = Icons.Default.SupervisorAccount,
-                                onClick = { viewModel.loginAs(UserRole.SUPERVISOR, onLoginSuccess) }
-                            )
-
-                            RoleSelectionCard(
-                                role = UserRole.ADMIN,
-                                name = "Landry K.",
-                                description = "Accès total, gestion des tables, audit et exports",
-                                icon = Icons.Default.AdminPanelSettings,
-                                onClick = { viewModel.loginAs(UserRole.ADMIN, onLoginSuccess) }
-                            )
-                        }
-                    }
-                }
             }
 
             // Manual Credentials Entry
@@ -279,82 +228,6 @@ fun LoginScreen(
 
             item {
                 Spacer(modifier = Modifier.height(16.dp))
-            }
-        }
-    }
-}
-
-@Composable
-private fun RoleSelectionCard(
-    role: UserRole,
-    name: String,
-    description: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    onClick: () -> Unit
-) {
-    val shape = RoundedCornerShape(8.dp)
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(IvorySurfaceAlt, shape)
-            .border(BorderStroke(1.dp, BorderSubtle), shape)
-            .clickable(onClick = onClick)
-            .padding(14.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .background(DeepOlive.copy(alpha = 0.12f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = DeepOlive,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
-
-            Spacer(modifier = Modifier.width(12.dp))
-
-            Column(modifier = Modifier.weight(1f)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = role.label,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = CharcoalText
-                    )
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(4.dp))
-                            .background(StatusActiveGreenBg)
-                            .padding(horizontal = 6.dp, vertical = 2.dp)
-                    ) {
-                        Text(
-                            text = name,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = StatusActiveGreen
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = description,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = CharcoalMuted
-                )
             }
         }
     }

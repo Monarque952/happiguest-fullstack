@@ -1,13 +1,16 @@
 package com.happiguest.core.di
 
 import androidx.compose.runtime.staticCompositionLocalOf
-import com.happiguest.data.fake.FakeAuditRepository
-import com.happiguest.data.fake.FakeAuthRepository
-import com.happiguest.data.fake.FakeCheckInRepository
-import com.happiguest.data.fake.FakeInvitationRepository
-import com.happiguest.data.fake.FakeSettingsRepository
-import com.happiguest.data.fake.FakeStatisticsRepository
-import com.happiguest.data.fake.FakeTableRepository
+import android.content.Context
+import com.happiguest.data.local.LocalSettingsRepository
+import com.happiguest.data.remote.KeystoreSessionStore
+import com.happiguest.data.remote.RemoteAuditRepository
+import com.happiguest.data.remote.RemoteAuthRepository
+import com.happiguest.data.remote.RemoteCheckInRepository
+import com.happiguest.data.remote.RemoteHttpClient
+import com.happiguest.data.remote.RemoteInvitationRepository
+import com.happiguest.data.remote.RemoteStatisticsRepository
+import com.happiguest.data.remote.RemoteTableRepository
 import com.happiguest.domain.repository.AuditRepository
 import com.happiguest.domain.repository.AuthRepository
 import com.happiguest.domain.repository.CheckInRepository
@@ -26,33 +29,36 @@ interface AppContainer {
     val settingsRepository: SettingsRepository
 }
 
-class DefaultAppContainer : AppContainer {
+class DefaultAppContainer(context: Context) : AppContainer {
+    private val sessionStore by lazy { KeystoreSessionStore(context) }
+    private val httpClient by lazy { RemoteHttpClient(sessionStore) }
+
     override val auditRepository: AuditRepository by lazy {
-        FakeAuditRepository()
+        RemoteAuditRepository(httpClient)
     }
 
     override val authRepository: AuthRepository by lazy {
-        FakeAuthRepository(auditRepository)
+        RemoteAuthRepository(httpClient, sessionStore)
     }
 
     override val tableRepository: TableRepository by lazy {
-        FakeTableRepository()
+        RemoteTableRepository(httpClient)
     }
 
     override val invitationRepository: InvitationRepository by lazy {
-        FakeInvitationRepository(tableRepository)
+        RemoteInvitationRepository(httpClient)
     }
 
     override val checkInRepository: CheckInRepository by lazy {
-        FakeCheckInRepository(invitationRepository, auditRepository)
+        RemoteCheckInRepository(httpClient, invitationRepository)
     }
 
     override val statisticsRepository: StatisticsRepository by lazy {
-        FakeStatisticsRepository(invitationRepository, checkInRepository, tableRepository)
+        RemoteStatisticsRepository(httpClient)
     }
 
     override val settingsRepository: SettingsRepository by lazy {
-        FakeSettingsRepository()
+        LocalSettingsRepository()
     }
 }
 

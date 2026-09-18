@@ -183,6 +183,19 @@ class ScannerViewModel(
         }
     }
 
+    fun loadInvitationForDecision(invitation: Invitation) {
+        _uiState.update {
+            it.copy(
+                isScanningActive = false,
+                lastScannedCode = null,
+                currentInvitation = invitation,
+                selectedCountToAdmit = invitation.remainingCount.coerceAtLeast(1),
+                checkInResult = null,
+                operationError = null
+            )
+        }
+    }
+
     fun setPendingQr(qrValue: String) {
         if (qrValue.isNotEmpty()) {
             _uiState.update { it.copy(lastScannedCode = qrValue) }
@@ -232,12 +245,21 @@ class ScannerViewModel(
             val agentId = user?.id ?: "agent-1"
             val agentName = user?.displayName ?: "Agent d'accueil"
 
-            val result = checkInRepository.performCheckIn(
-                qrValue = inv.qrValue,
-                countToAdmit = count,
-                agentId = agentId,
-                agentName = agentName
-            )
+            val result = if (inv.qrValue.isBlank()) {
+                checkInRepository.performManualCheckIn(
+                    invitationId = inv.id,
+                    countToAdmit = count,
+                    agentId = agentId,
+                    agentName = agentName
+                )
+            } else {
+                checkInRepository.performCheckIn(
+                    qrValue = inv.qrValue,
+                    countToAdmit = count,
+                    agentId = agentId,
+                    agentName = agentName
+                )
+            }
 
             _uiState.update {
                 it.copy(
