@@ -14,7 +14,7 @@ Validation physique observée pendant la Phase 2 :
 - serial : `1828…0JQ` (partiellement masqué) ;
 - package : `com.happiguest.app`.
 
-Lors de la dernière reprise de validation, `adb devices -l` ne listait plus le Pixel. Les scénarios marqués `BLOCKED` n’ont donc pas été requalifiés artificiellement.
+Le Pixel a été reconnecté pendant cette reprise. Les résultats ci-dessous distinguent les scénarios réellement observés sur l’appareil des scénarios couverts uniquement par l’API ou les tests automatisés.
 
 ## Scénarios PASS
 
@@ -37,6 +37,14 @@ Lors de la dernière reprise de validation, `adb devices -l` ne listait plus le 
 - résultat UI `ENTRÉE VALIDÉE !` — PASS ;
 - vérification backend : `admittedCount=1`, `remainingCount=0`, `status=USED` — PASS ;
 - correction Android Keystore AES/GCM testée sur le device — PASS.
+- restauration de session après `force-stop`/relance — PASS, Dashboard ADMIN restauré sans repasser par Login ;
+- ouverture du scanner CameraX avec permissions caméra — PASS ;
+- décodage réel d’un QR par ML Kit depuis la caméra du Pixel — PASS ;
+- check-in distant via le flux caméra, `0/2 → 1/2`, écran `ENTRÉE VALIDÉE !` — PASS ;
+- second check-in partiel via le même flux caméra, `0/2 → 1/2`, invitation `Pixel Camera Invitation` — PASS ;
+- logout depuis l’écran profil — PASS ;
+- après logout, l’écran Dashboard n’est plus accessible par le bouton Retour — PASS ;
+- aucune occurrence sensible détectée dans les lignes logcat de `com.happiguest` — PASS.
 
 ### API PostgreSQL réelle exécutée pendant la reprise
 
@@ -57,21 +65,18 @@ Lors de la dernière reprise de validation, `adb devices -l` ne listait plus le 
 - dashboard AGENT — PASS ;
 - logout — PASS.
 
-## Scénarios non requalifiés
+## Scénarios non requalifiés physiquement
 
-`BLOCKED` signifie que le scénario exigeait le Pixel physique et que celui-ci n’était plus visible lors de la reprise. Ce statut ne signifie pas que le scénario a échoué.
+`NON_REQUALIFIÉ` signifie que le scénario n’a pas été entièrement parcouru dans l’UI du Pixel pendant cette session. Ce statut ne signifie pas que le backend ou le code a échoué.
 
-- scan caméra physique ML Kit avec QR présenté sur support externe — BLOCKED ;
-- check-in partiel `0/2 → 1/2 → 2/2` entièrement via scanner Pixel — BLOCKED ;
-- USED / AlreadyUsed via scanner Pixel — BLOCKED ;
-- block/unblock et cancel observés dans l’UI Pixel — BLOCKED ;
-- reverse depuis l’historique UI Pixel — BLOCKED ;
-- refus depuis l’UI Pixel — BLOCKED ;
-- panne backend et retry depuis l’UI Pixel — BLOCKED ;
-- expiration réelle de l’access token depuis l’UI Pixel — BLOCKED ;
-- process death/restauration de session sur Pixel — BLOCKED ;
-- rotation/lifecycle sur les écrans critiques — BLOCKED ;
-- scan logcat final réalisé pendant cette reprise — BLOCKED.
+- second passage jusqu’à `2/2` entièrement via scanner Pixel — NON_REQUALIFIÉ ;
+- USED / AlreadyUsed observé dans l’UI Pixel — NON_REQUALIFIÉ ;
+- block/unblock et cancel observés dans l’UI Pixel — NON_REQUALIFIÉ ;
+- reverse depuis l’historique UI Pixel — NON_REQUALIFIÉ ;
+- refus depuis l’UI Pixel — NON_REQUALIFIÉ ;
+- panne backend et retry depuis l’UI Pixel — NON_REQUALIFIÉ ;
+- expiration réelle de l’access token depuis l’UI Pixel — NON_REQUALIFIÉ ;
+- rotation/lifecycle sur les écrans critiques — NON_REQUALIFIÉ.
 
 Les invariants correspondants sont toutefois couverts par les tests backend, les tests Android, le test instrumenté de démarrage et les vérifications API réelles listées ci-dessus. Ils doivent être rejoués sur le Pixel reconnecté avant une nouvelle qualification physique complète.
 
@@ -87,4 +92,4 @@ Les invariants correspondants sont toutefois couverts par les tests backend, les
 
 ## Limitation actuelle
 
-Le Pixel 6 doit être reconnecté et réapparaître dans `adb devices -l` pour clôturer les scénarios physiques marqués `BLOCKED`. Aucun résultat physique supplémentaire n’est affirmé tant que cette condition n’est pas satisfaite.
+La validation physique couvre désormais le démarrage, l’authentification distante, la restauration de session, le scanner, un check-in partiel et le logout. Les workflows d’administration et les scénarios réseau listés comme `NON_REQUALIFIÉ` restent à rejouer visuellement si une qualification physique exhaustive est exigée ; ils sont couverts par les tests backend/API et ne constituent pas une preuve de parcours UI Pixel.
