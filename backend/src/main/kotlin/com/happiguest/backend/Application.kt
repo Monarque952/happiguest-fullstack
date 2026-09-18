@@ -52,7 +52,7 @@ fun Application.module(
     database: DatabaseFactory = DatabaseFactory(config),
 ) {
     database.connect()
-    environment.monitor.subscribe(ApplicationStopped) { database.close() }
+    monitor.subscribe(ApplicationStopped) { database.close() }
     val authService = AuthService(database, config)
     authService.bootstrapAdmin()
     val invitationService = InvitationService(database)
