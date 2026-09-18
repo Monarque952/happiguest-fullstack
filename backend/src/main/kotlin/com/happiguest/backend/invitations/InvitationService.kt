@@ -44,9 +44,10 @@ class InvitationService(
             val result = mutableListOf<InvitationDto>()
             prepareStatement(
                 """
-                SELECT DISTINCT i.id FROM invitations i LEFT JOIN guests g ON g.invitation_id = i.id
+                SELECT i.id, i.display_name FROM invitations i LEFT JOIN guests g ON g.invitation_id = i.id
                 LEFT JOIN event_tables t ON t.id = i.table_id
                 WHERE i.display_name ILIKE ? OR g.name ILIKE ? OR t.name ILIKE ? OR COALESCE(i.phone, '') ILIKE ?
+                GROUP BY i.id, i.display_name
                 ORDER BY i.display_name LIMIT ? OFFSET ?
                 """.trimIndent(),
             ).use { statement ->
