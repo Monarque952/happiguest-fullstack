@@ -29,7 +29,7 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.LockOpen
-import androidx.compose.material.icons.filled.Notes
+import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.QrCode
 import androidx.compose.material.icons.filled.TableRestaurant
@@ -285,7 +285,7 @@ fun InvitationDetailScreen(
                                 InformationRow(
                                     label = "Notes / Protocole",
                                     value = invitation.notes,
-                                    icon = Icons.Default.Notes
+                                    icon = Icons.AutoMirrored.Filled.Notes
                                 )
                             }
 

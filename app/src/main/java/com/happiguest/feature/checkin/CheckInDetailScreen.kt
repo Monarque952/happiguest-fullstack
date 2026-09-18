@@ -15,7 +15,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Notes
+import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.TableRestaurant
 import androidx.compose.material3.HorizontalDivider
@@ -119,7 +119,7 @@ fun CheckInDetailScreen(
                             InformationRow(
                                 label = "Motif du refus",
                                 value = checkIn.refusalReason,
-                                icon = Icons.Default.Notes
+                                icon = Icons.AutoMirrored.Filled.Notes
                             )
                         }
 

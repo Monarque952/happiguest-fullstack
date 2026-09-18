@@ -31,6 +31,7 @@ private val LightColorScheme = lightColorScheme(
     onError = IvorySurface
 )
 
+@Suppress("DEPRECATION")
 @Composable
 fun HappiGuestTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),

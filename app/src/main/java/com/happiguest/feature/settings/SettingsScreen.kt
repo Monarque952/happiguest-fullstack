@@ -27,7 +27,7 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Vibration
-import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -146,7 +146,7 @@ fun SettingsScreen(
                         SettingToggleRow(
                             title = "Signaux sonores",
                             subtitle = "Bip de confirmation ou d'incident lors de l'émargement",
-                            icon = Icons.Default.VolumeUp,
+                            icon = Icons.AutoMirrored.Filled.VolumeUp,
                             checked = settings.soundEnabled,
                             onCheckedChange = { viewModel.setSoundEnabled(it) }
                         )

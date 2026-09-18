@@ -28,7 +28,7 @@ import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Login
+import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.SupervisorAccount
@@ -268,7 +268,7 @@ fun LoginScreen(
                             onClick = {
                                 viewModel.login(username, password, onLoginSuccess)
                             },
-                            icon = Icons.Default.Login,
+                            icon = Icons.AutoMirrored.Filled.Login,
                             loading = uiState.isLoading,
                             modifier = Modifier.fillMaxWidth(),
                             testTag = "btn_login_submit"
