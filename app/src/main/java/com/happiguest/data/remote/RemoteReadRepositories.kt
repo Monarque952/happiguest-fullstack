@@ -60,7 +60,6 @@ class RemoteAuditRepository(private val client: RemoteHttpClient) : AuditReposit
         description = metadata,
     )
 }
-
 class RemoteStatisticsRepository(private val client: RemoteHttpClient) : StatisticsRepository {
     private val stats = MutableStateFlow(Statistics())
 
@@ -83,4 +82,3 @@ class RemoteStatisticsRepository(private val client: RemoteHttpClient) : Statist
         refusedAttempts = refusedAttempts,
     )
 }
-

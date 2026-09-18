@@ -127,4 +127,3 @@ data class DashboardDto(
     val invitationsCancelled: Int = 0,
     val refusedAttempts: Int = 0,
 )
-

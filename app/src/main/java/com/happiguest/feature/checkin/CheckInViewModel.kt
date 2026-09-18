@@ -40,6 +40,7 @@ class CheckInViewModel(
     fun loadCheckIns() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
+            checkInRepository.getCheckIns()
             checkInRepository.observeCheckIns().collect { all ->
                 filterAndEmit(all, _uiState.value.searchQuery, _uiState.value.selectedStatusFilter)
             }

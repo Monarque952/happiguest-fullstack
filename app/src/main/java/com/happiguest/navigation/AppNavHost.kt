@@ -240,6 +240,10 @@ fun AppNavHost(
                         scannerViewModel.loadInvitationForDecision(qr)
                         navController.navigate(Screen.ScanDecision.route)
                     },
+                    onInvitationSelected = { invitation ->
+                        scannerViewModel.loadInvitationForDecision(invitation)
+                        navController.navigate(Screen.ScanDecision.route)
+                    },
                     onBackClick = { navController.popBackStack() }
                 )
             }

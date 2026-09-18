@@ -13,4 +13,3 @@ object ApiConfig {
 
     private fun String.ensureTrailingSlash(): String = if (endsWith('/')) this else "$this/"
 }
-

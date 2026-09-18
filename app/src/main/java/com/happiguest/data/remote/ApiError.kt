@@ -8,4 +8,3 @@ class RemoteApiException(
 ) : Exception(message)
 
 class RemoteNetworkException(cause: Throwable) : Exception("Impossible de joindre le serveur HappiGuest.", cause)
-

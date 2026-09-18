@@ -96,4 +96,3 @@ class RemoteInvitationRepository(private val client: RemoteHttpClient) : Invitat
         invitations.value = invitations.value.filterNot { it.id == invitation.id } + invitation
     }
 }
-

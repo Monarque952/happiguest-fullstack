@@ -70,6 +70,7 @@ import com.happiguest.domain.model.Invitation
 fun ManualQrScreen(
     viewModel: ManualSearchViewModel,
     onQrSubmitted: (String) -> Unit,
+    onInvitationSelected: (Invitation) -> Unit,
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -208,7 +209,7 @@ fun ManualQrScreen(
                 items(searchResults, key = { it.id }) { inv ->
                     ManualSearchResultItem(
                         invitation = inv,
-                        onClick = { onQrSubmitted(inv.qrValue) }
+                        onClick = { onInvitationSelected(inv) }
                     )
                 }
             }
@@ -301,11 +302,19 @@ private fun ManualSearchResultItem(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = "QR: ${invitation.qrValue.take(16)}...",
-                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
-                    color = CharcoalMuted
-                )
+                if (invitation.qrValue.isNotBlank()) {
+                    Text(
+                        text = "QR: ${invitation.truncatedQr}",
+                        style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                        color = CharcoalMuted
+                    )
+                } else {
+                    Text(
+                        text = "QR masqué selon le rôle",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = CharcoalMuted
+                    )
+                }
                 Text(
                     text = "Places: ${invitation.admittedCount}/${invitation.capacity}",
                     style = MaterialTheme.typography.bodySmall,

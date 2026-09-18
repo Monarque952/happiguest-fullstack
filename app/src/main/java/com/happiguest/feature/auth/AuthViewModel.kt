@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.happiguest.domain.model.User
-import com.happiguest.domain.model.UserRole
 import com.happiguest.domain.repository.AuthRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -15,6 +14,7 @@ import kotlinx.coroutines.launch
 sealed interface SessionState {
     data object Loading : SessionState
     data class Authenticated(val user: User) : SessionState
+    data class Degraded(val user: User, val message: String) : SessionState
     data object Unauthenticated : SessionState
 }
 
@@ -38,30 +38,40 @@ class AuthViewModel(
 
     private fun restoreSession() {
         viewModelScope.launch {
-            runCatching { authRepository.getCurrentUser() }
-                .onSuccess { user ->
+            val result = runCatching { authRepository.restoreSession() }.getOrElse { Result.failure(it) }
+            result.fold(
+                onSuccess = { restoredUser ->
                     _uiState.update {
                         it.copy(
-                            currentUser = user,
-                            sessionState = user?.let(SessionState::Authenticated) ?: SessionState.Unauthenticated
+                            currentUser = restoredUser,
+                            sessionState = restoredUser?.let(SessionState::Authenticated)
+                                ?: SessionState.Unauthenticated
                         )
                     }
-                }
-                .onFailure { error ->
-                    _uiState.update {
-                        it.copy(currentUser = null, sessionState = SessionState.Unauthenticated, errorMessage = error.message)
-                    }
-                }
+                },
+                onFailure = { error -> handleRestoreFailure(error) }
+            )
         }
     }
 
-    fun loginAs(role: UserRole, onLoginSuccess: () -> Unit) {
-        val (username, password) = when (role) {
-            UserRole.AGENT -> "agent.jean" to "agent123"
-            UserRole.SUPERVISOR -> "supervisor.ruth" to "supervisor123"
-            UserRole.ADMIN -> "admin.landry" to "admin123"
+    private suspend fun handleRestoreFailure(error: Throwable) {
+        val cachedUser = authRepository.getCachedUser()
+        if (cachedUser != null) {
+            _uiState.update {
+                it.copy(
+                    currentUser = cachedUser,
+                    sessionState = SessionState.Degraded(
+                        cachedUser,
+                        error.message ?: "Session distante indisponible"
+                    ),
+                    errorMessage = error.message
+                )
+            }
+        } else {
+            _uiState.update {
+                it.copy(currentUser = null, sessionState = SessionState.Unauthenticated, errorMessage = error.message)
+            }
         }
-        login(username, password, onLoginSuccess)
     }
 
     fun login(username: String, pin: String, onLoginSuccess: () -> Unit) {

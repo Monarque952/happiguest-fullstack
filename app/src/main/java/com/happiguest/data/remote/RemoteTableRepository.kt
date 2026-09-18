@@ -42,4 +42,3 @@ class RemoteTableRepository(private val client: RemoteHttpClient) : TableReposit
         tables.value = tables.value.filterNot { it.id == table.id } + table
     }
 }
-
