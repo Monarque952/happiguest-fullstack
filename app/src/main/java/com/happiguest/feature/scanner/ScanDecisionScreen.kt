@@ -109,6 +109,7 @@ fun ScanDecisionScreen(
     }
     var refusalReasonInput by remember { mutableStateOf("") }
     var showRefusalForm by remember { mutableStateOf(false) }
+    var refusalErrorMessage by remember { mutableStateOf<String?>(null) }
 
     // Haptic feedback on initial result inspection
     LaunchedEffect(invitation, checkInResult) {
@@ -287,14 +288,25 @@ fun ScanDecisionScreen(
 
                                 OutlinedTextField(
                                     value = refusalReasonInput,
-                                    onValueChange = { refusalReasonInput = it },
+                                    onValueChange = {
+                                        refusalReasonInput = it
+                                        refusalErrorMessage = null
+                                    },
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .testTag("input_refusal_reason"),
                                     placeholder = { Text("Motif du refus ou incident constaté...") },
-                                    singleLine = false,
-                                    maxLines = 3
-                                )
+                                     singleLine = false,
+                                     maxLines = 3
+                                 )
+
+                                refusalErrorMessage?.let { message ->
+                                    Text(
+                                        text = message,
+                                        color = MaterialTheme.colorScheme.error,
+                                        style = MaterialTheme.typography.bodySmall
+                                    )
+                                }
 
                                 Spacer(modifier = Modifier.height(14.dp))
 
@@ -312,7 +324,8 @@ fun ScanDecisionScreen(
                                         onClick = {
                                             viewModel.recordRefusal(
                                                 reason = refusalReasonInput.ifBlank { "Refus opérateur" },
-                                                onCompleted = { onNextScan() }
+                                                onCompleted = { onNextScan() },
+                                                onError = { refusalErrorMessage = it }
                                             )
                                         },
                                         modifier = Modifier.weight(1f),
@@ -381,12 +394,22 @@ fun ScanDecisionScreen(
                                 onClick = {
                                     viewModel.recordRefusal(
                                         reason = "QR inconnu: ${displayedQr}",
-                                        onCompleted = onNextScan
+                                        onCompleted = onNextScan,
+                                        onError = { refusalErrorMessage = it }
                                     )
                                 },
                                 testTag = "btn_record_unknown_qr",
                                 modifier = Modifier.fillMaxWidth()
                             )
+
+                            refusalErrorMessage?.let { message ->
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(
+                                    text = message,
+                                    color = MaterialTheme.colorScheme.error,
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
                         }
                     }
                 }

@@ -36,7 +36,8 @@ data class ScannerUiState(
     val preparationExistingInvitation: Invitation? = null,
     val selectedCountToAdmit: Int = 1,
     val checkInResult: CheckInResult? = null,
-    val refusalNotes: String = ""
+    val refusalNotes: String = "",
+    val operationError: String? = null
 )
 
 class ScannerViewModel(
@@ -78,7 +79,8 @@ class ScannerViewModel(
                     preparationExistingInvitation = null,
                     selectedCountToAdmit = 1,
                     checkInResult = null,
-                    refusalNotes = ""
+                    refusalNotes = "",
+                    operationError = null
                 )
             }
             lastScanTimestamp = 0L
@@ -252,7 +254,11 @@ class ScannerViewModel(
         }
     }
 
-    fun recordRefusal(reason: String, onCompleted: () -> Unit) {
+    fun recordRefusal(
+        reason: String,
+        onCompleted: () -> Unit,
+        onError: (String) -> Unit
+    ) {
         val code = _uiState.value.lastScannedCode ?: return
         val inv = _uiState.value.currentInvitation
 
@@ -262,22 +268,40 @@ class ScannerViewModel(
             val agentId = user?.id ?: "agent-1"
             val agentName = user?.displayName ?: "Agent d'accueil"
 
-            checkInRepository.recordRefusal(
-                qrValue = code,
-                reason = reason,
-                agentId = agentId,
-                agentName = agentName,
-                invitationId = inv?.id,
-                invitationName = inv?.displayName
-            )
-
-            _uiState.update {
-                it.copy(
-                    isProcessing = false,
-                    checkInResult = CheckInResult.Error("Accès refusé : $reason")
+            val result = runCatching {
+                checkInRepository.recordRefusal(
+                    qrValue = code,
+                    reason = reason,
+                    agentId = agentId,
+                    agentName = agentName,
+                    invitationId = inv?.id,
+                    invitationName = inv?.displayName
                 )
-            }
-            onCompleted()
+            }.getOrElse { error -> Result.failure(error) }
+
+            result.fold(
+                onSuccess = {
+                    _uiState.update {
+                        it.copy(
+                            isProcessing = false,
+                            operationError = null,
+                            checkInResult = CheckInResult.Error("Accès refusé : $reason")
+                        )
+                    }
+                    onCompleted()
+                },
+                onFailure = { error ->
+                    val message = error.message ?: "Impossible d'enregistrer le refus."
+                    _uiState.update {
+                        it.copy(
+                            isProcessing = false,
+                            operationError = message,
+                            checkInResult = CheckInResult.Error(message)
+                        )
+                    }
+                    onError(message)
+                }
+            )
         }
     }
 
@@ -289,6 +313,7 @@ class ScannerViewModel(
                 currentInvitation = null,
                 preparationExistingInvitation = null,
                 checkInResult = null,
+                operationError = null,
                 lastScannedCode = null,
                 selectedCountToAdmit = 1
             )

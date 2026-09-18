@@ -51,6 +51,8 @@ Les tests unitaires couvrent les QR exacts et case-sensitive, doublons, QR incon
 
 L’état frontend Phase 0.1 est stabilisé avant tout branchement backend : changement de session sécurisé pour le scanner, destinations sensibles protégées avant composition et propagation des erreurs d’actions vers l’UI.
 
+La validation Android est automatisée par GitHub Actions dans `.github/workflows/android-ci.yml` sur les push et pull requests vers `main`, ainsi qu’à la demande. Elle exécute `clean test`, `lintDebug` et `assembleDebug` avec le Gradle Wrapper et JDK 21.
+
 Prérequis : JDK 21 Android Studio, SDK Android et `ANDROID_HOME` configuré.
 
 ```powershell
