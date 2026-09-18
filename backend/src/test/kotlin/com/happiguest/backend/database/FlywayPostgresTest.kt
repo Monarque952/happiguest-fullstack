@@ -1,9 +1,17 @@
 package com.happiguest.backend.database
 
 import com.happiguest.backend.checkins.CheckInRequest
+import com.happiguest.backend.checkins.CheckInResponse
 import com.happiguest.backend.checkins.CheckInService
+import com.happiguest.backend.checkins.RefusalRequest
+import com.happiguest.backend.checkins.RefusalResponse
 import com.happiguest.backend.common.ApiException
+import com.happiguest.backend.common.ErrorCode
 import com.happiguest.backend.config.AppConfig
+import com.happiguest.backend.invitations.GuestInput
+import com.happiguest.backend.invitations.InvitationService
+import com.happiguest.backend.invitations.UpdateInvitationRequest
+import com.happiguest.backend.tables.TableService
 import org.testcontainers.junit.jupiter.Container
 import org.testcontainers.junit.jupiter.Testcontainers
 import org.testcontainers.postgresql.PostgreSQLContainer
@@ -165,6 +173,144 @@ class FlywayPostgresTest {
             val first = CheckInService(database).checkIn(replayRequest, actorA, "replay-test")
             val replay = CheckInService(database).checkIn(replayRequest, actorA, "replay-test")
             assertEquals(first.checkInId, replay.checkInId)
+
+            val concurrentReplayInvitationId = UUID.randomUUID()
+            database.transaction {
+                prepareStatement("INSERT INTO invitations(id, qr_value, display_name, type, capacity, status) VALUES (?, 'concurrent-replay-qr', 'Concurrent Replay', 'SINGLE', 1, 'ACTIVE')").use { statement ->
+                    statement.setObject(1, concurrentReplayInvitationId)
+                    statement.executeUpdate()
+                }
+            }
+            val concurrentRequest = CheckInRequest(concurrentReplayInvitationId.toString(), 1, clientRequestId = "same-key")
+            val replayPool = Executors.newFixedThreadPool(2)
+            try {
+                val replayFutures =
+                    List(2) {
+                        replayPool.submit<CheckInResponse> { service.checkIn(concurrentRequest, actorA, "same-key-test") }
+                    }
+                val replayResults = replayFutures.map { it.get() }
+                assertEquals(1, replayResults.map { it.checkInId }.toSet().size)
+                database.dataSource.connection.use { connection ->
+                    connection.prepareStatement("SELECT COUNT(*) FROM check_ins WHERE invitation_id = ?").use { statement ->
+                        statement.setObject(1, concurrentReplayInvitationId)
+                        statement.executeQuery().use { rows ->
+                            rows.next()
+                            assertEquals(1, rows.getInt(1))
+                        }
+                    }
+                }
+            } finally {
+                replayPool.shutdownNow()
+            }
+            assertEquals(
+                ErrorCode.IDEMPOTENCY_CONFLICT,
+                runCatching {
+                    service.checkIn(concurrentRequest.copy(persons = 2), actorA, "same-key-conflict")
+                }.exceptionOrNull().let { (it as ApiException).code },
+            )
+
+            val refusal = RefusalRequest(reason = "Unknown QR", qrValue = "opaque-unknown", clientRequestId = "same-refusal-key")
+            val refusalPool = Executors.newFixedThreadPool(2)
+            try {
+                val refusalFutures =
+                    List(2) {
+                        refusalPool.submit<RefusalResponse> { service.refusal(refusal, actorA, "same-refusal-key-test") }
+                    }
+                val refusalResults = refusalFutures.map { it.get() }
+                assertEquals(1, refusalResults.map { it.refusalId }.toSet().size)
+                database.dataSource.connection.use { connection ->
+                    connection.prepareStatement("SELECT COUNT(*) FROM access_refusals WHERE agent_user_id = ? AND client_request_id = 'same-refusal-key'").use { statement ->
+                        statement.setObject(1, actorA)
+                        statement.executeQuery().use { rows ->
+                            rows.next()
+                            assertEquals(1, rows.getInt(1))
+                        }
+                    }
+                }
+            } finally {
+                refusalPool.shutdownNow()
+            }
+        } finally {
+            database.close()
+        }
+    }
+
+    @Test
+    fun `guest ownership and assigned table capacity are enforced`() {
+        val config =
+            AppConfig.fromEnvironment(
+                mapOf(
+                    "DATABASE_URL" to postgres.jdbcUrl,
+                    "DATABASE_USER" to postgres.username,
+                    "DATABASE_PASSWORD" to postgres.password,
+                    "JWT_SECRET" to "12345678901234567890123456789012",
+                ),
+            )
+        val database = DatabaseFactory(config)
+        database.connect()
+        val actor = UUID.randomUUID()
+        val invitationA = UUID.randomUUID()
+        val invitationB = UUID.randomUUID()
+        val guestA = UUID.randomUUID()
+        val guestB = UUID.randomUUID()
+        val tableId = UUID.randomUUID()
+        try {
+            database.transaction {
+                prepareStatement("INSERT INTO users(id, username, display_name, password_hash, role) VALUES (?, ?, ?, 'hash', 'ADMIN')").use { statement ->
+                    statement.setObject(1, actor)
+                    statement.setString(2, "admin-$actor")
+                    statement.setString(3, "Admin")
+                    statement.executeUpdate()
+                }
+                prepareStatement("INSERT INTO event_tables(id, name) VALUES (?, ?)").use { statement ->
+                    statement.setObject(1, tableId)
+                    statement.setString(2, "Table-$tableId")
+                    statement.executeUpdate()
+                }
+                prepareStatement("INSERT INTO invitations(id, qr_value, display_name, type, capacity, table_id, status) VALUES (?, ?, ?, 'GROUP', ?, ?, 'ACTIVE'), (?, ?, ?, 'GROUP', ?, ?, 'ACTIVE')").use { statement ->
+                    statement.setObject(1, invitationA)
+                    statement.setString(2, "ownership-$invitationA")
+                    statement.setString(3, "Invitation A")
+                    statement.setInt(4, 2)
+                    statement.setObject(5, tableId)
+                    statement.setObject(6, invitationB)
+                    statement.setString(7, "ownership-$invitationB")
+                    statement.setString(8, "Invitation B")
+                    statement.setInt(9, 4)
+                    statement.setObject(10, tableId)
+                    statement.executeUpdate()
+                }
+                prepareStatement("INSERT INTO guests(id, invitation_id, name) VALUES (?, ?, 'Guest A'), (?, ?, 'Guest B')").use { statement ->
+                    statement.setObject(1, guestA)
+                    statement.setObject(2, invitationA)
+                    statement.setObject(3, guestB)
+                    statement.setObject(4, invitationB)
+                    statement.executeUpdate()
+                }
+            }
+            val invitationService = InvitationService(database)
+            assertEquals(
+                ErrorCode.CONFLICT,
+                runCatching {
+                    invitationService.update(
+                        invitationA,
+                        UpdateInvitationRequest("Invitation A", "GROUP", 2, guests = listOf(GuestInput(guestB.toString(), "Hijacked"))),
+                        actor,
+                        "guest-ownership-test",
+                    )
+                }.exceptionOrNull().let { (it as ApiException).code },
+            )
+            database.dataSource.connection.use { connection ->
+                connection.prepareStatement("SELECT name FROM guests WHERE id = ? AND invitation_id = ?").use { statement ->
+                    statement.setObject(1, guestB)
+                    statement.setObject(2, invitationB)
+                    statement.executeQuery().use { rows ->
+                        rows.next()
+                        assertEquals("Guest B", rows.getString(1))
+                    }
+                }
+            }
+            assertEquals(6, TableService(database).get(tableId)!!.assignedGuestsCount)
         } finally {
             database.close()
         }
