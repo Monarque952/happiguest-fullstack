@@ -1,0 +1,130 @@
+openapi: 3.0.3
+info:
+  title: HappiGuest Backend API
+  version: 1.0.0
+  description: API serveur HappiGuest avant intégration Android Phase 2.
+servers:
+  - url: /
+paths:
+  /health:
+    get:
+      responses:
+        '200': { description: Process is alive }
+  /ready:
+    get:
+      responses:
+        '200': { description: PostgreSQL is reachable }
+        '503': { description: Database is unavailable }
+  /api/v1/auth/login:
+    post:
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/LoginRequest' } } } }
+      responses:
+        '200': { description: Authenticated, content: { application/json: { schema: { $ref: '#/components/schemas/AuthResponse' } } } }
+        '401': { $ref: '#/components/responses/Error' }
+  /api/v1/auth/refresh:
+    post:
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/RefreshRequest' } } } }
+      responses: { '200': { description: Rotated session, content: { application/json: { schema: { $ref: '#/components/schemas/AuthResponse' } } } } }
+  /api/v1/auth/logout:
+    post:
+      responses: { '204': { description: Session revoked } }
+  /api/v1/auth/me:
+    get:
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: Current user } }
+  /api/v1/invitations/resolve:
+    post:
+      security: [{ bearerAuth: [] }]
+      description: Exact, case-sensitive QR resolution. The QR is never placed in a URL.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ResolveQrRequest' } } } }
+      responses:
+        '200': { description: Invitation found, content: { application/json: { schema: { $ref: '#/components/schemas/Invitation' } } } }
+        '404': { description: UNKNOWN_INVITATION }
+  /api/v1/invitations:
+    get:
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: query, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, minimum: 0 } }
+        - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+      responses: { '200': { description: Invitations } }
+    post:
+      security: [{ bearerAuth: [] }]
+      description: ADMIN only. qrValue is supplied by the event invitation and never generated.
+      responses: { '200': { description: Created invitation } }
+  /api/v1/invitations/{id}:
+    patch:
+      security: [{ bearerAuth: [] }]
+      description: ADMIN only. The update schema intentionally has no qrValue property.
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Updated invitation } }
+  /api/v1/invitations/{id}/block:
+    post:
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: SUPERVISOR or ADMIN } }
+  /api/v1/invitations/{id}/unblock:
+    post:
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: SUPERVISOR or ADMIN } }
+  /api/v1/invitations/{id}/cancel:
+    post:
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: ADMIN only; reason required } }
+  /api/v1/check-ins:
+    post:
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: Idempotency-Key, in: header, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Admission result, content: { application/json: { schema: { $ref: '#/components/schemas/CheckInResponse' } } } } }
+  /api/v1/check-ins/{id}/reverse:
+    post:
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: SUPERVISOR or ADMIN; original row retained } }
+  /api/v1/access-refusals:
+    post:
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: Refusal persisted; unknown QR is fingerprinted } }
+  /api/v1/statistics/dashboard:
+    get:
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: Dashboard aggregates } }
+  /api/v1/audit:
+    get:
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: Paginated audit; SUPERVISOR or ADMIN } }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  responses:
+    Error:
+      description: Error envelope
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+  schemas:
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties: { username: { type: string }, password: { type: string, format: password }, deviceId: { type: string } }
+    RefreshRequest:
+      type: object
+      required: [refreshToken]
+      properties: { refreshToken: { type: string } }
+    AuthResponse:
+      type: object
+      required: [accessToken, refreshToken, accessTokenExpiresAt, user]
+      properties: { accessToken: { type: string }, refreshToken: { type: string }, accessTokenExpiresAt: { type: string, format: date-time }, user: { type: object } }
+    ResolveQrRequest:
+      type: object
+      required: [qrValue]
+      properties: { qrValue: { type: string, description: Opaque case-sensitive existing QR credential } }
+    Invitation:
+      type: object
+      required: [id, qrValue, displayName, type, capacity, admittedCount, remainingCount, status]
+      properties: { id: { type: string, format: uuid }, qrValue: { type: string }, displayName: { type: string }, type: { type: string, enum: [SINGLE, COUPLE, GROUP] }, capacity: { type: integer, minimum: 1 }, admittedCount: { type: integer, minimum: 0 }, remainingCount: { type: integer, minimum: 0 }, status: { type: string, enum: [ACTIVE, PARTIALLY_USED, USED, BLOCKED, CANCELLED] } }
+    CheckInResponse:
+      type: object
+      required: [checkInId, invitationId, persons, admittedCount, remainingCount, invitationStatus, createdAt]
+      properties: { checkInId: { type: string, format: uuid }, invitationId: { type: string, format: uuid }, persons: { type: integer, minimum: 1 }, admittedCount: { type: integer }, remainingCount: { type: integer }, invitationStatus: { type: string }, createdAt: { type: string, format: date-time } }
+    Error:
+      type: object
+      required: [error]
+      properties: { error: { type: object, required: [code, message, requestId], properties: { code: { type: string }, message: { type: string }, requestId: { type: string }, details: { type: object } } } }

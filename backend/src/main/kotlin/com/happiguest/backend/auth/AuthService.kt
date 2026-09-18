@@ -1,0 +1,179 @@
+package com.happiguest.backend.auth
+
+import com.happiguest.backend.audit.writeAudit
+import com.happiguest.backend.common.ApiException
+import com.happiguest.backend.common.ErrorCode
+import com.happiguest.backend.database.DatabaseFactory
+import java.security.MessageDigest
+import java.security.SecureRandom
+import java.sql.Connection
+import java.time.Instant
+import java.util.Base64
+import java.util.UUID
+
+class AuthService(
+    private val database: DatabaseFactory,
+    private val config: com.happiguest.backend.config.AppConfig,
+    private val hasher: PasswordHasher = PasswordHasher(),
+    private val jwt: JwtService = JwtService(config),
+    private val rateLimiter: LoginRateLimiter = LoginRateLimiter(),
+    private val random: SecureRandom = SecureRandom(),
+) {
+    fun bootstrapAdmin() {
+        val username = config.bootstrapAdminUsername ?: return
+        val password = config.bootstrapAdminPassword ?: return
+        val displayName = config.bootstrapAdminDisplayName ?: return
+        database.transaction {
+            prepareStatement("SELECT COUNT(*) FROM users").use { statement ->
+                statement.executeQuery().use { if (it.next() && it.getInt(1) != 0) return@transaction }
+            }
+            prepareStatement("INSERT INTO users(id, username, display_name, password_hash, role) VALUES (?, ?, ?, ?, 'ADMIN')").use {
+                it.setObject(1, UUID.randomUUID())
+                it.setString(2, username)
+                it.setString(3, displayName)
+                it.setString(4, hasher.hash(password))
+                it.executeUpdate()
+            }
+        }
+    }
+
+    fun login(
+        username: String,
+        password: String,
+        deviceId: String?,
+        requestId: String,
+    ): AuthResponse =
+        database.transaction {
+            if (!rateLimiter.check(username)) {
+                throw ApiException(429, ErrorCode.RATE_LIMITED, "Trop de tentatives. Réessayez plus tard.")
+            }
+            val user = findUser(username)
+            if (user == null || !user.active || !hasher.verify(user.passwordHash, password)) {
+                rateLimiter.failure(username)
+                throw invalidCredentials()
+            }
+            rateLimiter.success(username)
+            val response = createSession(user, deviceId)
+            writeAudit(user.id, "LOGIN", "USER", user.id, requestId = requestId)
+            response
+        }
+
+    fun refresh(rawToken: String): AuthResponse =
+        database.transaction {
+            val hash = sha256(rawToken)
+            val user =
+                prepareStatement(
+                    """
+                    SELECT u.id, u.username, u.display_name, u.password_hash, u.role, u.active
+                    FROM refresh_tokens r JOIN users u ON u.id = r.user_id
+                    WHERE r.token_hash = ? AND r.revoked_at IS NULL AND r.expires_at > CURRENT_TIMESTAMP
+                    FOR UPDATE
+                    """.trimIndent(),
+                ).use { statement ->
+                    statement.setString(1, hash)
+                    statement.executeQuery().use { result ->
+                        if (!result.next()) throw invalidCredentials()
+                        readUser(result)
+                    }
+                }
+            if (!user.active) throw ApiException(401, ErrorCode.UNAUTHORIZED, "Compte désactivé.")
+            prepareStatement("UPDATE refresh_tokens SET revoked_at = CURRENT_TIMESTAMP WHERE token_hash = ?").use {
+                it.setString(1, hash)
+                it.executeUpdate()
+            }
+            createSession(user, null)
+        }
+
+    fun logout(
+        rawToken: String,
+        requestId: String,
+    ) = database.transaction {
+        val userId =
+            prepareStatement("SELECT user_id FROM refresh_tokens WHERE token_hash = ?").use { statement ->
+                statement.setString(1, sha256(rawToken))
+                statement.executeQuery().use { rows -> if (rows.next()) rows.getObject(1, UUID::class.java) else null }
+            }
+        prepareStatement("UPDATE refresh_tokens SET revoked_at = CURRENT_TIMESTAMP WHERE token_hash = ? AND revoked_at IS NULL").use {
+            it.setString(1, sha256(rawToken))
+            it.executeUpdate()
+        }
+        writeAudit(userId, "LOGOUT", "USER", userId, requestId = requestId)
+    }
+
+    fun findUserById(id: UUID): PublicUser? =
+        database.transaction {
+            prepareStatement("SELECT id, username, display_name, role, active FROM users WHERE id = ?").use { statement ->
+                statement.setObject(1, id)
+                statement.executeQuery().use { result ->
+                    if (result.next()) {
+                        PublicUser(
+                            result.getObject("id", UUID::class.java).toString(),
+                            result.getString("username"),
+                            result.getString("display_name"),
+                            result.getString("role"),
+                            result.getBoolean("active"),
+                        )
+                    } else {
+                        null
+                    }
+                }
+            }
+        }
+
+    private fun Connection.findUser(username: String): DbUser? =
+        prepareStatement("SELECT id, username, display_name, password_hash, role, active FROM users WHERE username = ?").use { statement ->
+            statement.setString(1, username)
+            statement.executeQuery().use { if (it.next()) readUser(it) else null }
+        }
+
+    private fun readUser(result: java.sql.ResultSet) =
+        DbUser(
+            result.getObject("id", UUID::class.java),
+            result.getString("username"),
+            result.getString("display_name"),
+            result.getString("password_hash"),
+            result.getString("role"),
+            result.getBoolean("active"),
+        )
+
+    private fun Connection.createSession(
+        user: DbUser,
+        deviceId: String?,
+    ): AuthResponse {
+        val (accessToken, expiresAt) = jwt.createAccessToken(AuthenticatedUser(user.id.toString(), user.username, user.role))
+        val bytes = ByteArray(48)
+        random.nextBytes(bytes)
+        val rawRefresh = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
+        val refreshExpires = Instant.now().plusSeconds(config.refreshTokenTtlDays * 86_400)
+        prepareStatement("INSERT INTO refresh_tokens(id, user_id, token_hash, device_id, expires_at) VALUES (?, ?, ?, ?, ?)").use {
+            it.setObject(1, UUID.randomUUID())
+            it.setObject(2, user.id)
+            it.setString(3, sha256(rawRefresh))
+            it.setString(4, deviceId)
+            it.setTimestamp(5, java.sql.Timestamp.from(refreshExpires))
+            it.executeUpdate()
+        }
+        return AuthResponse(
+            accessToken,
+            rawRefresh,
+            expiresAt.toString(),
+            PublicUser(user.id.toString(), user.username, user.displayName, user.role, user.active),
+        )
+    }
+
+    private fun invalidCredentials() = ApiException(401, ErrorCode.UNAUTHORIZED, "Identifiants invalides.")
+
+    private fun sha256(value: String): String =
+        MessageDigest.getInstance("SHA-256").digest(value.toByteArray()).joinToString("") {
+            "%02x".format(it)
+        }
+
+    private data class DbUser(
+        val id: UUID,
+        val username: String,
+        val displayName: String,
+        val passwordHash: String,
+        val role: String,
+        val active: Boolean,
+    )
+}

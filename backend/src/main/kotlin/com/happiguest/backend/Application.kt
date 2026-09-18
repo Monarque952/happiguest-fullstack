@@ -1,0 +1,142 @@
+package com.happiguest.backend
+
+import com.happiguest.backend.audit.AuditService
+import com.happiguest.backend.audit.auditRoutes
+import com.happiguest.backend.auth.AuthService
+import com.happiguest.backend.auth.JwtService
+import com.happiguest.backend.auth.authRoutes
+import com.happiguest.backend.checkins.CheckInService
+import com.happiguest.backend.checkins.checkInRoutes
+import com.happiguest.backend.common.ApiException
+import com.happiguest.backend.common.ErrorBody
+import com.happiguest.backend.common.ErrorPayload
+import com.happiguest.backend.common.requestId
+import com.happiguest.backend.common.withRequestId
+import com.happiguest.backend.config.AppConfig
+import com.happiguest.backend.database.DatabaseFactory
+import com.happiguest.backend.invitations.InvitationService
+import com.happiguest.backend.invitations.invitationRoutes
+import com.happiguest.backend.statistics.StatisticsService
+import com.happiguest.backend.statistics.statisticsRoutes
+import com.happiguest.backend.tables.TableService
+import com.happiguest.backend.tables.tableRoutes
+import com.happiguest.backend.users.UserService
+import com.happiguest.backend.users.userRoutes
+import io.ktor.http.ContentType
+import io.ktor.http.HttpStatusCode
+import io.ktor.serialization.kotlinx.json.json
+import io.ktor.server.application.Application
+import io.ktor.server.application.ApplicationStopped
+import io.ktor.server.application.call
+import io.ktor.server.application.install
+import io.ktor.server.application.log
+import io.ktor.server.auth.authentication
+import io.ktor.server.auth.jwt.JWTPrincipal
+import io.ktor.server.auth.jwt.jwt
+import io.ktor.server.engine.embeddedServer
+import io.ktor.server.netty.Netty
+import io.ktor.server.plugins.callid.CallId
+import io.ktor.server.plugins.callid.generate
+import io.ktor.server.plugins.calllogging.CallLogging
+import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.server.plugins.statuspages.StatusPages
+import io.ktor.server.response.respond
+import io.ktor.server.response.respondText
+import io.ktor.server.routing.get
+import io.ktor.server.routing.routing
+import kotlinx.serialization.json.Json
+import java.util.UUID
+
+fun Application.module(
+    config: AppConfig = AppConfig.fromEnvironment(),
+    database: DatabaseFactory = DatabaseFactory(config),
+) {
+    database.connect()
+    environment.monitor.subscribe(ApplicationStopped) { database.close() }
+    val authService = AuthService(database, config)
+    authService.bootstrapAdmin()
+    val invitationService = InvitationService(database)
+    val tableService = TableService(database)
+    val checkInService = CheckInService(database)
+    val userService = UserService(database)
+    val auditService = AuditService(database)
+    val statisticsService = StatisticsService(database)
+
+    install(ContentNegotiation) {
+        json(
+            Json {
+                ignoreUnknownKeys = true
+                explicitNulls = false
+            },
+        )
+    }
+    install(CallLogging)
+    install(CallId) {
+        generate { UUID.randomUUID().toString() }
+    }
+    install(io.ktor.server.auth.Authentication) {
+        jwt("auth-jwt") {
+            verifier(JwtService(config).verifier())
+            validate { credential ->
+                if (credential.payload.subject != null &&
+                    credential.payload.getClaim("role").asString() != null
+                ) {
+                    JWTPrincipal(credential.payload)
+                } else {
+                    null
+                }
+            }
+        }
+    }
+    install(StatusPages) {
+        exception<ApiException> { call, error ->
+            val id = call.requestId()
+            call.withRequestId(id)
+            call.respond(
+                HttpStatusCode.fromValue(error.status),
+                ErrorBody(ErrorPayload(error.code.name, error.message, id)),
+            )
+        }
+        exception<Throwable> { call, error ->
+            val id = call.requestId()
+            call.application.log.error("Unhandled request failure requestId=$id", error)
+            call.respond(
+                HttpStatusCode.InternalServerError,
+                ErrorBody(ErrorPayload("INTERNAL_ERROR", "Une erreur interne est survenue.", id)),
+            )
+        }
+    }
+
+    routing {
+        authRoutes(authService)
+        tableRoutes(tableService)
+        invitationRoutes(invitationService)
+        checkInRoutes(checkInService)
+        userRoutes(userService)
+        auditRoutes(auditService)
+        statisticsRoutes(statisticsService)
+        get("/health") { call.respond(mapOf("status" to "ok")) }
+        get("/openapi.yaml") {
+            call.respondText(
+                this@module::class.java.classLoader
+                    .getResource("openapi/happiguest.yaml")!!
+                    .readText(),
+                ContentType.Text.Plain,
+            )
+        }
+        get("/ready") {
+            if (database.healthCheck()) {
+                call.respond(mapOf("status" to "ready"))
+            } else {
+                call.respond(HttpStatusCode.ServiceUnavailable, mapOf("status" to "not_ready"))
+            }
+        }
+    }
+}
+
+fun main() {
+    val config = AppConfig.fromEnvironment()
+    embeddedServer(Netty, port = config.port) {
+        module(config)
+    }.start(wait = true)
+}
