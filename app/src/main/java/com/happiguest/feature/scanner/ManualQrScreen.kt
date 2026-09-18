@@ -42,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -76,6 +77,7 @@ fun ManualQrScreen(
     val searchInput = uiState.query
     val searchResults = (uiState.state as? ManualSearchState.Success)?.invitations ?: emptyList()
     val isSearching = uiState.state is ManualSearchState.Loading
+    val keyboardController = LocalSoftwareKeyboardController.current
 
     Scaffold(
         topBar = {
@@ -144,11 +146,7 @@ fun ManualQrScreen(
                             },
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                             keyboardActions = KeyboardActions(
-                                onSearch = {
-                                     if (searchInput.isNotBlank()) {
-                                         onQrSubmitted(searchInput)
-                                    }
-                                }
+                                onSearch = { keyboardController?.hide() }
                             )
                         )
 
