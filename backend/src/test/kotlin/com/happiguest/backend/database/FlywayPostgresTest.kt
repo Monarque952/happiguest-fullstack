@@ -4,9 +4,9 @@ import com.happiguest.backend.checkins.CheckInRequest
 import com.happiguest.backend.checkins.CheckInService
 import com.happiguest.backend.common.ApiException
 import com.happiguest.backend.config.AppConfig
-import org.testcontainers.containers.PostgreSQLContainer
 import org.testcontainers.junit.jupiter.Container
 import org.testcontainers.junit.jupiter.Testcontainers
+import org.testcontainers.postgresql.PostgreSQLContainer
 import java.sql.SQLException
 import java.util.UUID
 import java.util.concurrent.Executors
@@ -19,7 +19,7 @@ class FlywayPostgresTest {
     companion object {
         @Container
         @JvmStatic
-        val postgres = PostgreSQLContainer<Nothing>("postgres:16-alpine")
+        val postgres = PostgreSQLContainer("postgres:16-alpine")
     }
 
     @Test
