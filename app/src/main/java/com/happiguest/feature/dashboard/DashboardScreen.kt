@@ -53,6 +53,7 @@ import com.happiguest.core.designsystem.component.ConnectionIndicator
 import com.happiguest.core.designsystem.component.FlatContainer
 import com.happiguest.core.designsystem.component.PrimaryButton
 import com.happiguest.core.designsystem.component.SectionHeader
+import com.happiguest.core.designsystem.component.RetryableErrorMessage
 import com.happiguest.core.designsystem.theme.BordeauxAccent
 import com.happiguest.core.designsystem.theme.BorderStrong
 import com.happiguest.core.designsystem.theme.BorderSubtle
@@ -114,6 +115,12 @@ fun DashboardScreen(
                 HeroScannerButton(
                     onScanClick = onNavigateToScanner
                 )
+            }
+
+            state.errorMessage?.let { message ->
+                item {
+                    RetryableErrorMessage(message = message, onRetry = viewModel::retry)
+                }
             }
 
             // Main KPI Cards (2x2 Flat Grid)
@@ -565,4 +572,3 @@ private fun DashboardHeader(
         HorizontalDivider(color = BorderSubtle, thickness = 1.dp)
     }
 }
-

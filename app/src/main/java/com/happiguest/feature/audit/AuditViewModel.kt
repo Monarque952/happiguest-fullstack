@@ -90,7 +90,6 @@ class AuditViewModel(
             it.copy(
                 isLoading = false,
                 logs = filtered,
-                errorMessage = null
             )
         }
     }

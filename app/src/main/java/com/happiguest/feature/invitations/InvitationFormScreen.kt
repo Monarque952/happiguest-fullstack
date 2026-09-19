@@ -308,7 +308,9 @@ fun InvitationFormScreen(
                                         selectedType = type
                                         capacity = when (type) {
                                             InvitationType.SINGLE -> 1
-                                            InvitationType.COUPLE -> if (previousType != InvitationType.COUPLE && capacity == 1) 2 else capacity.coerceAtLeast(1)
+                                            InvitationType.COUPLE -> {
+                                                if (previousType != InvitationType.COUPLE && capacity == 1) 2 else capacity.coerceAtLeast(1)
+                                            }
                                             InvitationType.GROUP -> maxOf(capacity, 1)
                                         }
                                     },
@@ -337,7 +339,7 @@ fun InvitationFormScreen(
                             )
                         } else {
                             Text(
-                            text = "Capacité fixe : 1 place",
+                                text = "Capacité fixe : 1 place",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = DeepOlive,
                                 fontWeight = FontWeight.SemiBold
@@ -503,7 +505,10 @@ fun InvitationFormScreen(
                         Spacer(modifier = Modifier.height(12.dp))
 
                         availableTablesError?.let { message ->
-                            RetryableErrorMessage(message = message, onRetry = viewModel::loadTables, modifier = Modifier.padding(horizontal = 0.dp, vertical = 0.dp))
+                            RetryableErrorMessage(
+                                message = message,
+                                onRetry = viewModel::loadTables,
+                            )
                         }
 
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import com.happiguest.core.designsystem.component.AppTopBar
 import com.happiguest.core.designsystem.component.EmptyState
 import com.happiguest.core.designsystem.component.LoadingState
+import com.happiguest.core.designsystem.component.RetryableErrorMessage
 import com.happiguest.core.designsystem.component.SearchField
 import com.happiguest.core.designsystem.theme.BordeauxAccent
 import com.happiguest.core.designsystem.theme.BorderSubtle
@@ -116,6 +117,8 @@ fun TableListScreen(
 
             if (state.isLoading) {
                 LoadingState(message = "Chargement des tables...")
+            } else if (state.errorMessage != null && state.tables.isEmpty()) {
+                RetryableErrorMessage(message = state.errorMessage, onRetry = viewModel::loadTables)
             } else if (state.tables.isEmpty()) {
                 Box(
                     modifier = Modifier
@@ -130,24 +133,29 @@ fun TableListScreen(
                     )
                 }
             } else {
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    items(
-                        items = state.tables,
-                        key = { it.id }
-                    ) { table ->
-                        TableListItem(
-                            table = table,
-                            onClick = { onTableClick(table.id) }
-                        )
+                Column(modifier = Modifier.fillMaxSize()) {
+                    state.errorMessage?.let { message ->
+                        RetryableErrorMessage(message = message, onRetry = viewModel::loadTables)
                     }
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        items(
+                            items = state.tables,
+                            key = { it.id }
+                        ) { table ->
+                            TableListItem(
+                                table = table,
+                                onClick = { onTableClick(table.id) }
+                            )
+                        }
 
-                    item {
-                        Spacer(modifier = Modifier.height(16.dp))
+                        item {
+                            Spacer(modifier = Modifier.height(16.dp))
+                        }
                     }
                 }
             }
