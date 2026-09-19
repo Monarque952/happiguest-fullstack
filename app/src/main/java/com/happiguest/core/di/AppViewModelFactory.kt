@@ -21,7 +21,7 @@ class AppViewModelFactory(
 
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        return create(modelClass, CreationExtras.Empty, null)
+        return create(modelClass, null)
     }
 
     @Suppress("UNCHECKED_CAST")
