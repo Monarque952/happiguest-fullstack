@@ -1,6 +1,6 @@
-# HappiGuest — Backend Integration Contract 1.1
+# HappiGuest — Backend Integration Contract
 
-Ce document est le contrat de la future Phase 2 Android ↔ API. Le backend est déjà autonome, mais Android n'est pas encore connecté : les FakeRepository restent en place et aucun RemoteRepository, client réseau ou stockage de token Android n'est inclus dans cette phase.
+Ce document est le contrat Android ↔ API appliqué depuis la Phase 2 terminée. Android utilise les `RemoteRepository`, le client Ktor Android et le stockage de session Android Keystore ; les FakeRepository restent des implémentations de test et de développement, non l'implémentation active de production.
 
 ## Transport et contexte de requête
 
@@ -114,4 +114,4 @@ Les clients peuvent retenter une mutation uniquement avec la même clé et le m�
 
 La spécification complète est `backend/src/main/resources/openapi/happiguest.yaml` et est servie par `GET /openapi.yaml`. Elle décrit les schémas JSON, le Bearer JWT, les permissions, `Idempotency-Key`, les codes d'erreur et la visibilité du QR.
 
-La Phase 2 pourra implémenter les RemoteRepository Android, la session distante, la configuration réseau HTTPS et le mapping des réponses. Elle ne doit pas déplacer l'autorité des permissions, de la capacité, de la concurrence ou de l'audit hors du backend.
+La Phase 2 a implémenté les RemoteRepository Android, la session distante, la configuration réseau de debug et le mapping des réponses. Android ne doit jamais déplacer hors du backend l'autorité des permissions, de la capacité, de la concurrence ou de l'audit.
