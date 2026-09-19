@@ -50,4 +50,7 @@ data class CheckInHistoryDto(
     val createdAt: String,
     val reversedAt: String? = null,
     val reverseReason: String? = null,
+    val invitationName: String? = null,
+    val agentName: String? = null,
+    val tableName: String? = null,
 )

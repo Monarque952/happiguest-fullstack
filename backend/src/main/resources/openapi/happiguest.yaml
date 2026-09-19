@@ -251,7 +251,7 @@ components:
     CheckInHistory:
       type: object
       required: [id, invitationId, persons, agentUserId, createdAt]
-      properties: { id: { type: string, format: uuid }, invitationId: { type: string, format: uuid }, persons: { type: integer }, agentUserId: { type: string, format: uuid }, createdAt: { type: string, format: date-time }, reversedAt: { type: string, format: date-time, nullable: true }, reverseReason: { type: string, nullable: true } }
+      properties: { id: { type: string, format: uuid }, invitationId: { type: string, format: uuid }, persons: { type: integer }, agentUserId: { type: string, format: uuid }, createdAt: { type: string, format: date-time }, reversedAt: { type: string, format: date-time, nullable: true }, reverseReason: { type: string, nullable: true }, invitationName: { type: string, nullable: true, description: Invitation display name resolved server-side }, agentName: { type: string, nullable: true, description: Agent display name resolved server-side }, tableName: { type: string, nullable: true, description: Assigned table name resolved server-side } }
     RefusalRequest:
       type: object
       required: [reason]

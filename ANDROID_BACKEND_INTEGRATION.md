@@ -33,6 +33,10 @@ Le client renouvelle automatiquement un access token expiré une seule fois et r
 
 Les check-ins et refus génèrent une clé UUID par intention utilisateur. Un retry technique réutilise exactement la même `Idempotency-Key`. Les POST non idempotents ne sont pas rejoués aveuglément.
 
+## Historique distant
+
+`GET /api/v1/check-ins` renvoie un read model enrichi avec `invitationName`, `agentName` et `tableName` lorsque disponibles. `RemoteCheckInRepository` mappe directement ces champs ; il ne lance pas de requêtes supplémentaires par ligne.
+
 ## QR et autorité serveur
 
 Le QR est opaque, sensible à la casse et n’est jamais généré par Android. Un AGENT peut résoudre un QR mais ne reçoit pas le credential complet. Les rôles, statuts, capacités et résultats de check-in viennent du backend.

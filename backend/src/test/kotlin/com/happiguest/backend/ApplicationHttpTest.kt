@@ -49,6 +49,7 @@ class ApplicationHttpTest {
             val supervisorId = UUID.randomUUID()
             val adminId = UUID.randomUUID()
             val invitationId = UUID.randomUUID()
+            val tableId = UUID.randomUUID()
             val checkInId = UUID.randomUUID()
             val qr = "I1.yCOwiaPXkVxmnoUpqAK-V9kN48_U5IsAoKoyGO0l3Q4"
             database.transaction {
@@ -66,9 +67,14 @@ class ApplicationHttpTest {
                     statement.setString(9, "Admin")
                     statement.executeUpdate()
                 }
-                prepareStatement("INSERT INTO invitations(id, qr_value, display_name, type, capacity, admitted_count, status) VALUES (?, ?, 'HTTP invitation', 'SINGLE', 1, 1, 'USED')").use { statement ->
+                prepareStatement("INSERT INTO event_tables(id, name) VALUES (?, 'HTTP Table')").use { statement ->
+                    statement.setObject(1, tableId)
+                    statement.executeUpdate()
+                }
+                prepareStatement("INSERT INTO invitations(id, qr_value, display_name, type, capacity, admitted_count, table_id, status) VALUES (?, ?, 'HTTP invitation', 'SINGLE', 1, 1, ?, 'USED')").use { statement ->
                     statement.setObject(1, invitationId)
                     statement.setString(2, qr)
+                    statement.setObject(3, tableId)
                     statement.executeUpdate()
                 }
                 prepareStatement("INSERT INTO check_ins(id, invitation_id, persons_count, agent_user_id, client_request_id) VALUES (?, ?, 1, ?, 'http-check-in')").use { statement ->
@@ -116,6 +122,9 @@ class ApplicationHttpTest {
                 }
             assertEquals(HttpStatusCode.OK, ownHistory.status)
             assertTrue(ownHistory.bodyAsText().contains(agentId.toString()))
+            assertTrue(ownHistory.bodyAsText().contains("HTTP invitation"))
+            assertTrue(ownHistory.bodyAsText().contains("Agent"))
+            assertTrue(ownHistory.bodyAsText().contains("HTTP Table"))
             assertFalse(ownHistory.bodyAsText().contains(supervisorId.toString()))
 
             val invalidUuid =

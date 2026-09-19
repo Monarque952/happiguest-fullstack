@@ -25,8 +25,22 @@ class CheckInService(
         database.transaction {
             val result = mutableListOf<CheckInHistoryDto>()
             val safeSize = size.coerceIn(1, 100)
-            val filter = if (role == Role.AGENT) " WHERE agent_user_id = ?" else ""
-            prepareStatement("SELECT id, invitation_id, persons_count, agent_user_id, created_at, reversed_at, reverse_reason FROM check_ins$filter ORDER BY created_at DESC LIMIT ? OFFSET ?").use { statement ->
+            val filter = if (role == Role.AGENT) " WHERE c.agent_user_id = ?" else ""
+            val historySql =
+                """
+                SELECT c.id, c.invitation_id, c.persons_count, c.agent_user_id,
+                    c.created_at, c.reversed_at, c.reverse_reason,
+                    i.display_name AS invitation_name,
+                    u.display_name AS agent_name,
+                    t.name AS table_name
+                FROM check_ins c
+                JOIN invitations i ON i.id = c.invitation_id
+                JOIN users u ON u.id = c.agent_user_id
+                LEFT JOIN event_tables t ON t.id = i.table_id$filter
+                ORDER BY c.created_at DESC
+                LIMIT ? OFFSET ?
+                """.trimIndent()
+            prepareStatement(historySql).use { statement ->
                 var index = 1
                 if (role == Role.AGENT) statement.setObject(index++, actor)
                 statement.setInt(index++, safeSize)
@@ -42,6 +56,9 @@ class CheckInService(
                                 rows.getTimestamp("created_at").toInstant().toString(),
                                 rows.getTimestamp("reversed_at")?.toInstant()?.toString(),
                                 rows.getString("reverse_reason"),
+                                rows.getString("invitation_name"),
+                                rows.getString("agent_name"),
+                                rows.getString("table_name"),
                             )
                     }
                 }
