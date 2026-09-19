@@ -1,10 +1,10 @@
 package com.happiguest.core.di
 
-import androidx.lifecycle.CreationExtras
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.happiguest.feature.audit.AuditViewModel
 import com.happiguest.feature.auth.AuthViewModel
 import com.happiguest.feature.checkin.CheckInViewModel
