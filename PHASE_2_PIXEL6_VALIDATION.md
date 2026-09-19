@@ -1,7 +1,7 @@
-# HappiGuest — Phase 2 Pixel 6 validation
+# HappiGuest — Final surgical pass — Pixel 6 validation
 
 Date de référence : 2026-09-19
-Commit Android/backend intégré : `fa6f164` (`main`, documentation de validation après durcissement refresh)
+Commit final du code : `c943159` (branche `fix/final-surgical-pass`). L'APK installé pendant cette passe provenait du checkout local avant ce dernier commit ; sa provenance binaire exacte n'est donc pas revendiquée comme preuve du HEAD final.
 Backend local : Docker Compose, Ktor + PostgreSQL, `http://127.0.0.1:8080`
 Configuration Android debug : `adb reverse tcp:8080 tcp:8080`
 
@@ -16,7 +16,18 @@ Validation physique observée pendant la Phase 2 :
 
 Le Pixel a été observé et utilisé le 19/09 (`adb devices -l`). Il a été déverrouillé pour la reprise des parcours UI. Les résultats ci-dessous distinguent les scénarios réellement observés sur l’appareil des scénarios couverts uniquement par l’API ou les tests automatisés.
 
-## Scénarios PASS
+## Scénarios réellement vérifiés pendant cette passe
+
+- Pixel 6 détecté : PASS (`18281FDF6000JQ`, Android 17) ;
+- installation de `com.happiguest.app` : PASS ;
+- démarrage et affichage Login sans crash : PASS ;
+- connexion ADMIN contre PostgreSQL/Ktor local via `adb reverse tcp:8080 tcp:8080` : PASS sur l'APK local installé ;
+- backend local Docker Compose : PASS (`/ready` 200, conteneurs API et PostgreSQL healthy) ;
+- limitation observée : les parcours table loading, couple configurable, panne/retry et rotation/lifecycle n'ont pas encore été rejoués sur un APK issu de `c943159` ; ils restent `NON_REQUALIFIÉ` ci-dessous.
+
+## Scénarios PASS hérités
+
+Les scénarios ci-dessous sont des validations antérieures conservées comme historique ; ils ne constituent pas une nouvelle qualification physique du commit `c943159`.
 
 ### Validation locale et instrumentée
 
@@ -86,14 +97,18 @@ Le Pixel a été observé et utilisé le 19/09 (`adb devices -l`). Il a été d�
 - historique check-in enrichi (`invitationName`, `agentName`, `tableName`) sans cascade Android — PASS, test HTTP PostgreSQL ;
 - Docker image backend sur le commit final — PASS via Backend CI.
 
-## Scénarios non requalifiés physiquement
+## Scénarios non requalifiés physiquement sur le HEAD final
 
 `NON_REQUALIFIÉ` signifie que le scénario n’a pas été entièrement parcouru dans l’UI du Pixel pendant cette session. Ce statut ne signifie pas que le backend ou le code a échoué.
 
 - second passage jusqu’à `2/2` entièrement via scanner Pixel — NON_REQUALIFIÉ ; le passage `2/2` a été réalisé via la recherche manuelle ;
 - libellé USED rafraîchi après retour dans l’UI Pixel — NON_REQUALIFIÉ ; l’état `2/2` et le refus `409` sont prouvés côté backend ;
 - expiration réelle de l’access token depuis l’UI Pixel — NON_REQUALIFIÉ ;
-- rotation/lifecycle sur les écrans critiques — NON_REQUALIFIÉ.
+- rotation/lifecycle sur les écrans critiques — NON_REQUALIFIÉ ;
+- chargement des tables dans le formulaire d'invitation — NON_REQUALIFIÉ ;
+- capacité COUPLE configurable sur le Pixel — NON_REQUALIFIÉ ;
+- panne backend avec message UI et bouton Réessayer — NON_REQUALIFIÉ ;
+- pagination de plus de 100 invitations — NON_REQUALIFIÉ.
 
 Les invariants correspondants sont toutefois couverts par les tests backend, les tests Android, le test instrumenté de démarrage et les vérifications API réelles listées ci-dessus. Ils doivent être rejoués sur le Pixel reconnecté avant une nouvelle qualification physique complète.
 
@@ -109,4 +124,4 @@ Les invariants correspondants sont toutefois couverts par les tests backend, les
 
 ## Limitation actuelle
 
-La validation physique couvre désormais le démarrage, l’authentification distante, la restauration de session, le scanner, la recherche exacte par QR, les check-ins partiels, le logout, le blocage/déblocage, l’annulation ADMIN, le reverse SUPERVISOR, le refus d’un QR inconnu et une panne/reprise API. L’expiration réelle du token et la rotation/lifecycle sur écrans critiques restent non requalifiées visuellement ; le refresh concurrent reste couvert par un test Android déterministe.
+La validation physique couvre le démarrage, l'installation, la présence du Pixel et le login contre le backend local sur l'APK local disponible. Les scénarios fonctionnels ajoutés ou corrigés dans cette passe restent explicitement non requalifiés sur l'APK final tant qu'un APK issu du commit `c943159` n'a pas été installé et parcouru sur le Pixel.
