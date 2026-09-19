@@ -28,7 +28,7 @@ class AppViewModelFactory(
     override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
         val scannerSavedStateHandle =
             if (modelClass.isAssignableFrom(ScannerViewModel::class.java)) {
-                createSavedStateHandle(extras)
+                extras.createSavedStateHandle()
             } else {
                 null
             }
