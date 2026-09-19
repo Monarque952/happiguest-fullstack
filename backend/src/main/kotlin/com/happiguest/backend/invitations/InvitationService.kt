@@ -155,10 +155,11 @@ class InvitationService(
                 it.setObject(2, id)
                 it.executeUpdate()
             }
-            val metadata = reason?.takeIf(String::isNotBlank)?.let {
-                val escaped = it.replace("\\", "\\\\").replace("\"", "\\\"")
-                "{\"reason\":\"$escaped\"}"
-            } ?: "{}"
+            val metadata =
+                reason?.takeIf(String::isNotBlank)?.let {
+                    val escaped = it.replace("\\", "\\\\").replace("\"", "\\\"")
+                    "{\"reason\":\"$escaped\"}"
+                } ?: "{}"
             writeAudit(actor, action, "INVITATION", id, metadata = metadata, requestId = requestId)
             findById(id, includeQr = role == Role.ADMIN)!!
         }
