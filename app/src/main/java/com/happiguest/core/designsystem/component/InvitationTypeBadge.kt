@@ -33,7 +33,7 @@ fun InvitationTypeBadge(
 ) {
     val (label, icon) = when (type) {
         InvitationType.SINGLE -> Pair("Single (1)", Icons.Default.Person)
-        InvitationType.COUPLE -> Pair("Couple (2)", Icons.Default.People)
+        InvitationType.COUPLE -> Pair("Couple", Icons.Default.People)
         InvitationType.GROUP -> Pair("Groupe", Icons.Default.Group)
     }
 

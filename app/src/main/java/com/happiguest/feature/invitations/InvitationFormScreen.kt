@@ -56,6 +56,7 @@ import com.happiguest.core.designsystem.component.AppTopBar
 import com.happiguest.core.designsystem.component.FlatContainer
 import com.happiguest.core.designsystem.component.NumericStepper
 import com.happiguest.core.designsystem.component.PrimaryButton
+import com.happiguest.core.designsystem.component.RetryableErrorMessage
 import com.happiguest.core.designsystem.component.SecondaryButton
 import com.happiguest.core.designsystem.theme.BorderStrong
 import com.happiguest.core.designsystem.theme.BorderSubtle
@@ -83,6 +84,7 @@ fun InvitationFormScreen(
 ) {
     val detailState by viewModel.detailState.collectAsStateWithLifecycle()
     val availableTables by viewModel.availableTables.collectAsStateWithLifecycle()
+    val availableTablesError by viewModel.availableTablesError.collectAsStateWithLifecycle()
 
     var qrValue by remember { mutableStateOf(initialQrValue ?: "") }
     var displayName by remember { mutableStateOf("") }
@@ -302,11 +304,12 @@ fun InvitationFormScreen(
                                     label = type.label,
                                     isSelected = isSelected,
                                     onClick = {
+                                        val previousType = selectedType
                                         selectedType = type
                                         capacity = when (type) {
                                             InvitationType.SINGLE -> 1
-                                            InvitationType.COUPLE -> 2
-                                            InvitationType.GROUP -> maxOf(capacity, 3)
+                                            InvitationType.COUPLE -> if (previousType != InvitationType.COUPLE && capacity == 1) 2 else capacity.coerceAtLeast(1)
+                                            InvitationType.GROUP -> maxOf(capacity, 1)
                                         }
                                     },
                                     modifier = Modifier.weight(1f)
@@ -316,10 +319,10 @@ fun InvitationFormScreen(
 
                         Spacer(modifier = Modifier.height(16.dp))
 
-                        // Capacity Stepper (free for GROUP, fixed for SINGLE/COUPLE)
-                        if (selectedType == InvitationType.GROUP) {
+                        // SINGLE is fixed at one place. COUPLE and GROUP remain configurable.
+                        if (selectedType != InvitationType.SINGLE) {
                             Text(
-                                text = "Nombre de places autorisées (Groupe)",
+                                text = "Nombre de places autorisées (${selectedType.label})",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = CharcoalText
                             )
@@ -334,7 +337,7 @@ fun InvitationFormScreen(
                             )
                         } else {
                             Text(
-                                text = "Capacité automatique : ${if (selectedType == InvitationType.SINGLE) "1 place" else "2 places"}",
+                            text = "Capacité fixe : 1 place",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = DeepOlive,
                                 fontWeight = FontWeight.SemiBold
@@ -498,6 +501,10 @@ fun InvitationFormScreen(
                         )
 
                         Spacer(modifier = Modifier.height(12.dp))
+
+                        availableTablesError?.let { message ->
+                            RetryableErrorMessage(message = message, onRetry = viewModel::loadTables, modifier = Modifier.padding(horizontal = 0.dp, vertical = 0.dp))
+                        }
 
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             availableTables.forEach { table ->
