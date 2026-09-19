@@ -81,8 +81,13 @@ class DashboardViewModel(
         }
 
         viewModelScope.launch {
+            var previousUser: User? = null
             authRepository.observeCurrentUser().collect { user ->
                 _uiState.update { it.copy(currentUser = user) }
+                if (previousUser == null && user != null) {
+                    retry()
+                }
+                previousUser = user
             }
         }
         viewModelScope.launch {
