@@ -1,7 +1,7 @@
 # HappiGuest — Phase 2 Pixel 6 validation
 
-Date de référence : 2026-09-18
-Commit Android/backend intégré : `54f5ca5` (`fullstack-v1-integrated`)
+Date de référence : 2026-09-19
+Commit Android/backend intégré : `b23f81a` (`main` après PR #9)
 Backend local : Docker Compose, Ktor + PostgreSQL, `http://127.0.0.1:8080`
 Configuration Android debug : `adb reverse tcp:8080 tcp:8080`
 
@@ -14,15 +14,17 @@ Validation physique observée pendant la Phase 2 :
 - serial : `1828…0JQ` (partiellement masqué) ;
 - package : `com.happiguest.app`.
 
-Le Pixel a été reconnecté pendant cette reprise. Les résultats ci-dessous distinguent les scénarios réellement observés sur l’appareil des scénarios couverts uniquement par l’API ou les tests automatisés.
+Le Pixel a été observé et utilisé le 18/09, puis n’est plus apparu dans `adb devices -l` lors de la vérification du 19/09. Les résultats ci-dessous distinguent les scénarios réellement observés sur l’appareil des scénarios couverts uniquement par l’API ou les tests automatisés.
 
 ## Scénarios PASS
 
 ### Validation locale et instrumentée
 
-- `./gradlew clean test lintDebug assembleDebug` — PASS ;
-- `./gradlew connectedDebugAndroidTest` sur Pixel 6 — PASS, 1 test ;
-- backend `backend/gradlew clean test build` — PASS ;
+- `./gradlew clean test lintDebug assembleDebug` — PASS le 19/09 avec SDK Android local explicite ;
+- `./gradlew connectedDebugAndroidTest` sur Pixel 6 — PASS le 18/09, 1 test ; non relancé le 19/09 car le device était absent ;
+- backend `backend/gradlew clean test build` — PASS le 19/09 ;
+- Android CI main `35433041520` sur `b23f81a` — SUCCESS ;
+- Backend CI main `35433041573` sur `b23f81a` — SUCCESS ;
 - Docker image et endpoints `/health` + `/ready` — PASS.
 
 ### Android réel
@@ -64,6 +66,8 @@ Le Pixel a été reconnecté pendant cette reprise. Les résultats ci-dessous di
 - access refusal idempotent — PASS ;
 - dashboard AGENT — PASS ;
 - logout — PASS.
+- historique check-in enrichi (`invitationName`, `agentName`, `tableName`) sans cascade Android — PASS, test HTTP PostgreSQL ;
+- Docker image backend sur le commit final — PASS via Backend CI.
 
 ## Scénarios non requalifiés physiquement
 
@@ -92,4 +96,4 @@ Les invariants correspondants sont toutefois couverts par les tests backend, les
 
 ## Limitation actuelle
 
-La validation physique couvre désormais le démarrage, l’authentification distante, la restauration de session, le scanner, un check-in partiel et le logout. Les workflows d’administration et les scénarios réseau listés comme `NON_REQUALIFIÉ` restent à rejouer visuellement si une qualification physique exhaustive est exigée ; ils sont couverts par les tests backend/API et ne constituent pas une preuve de parcours UI Pixel.
+La validation physique couvre désormais le démarrage, l’authentification distante, la restauration de session, le scanner, un check-in partiel et le logout. Les workflows d’administration et les scénarios réseau listés comme `NON_REQUALIFIÉ` restent à rejouer visuellement si une qualification physique exhaustive est exigée ; ils sont couverts par les tests backend/API et ne constituent pas une preuve de parcours UI Pixel. Le seul blocage actuel est la disponibilité du Pixel pour cette dernière campagne physique.
