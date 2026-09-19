@@ -13,9 +13,12 @@ import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.Dispatchers
 import org.junit.Test
 
 class RemoteHttpClientTest {
@@ -81,7 +84,7 @@ class RemoteHttpClientTest {
     fun `concurrent unauthorized requests perform one refresh and retry with the rotated session`() = runTest {
         val protectedCalls = AtomicInteger(0)
         val refreshCalls = AtomicInteger(0)
-        val store = MemorySessionStore().apply {
+        val store = MemorySessionStore(CountDownLatch(2)).apply {
             saveSession(SessionTokens("expired-access", "refresh-1", "2026-09-18T12:15:00Z"))
         }
         val engine = MockEngine { request ->
@@ -112,8 +115,8 @@ class RemoteHttpClientTest {
 
         coroutineScope {
             listOf(
-                async { client.get<Unit>("api/v1/auth/me") },
-                async { client.get<Unit>("api/v1/auth/me") },
+                async(Dispatchers.Default) { client.get<Unit>("api/v1/auth/me") },
+                async(Dispatchers.Default) { client.get<Unit>("api/v1/auth/me") },
             ).awaitAll()
         }
 
@@ -122,10 +125,17 @@ class RemoteHttpClientTest {
         assertEquals("fresh-access", store.loadSession()?.accessToken)
     }
 
-    private class MemorySessionStore : SessionStore {
+    private class MemorySessionStore(private val firstLoads: CountDownLatch? = null) : SessionStore {
         private var session: SessionTokens? = null
-        override fun saveSession(tokens: SessionTokens) { session = tokens }
-        override fun loadSession(): SessionTokens? = session
-        override fun clearSession() { session = null }
+        private val loadCount = AtomicInteger(0)
+        @Synchronized override fun saveSession(tokens: SessionTokens) { session = tokens }
+        override fun loadSession(): SessionTokens? {
+            if (loadCount.incrementAndGet() <= 2) {
+                firstLoads?.countDown()
+                check(firstLoads?.await(5, TimeUnit.SECONDS) != false) { "Timed out waiting for concurrent requests" }
+            }
+            return synchronized(this) { session }
+        }
+        @Synchronized override fun clearSession() { session = null }
     }
 }
