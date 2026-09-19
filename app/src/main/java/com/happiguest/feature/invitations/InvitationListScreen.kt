@@ -143,7 +143,7 @@ fun InvitationListScreen(
             if (state.isLoading) {
                 LoadingState(message = "Chargement des invitations...")
             } else if (state.errorMessage != null && state.invitations.isEmpty()) {
-                RetryableErrorMessage(message = state.errorMessage, onRetry = viewModel::loadInvitations)
+                RetryableErrorMessage(message = state.errorMessage.orEmpty(), onRetry = viewModel::loadInvitations)
             } else if (state.invitations.isEmpty()) {
                 Box(
                     modifier = Modifier

@@ -117,7 +117,7 @@ fun AuditLogScreen(
             if (state.isLoading) {
                 LoadingState(message = "Chargement des journaux de sécurité...")
             } else if (state.errorMessage != null && state.logs.isEmpty()) {
-                RetryableErrorMessage(message = state.errorMessage, onRetry = viewModel::loadLogs)
+                RetryableErrorMessage(message = state.errorMessage.orEmpty(), onRetry = viewModel::loadLogs)
             } else if (state.logs.isEmpty()) {
                 Box(
                     modifier = Modifier

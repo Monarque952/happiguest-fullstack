@@ -118,7 +118,7 @@ fun TableListScreen(
             if (state.isLoading) {
                 LoadingState(message = "Chargement des tables...")
             } else if (state.errorMessage != null && state.tables.isEmpty()) {
-                RetryableErrorMessage(message = state.errorMessage, onRetry = viewModel::loadTables)
+                RetryableErrorMessage(message = state.errorMessage.orEmpty(), onRetry = viewModel::loadTables)
             } else if (state.tables.isEmpty()) {
                 Box(
                     modifier = Modifier

@@ -126,7 +126,7 @@ fun CheckInListScreen(
             if (state.isLoading) {
                 LoadingState(message = "Chargement de l'historique...")
             } else if (state.errorMessage != null && state.checkIns.isEmpty()) {
-                RetryableErrorMessage(message = state.errorMessage, onRetry = viewModel::loadCheckIns)
+                RetryableErrorMessage(message = state.errorMessage.orEmpty(), onRetry = viewModel::loadCheckIns)
             } else if (state.checkIns.isEmpty()) {
                 Box(
                     modifier = Modifier

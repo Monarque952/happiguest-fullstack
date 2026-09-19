@@ -71,7 +71,7 @@ class RemoteHttpClient(
             updateConnectionStateFor(error)
             throw error
         }
-        _connectionState.value = ConnectionState.CONNECTED
+        markConnected()
     }
 
     suspend inline fun <reified T> unauthenticatedGet(path: String): T =
@@ -101,9 +101,9 @@ class RemoteHttpClient(
             updateConnectionStateFor(error)
             throw error
         }
-        _connectionState.value = ConnectionState.CONNECTED
+        markConnected()
         return runCatching { response.body<T>() }.getOrElse {
-            _connectionState.value = ConnectionState.SERVER_UNAVAILABLE
+            markServerUnavailable()
             throw RemoteNetworkException(it)
         }
     }
@@ -133,7 +133,7 @@ class RemoteHttpClient(
                 }
             }
         }.getOrElse {
-            _connectionState.value = ConnectionState.SERVER_UNAVAILABLE
+            markServerUnavailable()
             throw RemoteNetworkException(it)
         }
 
@@ -160,6 +160,16 @@ class RemoteHttpClient(
         } else if (error.statusCode in 500..599) {
             _connectionState.value = ConnectionState.SERVER_UNAVAILABLE
         }
+    }
+
+    @PublishedApi
+    internal fun markConnected() {
+        _connectionState.value = ConnectionState.CONNECTED
+    }
+
+    @PublishedApi
+    internal fun markServerUnavailable() {
+        _connectionState.value = ConnectionState.SERVER_UNAVAILABLE
     }
 
     private suspend fun refresh(failedAccessToken: String?): Boolean = refreshMutex.withLock {
