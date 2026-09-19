@@ -134,12 +134,13 @@ class RemoteCheckInRepository(
     private fun CheckInHistoryDto.toDomain(): CheckIn = CheckIn(
         id = id,
         invitationId = invitationId,
-        invitationName = invitationId,
+        invitationName = invitationName ?: invitationId,
         countAdmitted = persons,
         agentId = agentUserId,
-        agentName = agentUserId,
+        agentName = agentName ?: agentUserId,
         timestamp = createdAt.toEpochMillis(),
         status = if (reversedAt == null) CheckInStatus.ACCEPTED else CheckInStatus.REVERSED,
+        tableName = tableName,
         notes = reverseReason,
     )
 

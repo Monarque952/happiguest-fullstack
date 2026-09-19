@@ -82,7 +82,7 @@ La transaction verrouille l'invitation avec `SELECT ... FOR UPDATE`, vérifie le
 
 Endpoints :
 
-- `GET /api/v1/check-ins?page=&size=` : AGENT voit uniquement ses propres passages ; SUPERVISOR/ADMIN voient l'historique global. Un `agentId` fourni par AGENT ne peut pas élargir le périmètre.
+- `GET /api/v1/check-ins?page=&size=` : AGENT voit uniquement ses propres passages ; SUPERVISOR/ADMIN voient l'historique global. Un `agentId` fourni par AGENT ne peut pas élargir le périmètre. Chaque ligne contient aussi `invitationName`, `agentName` et `tableName` (nullable) résolus par le serveur dans une seule lecture jointe ; Android ne doit pas effectuer de requêtes additionnelles par ligne.
 - `POST /api/v1/check-ins` : tous les rôles authentifiés autorisés aux opérations Agent.
 - `POST /api/v1/check-ins/{id}/reverse` avec une raison obligatoire : SUPERVISOR/ADMIN ; la ligne originale reste en base, marquée `reversedAt`, `reversedBy`, `reverseReason`. Un second reverse → `409 CONFLICT`.
 
