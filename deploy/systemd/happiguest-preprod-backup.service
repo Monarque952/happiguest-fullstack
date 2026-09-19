@@ -1,0 +1,11 @@
+[Unit]
+Description=HappiGuest preproduction PostgreSQL backup
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/srv/happiguest/source/deploy/scripts/backup-postgres.sh
+NoNewPrivileges=true
+PrivateTmp=true

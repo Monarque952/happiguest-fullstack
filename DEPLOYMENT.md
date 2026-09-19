@@ -1,0 +1,28 @@
+# HappiGuest preproduction deployment
+
+This runbook deploys the Kotlin/Ktor API and a dedicated PostgreSQL instance to `/srv/happiguest`. It does not replace the existing `/opt/happiguest/staging` or `/opt/happiguest/production` stacks.
+
+## Fixed boundaries
+
+- Public API hostname: `https://happiguest.happinesskolwezi.com`.
+- API container is published only on `127.0.0.1:3501`.
+- PostgreSQL has no host port and is reachable only on the Compose network.
+- Secrets live in `/srv/happiguest/.env`, mode `0600`, and never in Git.
+- The existing VPS proxy, containers, volumes, firewall rules, and ports remain untouched unless an explicit preproduction change is being applied.
+- Do not run Docker-wide prune commands, volume prune commands, recursive deletion, firewall resets, or broad iptables flushes.
+
+## First deployment
+
+1. Verify the DNS A record `happiguest -> 89.116.38.87` has propagated.
+2. Clone the requested branch into `/srv/happiguest/source` and copy `deploy/compose.preprod.yml` to `/srv/happiguest/`.
+3. Create `/srv/happiguest/.env` from `deploy/.env.preprod.example` with random database/JWT/admin values and mode `0600`.
+4. Run `docker compose --env-file /srv/happiguest/.env -f /srv/happiguest/compose.preprod.yml config` and review the rendered ports, volume, healthchecks, and restart policies.
+5. Run `docker compose ... up -d --build` and wait for PostgreSQL migrations and `/ready`.
+6. Log in once with the bootstrap admin, then remove the three `BOOTSTRAP_ADMIN_*` lines from `.env` and recreate only the API container. The existing user remains in PostgreSQL; future restarts cannot bootstrap another account.
+7. Install the HTTP Nginx file, run `nginx -t`, reload Nginx, and request the certificate for the hostname with Certbot.
+8. Replace the HTTP file with the HTTPS Nginx file, run `nginx -t`, reload Nginx, and verify the public HTTPS `/health` and `/ready` endpoints.
+9. Install `deploy/systemd/happiguest-preprod-backup.service` and `.timer`, run `systemctl daemon-reload`, enable/start the timer, then execute one backup and one restore test manually.
+
+## Release evidence
+
+Record the source commit, image digest/id, migration output, `docker compose ps`, `/health`, `/ready`, TLS certificate subject/expiry, and the first backup checksum. This is preproduction evidence only; Phase 4 is still required before any production-ready claim.

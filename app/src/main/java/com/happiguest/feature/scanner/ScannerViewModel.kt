@@ -1,5 +1,6 @@
 package com.happiguest.feature.scanner
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -44,7 +45,8 @@ data class ScannerUiState(
 class ScannerViewModel(
     private val invitationRepository: InvitationRepository,
     private val checkInRepository: CheckInRepository,
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val savedStateHandle: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ScannerUiState())
@@ -56,9 +58,6 @@ class ScannerViewModel(
     private var lastScanTimestamp = 0L
     private var currentRole: UserRole? = null
     private var currentSessionUserId: String? = null
-    private var pendingCheckInIntent: PendingIntent? = null
-    private var pendingRefusalIntent: PendingIntent? = null
-
     init {
         viewModelScope.launch {
             authRepository.observeCurrentUser().collect { user ->
@@ -280,7 +279,7 @@ class ScannerViewModel(
             }
 
             if (result is CheckInResult.Success) {
-                pendingCheckInIntent = null
+                clearPendingIntent(isRefusal = false)
                 onCompleted(true)
             } else {
                 onCompleted(false)
@@ -322,7 +321,7 @@ class ScannerViewModel(
 
             result.fold(
                 onSuccess = {
-                    pendingRefusalIntent = null
+                    clearPendingIntent(isRefusal = true)
                     _uiState.update {
                         it.copy(
                             isProcessing = false,
@@ -360,8 +359,8 @@ class ScannerViewModel(
                 selectedCountToAdmit = 1
             )
         }
-        pendingCheckInIntent = null
-        pendingRefusalIntent = null
+        clearPendingIntent(isRefusal = false)
+        clearPendingIntent(isRefusal = true)
     }
 
     /**
@@ -369,12 +368,44 @@ class ScannerViewModel(
      * A changed quantity or refusal reason is a new command and must never replay the old one.
      */
     private fun idempotencyKeyFor(intent: PendingIntent, isRefusal: Boolean): String {
-        val current = if (isRefusal) pendingRefusalIntent else pendingCheckInIntent
+        val current = pendingIntentFromState(isRefusal)
         if (current?.subject == intent.subject && current.value == intent.value) return current.key
 
         val replacement = intent.copy(key = UUID.randomUUID().toString())
-        if (isRefusal) pendingRefusalIntent = replacement else pendingCheckInIntent = replacement
+        persistPendingIntent(replacement, isRefusal)
         return replacement.key
+    }
+
+    private fun pendingIntentFromState(isRefusal: Boolean): PendingIntent? {
+        val keys = if (isRefusal) {
+            Triple(REFUSAL_SUBJECT_KEY, REFUSAL_VALUE_KEY, REFUSAL_IDEMPOTENCY_KEY)
+        } else {
+            Triple(CHECK_IN_SUBJECT_KEY, CHECK_IN_VALUE_KEY, CHECK_IN_IDEMPOTENCY_KEY)
+        }
+        val subject = savedStateHandle.get<String>(keys.first) ?: return null
+        val value = savedStateHandle.get<String>(keys.second) ?: return null
+        val key = savedStateHandle.get<String>(keys.third) ?: return null
+        return PendingIntent(subject = subject, value = value, key = key)
+    }
+
+    private fun persistPendingIntent(intent: PendingIntent, isRefusal: Boolean) {
+        val keys = if (isRefusal) {
+            Triple(REFUSAL_SUBJECT_KEY, REFUSAL_VALUE_KEY, REFUSAL_IDEMPOTENCY_KEY)
+        } else {
+            Triple(CHECK_IN_SUBJECT_KEY, CHECK_IN_VALUE_KEY, CHECK_IN_IDEMPOTENCY_KEY)
+        }
+        savedStateHandle[keys.first] = intent.subject
+        savedStateHandle[keys.second] = intent.value
+        savedStateHandle[keys.third] = intent.key
+    }
+
+    private fun clearPendingIntent(isRefusal: Boolean) {
+        val keys = if (isRefusal) {
+            arrayOf(REFUSAL_SUBJECT_KEY, REFUSAL_VALUE_KEY, REFUSAL_IDEMPOTENCY_KEY)
+        } else {
+            arrayOf(CHECK_IN_SUBJECT_KEY, CHECK_IN_VALUE_KEY, CHECK_IN_IDEMPOTENCY_KEY)
+        }
+        keys.forEach { key -> savedStateHandle.remove<Any>(key) }
     }
 
     private data class PendingIntent(
@@ -384,6 +415,13 @@ class ScannerViewModel(
     )
 
     companion object {
+        private const val CHECK_IN_SUBJECT_KEY = "scanner.pending_check_in.subject"
+        private const val CHECK_IN_VALUE_KEY = "scanner.pending_check_in.value"
+        private const val CHECK_IN_IDEMPOTENCY_KEY = "scanner.pending_check_in.idempotency_key"
+        private const val REFUSAL_SUBJECT_KEY = "scanner.pending_refusal.subject"
+        private const val REFUSAL_VALUE_KEY = "scanner.pending_refusal.value"
+        private const val REFUSAL_IDEMPOTENCY_KEY = "scanner.pending_refusal.idempotency_key"
+
         fun provideFactory(
             invitationRepository: InvitationRepository,
             checkInRepository: CheckInRepository,

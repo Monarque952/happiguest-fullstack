@@ -1,7 +1,10 @@
 package com.happiguest.core.di
 
+import androidx.lifecycle.CreationExtras
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
 import com.happiguest.feature.audit.AuditViewModel
 import com.happiguest.feature.auth.AuthViewModel
 import com.happiguest.feature.checkin.CheckInViewModel
@@ -18,6 +21,25 @@ class AppViewModelFactory(
 
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        return create(modelClass, CreationExtras.Empty, null)
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
+        val scannerSavedStateHandle =
+            if (modelClass.isAssignableFrom(ScannerViewModel::class.java)) {
+                createSavedStateHandle(extras)
+            } else {
+                null
+            }
+        return create(modelClass, scannerSavedStateHandle)
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun <T : ViewModel> create(
+        modelClass: Class<T>,
+        scannerSavedStateHandle: SavedStateHandle?,
+    ): T {
         return when {
             modelClass.isAssignableFrom(AuthViewModel::class.java) -> {
                 AuthViewModel(
@@ -36,7 +58,8 @@ class AppViewModelFactory(
                 ScannerViewModel(
                     invitationRepository = container.invitationRepository,
                     checkInRepository = container.checkInRepository,
-                    authRepository = container.authRepository
+                    authRepository = container.authRepository,
+                    savedStateHandle = scannerSavedStateHandle ?: SavedStateHandle()
                 ) as T
             }
             modelClass.isAssignableFrom(ManualSearchViewModel::class.java) -> {

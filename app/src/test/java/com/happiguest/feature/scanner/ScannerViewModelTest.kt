@@ -1,5 +1,6 @@
 package com.happiguest.feature.scanner
 
+import androidx.lifecycle.SavedStateHandle
 import com.happiguest.data.fake.FakeAuditRepository
 import com.happiguest.data.fake.FakeAuthRepository
 import com.happiguest.data.fake.FakeCheckInRepository
@@ -177,6 +178,89 @@ class ScannerViewModelTest {
         Dispatchers.resetMain()
     }
 
+    @Test
+    fun ambiguousCheckInIntentSurvivesViewModelRecreation() = runTest {
+        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+        val audit = FakeAuditRepository()
+        val auth = FakeAuthRepository(audit)
+        auth.login("agent.jean", "agent123")
+        val invitations = FakeInvitationRepository(FakeTableRepository())
+        val checkIns = RecordingFailedCheckInRepository(invitations, audit)
+        val savedState = SavedStateHandle()
+        val invitation = Invitation("inv-restore", "QR-RESTORE", "Ameno", InvitationType.SINGLE, 1)
+
+        ScannerViewModel(invitations, checkIns, auth, savedState).also { viewModel ->
+            viewModel.loadInvitationForDecision(invitation)
+            viewModel.confirmAdmission { }
+            advanceUntilIdle()
+        }
+
+        ScannerViewModel(invitations, checkIns, auth, savedState).also { viewModel ->
+            viewModel.loadInvitationForDecision(invitation)
+            viewModel.confirmAdmission { }
+            advanceUntilIdle()
+        }
+
+        assertEquals(2, checkIns.checkInKeys.size)
+        assertEquals(checkIns.checkInKeys[0], checkIns.checkInKeys[1])
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun successfulCheckInClearsPersistedAmbiguousIntent() = runTest {
+        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+        val audit = FakeAuditRepository()
+        val auth = FakeAuthRepository(audit)
+        auth.login("agent.jean", "agent123")
+        val invitations = FakeInvitationRepository(FakeTableRepository())
+        val checkIns = RecordingSuccessfulCheckInRepository(invitations, audit)
+        val savedState = SavedStateHandle()
+        val invitation = Invitation("inv-clear", "QR-CLEAR", "Ameno", InvitationType.SINGLE, 1)
+
+        ScannerViewModel(invitations, checkIns, auth, savedState).also { viewModel ->
+            viewModel.loadInvitationForDecision(invitation)
+            viewModel.confirmAdmission { }
+            advanceUntilIdle()
+        }
+
+        ScannerViewModel(invitations, checkIns, auth, savedState).also { viewModel ->
+            viewModel.loadInvitationForDecision(invitation)
+            viewModel.confirmAdmission { }
+            advanceUntilIdle()
+        }
+
+        assertEquals(2, checkIns.checkInKeys.size)
+        assertNotEquals(checkIns.checkInKeys[0], checkIns.checkInKeys[1])
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun ambiguousRefusalIntentSurvivesViewModelRecreation() = runTest {
+        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+        val audit = FakeAuditRepository()
+        val auth = FakeAuthRepository(audit)
+        auth.login("agent.jean", "agent123")
+        val invitations = FakeInvitationRepository(FakeTableRepository())
+        val checkIns = RecordingFailedCheckInRepository(invitations, audit)
+        val savedState = SavedStateHandle()
+
+        ScannerViewModel(invitations, checkIns, auth, savedState).also { viewModel ->
+            viewModel.setPendingQr("QR-REFUSAL-RESTORE")
+            viewModel.recordRefusal("Incident", {}, {})
+            advanceUntilIdle()
+        }
+
+        ScannerViewModel(invitations, checkIns, auth, savedState).also { viewModel ->
+            viewModel.setPendingQr("QR-REFUSAL-RESTORE")
+            viewModel.recordRefusal("Incident", {}, {})
+            advanceUntilIdle()
+        }
+
+        assertEquals(2, checkIns.refusalKeys.size)
+        assertEquals(checkIns.refusalKeys[0], checkIns.refusalKeys[1])
+        Dispatchers.resetMain()
+    }
+
     private class FailingRefusalRepository(
         invitations: com.happiguest.domain.repository.InvitationRepository,
         audit: com.happiguest.domain.repository.AuditRepository
@@ -222,6 +306,34 @@ class ScannerViewModelTest {
         ): Result<CheckIn> {
             refusalKeys += idempotencyKey
             return Result.failure(IllegalStateException("Ambiguous network outcome"))
+        }
+    }
+
+    private class RecordingSuccessfulCheckInRepository(
+        invitations: com.happiguest.domain.repository.InvitationRepository,
+        audit: com.happiguest.domain.repository.AuditRepository,
+    ) : CheckInRepository by FakeCheckInRepository(invitations, audit) {
+        val checkInKeys = mutableListOf<String>()
+
+        override suspend fun performCheckIn(
+            qrValue: String,
+            countToAdmit: Int,
+            agentId: String,
+            agentName: String,
+            idempotencyKey: String,
+            notes: String?,
+        ): CheckInResult {
+            checkInKeys += idempotencyKey
+            return CheckInResult.Success(
+                CheckIn(
+                    id = "check-in-$idempotencyKey",
+                    invitationId = "inv-clear",
+                    invitationName = "Ameno",
+                    countAdmitted = countToAdmit,
+                    agentId = agentId,
+                    agentName = agentName,
+                ),
+            )
         }
     }
 }
