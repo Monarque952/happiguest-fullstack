@@ -1,7 +1,7 @@
 # HappiGuest — Phase 2 Pixel 6 validation
 
 Date de référence : 2026-09-19
-Commit Android/backend intégré : `1c02bf3` (`main`, correctif exact-QR-search en attente de validation CI)
+Commit Android/backend intégré : `e10410e` (`main`, single-flight refresh et test concurrent stabilisé)
 Backend local : Docker Compose, Ktor + PostgreSQL, `http://127.0.0.1:8080`
 Configuration Android debug : `adb reverse tcp:8080 tcp:8080`
 
@@ -23,7 +23,7 @@ Le Pixel a été observé et utilisé le 19/09 (`adb devices -l`). Il a été d�
 - `./gradlew clean test lintDebug assembleDebug` — PASS le 19/09 avec SDK Android local explicite ;
 - `./gradlew connectedDebugAndroidTest` sur Pixel 6 — PASS le 19/09, 1 test exécuté sur `Pixel 6 - 17` ;
 - backend `backend/gradlew clean test build` — PASS le 19/09 ;
-- Android CI main `35433041520` sur `b23f81a` — SUCCESS ;
+- Android CI main `35442539306` sur `e10410e` — SUCCESS ;
 - Backend CI main `35433041573` sur `b23f81a` — SUCCESS ;
 - Docker image et endpoints `/health` + `/ready` — PASS.
 
@@ -52,6 +52,8 @@ Le Pixel a été observé et utilisé le 19/09 (`adb devices -l`). Il a été d�
 - second check-in AGENT manuel distant `1/2 → 2/2`, vérifié en PostgreSQL avec deux check-ins distincts — PASS ;
 - nouvelle tentative sur l’invitation consommée retournant `409 Conflict` côté API — PASS ;
 - build Docker reconstruit après le correctif de recherche QR, puis `/ready` — PASS.
+- refresh concurrent Android : deux requêtes 401 partagent un seul refresh et réessaient avec la session tournée — PASS, test `RemoteHttpClientTest` ;
+- `connectedDebugAndroidTest` sur le Pixel 6 après ce durcissement — PASS, 1 test exécuté.
 
 ### API PostgreSQL réelle exécutée pendant la reprise
 
@@ -101,4 +103,4 @@ Les invariants correspondants sont toutefois couverts par les tests backend, les
 
 ## Limitation actuelle
 
-La validation physique couvre désormais le démarrage, l’authentification distante, la restauration de session, le scanner, la recherche exacte par QR, deux check-ins partiels conduisant à `2/2` et le logout. Les workflows d’administration et les scénarios réseau listés comme `NON_REQUALIFIÉ` restent à rejouer visuellement si une qualification physique exhaustive est exigée ; ils sont couverts par les tests backend/API et ne constituent pas une preuve de parcours UI Pixel.
+La validation physique couvre désormais le démarrage, l’authentification distante, la restauration de session, le scanner, la recherche exacte par QR, deux check-ins partiels conduisant à `2/2` et le logout. Le mécanisme de refresh concurrent est couvert par un test Android déterministe, mais l’expiration réelle du token et les workflows d’administration/réseau listés comme `NON_REQUALIFIÉ` restent à rejouer visuellement si une qualification physique exhaustive est exigée ; ils sont couverts par les tests backend/API et ne constituent pas une preuve de parcours UI Pixel.
