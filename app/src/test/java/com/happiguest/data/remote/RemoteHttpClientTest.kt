@@ -12,6 +12,10 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import org.junit.Test
 
 class RemoteHttpClientTest {
@@ -71,6 +75,51 @@ class RemoteHttpClientTest {
             assertEquals("CAPACITY_EXCEEDED", error.code)
             assertEquals("req-1", error.requestId)
         }
+    }
+
+    @Test
+    fun `concurrent unauthorized requests perform one refresh and retry with the rotated session`() = runTest {
+        val protectedCalls = AtomicInteger(0)
+        val refreshCalls = AtomicInteger(0)
+        val store = MemorySessionStore().apply {
+            saveSession(SessionTokens("expired-access", "refresh-1", "2026-09-18T12:15:00Z"))
+        }
+        val engine = MockEngine { request ->
+            if (request.url.encodedPath == "/api/v1/auth/refresh") {
+                refreshCalls.incrementAndGet()
+                respond(
+                    content = """{"accessToken":"fresh-access","refreshToken":"refresh-2","accessTokenExpiresAt":"2026-09-18T12:30:00Z","user":{"id":"u-1","username":"agent","displayName":"Agent","role":"AGENT"}}""",
+                    status = HttpStatusCode.OK,
+                    headers = Headers.build { append("Content-Type", ContentType.Application.Json.toString()) },
+                )
+            } else if (protectedCalls.incrementAndGet() <= 2) {
+                respond(
+                    content = """{"error":{"code":"UNAUTHORIZED","message":"expired","requestId":"req-1"}}""",
+                    status = HttpStatusCode.Unauthorized,
+                    headers = Headers.build { append("Content-Type", ContentType.Application.Json.toString()) },
+                )
+            } else {
+                respond(content = "", status = HttpStatusCode.OK)
+            }
+        }
+        val client = RemoteHttpClient(
+            sessionStore = store,
+            baseUrl = "https://example.test/",
+            httpClient = HttpClient(engine) {
+                install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
+            },
+        )
+
+        coroutineScope {
+            listOf(
+                async { client.get<Unit>("api/v1/auth/me") },
+                async { client.get<Unit>("api/v1/auth/me") },
+            ).awaitAll()
+        }
+
+        assertEquals(1, refreshCalls.get())
+        assertEquals(4, protectedCalls.get())
+        assertEquals("fresh-access", store.loadSession()?.accessToken)
     }
 
     private class MemorySessionStore : SessionStore {

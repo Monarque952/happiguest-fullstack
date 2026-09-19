@@ -110,7 +110,8 @@ class RemoteHttpClient(
             }
         }.getOrElse { throw RemoteNetworkException(it) }
 
-        if (response.status.value == 401 && allowRefresh && !skipAuth && refresh()) {
+        val failedAccessToken = if (!skipAuth) sessionStore.loadSession()?.accessToken else null
+        if (response.status.value == 401 && allowRefresh && !skipAuth && refresh(failedAccessToken)) {
             return requestInternal(
                 method,
                 path,
@@ -125,12 +126,16 @@ class RemoteHttpClient(
         return response
     }
 
-    private suspend fun refresh(): Boolean = refreshMutex.withLock {
+    private suspend fun refresh(failedAccessToken: String?): Boolean = refreshMutex.withLock {
         val current = sessionStore.loadSession() ?: return false
+        if (failedAccessToken != null && current.accessToken != failedAccessToken) {
+            return true
+        }
         val response = runCatching {
             httpClient.request {
                 method = HttpMethod.Post
                 url { takeFrom(baseUrlFor("api/v1/auth/refresh")) }
+                header("X-Request-ID", UUID.randomUUID().toString())
                 contentType(ContentType.Application.Json)
                 setBody(RefreshRequestDto(current.refreshToken))
             }
