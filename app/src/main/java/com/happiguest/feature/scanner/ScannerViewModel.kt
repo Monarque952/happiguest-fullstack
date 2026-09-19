@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 sealed interface ScanNavigationEvent {
     data class NavigateToDecision(val qrValue: String) : ScanNavigationEvent
@@ -55,6 +56,8 @@ class ScannerViewModel(
     private var lastScanTimestamp = 0L
     private var currentRole: UserRole? = null
     private var currentSessionUserId: String? = null
+    private var pendingCheckInKey: String? = null
+    private var pendingRefusalKey: String? = null
 
     init {
         viewModelScope.launch {
@@ -238,8 +241,10 @@ class ScannerViewModel(
     fun confirmAdmission(onCompleted: (Boolean) -> Unit) {
         val inv = _uiState.value.currentInvitation ?: return
         val count = _uiState.value.selectedCountToAdmit
+        val idempotencyKey = pendingCheckInKey ?: UUID.randomUUID().toString().also { pendingCheckInKey = it }
 
         viewModelScope.launch {
+            if (_uiState.value.isProcessing) return@launch
             _uiState.update { it.copy(isProcessing = true) }
             val user = authRepository.getCurrentUser()
             val agentId = user?.id ?: "agent-1"
@@ -250,14 +255,16 @@ class ScannerViewModel(
                     invitationId = inv.id,
                     countToAdmit = count,
                     agentId = agentId,
-                    agentName = agentName
+                    agentName = agentName,
+                    idempotencyKey = idempotencyKey
                 )
             } else {
                 checkInRepository.performCheckIn(
                     qrValue = inv.qrValue,
                     countToAdmit = count,
                     agentId = agentId,
-                    agentName = agentName
+                    agentName = agentName,
+                    idempotencyKey = idempotencyKey
                 )
             }
 
@@ -269,6 +276,7 @@ class ScannerViewModel(
             }
 
             if (result is CheckInResult.Success) {
+                pendingCheckInKey = null
                 onCompleted(true)
             } else {
                 onCompleted(false)
@@ -283,8 +291,10 @@ class ScannerViewModel(
     ) {
         val code = _uiState.value.lastScannedCode ?: return
         val inv = _uiState.value.currentInvitation
+        val idempotencyKey = pendingRefusalKey ?: UUID.randomUUID().toString().also { pendingRefusalKey = it }
 
         viewModelScope.launch {
+            if (_uiState.value.isProcessing) return@launch
             _uiState.update { it.copy(isProcessing = true) }
             val user = authRepository.getCurrentUser()
             val agentId = user?.id ?: "agent-1"
@@ -296,6 +306,7 @@ class ScannerViewModel(
                     reason = reason,
                     agentId = agentId,
                     agentName = agentName,
+                    idempotencyKey = idempotencyKey,
                     invitationId = inv?.id,
                     invitationName = inv?.displayName
                 )
@@ -303,6 +314,7 @@ class ScannerViewModel(
 
             result.fold(
                 onSuccess = {
+                    pendingRefusalKey = null
                     _uiState.update {
                         it.copy(
                             isProcessing = false,
@@ -340,6 +352,8 @@ class ScannerViewModel(
                 selectedCountToAdmit = 1
             )
         }
+        pendingCheckInKey = null
+        pendingRefusalKey = null
     }
 
     companion object {

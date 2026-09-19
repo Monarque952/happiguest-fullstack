@@ -134,6 +134,7 @@ class ScannerViewModelTest {
             reason: String,
             agentId: String,
             agentName: String,
+            idempotencyKey: String,
             invitationId: String?,
             invitationName: String?
         ): Result<CheckIn> = Result.failure(IllegalStateException("refusal failed"))

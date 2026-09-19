@@ -13,6 +13,12 @@ class RemoteAuthRepository(
 ) : AuthRepository {
     private val currentUser = MutableStateFlow<User?>(sessionStore.loadCachedUser())
 
+    init {
+        client.setSessionInvalidationListener {
+            currentUser.value = null
+        }
+    }
+
     override fun observeCurrentUser(): Flow<User?> = currentUser.asStateFlow()
 
     override suspend fun getCurrentUser(): User? = currentUser.value

@@ -39,6 +39,7 @@ class FakeCheckInRepository(
         countToAdmit: Int,
         agentId: String,
         agentName: String,
+        idempotencyKey: String,
         notes: String?
     ): CheckInResult = mutex.withLock {
         val invResult = invitationRepository.findByQr(qrValue)
@@ -67,6 +68,7 @@ class FakeCheckInRepository(
         countToAdmit: Int,
         agentId: String,
         agentName: String,
+        idempotencyKey: String,
         notes: String?
     ): CheckInResult = mutex.withLock {
         return@withLock executeAtomicAdmission(invitationId, countToAdmit, agentId, agentName, notes)
@@ -190,6 +192,7 @@ class FakeCheckInRepository(
         reason: String,
         agentId: String,
         agentName: String,
+        idempotencyKey: String,
         invitationId: String?,
         invitationName: String?
     ): Result<CheckIn> = mutex.withLock {
