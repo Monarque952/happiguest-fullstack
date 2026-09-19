@@ -11,6 +11,7 @@ import com.happiguest.domain.repository.AuthRepository
 import com.happiguest.domain.repository.CheckInRepository
 import com.happiguest.domain.repository.StatisticsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -22,13 +23,15 @@ data class DashboardUiState(
     val statistics: Statistics = Statistics(),
     val recentCheckIns: List<CheckIn> = emptyList(),
     val currentUser: User? = null,
-    val connectionState: ConnectionState = ConnectionState.ONLINE
+    val connectionState: ConnectionState = ConnectionState.SERVER_UNAVAILABLE,
+    val errorMessage: String? = null
 )
 
 class DashboardViewModel(
     private val statisticsRepository: StatisticsRepository,
     private val checkInRepository: CheckInRepository,
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val connectionState: Flow<ConnectionState>
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(DashboardUiState())
@@ -39,8 +42,16 @@ class DashboardViewModel(
     }
 
     private fun observeData() {
-        viewModelScope.launch { statisticsRepository.getStatistics() }
-        viewModelScope.launch { checkInRepository.getCheckIns() }
+        viewModelScope.launch {
+            statisticsRepository.getStatistics().onFailure { error ->
+                _uiState.update { it.copy(errorMessage = error.message ?: "Impossible de charger les statistiques.") }
+            }
+        }
+        viewModelScope.launch {
+            checkInRepository.getCheckIns().onFailure { error ->
+                _uiState.update { it.copy(errorMessage = error.message ?: "Impossible de charger l'historique.") }
+            }
+        }
 
         viewModelScope.launch {
             statisticsRepository.observeStatistics().collect { stats ->
@@ -59,13 +70,10 @@ class DashboardViewModel(
                 _uiState.update { it.copy(currentUser = user) }
             }
         }
-    }
-
-    fun toggleConnectionState() {
-        _uiState.update {
-            it.copy(
-                connectionState = if (it.connectionState == ConnectionState.ONLINE) ConnectionState.OFFLINE else ConnectionState.ONLINE
-            )
+        viewModelScope.launch {
+            connectionState.collect { state ->
+                _uiState.update { it.copy(connectionState = state) }
+            }
         }
     }
 }

@@ -119,7 +119,7 @@ class FakeInvitationRepository(
         }
     }
 
-    override suspend fun updateStatus(id: String, newStatus: InvitationStatus): Result<Invitation> = mutex.withLock {
+    override suspend fun updateStatus(id: String, newStatus: InvitationStatus, reason: String): Result<Invitation> = mutex.withLock {
         val current = _invitations.value
         val index = current.indexOfFirst { it.id == id }
         if (index != -1) {
@@ -134,17 +134,6 @@ class FakeInvitationRepository(
             Result.success(updatedInv)
         } else {
             Result.failure(NoSuchElementException("Invitation non trouvée pour changer le statut: $id"))
-        }
-    }
-
-    override suspend fun deleteInvitation(id: String): Result<Unit> = mutex.withLock {
-        val current = _invitations.value
-        if (current.any { it.id == id }) {
-            _invitations.value = current.filterNot { it.id == id }
-            refreshTableCounts()
-            Result.success(Unit)
-        } else {
-            Result.failure(NoSuchElementException("Invitation introuvable pour suppression: $id"))
         }
     }
 

@@ -32,4 +32,6 @@ docker compose down
 
 La configuration locale est documentée dans `backend/.env.example` et `backend/README.md`. Les endpoints techniques sont `/health`, `/ready` et `/openapi.yaml`; les routes métier sont sous `/api/v1`.
 
+La branche de hardening Phase 2.1b renforce l'idempotence par intention utilisateur, la conservation de session lors des erreurs transitoires, la visibilité QR par rôle, les read models enrichis, la pagination multi-pages, les états d'erreur UI et la politique de sauvegarde Android. Cette branche ne crée pas de nouvelle API Android et ne débute pas la Phase 3.
+
 Le contrat précis pour la future connexion Android se trouve dans `BACKEND_INTEGRATION.md`. Android n’utilise pas encore cette API : aucun RemoteRepository, Retrofit, Ktor Client Android ou base URL n’est introduit en Phase 1.

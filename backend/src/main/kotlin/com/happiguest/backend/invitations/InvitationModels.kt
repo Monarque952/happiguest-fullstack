@@ -18,6 +18,7 @@ data class InvitationDto(
     val admittedCount: Int,
     val remainingCount: Int,
     val tableId: String? = null,
+    val tableName: String? = null,
     val phone: String? = null,
     val notes: String? = null,
     val status: String,

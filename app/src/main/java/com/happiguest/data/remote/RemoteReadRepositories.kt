@@ -13,9 +13,12 @@ import kotlinx.coroutines.flow.asStateFlow
 data class AuditDto(
     val id: String,
     val actorUserId: String? = null,
+    val actorDisplayName: String? = null,
     val action: String,
     val entityType: String? = null,
     val entityId: String? = null,
+    val invitationName: String? = null,
+    val description: String = "",
     val metadata: String = "",
     val requestId: String = "",
     val createdAt: String,
@@ -27,7 +30,9 @@ class RemoteAuditRepository(private val client: RemoteHttpClient) : AuditReposit
     override fun observeAuditLogs(): Flow<List<AuditLog>> = logs.asStateFlow()
 
     override suspend fun getAuditLogs(): Result<List<AuditLog>> = runCatching {
-        client.get<List<AuditDto>>("api/v1/audit").map { it.toDomain() }.also { logs.value = it }
+        fetchAllPages { page ->
+            client.get("api/v1/audit", mapOf("page" to page.toString(), "size" to PAGE_SIZE.toString()))
+        }.map { it.toDomain() }.also { logs.value = it }
     }
 
     override suspend fun recordLog(
@@ -54,11 +59,29 @@ class RemoteAuditRepository(private val client: RemoteHttpClient) : AuditReposit
         id = id,
         timestamp = createdAt.toEpochMillis(),
         userId = actorUserId.orEmpty(),
-        userName = actorUserId.orEmpty(),
+        userName = actorDisplayName ?: actorUserId.orEmpty(),
         action = AuditAction.entries.firstOrNull { it.name == action } ?: AuditAction.UNKNOWN_QR_SCANNED,
         invitationId = entityId,
-        description = metadata,
+        invitationName = invitationName,
+        description = description.ifBlank { action },
+        metadata = metadata,
+        requestId = requestId,
     )
+
+    private suspend fun fetchAllPages(fetch: suspend (page: Int) -> List<AuditDto>): List<AuditDto> {
+        val result = mutableListOf<AuditDto>()
+        var page = 0
+        while (true) {
+            val current = fetch(page)
+            result += current
+            if (current.size < PAGE_SIZE) return result
+            page++
+        }
+    }
+
+    private companion object {
+        const val PAGE_SIZE = 100
+    }
 }
 class RemoteStatisticsRepository(private val client: RemoteHttpClient) : StatisticsRepository {
     private val stats = MutableStateFlow(Statistics())

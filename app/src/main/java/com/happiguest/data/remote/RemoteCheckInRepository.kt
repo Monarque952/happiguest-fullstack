@@ -8,7 +8,6 @@ import com.happiguest.domain.repository.InvitationRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import java.util.UUID
 
 class RemoteCheckInRepository(
     private val client: RemoteHttpClient,
@@ -19,7 +18,9 @@ class RemoteCheckInRepository(
     override fun observeCheckIns(): Flow<List<CheckIn>> = checkIns.asStateFlow()
 
     override suspend fun getCheckIns(): Result<List<CheckIn>> = runCatching {
-        client.get<List<CheckInHistoryDto>>("api/v1/check-ins").map { it.toDomain() }.also { checkIns.value = it }
+        fetchAllPages { page ->
+            client.get("api/v1/check-ins", mapOf("page" to page.toString(), "size" to PAGE_SIZE.toString()))
+        }.map { it.toDomain() }.also { checkIns.value = it }
     }
 
     override suspend fun getCheckInsByInvitation(invitationId: String): Result<List<CheckIn>> =
@@ -30,11 +31,12 @@ class RemoteCheckInRepository(
         countToAdmit: Int,
         agentId: String,
         agentName: String,
+        idempotencyKey: String,
         notes: String?,
     ): CheckInResult {
         val invitation = invitationRepository.findByQr(qrValue).getOrElse { return it.toCheckInResult() }
             ?: return CheckInResult.UnknownInvitation(qrValue)
-        return submitCheckIn(invitation.id, invitation, countToAdmit, agentName, notes)
+        return submitCheckIn(invitation.id, invitation, countToAdmit, agentName, idempotencyKey, notes)
     }
 
     override suspend fun performManualCheckIn(
@@ -42,10 +44,11 @@ class RemoteCheckInRepository(
         countToAdmit: Int,
         agentId: String,
         agentName: String,
+        idempotencyKey: String,
         notes: String?,
     ): CheckInResult {
         val invitation = invitationRepository.getInvitationById(invitationId).getOrElse { return it.toCheckInResult() }
-        return submitCheckIn(invitationId, invitation, countToAdmit, agentName, notes)
+        return submitCheckIn(invitationId, invitation, countToAdmit, agentName, idempotencyKey, notes)
     }
 
     private suspend fun submitCheckIn(
@@ -53,15 +56,15 @@ class RemoteCheckInRepository(
         invitation: com.happiguest.domain.model.Invitation,
         count: Int,
         agentName: String,
+        idempotencyKey: String,
         notes: String?,
     ): CheckInResult {
-        val key = UUID.randomUUID().toString()
         val body = CheckInRequestDto(invitationId, count, deviceId = "android")
         val response = runCatching {
-            client.post<CheckInResponseDto>("api/v1/check-ins", body, idempotencyKey = key)
+            client.post<CheckInResponseDto>("api/v1/check-ins", body, idempotencyKey = idempotencyKey)
         }.recoverCatching { error ->
             if (error is RemoteNetworkException) {
-                client.post<CheckInResponseDto>("api/v1/check-ins", body, idempotencyKey = key)
+                client.post<CheckInResponseDto>("api/v1/check-ins", body, idempotencyKey = idempotencyKey)
             } else {
                 throw error
             }
@@ -87,13 +90,13 @@ class RemoteCheckInRepository(
         reason: String,
         agentId: String,
         agentName: String,
+        idempotencyKey: String,
         invitationId: String?,
         invitationName: String?,
     ): Result<CheckIn> {
-        val key = UUID.randomUUID().toString()
         val body = RefusalRequestDto(invitationId, qrValue.takeIf(String::isNotBlank), reason, "android")
         return runCatching {
-            val response = client.post<RefusalResponseDto>("api/v1/access-refusals", body, idempotencyKey = key)
+            val response = client.post<RefusalResponseDto>("api/v1/access-refusals", body, idempotencyKey = idempotencyKey)
             CheckIn(
                 id = response.refusalId,
                 invitationId = invitationId,
@@ -158,5 +161,22 @@ class RemoteCheckInRepository(
             }
             else -> CheckInResult.ServerError(message ?: "Erreur serveur.")
         }
+    }
+
+    private suspend fun fetchAllPages(
+        fetch: suspend (page: Int) -> List<CheckInHistoryDto>,
+    ): List<CheckInHistoryDto> {
+        val result = mutableListOf<CheckInHistoryDto>()
+        var page = 0
+        while (true) {
+            val current = fetch(page)
+            result += current
+            if (current.size < PAGE_SIZE) return result
+            page++
+        }
+    }
+
+    private companion object {
+        const val PAGE_SIZE = 100
     }
 }

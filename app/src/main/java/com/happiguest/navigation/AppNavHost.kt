@@ -34,7 +34,6 @@ import com.happiguest.feature.dashboard.DashboardViewModel
 import com.happiguest.feature.dashboard.StatisticsScreen
 import com.happiguest.feature.invitations.InvitationBlockScreen
 import com.happiguest.feature.invitations.InvitationCancelScreen
-import com.happiguest.feature.invitations.InvitationDeleteScreen
 import com.happiguest.feature.invitations.InvitationDetailScreen
 import com.happiguest.feature.invitations.InvitationFormScreen
 import com.happiguest.feature.invitations.InvitationListScreen
@@ -309,7 +308,6 @@ fun AppNavHost(
                         },
                         onBlockClick = { id -> if (userRole?.canBlockInvitation == true) navController.navigate(Screen.InvitationBlock.createRoute(id)) },
                         onCancelClick = { id -> if (userRole?.canCancelInvitation == true) navController.navigate(Screen.InvitationCancel.createRoute(id)) },
-                        onDeleteClick = { id -> if (userRole?.canDeleteInvitation == true) navController.navigate(Screen.InvitationDelete.createRoute(id)) },
                         onBackClick = { navController.popBackStack() }
                     )
                 }
@@ -371,22 +369,6 @@ fun AppNavHost(
                         invitationId = invitationId,
                         viewModel = invitationViewModel,
                         onCompleted = { navController.popBackStack(Screen.Invitations.route, false) },
-                        onBackClick = { navController.popBackStack() }
-                    )
-                }
-            }
-
-            // INVITATION DELETE
-            composable(
-                route = Screen.InvitationDelete.route,
-                arguments = listOf(navArgument("invitationId") { type = NavType.StringType })
-            ) { backStackEntry ->
-                val invitationId = backStackEntry.arguments?.getString("invitationId") ?: ""
-                ProtectedRoute(allowed = routeAllowed, onBackClick = { navController.popBackStack() }) {
-                    InvitationDeleteScreen(
-                        invitationId = invitationId,
-                        viewModel = invitationViewModel,
-                        onDeleted = { navController.popBackStack(Screen.Invitations.route, false) },
                         onBackClick = { navController.popBackStack() }
                     )
                 }

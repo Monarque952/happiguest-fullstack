@@ -29,7 +29,7 @@ class CheckInViewModelTest {
         val invitations = FakeInvitationRepository(FakeTableRepository())
         val invitation = invitations.createInvitation(Invitation("reverse-vm", "REVERSE-VM", "Reverse", InvitationType.SINGLE, 1)).getOrThrow()
         val checks = FakeCheckInRepository(invitations, audit)
-        checks.performCheckIn(invitation.qrValue, 1, "agent", "Agent")
+        checks.performCheckIn(invitation.qrValue, 1, "agent", "Agent", "vm-reverse-intent")
         val checkIn = checks.getCheckInsByInvitation(invitation.id).getOrThrow().single()
         val viewModel = CheckInViewModel(checks, invitations, audit, auth)
         var succeeded = false

@@ -14,6 +14,7 @@ interface CheckInRepository {
         countToAdmit: Int,
         agentId: String,
         agentName: String,
+        idempotencyKey: String,
         notes: String? = null
     ): CheckInResult
     suspend fun performManualCheckIn(
@@ -21,6 +22,7 @@ interface CheckInRepository {
         countToAdmit: Int,
         agentId: String,
         agentName: String,
+        idempotencyKey: String,
         notes: String? = null
     ): CheckInResult
     suspend fun recordRefusal(
@@ -28,6 +30,7 @@ interface CheckInRepository {
         reason: String,
         agentId: String,
         agentName: String,
+        idempotencyKey: String,
         invitationId: String? = null,
         invitationName: String? = null
     ): Result<CheckIn>

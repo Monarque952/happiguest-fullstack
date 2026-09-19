@@ -21,7 +21,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.FlashOn
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
@@ -47,6 +46,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.happiguest.core.designsystem.component.AppTopBar
+import com.happiguest.core.designsystem.component.ConnectionIndicator
 import com.happiguest.core.designsystem.component.DangerButton
 import com.happiguest.core.designsystem.component.FlatContainer
 import com.happiguest.core.designsystem.component.PrimaryButton
@@ -163,7 +163,7 @@ fun SettingsScreen(
                 }
             }
 
-            // Operational & Network Preferences
+            // Operational & Network Status
             item {
                 FlatContainer {
                     Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
@@ -176,12 +176,12 @@ fun SettingsScreen(
 
                         Spacer(modifier = Modifier.height(12.dp))
 
-                        SettingToggleRow(
-                            title = "Mode Hors-ligne forcé",
-                            subtitle = "Fonctionner exclusivement sur le cache local",
-                            icon = Icons.Default.CloudOff,
-                            checked = !settings.isOnlineSimulated,
-                            onCheckedChange = { viewModel.setOfflineMode(it) }
+                        ConnectionIndicator(state = uiState.connectionState)
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = "L’état reflète la disponibilité réelle de l’API HappiGuest.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = CharcoalMuted
                         )
                     }
                 }
@@ -202,7 +202,7 @@ fun SettingsScreen(
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "Frontend Ready • Prêt pour intégration Backend",
+                            text = "Backend HappiGuest connecté",
                             style = MaterialTheme.typography.bodySmall,
                             color = DeepOlive,
                             fontWeight = FontWeight.Medium

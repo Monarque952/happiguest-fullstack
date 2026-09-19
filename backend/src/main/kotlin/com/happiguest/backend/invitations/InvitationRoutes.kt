@@ -54,13 +54,13 @@ fun Route.invitationRoutes(
         post("/{id}/block") {
             val (actor, role) = call.requireRole(database, Role.SUPERVISOR, Role.ADMIN)
             call.respond(
-                service.changeStatus(parseUuidOrThrow(call.parameters["id"], "id"), "BLOCKED", null, parseUuidOrThrow(actor, "actor"), call.requestId(), role),
+                service.changeStatus(parseUuidOrThrow(call.parameters["id"], "id"), "BLOCKED", call.receive<StatusReasonRequest>().reason, parseUuidOrThrow(actor, "actor"), call.requestId(), role),
             )
         }
         post("/{id}/unblock") {
             val (actor, role) = call.requireRole(database, Role.SUPERVISOR, Role.ADMIN)
             call.respond(
-                service.changeStatus(parseUuidOrThrow(call.parameters["id"], "id"), "UNBLOCK", null, parseUuidOrThrow(actor, "actor"), call.requestId(), role),
+                service.changeStatus(parseUuidOrThrow(call.parameters["id"], "id"), "UNBLOCK", call.receive<StatusReasonRequest>().reason, parseUuidOrThrow(actor, "actor"), call.requestId(), role),
             )
         }
         post("/{id}/cancel") {

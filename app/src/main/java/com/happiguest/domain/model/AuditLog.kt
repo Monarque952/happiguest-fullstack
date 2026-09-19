@@ -8,5 +8,7 @@ data class AuditLog(
     val action: AuditAction,
     val invitationId: String? = null,
     val invitationName: String? = null,
-    val description: String
+    val description: String,
+    val metadata: String = "",
+    val requestId: String = ""
 )

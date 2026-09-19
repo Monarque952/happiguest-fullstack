@@ -20,9 +20,9 @@ class FakeCheckInRepositoryTest {
         val audit = FakeAuditRepository()
         val checkIns = FakeCheckInRepository(invitations, audit)
         val created = invitations.createInvitation(Invitation("cancel-me", "CANCEL-ME", "Cancel", InvitationType.SINGLE, 1)).getOrThrow()
-        invitations.updateStatus(created.id, InvitationStatus.CANCELLED)
+        invitations.updateStatus(created.id, InvitationStatus.CANCELLED, "cancelled for test")
 
-        val result = checkIns.performCheckIn("CANCEL-ME", 1, "admin", "Admin")
+        val result = checkIns.performCheckIn("CANCEL-ME", 1, "admin", "Admin", "cancel-intent")
 
         assertTrue(result is CheckInResult.Cancelled)
         assertEquals(0, invitations.getInvitationById(created.id).getOrThrow().admittedCount)
@@ -35,7 +35,7 @@ class FakeCheckInRepositoryTest {
         val audit = FakeAuditRepository()
         val checkIns = FakeCheckInRepository(invitations, audit)
         val created = invitations.createInvitation(Invitation("reverse-me", "REVERSE-ME", "Reverse", InvitationType.SINGLE, 1)).getOrThrow()
-        val accepted = checkIns.performCheckIn("REVERSE-ME", 1, "admin", "Admin") as CheckInResult.Success
+        val accepted = checkIns.performCheckIn("REVERSE-ME", 1, "admin", "Admin", "reverse-intent") as CheckInResult.Success
 
         val reversed = checkIns.reverseCheckIn(accepted.checkIn.id, "Erreur de contrôle", "admin", "Admin").getOrThrow()
 
@@ -53,7 +53,7 @@ class FakeCheckInRepositoryTest {
         invitations.createInvitation(Invitation("one-only", "ONE-ONLY", "One", InvitationType.SINGLE, 1))
 
         val results = (1..2).map {
-            async(Dispatchers.Default) { checkIns.performCheckIn("ONE-ONLY", 1, "agent", "Agent") }
+            async(Dispatchers.Default) { checkIns.performCheckIn("ONE-ONLY", 1, "agent", "Agent", "concurrent-$it") }
         }.awaitAll()
 
         assertEquals(1, results.count { it is CheckInResult.Success })
@@ -66,13 +66,13 @@ class FakeCheckInRepositoryTest {
         val invitations = FakeInvitationRepository(tables)
         val checkIns = FakeCheckInRepository(invitations, FakeAuditRepository())
         val used = invitations.createInvitation(Invitation("used", "USED", "Used", InvitationType.SINGLE, 1)).getOrThrow()
-        checkIns.performCheckIn("USED", 1, "agent", "Agent")
-        assertTrue(checkIns.performCheckIn("USED", 1, "agent", "Agent") is CheckInResult.AlreadyUsed)
+        checkIns.performCheckIn("USED", 1, "agent", "Agent", "used-1")
+        assertTrue(checkIns.performCheckIn("USED", 1, "agent", "Agent", "used-2") is CheckInResult.AlreadyUsed)
 
         val limited = invitations.createInvitation(Invitation("limited", "LIMITED", "Limited", InvitationType.COUPLE, 2)).getOrThrow()
-        assertTrue(checkIns.performCheckIn("LIMITED", 3, "agent", "Agent") is CheckInResult.CapacityExceeded)
-        invitations.updateStatus(limited.id, InvitationStatus.BLOCKED)
-        assertTrue(checkIns.performCheckIn("LIMITED", 1, "agent", "Agent") is CheckInResult.Blocked)
-        assertTrue(checkIns.performCheckIn("UNKNOWN", 1, "agent", "Agent") is CheckInResult.UnknownInvitation)
+        assertTrue(checkIns.performCheckIn("LIMITED", 3, "agent", "Agent", "limited-1") is CheckInResult.CapacityExceeded)
+        invitations.updateStatus(limited.id, InvitationStatus.BLOCKED, "blocked for test")
+        assertTrue(checkIns.performCheckIn("LIMITED", 1, "agent", "Agent", "limited-2") is CheckInResult.Blocked)
+        assertTrue(checkIns.performCheckIn("UNKNOWN", 1, "agent", "Agent", "unknown-1") is CheckInResult.UnknownInvitation)
     }
 }

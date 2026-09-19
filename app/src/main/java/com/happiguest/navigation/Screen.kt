@@ -41,10 +41,6 @@ sealed class Screen(val route: String) {
     data object InvitationCancel : Screen("invitation/cancel/{invitationId}") {
         fun createRoute(invitationId: String): String = "invitation/cancel/$invitationId"
     }
-    data object InvitationDelete : Screen("invitation/delete/{invitationId}") {
-        fun createRoute(invitationId: String): String = "invitation/delete/$invitationId"
-    }
-
     // Table flows
     data object TableDetail : Screen("table/detail/{tableId}") {
         fun createRoute(tableId: String): String = "table/detail/$tableId"

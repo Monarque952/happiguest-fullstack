@@ -125,6 +125,69 @@ class RemoteHttpClientTest {
         assertEquals("fresh-access", store.loadSession()?.accessToken)
     }
 
+    @Test
+    fun `refresh service failure keeps the session and reports a network error`() = runTest {
+        val store = MemorySessionStore().apply {
+            saveSession(SessionTokens("expired-access", "refresh-1", "2026-09-18T12:15:00Z"))
+        }
+        val engine = MockEngine { request ->
+            if (request.url.encodedPath == "/api/v1/auth/refresh") {
+                respond(content = "", status = HttpStatusCode.ServiceUnavailable)
+            } else {
+                respond(content = "", status = HttpStatusCode.Unauthorized)
+            }
+        }
+        val client = RemoteHttpClient(
+            sessionStore = store,
+            baseUrl = "https://example.test/",
+            httpClient = HttpClient(engine) {
+                install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
+            },
+        )
+
+        try {
+            client.get<Unit>("api/v1/auth/me")
+            throw AssertionError("Expected a transient network failure")
+        } catch (error: RemoteNetworkException) {
+            assertEquals("expired-access", store.loadSession()?.accessToken)
+        }
+    }
+
+    @Test
+    fun `revoked refresh clears the session and notifies the auth repository`() = runTest {
+        val store = MemorySessionStore().apply {
+            saveSession(SessionTokens("expired-access", "refresh-1", "2026-09-18T12:15:00Z"))
+        }
+        var invalidated = false
+        val engine = MockEngine { request ->
+            if (request.url.encodedPath == "/api/v1/auth/refresh") {
+                respond(
+                    content = """{"error":{"code":"UNAUTHORIZED","message":"revoked"}}""",
+                    status = HttpStatusCode.Unauthorized,
+                    headers = Headers.build { append("Content-Type", ContentType.Application.Json.toString()) },
+                )
+            } else {
+                respond(content = "", status = HttpStatusCode.Unauthorized)
+            }
+        }
+        val client = RemoteHttpClient(
+            sessionStore = store,
+            baseUrl = "https://example.test/",
+            httpClient = HttpClient(engine) {
+                install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
+            },
+        )
+        client.setSessionInvalidationListener { invalidated = true }
+
+        try {
+            client.get<Unit>("api/v1/auth/me")
+            throw AssertionError("Expected an authentication failure")
+        } catch (error: RemoteApiException) {
+            assertEquals(null, store.loadSession())
+            assertEquals(true, invalidated)
+        }
+    }
+
     private class MemorySessionStore(private val firstLoads: CountDownLatch? = null) : SessionStore {
         private var session: SessionTokens? = null
         private val loadCount = AtomicInteger(0)

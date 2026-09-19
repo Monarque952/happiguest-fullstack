@@ -29,10 +29,12 @@ class RemoteInvitationRepository(private val client: RemoteHttpClient) : Invitat
         typeFilter: InvitationType?,
         statusFilter: InvitationStatus?,
     ): Result<List<Invitation>> = runCatching {
-        client.get<List<InvitationDto>>(
-            "api/v1/invitations",
-            mapOf("query" to query, "page" to "0", "size" to "100"),
-        ).map { it.toDomainInvitation() }.filter { invitation ->
+        fetchAllPages { page ->
+            client.get(
+                "api/v1/invitations",
+                mapOf("query" to query, "page" to page.toString(), "size" to PAGE_SIZE.toString()),
+            )
+        }.map { it.toDomainInvitation() }.filter { invitation ->
             (typeFilter == null || invitation.type == typeFilter) &&
                 (statusFilter == null || invitation.status == statusFilter)
         }.also { invitations.value = it }
@@ -65,7 +67,7 @@ class RemoteInvitationRepository(private val client: RemoteHttpClient) : Invitat
         client.patch<InvitationDto>("api/v1/invitations/${invitation.id}", body).toDomainInvitation().also { replace(it) }
     }
 
-    override suspend fun updateStatus(id: String, newStatus: InvitationStatus): Result<Invitation> = runCatching {
+    override suspend fun updateStatus(id: String, newStatus: InvitationStatus, reason: String): Result<Invitation> = runCatching {
         val path = when (newStatus) {
             InvitationStatus.BLOCKED -> "api/v1/invitations/${id}/block"
             InvitationStatus.ACTIVE,
@@ -73,12 +75,9 @@ class RemoteInvitationRepository(private val client: RemoteHttpClient) : Invitat
             InvitationStatus.USED -> "api/v1/invitations/${id}/unblock"
             InvitationStatus.CANCELLED -> "api/v1/invitations/${id}/cancel"
         }
-        val body = if (newStatus == InvitationStatus.CANCELLED) StatusReasonRequestDto("Annulation confirmée") else null
+        val body = StatusReasonRequestDto(reason)
         client.post<InvitationDto>(path, body).toDomainInvitation().also { replace(it) }
     }
-
-    override suspend fun deleteInvitation(id: String): Result<Unit> =
-        Result.failure(UnsupportedOperationException("La suppression physique n'est pas disponible via l'API."))
 
     override suspend fun getInvitationsByTable(tableId: String): Result<List<Invitation>> =
         searchInvitations("").map { list -> list.filter { it.tableId == tableId } }
@@ -94,5 +93,22 @@ class RemoteInvitationRepository(private val client: RemoteHttpClient) : Invitat
 
     private fun replace(invitation: Invitation) {
         invitations.value = invitations.value.filterNot { it.id == invitation.id } + invitation
+    }
+
+    private suspend fun fetchAllPages(
+        fetch: suspend (page: Int) -> List<InvitationDto>,
+    ): List<InvitationDto> {
+        val result = mutableListOf<InvitationDto>()
+        var page = 0
+        while (true) {
+            val current = fetch(page)
+            result += current
+            if (current.size < PAGE_SIZE) return result
+            page++
+        }
+    }
+
+    private companion object {
+        const val PAGE_SIZE = 100
     }
 }

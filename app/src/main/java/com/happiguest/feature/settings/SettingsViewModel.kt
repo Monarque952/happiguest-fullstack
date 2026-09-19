@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.happiguest.domain.model.AppSettings
+import com.happiguest.domain.model.ConnectionState
 import com.happiguest.domain.repository.AuthRepository
 import com.happiguest.domain.repository.SettingsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,10 +15,12 @@ import kotlinx.coroutines.launch
 
 import com.happiguest.domain.model.User
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.Flow
 
 data class SettingsUiState(
     val settings: AppSettings = AppSettings(),
     val currentUser: User? = null,
+    val connectionState: ConnectionState = ConnectionState.SERVER_UNAVAILABLE,
     val isLoading: Boolean = false,
     val isResetting: Boolean = false,
     val message: String? = null
@@ -25,7 +28,8 @@ data class SettingsUiState(
 
 class SettingsViewModel(
     private val settingsRepository: SettingsRepository,
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val connectionState: Flow<ConnectionState>
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SettingsUiState())
@@ -39,11 +43,12 @@ class SettingsViewModel(
         viewModelScope.launch {
             combine(
                 settingsRepository.observeSettings(),
-                authRepository.observeCurrentUser()
-            ) { settings, user ->
-                settings to user
-            }.collect { (settings, user) ->
-                _uiState.update { it.copy(settings = settings, currentUser = user) }
+                authRepository.observeCurrentUser(),
+                connectionState
+            ) { settings, user, network ->
+                Triple(settings, user, network)
+            }.collect { (settings, user, network) ->
+                _uiState.update { it.copy(settings = settings, currentUser = user, connectionState = network) }
             }
         }
     }
@@ -66,22 +71,18 @@ class SettingsViewModel(
         }
     }
 
-    fun setOfflineMode(enabled: Boolean) {
-        viewModelScope.launch {
-            settingsRepository.updateOnlineState(!enabled)
-        }
-    }
-
     companion object {
         fun provideFactory(
             settingsRepository: SettingsRepository,
-            authRepository: AuthRepository
+            authRepository: AuthRepository,
+            connectionState: Flow<ConnectionState>
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
                 return SettingsViewModel(
                     settingsRepository,
-                    authRepository
+                    authRepository,
+                    connectionState
                 ) as T
             }
         }

@@ -18,6 +18,8 @@ import com.happiguest.domain.repository.InvitationRepository
 import com.happiguest.domain.repository.SettingsRepository
 import com.happiguest.domain.repository.StatisticsRepository
 import com.happiguest.domain.repository.TableRepository
+import com.happiguest.domain.model.ConnectionState
+import kotlinx.coroutines.flow.StateFlow
 
 interface AppContainer {
     val authRepository: AuthRepository
@@ -27,6 +29,7 @@ interface AppContainer {
     val auditRepository: AuditRepository
     val statisticsRepository: StatisticsRepository
     val settingsRepository: SettingsRepository
+    val connectionState: StateFlow<ConnectionState>
 }
 
 class DefaultAppContainer(context: Context) : AppContainer {
@@ -60,6 +63,9 @@ class DefaultAppContainer(context: Context) : AppContainer {
     override val settingsRepository: SettingsRepository by lazy {
         LocalSettingsRepository()
     }
+
+    override val connectionState: StateFlow<ConnectionState>
+        get() = httpClient.connectionState
 }
 
 val LocalAppContainer = staticCompositionLocalOf<AppContainer> {

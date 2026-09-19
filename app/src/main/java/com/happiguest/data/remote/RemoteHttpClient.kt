@@ -15,6 +15,10 @@ import io.ktor.http.HttpMethod
 import io.ktor.http.contentType
 import io.ktor.http.takeFrom
 import io.ktor.serialization.kotlinx.json.json
+import com.happiguest.domain.model.ConnectionState
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import java.util.UUID
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -26,6 +30,13 @@ class RemoteHttpClient(
     private val httpClient: HttpClient = createClient(baseUrl),
 ) {
     private val refreshMutex = Mutex()
+    private var sessionInvalidationListener: (() -> Unit)? = null
+    private val _connectionState = MutableStateFlow<ConnectionState>(ConnectionState.SERVER_UNAVAILABLE)
+    val connectionState: StateFlow<ConnectionState> = _connectionState.asStateFlow()
+
+    fun setSessionInvalidationListener(listener: () -> Unit) {
+        sessionInvalidationListener = listener
+    }
 
     suspend inline fun <reified T> get(path: String, query: Map<String, String> = emptyMap()): T =
         execute(HttpMethod.Get, path, query = query)
@@ -139,12 +150,30 @@ class RemoteHttpClient(
                 contentType(ContentType.Application.Json)
                 setBody(RefreshRequestDto(current.refreshToken))
             }
-        }.getOrNull() ?: return false
+        }.getOrElse {
+            _connectionState.value = ConnectionState.SERVER_UNAVAILABLE
+            throw RemoteNetworkException(it)
+        }
+        if (response.status.value in 200..299) {
+            _connectionState.value = ConnectionState.CONNECTED
+        } else if (response.status.value in 500..599) {
+            _connectionState.value = ConnectionState.SERVER_UNAVAILABLE
+        }
         if (response.status.value !in 200..299) {
-            sessionStore.clearSession()
+            if (response.status.value in 500..599 || response.status == io.ktor.http.HttpStatusCode.TooManyRequests) {
+                _connectionState.value = ConnectionState.SERVER_UNAVAILABLE
+                throw RemoteNetworkException(IllegalStateException("Refresh HTTP ${response.status.value}"))
+            }
+            val error = response.toApiException()
+            if (error.code in setOf("UNAUTHORIZED", "ACCOUNT_DISABLED", "INVALID_CREDENTIALS")) {
+                sessionStore.clearSession()
+                sessionInvalidationListener?.invoke()
+                _connectionState.value = ConnectionState.AUTHENTICATION_REQUIRED
+            }
             return false
         }
-        val refreshed = runCatching { response.body<AuthResponseDto>() }.getOrNull() ?: return false
+        val refreshed = runCatching { response.body<AuthResponseDto>() }
+            .getOrElse { throw RemoteNetworkException(it) }
         sessionStore.saveSession(
             SessionTokens(refreshed.accessToken, refreshed.refreshToken, refreshed.accessTokenExpiresAt),
         )

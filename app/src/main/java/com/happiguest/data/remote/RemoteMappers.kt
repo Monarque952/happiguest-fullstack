@@ -21,6 +21,7 @@ fun InvitationDto.toDomainInvitation(): Invitation = Invitation(
     capacity = capacity,
     admittedCount = admittedCount,
     tableId = tableId.orEmpty(),
+    tableName = tableName.orEmpty(),
     phone = phone.orEmpty(),
     notes = notes.orEmpty(),
     status = InvitationStatus.fromString(status),

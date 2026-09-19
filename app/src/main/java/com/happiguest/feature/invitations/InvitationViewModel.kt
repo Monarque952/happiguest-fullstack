@@ -61,7 +61,9 @@ class InvitationViewModel(
     fun loadInvitations() {
         viewModelScope.launch {
             _listState.update { it.copy(isLoading = true) }
-            invitationRepository.getInvitations()
+            invitationRepository.getInvitations().onFailure { error ->
+                _listState.update { it.copy(isLoading = false, errorMessage = error.message ?: "Impossible de charger les invitations.") }
+            }
             invitationRepository.observeInvitations().collect { allList ->
                 filterAndEmitList(allList, _listState.value.searchQuery, _listState.value.selectedStatusFilter, _listState.value.selectedTypeFilter)
             }
@@ -93,8 +95,14 @@ class InvitationViewModel(
 
     private fun applyCurrentFilters() {
         viewModelScope.launch {
-            val all = invitationRepository.getInvitations().getOrDefault(emptyList())
-            filterAndEmitList(all, _listState.value.searchQuery, _listState.value.selectedStatusFilter, _listState.value.selectedTypeFilter)
+            invitationRepository.getInvitations().fold(
+                onSuccess = { all ->
+                    filterAndEmitList(all, _listState.value.searchQuery, _listState.value.selectedStatusFilter, _listState.value.selectedTypeFilter)
+                },
+                onFailure = { error ->
+                    _listState.update { it.copy(isLoading = false, errorMessage = error.message ?: "Impossible de charger les invitations.") }
+                },
+            )
         }
     }
 
@@ -124,7 +132,8 @@ class InvitationViewModel(
         _listState.update {
             it.copy(
                 isLoading = false,
-                invitations = filtered
+                invitations = filtered,
+                errorMessage = null,
             )
         }
     }
@@ -271,7 +280,7 @@ class InvitationViewModel(
                 onError("Le motif est obligatoire.")
                 return@launch
             }
-            val result = invitationRepository.updateStatus(invitationId, newStatus)
+            val result = invitationRepository.updateStatus(invitationId, newStatus, reason)
             result.fold(
                 onSuccess = { updated ->
                     loadInvitationDetail(invitationId)
@@ -280,25 +289,6 @@ class InvitationViewModel(
                 onFailure = { error ->
                     onError(error.message ?: "Erreur lors du changement de statut")
                 }
-            )
-        }
-    }
-
-    fun deleteInvitation(
-        invitationId: String,
-        onSuccess: () -> Unit,
-        onError: (String) -> Unit
-    ) {
-        viewModelScope.launch {
-            val user = authRepository.getCurrentUser()
-            if (user?.role?.canDeleteInvitation != true) {
-                onError("Action non autorisée pour ce rôle.")
-                return@launch
-            }
-            val result = invitationRepository.deleteInvitation(invitationId)
-            result.fold(
-                onSuccess = { onSuccess() },
-                onFailure = { onError(it.message ?: "Erreur de suppression") }
             )
         }
     }
