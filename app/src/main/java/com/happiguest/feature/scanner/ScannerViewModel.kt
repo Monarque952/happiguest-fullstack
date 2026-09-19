@@ -56,8 +56,8 @@ class ScannerViewModel(
     private var lastScanTimestamp = 0L
     private var currentRole: UserRole? = null
     private var currentSessionUserId: String? = null
-    private var pendingCheckInKey: String? = null
-    private var pendingRefusalKey: String? = null
+    private var pendingCheckInIntent: PendingIntent? = null
+    private var pendingRefusalIntent: PendingIntent? = null
 
     init {
         viewModelScope.launch {
@@ -241,7 +241,11 @@ class ScannerViewModel(
     fun confirmAdmission(onCompleted: (Boolean) -> Unit) {
         val inv = _uiState.value.currentInvitation ?: return
         val count = _uiState.value.selectedCountToAdmit
-        val idempotencyKey = pendingCheckInKey ?: UUID.randomUUID().toString().also { pendingCheckInKey = it }
+        val intent = PendingIntent(
+            subject = inv.id.ifBlank { inv.qrValue },
+            value = count.toString(),
+        )
+        val idempotencyKey = idempotencyKeyFor(intent, isRefusal = false)
 
         viewModelScope.launch {
             if (_uiState.value.isProcessing) return@launch
@@ -276,7 +280,7 @@ class ScannerViewModel(
             }
 
             if (result is CheckInResult.Success) {
-                pendingCheckInKey = null
+                pendingCheckInIntent = null
                 onCompleted(true)
             } else {
                 onCompleted(false)
@@ -291,7 +295,11 @@ class ScannerViewModel(
     ) {
         val code = _uiState.value.lastScannedCode ?: return
         val inv = _uiState.value.currentInvitation
-        val idempotencyKey = pendingRefusalKey ?: UUID.randomUUID().toString().also { pendingRefusalKey = it }
+        val intent = PendingIntent(
+            subject = inv?.id ?: code,
+            value = reason.trim(),
+        )
+        val idempotencyKey = idempotencyKeyFor(intent, isRefusal = true)
 
         viewModelScope.launch {
             if (_uiState.value.isProcessing) return@launch
@@ -314,7 +322,7 @@ class ScannerViewModel(
 
             result.fold(
                 onSuccess = {
-                    pendingRefusalKey = null
+                    pendingRefusalIntent = null
                     _uiState.update {
                         it.copy(
                             isProcessing = false,
@@ -352,9 +360,28 @@ class ScannerViewModel(
                 selectedCountToAdmit = 1
             )
         }
-        pendingCheckInKey = null
-        pendingRefusalKey = null
+        pendingCheckInIntent = null
+        pendingRefusalIntent = null
     }
+
+    /**
+     * A network retry keeps its key only while it represents the exact same user intent.
+     * A changed quantity or refusal reason is a new command and must never replay the old one.
+     */
+    private fun idempotencyKeyFor(intent: PendingIntent, isRefusal: Boolean): String {
+        val current = if (isRefusal) pendingRefusalIntent else pendingCheckInIntent
+        if (current?.subject == intent.subject && current.value == intent.value) return current.key
+
+        val replacement = intent.copy(key = UUID.randomUUID().toString())
+        if (isRefusal) pendingRefusalIntent = replacement else pendingCheckInIntent = replacement
+        return replacement.key
+    }
+
+    private data class PendingIntent(
+        val subject: String,
+        val value: String,
+        val key: String = "",
+    )
 
     companion object {
         fun provideFactory(

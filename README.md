@@ -4,15 +4,15 @@ HappiGuest est une application Android native de gestion et de contrôle d’inv
 
 ```text
 HappiGuest
-├── app/       Android Compose stabilisé (baseline frontend-v1-baseline)
-└── backend/   API Kotlin/Ktor + PostgreSQL (Phase 1)
+├── app/       Android Compose connecté à l'API (Phase 2 terminée)
+└── backend/   API Kotlin/Ktor + PostgreSQL
 ```
 
 HappiGuest utilise des QR codes existants, déjà imprimés sur les invitations. Il ne génère jamais de QR. `qrValue` est opaque, unique, immuable et sensible à la casse.
 
 ## Frontend Android
 
-Le frontend conserve Compose, CameraX, ML Kit, AppContainer, AppViewModelFactory, les FakeRepository, les rôles AGENT/SUPERVISOR/ADMIN, la préparation ADMIN-only, le contrôle, le reverse check-in et les invariants de capacité. La baseline figée est `frontend-v1-baseline`.
+Le frontend conserve Compose, CameraX, ML Kit, AppContainer, AppViewModelFactory, les rôles AGENT/SUPERVISOR/ADMIN, la préparation ADMIN-only, le contrôle, le reverse check-in et les invariants de capacité. Les `RemoteRepository` Android sont actifs pour l'authentification, les invitations, les tables, les check-ins, l'audit et les statistiques ; les FakeRepository restent uniquement des implémentations de test/développement. La baseline frontend figée est `frontend-v1-baseline`.
 
 La CI Android se trouve dans `.github/workflows/android-ci.yml` et exécute `clean test lintDebug assembleDebug` avec JDK 21.
 
@@ -32,6 +32,6 @@ docker compose down
 
 La configuration locale est documentée dans `backend/.env.example` et `backend/README.md`. Les endpoints techniques sont `/health`, `/ready` et `/openapi.yaml`; les routes métier sont sous `/api/v1`.
 
-La branche de hardening Phase 2.1b renforce l'idempotence par intention utilisateur, la conservation de session lors des erreurs transitoires, la visibilité QR par rôle, les read models enrichis, la pagination multi-pages, les états d'erreur UI et la politique de sauvegarde Android. Cette branche ne crée pas de nouvelle API Android et ne débute pas la Phase 3.
+La passe finale renforce l'idempotence par intention utilisateur, la conservation de session lors des erreurs transitoires, la visibilité QR par rôle, les read models enrichis, la pagination multi-pages, les états d'erreur UI et la politique de sauvegarde Android. Elle ne débute aucune nouvelle fonctionnalité.
 
-Le contrat précis pour la future connexion Android se trouve dans `BACKEND_INTEGRATION.md`. Android n’utilise pas encore cette API : aucun RemoteRepository, Retrofit, Ktor Client Android ou base URL n’est introduit en Phase 1.
+Le contrat Android/API effectivement utilisé se trouve dans `BACKEND_INTEGRATION.md`. La Phase 2 est terminée : Android utilise déjà les `RemoteRepository`, un client Ktor Android et sa configuration réseau de debug. Aucune nouvelle phase fonctionnelle n'est incluse ici.

@@ -35,15 +35,22 @@ class CheckInViewModel(
     val uiState: StateFlow<CheckInListUiState> = _uiState.asStateFlow()
 
     init {
+        observeCheckIns()
         loadCheckIns()
     }
 
     fun loadCheckIns() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
-            checkInRepository.getCheckIns().onFailure { error ->
-                _uiState.update { it.copy(isLoading = false, errorMessage = error.message ?: "Impossible de charger l'historique.") }
-            }
+            checkInRepository.getCheckIns().fold(
+                onSuccess = { _uiState.update { it.copy(isLoading = false, errorMessage = null) } },
+                onFailure = { error -> _uiState.update { it.copy(isLoading = false, errorMessage = error.message ?: "Impossible de charger l'historique.") } },
+            )
+        }
+    }
+
+    private fun observeCheckIns() {
+        viewModelScope.launch {
             checkInRepository.observeCheckIns().collect { all ->
                 filterAndEmit(all, _uiState.value.searchQuery, _uiState.value.selectedStatusFilter)
             }
@@ -142,7 +149,6 @@ class CheckInViewModel(
             it.copy(
                 isLoading = false,
                 checkIns = filtered,
-                errorMessage = null,
             )
         }
     }

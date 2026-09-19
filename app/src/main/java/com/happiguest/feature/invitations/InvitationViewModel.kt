@@ -52,8 +52,12 @@ class InvitationViewModel(
 
     private val _availableTables = MutableStateFlow<List<EventTable>>(emptyList())
     val availableTables: StateFlow<List<EventTable>> = _availableTables.asStateFlow()
+    private val _availableTablesError = MutableStateFlow<String?>(null)
+    val availableTablesError: StateFlow<String?> = _availableTablesError.asStateFlow()
 
     init {
+        observeInvitations()
+        observeTables()
         loadInvitations()
         loadTables()
     }
@@ -61,16 +65,36 @@ class InvitationViewModel(
     fun loadInvitations() {
         viewModelScope.launch {
             _listState.update { it.copy(isLoading = true) }
-            invitationRepository.getInvitations().onFailure { error ->
-                _listState.update { it.copy(isLoading = false, errorMessage = error.message ?: "Impossible de charger les invitations.") }
-            }
+            invitationRepository.getInvitations().fold(
+                onSuccess = { all ->
+                    _listState.update { it.copy(isLoading = false, errorMessage = null) }
+                    filterAndEmitList(all, _listState.value.searchQuery, _listState.value.selectedStatusFilter, _listState.value.selectedTypeFilter)
+                },
+                onFailure = { error ->
+                    _listState.update { it.copy(isLoading = false, errorMessage = error.message ?: "Impossible de charger les invitations.") }
+                },
+            )
+        }
+    }
+
+    private fun observeInvitations() {
+        viewModelScope.launch {
             invitationRepository.observeInvitations().collect { allList ->
                 filterAndEmitList(allList, _listState.value.searchQuery, _listState.value.selectedStatusFilter, _listState.value.selectedTypeFilter)
             }
         }
     }
 
-    private fun loadTables() {
+    fun loadTables() {
+        viewModelScope.launch {
+            tableRepository.getTables().fold(
+                onSuccess = { _availableTablesError.value = null },
+                onFailure = { error -> _availableTablesError.value = error.message ?: "Impossible de charger les tables disponibles." },
+            )
+        }
+    }
+
+    private fun observeTables() {
         viewModelScope.launch {
             tableRepository.observeTables().collect { tables ->
                 _availableTables.value = tables
@@ -133,7 +157,6 @@ class InvitationViewModel(
             it.copy(
                 isLoading = false,
                 invitations = filtered,
-                errorMessage = null,
             )
         }
     }
@@ -201,7 +224,7 @@ class InvitationViewModel(
             }
             val effectiveCapacity = when (type) {
                 InvitationType.SINGLE -> 1
-                InvitationType.COUPLE -> 2
+                InvitationType.COUPLE,
                 InvitationType.GROUP -> capacity.coerceAtLeast(1)
             }
 

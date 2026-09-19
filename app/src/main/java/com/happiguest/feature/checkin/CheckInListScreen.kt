@@ -49,6 +49,7 @@ import com.happiguest.core.designsystem.component.AppTopBar
 import com.happiguest.core.designsystem.component.EmptyState
 import com.happiguest.core.designsystem.component.FilterChipRow
 import com.happiguest.core.designsystem.component.LoadingState
+import com.happiguest.core.designsystem.component.RetryableErrorMessage
 import com.happiguest.core.designsystem.component.SearchField
 import com.happiguest.core.designsystem.component.TableBadge
 import com.happiguest.core.designsystem.theme.BorderSubtle
@@ -124,6 +125,8 @@ fun CheckInListScreen(
 
             if (state.isLoading) {
                 LoadingState(message = "Chargement de l'historique...")
+            } else if (state.errorMessage != null && state.checkIns.isEmpty()) {
+                RetryableErrorMessage(message = state.errorMessage.orEmpty(), onRetry = viewModel::loadCheckIns)
             } else if (state.checkIns.isEmpty()) {
                 Box(
                     modifier = Modifier
@@ -138,24 +141,29 @@ fun CheckInListScreen(
                     )
                 }
             } else {
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    items(
-                        items = state.checkIns,
-                        key = { it.id }
-                    ) { checkIn ->
-                        CheckInListItem(
-                            checkIn = checkIn,
-                            onClick = { onCheckInClick(checkIn.id) }
-                        )
+                Column(modifier = Modifier.fillMaxSize()) {
+                    state.errorMessage?.let { message ->
+                        RetryableErrorMessage(message = message, onRetry = viewModel::loadCheckIns)
                     }
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        items(
+                            items = state.checkIns,
+                            key = { it.id }
+                        ) { checkIn ->
+                            CheckInListItem(
+                                checkIn = checkIn,
+                                onClick = { onCheckInClick(checkIn.id) }
+                            )
+                        }
 
-                    item {
-                        Spacer(modifier = Modifier.height(16.dp))
+                        item {
+                            Spacer(modifier = Modifier.height(16.dp))
+                        }
                     }
                 }
             }

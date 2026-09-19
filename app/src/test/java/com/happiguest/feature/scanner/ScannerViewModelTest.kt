@@ -7,6 +7,8 @@ import com.happiguest.data.fake.FakeInvitationRepository
 import com.happiguest.data.fake.FakeTableRepository
 import com.happiguest.domain.model.CheckIn
 import com.happiguest.domain.model.CheckInResult
+import com.happiguest.domain.model.Invitation
+import com.happiguest.domain.model.InvitationType
 import com.happiguest.domain.model.UserRole
 import com.happiguest.domain.repository.CheckInRepository
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -17,6 +19,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -125,6 +128,55 @@ class ScannerViewModelTest {
         Dispatchers.resetMain()
     }
 
+    @Test
+    fun checkInRetryKeepsItsKeyButChangingPersonsCreatesANewIntentKey() = runTest {
+        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+        val audit = FakeAuditRepository()
+        val auth = FakeAuthRepository(audit)
+        auth.login("agent.jean", "agent123")
+        val invitations = FakeInvitationRepository(FakeTableRepository())
+        val checkIns = RecordingFailedCheckInRepository(invitations, audit)
+        val viewModel = ScannerViewModel(invitations, checkIns, auth)
+        viewModel.loadInvitationForDecision(Invitation("inv-1", "QR-1", "Ameno", InvitationType.GROUP, 3))
+
+        viewModel.confirmAdmission { }
+        advanceUntilIdle()
+        viewModel.confirmAdmission { }
+        advanceUntilIdle()
+        viewModel.updateCountToAdmit(2)
+        viewModel.confirmAdmission { }
+        advanceUntilIdle()
+
+        assertEquals(3, checkIns.checkInKeys.size)
+        assertEquals(checkIns.checkInKeys[0], checkIns.checkInKeys[1])
+        assertNotEquals(checkIns.checkInKeys[1], checkIns.checkInKeys[2])
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun refusalRetryKeepsItsKeyButChangingReasonCreatesANewIntentKey() = runTest {
+        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+        val audit = FakeAuditRepository()
+        val auth = FakeAuthRepository(audit)
+        auth.login("agent.jean", "agent123")
+        val invitations = FakeInvitationRepository(FakeTableRepository())
+        val checkIns = RecordingFailedCheckInRepository(invitations, audit)
+        val viewModel = ScannerViewModel(invitations, checkIns, auth)
+        viewModel.setPendingQr("QR-REFUSAL")
+
+        viewModel.recordRefusal("Premier motif", {}, {})
+        advanceUntilIdle()
+        viewModel.recordRefusal("Premier motif", {}, {})
+        advanceUntilIdle()
+        viewModel.recordRefusal("Motif corrigé", {}, {})
+        advanceUntilIdle()
+
+        assertEquals(3, checkIns.refusalKeys.size)
+        assertEquals(checkIns.refusalKeys[0], checkIns.refusalKeys[1])
+        assertNotEquals(checkIns.refusalKeys[1], checkIns.refusalKeys[2])
+        Dispatchers.resetMain()
+    }
+
     private class FailingRefusalRepository(
         invitations: com.happiguest.domain.repository.InvitationRepository,
         audit: com.happiguest.domain.repository.AuditRepository
@@ -138,5 +190,38 @@ class ScannerViewModelTest {
             invitationId: String?,
             invitationName: String?
         ): Result<CheckIn> = Result.failure(IllegalStateException("refusal failed"))
+    }
+
+    private class RecordingFailedCheckInRepository(
+        invitations: com.happiguest.domain.repository.InvitationRepository,
+        audit: com.happiguest.domain.repository.AuditRepository,
+    ) : CheckInRepository by FakeCheckInRepository(invitations, audit) {
+        val checkInKeys = mutableListOf<String>()
+        val refusalKeys = mutableListOf<String>()
+
+        override suspend fun performCheckIn(
+            qrValue: String,
+            countToAdmit: Int,
+            agentId: String,
+            agentName: String,
+            idempotencyKey: String,
+            notes: String?,
+        ): CheckInResult {
+            checkInKeys += idempotencyKey
+            return CheckInResult.Error("Ambiguous network outcome")
+        }
+
+        override suspend fun recordRefusal(
+            qrValue: String,
+            reason: String,
+            agentId: String,
+            agentName: String,
+            idempotencyKey: String,
+            invitationId: String?,
+            invitationName: String?,
+        ): Result<CheckIn> {
+            refusalKeys += idempotencyKey
+            return Result.failure(IllegalStateException("Ambiguous network outcome"))
+        }
     }
 }

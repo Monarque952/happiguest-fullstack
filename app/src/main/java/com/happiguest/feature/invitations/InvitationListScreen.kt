@@ -47,6 +47,7 @@ import com.happiguest.core.designsystem.component.FilterChipRow
 import com.happiguest.core.designsystem.component.FlatContainer
 import com.happiguest.core.designsystem.component.InvitationTypeBadge
 import com.happiguest.core.designsystem.component.LoadingState
+import com.happiguest.core.designsystem.component.RetryableErrorMessage
 import com.happiguest.core.designsystem.component.SearchField
 import com.happiguest.core.designsystem.component.StatusBadge
 import com.happiguest.core.designsystem.component.TableBadge
@@ -141,6 +142,8 @@ fun InvitationListScreen(
             // Content List
             if (state.isLoading) {
                 LoadingState(message = "Chargement des invitations...")
+            } else if (state.errorMessage != null && state.invitations.isEmpty()) {
+                RetryableErrorMessage(message = state.errorMessage.orEmpty(), onRetry = viewModel::loadInvitations)
             } else if (state.invitations.isEmpty()) {
                 Box(
                     modifier = Modifier
@@ -155,24 +158,29 @@ fun InvitationListScreen(
                     )
                 }
             } else {
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(
-                        items = state.invitations,
-                        key = { it.id }
-                    ) { invitation ->
-                        InvitationListItem(
-                            invitation = invitation,
-                            onClick = { onInvitationClick(invitation.id) }
-                        )
+                Column(modifier = Modifier.fillMaxSize()) {
+                    state.errorMessage?.let { message ->
+                        RetryableErrorMessage(message = message, onRetry = viewModel::loadInvitations)
                     }
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        items(
+                            items = state.invitations,
+                            key = { it.id }
+                        ) { invitation ->
+                            InvitationListItem(
+                                invitation = invitation,
+                                onClick = { onInvitationClick(invitation.id) }
+                            )
+                        }
 
-                    item {
-                        Spacer(modifier = Modifier.height(72.dp))
+                        item {
+                            Spacer(modifier = Modifier.height(72.dp))
+                        }
                     }
                 }
             }

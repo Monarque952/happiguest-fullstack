@@ -42,15 +42,22 @@ class TableViewModel(
     val detailState: StateFlow<TableDetailUiState> = _detailState.asStateFlow()
 
     init {
+        observeTables()
         loadTables()
     }
 
     fun loadTables() {
         viewModelScope.launch {
             _listState.update { it.copy(isLoading = true) }
-            tableRepository.getTables().onFailure { error ->
-                _listState.update { it.copy(isLoading = false, errorMessage = error.message ?: "Impossible de charger les tables.") }
-            }
+            tableRepository.getTables().fold(
+                onSuccess = { _listState.update { it.copy(isLoading = false, errorMessage = null) } },
+                onFailure = { error -> _listState.update { it.copy(isLoading = false, errorMessage = error.message ?: "Impossible de charger les tables.") } },
+            )
+        }
+    }
+
+    private fun observeTables() {
+        viewModelScope.launch {
             tableRepository.observeTables().collect { allTables ->
                 val q = _listState.value.searchQuery.trim().lowercase()
                 val filtered = if (q.isBlank()) allTables else {
@@ -60,7 +67,6 @@ class TableViewModel(
                     it.copy(
                         isLoading = false,
                         tables = filtered,
-                        errorMessage = null,
                     )
                 }
             }

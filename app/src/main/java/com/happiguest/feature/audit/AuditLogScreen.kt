@@ -48,6 +48,7 @@ import com.happiguest.core.designsystem.component.AppTopBar
 import com.happiguest.core.designsystem.component.EmptyState
 import com.happiguest.core.designsystem.component.FilterChipRow
 import com.happiguest.core.designsystem.component.LoadingState
+import com.happiguest.core.designsystem.component.RetryableErrorMessage
 import com.happiguest.core.designsystem.component.SearchField
 import com.happiguest.core.designsystem.theme.BordeauxAccent
 import com.happiguest.core.designsystem.theme.BorderSubtle
@@ -115,6 +116,8 @@ fun AuditLogScreen(
 
             if (state.isLoading) {
                 LoadingState(message = "Chargement des journaux de sécurité...")
+            } else if (state.errorMessage != null && state.logs.isEmpty()) {
+                RetryableErrorMessage(message = state.errorMessage.orEmpty(), onRetry = viewModel::loadLogs)
             } else if (state.logs.isEmpty()) {
                 Box(
                     modifier = Modifier
@@ -129,21 +132,26 @@ fun AuditLogScreen(
                     )
                 }
             } else {
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    items(
-                        items = state.logs,
-                        key = { it.id }
-                    ) { log ->
-                        AuditLogItem(log = log)
+                Column(modifier = Modifier.fillMaxSize()) {
+                    state.errorMessage?.let { message ->
+                        RetryableErrorMessage(message = message, onRetry = viewModel::loadLogs)
                     }
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        items(
+                            items = state.logs,
+                            key = { it.id }
+                        ) { log ->
+                            AuditLogItem(log = log)
+                        }
 
-                    item {
-                        Spacer(modifier = Modifier.height(16.dp))
+                        item {
+                            Spacer(modifier = Modifier.height(16.dp))
+                        }
                     }
                 }
             }

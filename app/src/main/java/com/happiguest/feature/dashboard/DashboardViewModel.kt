@@ -41,6 +41,21 @@ class DashboardViewModel(
         observeData()
     }
 
+    fun retry() {
+        viewModelScope.launch {
+            statisticsRepository.getStatistics().fold(
+                onSuccess = { _uiState.update { it.copy(errorMessage = null) } },
+                onFailure = { error -> _uiState.update { it.copy(errorMessage = error.message ?: "Impossible de charger les statistiques.") } },
+            )
+        }
+        viewModelScope.launch {
+            checkInRepository.getCheckIns().fold(
+                onSuccess = { _uiState.update { it.copy(errorMessage = null) } },
+                onFailure = { error -> _uiState.update { it.copy(errorMessage = error.message ?: "Impossible de charger l'historique.") } },
+            )
+        }
+    }
+
     private fun observeData() {
         viewModelScope.launch {
             statisticsRepository.getStatistics().onFailure { error ->
@@ -66,8 +81,13 @@ class DashboardViewModel(
         }
 
         viewModelScope.launch {
+            var previousUser: User? = null
             authRepository.observeCurrentUser().collect { user ->
                 _uiState.update { it.copy(currentUser = user) }
+                if (previousUser == null && user != null) {
+                    retry()
+                }
+                previousUser = user
             }
         }
         viewModelScope.launch {

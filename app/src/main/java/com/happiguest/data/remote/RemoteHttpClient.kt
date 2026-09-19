@@ -66,7 +66,12 @@ class RemoteHttpClient(
             allowRefresh = false,
             requestId = UUID.randomUUID().toString(),
         )
-        if (response.status.value !in 200..299) throw response.toApiException()
+        if (response.status.value !in 200..299) {
+            val error = response.toApiException()
+            updateConnectionStateFor(error)
+            throw error
+        }
+        markConnected()
     }
 
     suspend inline fun <reified T> unauthenticatedGet(path: String): T =
@@ -91,8 +96,16 @@ class RemoteHttpClient(
             allowRefresh,
             requestId = UUID.randomUUID().toString(),
         )
-        if (response.status.value !in 200..299) throw response.toApiException()
-        return runCatching { response.body<T>() }.getOrElse { throw RemoteNetworkException(it) }
+        if (response.status.value !in 200..299) {
+            val error = response.toApiException()
+            updateConnectionStateFor(error)
+            throw error
+        }
+        markConnected()
+        return runCatching { response.body<T>() }.getOrElse {
+            markServerUnavailable()
+            throw RemoteNetworkException(it)
+        }
     }
 
     @PublishedApi
@@ -119,7 +132,10 @@ class RemoteHttpClient(
                     setBody(body)
                 }
             }
-        }.getOrElse { throw RemoteNetworkException(it) }
+        }.getOrElse {
+            markServerUnavailable()
+            throw RemoteNetworkException(it)
+        }
 
         val failedAccessToken = if (!skipAuth) sessionStore.loadSession()?.accessToken else null
         if (response.status.value == 401 && allowRefresh && !skipAuth && refresh(failedAccessToken)) {
@@ -135,6 +151,25 @@ class RemoteHttpClient(
             )
         }
         return response
+    }
+
+    @PublishedApi
+    internal fun updateConnectionStateFor(error: RemoteApiException) {
+        if (error.code in definitiveAuthenticationCodes) {
+            _connectionState.value = ConnectionState.AUTHENTICATION_REQUIRED
+        } else if (error.statusCode in 500..599) {
+            _connectionState.value = ConnectionState.SERVER_UNAVAILABLE
+        }
+    }
+
+    @PublishedApi
+    internal fun markConnected() {
+        _connectionState.value = ConnectionState.CONNECTED
+    }
+
+    @PublishedApi
+    internal fun markServerUnavailable() {
+        _connectionState.value = ConnectionState.SERVER_UNAVAILABLE
     }
 
     private suspend fun refresh(failedAccessToken: String?): Boolean = refreshMutex.withLock {
@@ -213,6 +248,7 @@ class RemoteHttpClient(
     }
 
     companion object {
+        private val definitiveAuthenticationCodes = setOf("UNAUTHORIZED", "ACCOUNT_DISABLED", "INVALID_CREDENTIALS")
         fun createClient(baseUrl: String): HttpClient = HttpClient(Android) {
             install(ContentNegotiation) {
                 json(Json { ignoreUnknownKeys = true; explicitNulls = false })
