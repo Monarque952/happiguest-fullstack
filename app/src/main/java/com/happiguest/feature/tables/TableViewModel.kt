@@ -47,8 +47,10 @@ class TableViewModel(
 
     fun loadTables() {
         viewModelScope.launch {
-            tableRepository.getTables()
             _listState.update { it.copy(isLoading = true) }
+            tableRepository.getTables().onFailure { error ->
+                _listState.update { it.copy(isLoading = false, errorMessage = error.message ?: "Impossible de charger les tables.") }
+            }
             tableRepository.observeTables().collect { allTables ->
                 val q = _listState.value.searchQuery.trim().lowercase()
                 val filtered = if (q.isBlank()) allTables else {
@@ -57,7 +59,8 @@ class TableViewModel(
                 _listState.update {
                     it.copy(
                         isLoading = false,
-                        tables = filtered
+                        tables = filtered,
+                        errorMessage = null,
                     )
                 }
             }
@@ -67,12 +70,14 @@ class TableViewModel(
     fun updateSearchQuery(query: String) {
         _listState.update { it.copy(searchQuery = query) }
         viewModelScope.launch {
-            val all = tableRepository.getTables().getOrDefault(emptyList())
-            val q = query.trim().lowercase()
-            val filtered = if (q.isBlank()) all else {
-                all.filter { it.name.lowercase().contains(q) || it.notes.lowercase().contains(q) }
-            }
-            _listState.update { it.copy(tables = filtered) }
+            tableRepository.getTables().fold(
+                onSuccess = { all ->
+                    val q = query.trim().lowercase()
+                    val filtered = if (q.isBlank()) all else all.filter { it.name.lowercase().contains(q) || it.notes.lowercase().contains(q) }
+                    _listState.update { it.copy(tables = filtered, errorMessage = null) }
+                },
+                onFailure = { error -> _listState.update { it.copy(isLoading = false, errorMessage = error.message ?: "Impossible de charger les tables.") } },
+            )
         }
     }
 

@@ -28,7 +28,8 @@ class AppViewModelFactory(
                 DashboardViewModel(
                     statisticsRepository = container.statisticsRepository,
                     checkInRepository = container.checkInRepository,
-                    authRepository = container.authRepository
+                    authRepository = container.authRepository,
+                    connectionState = container.connectionState
                 ) as T
             }
             modelClass.isAssignableFrom(ScannerViewModel::class.java) -> {
@@ -74,7 +75,8 @@ class AppViewModelFactory(
             modelClass.isAssignableFrom(SettingsViewModel::class.java) -> {
                 SettingsViewModel(
                     settingsRepository = container.settingsRepository,
-                    authRepository = container.authRepository
+                    authRepository = container.authRepository,
+                    connectionState = container.connectionState
                 ) as T
             }
             else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")

@@ -29,12 +29,4 @@ class FakeSettingsRepository : SettingsRepository {
         _settings.value = _settings.value.copy(autoReturnToScanner = enabled)
     }
 
-    override suspend fun updateOnlineState(isOnline: Boolean) = mutex.withLock {
-        _settings.value = _settings.value.copy(isOnlineSimulated = isOnline)
-    }
-
-    override suspend fun updateSimulatedDeviceName(name: String) = mutex.withLock {
-        _settings.value = _settings.value.copy(simulatedDeviceName = name.trim())
-    }
-
 }

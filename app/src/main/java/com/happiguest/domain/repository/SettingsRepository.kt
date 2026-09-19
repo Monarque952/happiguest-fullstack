@@ -9,6 +9,4 @@ interface SettingsRepository {
     suspend fun updateVibration(enabled: Boolean)
     suspend fun updateSound(enabled: Boolean)
     suspend fun updateAutoReturnToScanner(enabled: Boolean)
-    suspend fun updateOnlineState(isOnline: Boolean)
-    suspend fun updateSimulatedDeviceName(name: String)
 }

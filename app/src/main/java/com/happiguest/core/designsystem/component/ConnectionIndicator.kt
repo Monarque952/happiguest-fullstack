@@ -29,8 +29,9 @@ fun ConnectionIndicator(
     modifier: Modifier = Modifier
 ) {
     val (dotColor, text) = when (state) {
-        ConnectionState.ONLINE -> Pair(StatusActiveGreen, "En ligne")
-        ConnectionState.OFFLINE -> Pair(StatusPartialOrange, "Hors ligne")
+        ConnectionState.CONNECTED -> Pair(StatusActiveGreen, "Connecté")
+        ConnectionState.SERVER_UNAVAILABLE -> Pair(StatusPartialOrange, "Serveur indisponible")
+        ConnectionState.AUTHENTICATION_REQUIRED -> Pair(StatusPartialOrange, "Authentification requise")
     }
 
     val shape = RoundedCornerShape(12.dp)

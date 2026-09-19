@@ -28,11 +28,4 @@ class LocalSettingsRepository : SettingsRepository {
         settings.value = settings.value.copy(autoReturnToScanner = enabled)
     }
 
-    override suspend fun updateOnlineState(isOnline: Boolean) = mutex.withLock {
-        settings.value = settings.value.copy(isOnlineSimulated = isOnline)
-    }
-
-    override suspend fun updateSimulatedDeviceName(name: String) = mutex.withLock {
-        settings.value = settings.value.copy(simulatedDeviceName = name.trim())
-    }
 }
