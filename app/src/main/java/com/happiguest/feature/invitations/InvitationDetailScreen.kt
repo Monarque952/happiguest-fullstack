@@ -26,7 +26,6 @@ import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.automirrored.filled.Notes
@@ -88,7 +87,6 @@ fun InvitationDetailScreen(
     onManualCheckInClick: (String) -> Unit,
     onBlockClick: (String) -> Unit,
     onCancelClick: (String) -> Unit,
-    onDeleteClick: (String) -> Unit,
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -398,14 +396,6 @@ fun InvitationDetailScreen(
                             )
                         }
 
-                        if (currentUser?.role?.canDeleteInvitation == true) {
-                            DangerButton(
-                                text = "Supprimer l'invitation",
-                                onClick = { onDeleteClick(invitation.id) },
-                                icon = Icons.Default.Delete,
-                                testTag = "btn_action_delete"
-                            )
-                        }
                     }
                 }
 

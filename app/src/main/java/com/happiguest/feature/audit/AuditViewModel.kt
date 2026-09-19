@@ -16,7 +16,8 @@ data class AuditLogUiState(
     val isLoading: Boolean = false,
     val searchQuery: String = "",
     val selectedActionFilter: AuditAction? = null,
-    val logs: List<AuditLog> = emptyList()
+    val logs: List<AuditLog> = emptyList(),
+    val errorMessage: String? = null
 )
 
 class AuditViewModel(
@@ -27,14 +28,24 @@ class AuditViewModel(
     val uiState: StateFlow<AuditLogUiState> = _uiState.asStateFlow()
 
     init {
+        viewModelScope.launch {
+            auditRepository.observeAuditLogs().collect { allLogs ->
+                filterAndEmit(allLogs, _uiState.value.searchQuery, _uiState.value.selectedActionFilter)
+            }
+        }
         loadLogs()
     }
 
     fun loadLogs() {
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
-            auditRepository.observeAuditLogs().collect { allLogs ->
-                filterAndEmit(allLogs, _uiState.value.searchQuery, _uiState.value.selectedActionFilter)
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            auditRepository.getAuditLogs().onFailure { error ->
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        errorMessage = error.message ?: "Impossible de charger l'audit."
+                    )
+                }
             }
         }
     }
@@ -51,8 +62,12 @@ class AuditViewModel(
 
     private fun applyFilters() {
         viewModelScope.launch {
-            val all = auditRepository.getAuditLogs().getOrDefault(emptyList())
-            filterAndEmit(all, _uiState.value.searchQuery, _uiState.value.selectedActionFilter)
+            auditRepository.getAuditLogs().fold(
+                onSuccess = { all -> filterAndEmit(all, _uiState.value.searchQuery, _uiState.value.selectedActionFilter) },
+                onFailure = { error ->
+                    _uiState.update { it.copy(errorMessage = error.message ?: "Impossible de charger l'audit.") }
+                }
+            )
         }
     }
 
@@ -74,7 +89,8 @@ class AuditViewModel(
         _uiState.update {
             it.copy(
                 isLoading = false,
-                logs = filtered
+                logs = filtered,
+                errorMessage = null
             )
         }
     }

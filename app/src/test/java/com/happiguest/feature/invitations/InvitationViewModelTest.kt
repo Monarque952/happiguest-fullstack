@@ -82,7 +82,7 @@ class InvitationViewModelTest {
     }
 
     private class FailingStatusRepository : InvitationRepository by FakeInvitationRepository(FakeTableRepository()) {
-        override suspend fun updateStatus(id: String, newStatus: InvitationStatus): Result<Invitation> =
+        override suspend fun updateStatus(id: String, newStatus: InvitationStatus, reason: String): Result<Invitation> =
             Result.failure(IllegalStateException("status failed"))
     }
 }

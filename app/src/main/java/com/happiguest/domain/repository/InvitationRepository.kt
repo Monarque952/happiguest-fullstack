@@ -17,8 +17,7 @@ interface InvitationRepository {
     ): Result<List<Invitation>>
     suspend fun createInvitation(invitation: Invitation): Result<Invitation>
     suspend fun updateInvitation(invitation: Invitation): Result<Invitation>
-    suspend fun updateStatus(id: String, newStatus: InvitationStatus): Result<Invitation>
-    suspend fun deleteInvitation(id: String): Result<Unit>
+    suspend fun updateStatus(id: String, newStatus: InvitationStatus, reason: String): Result<Invitation>
     suspend fun getInvitationsByTable(tableId: String): Result<List<Invitation>>
     suspend fun recordAdmission(invitationId: String, count: Int): Result<Invitation>
     suspend fun reverseAdmission(invitationId: String, count: Int): Result<Invitation>

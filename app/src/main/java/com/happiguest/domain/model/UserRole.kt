@@ -17,9 +17,6 @@ enum class UserRole(val label: String) {
     val canEditInvitation: Boolean
         get() = this == ADMIN
 
-    val canDeleteInvitation: Boolean
-        get() = this == ADMIN
-
     val canCancelInvitation: Boolean
         get() = this == ADMIN
 

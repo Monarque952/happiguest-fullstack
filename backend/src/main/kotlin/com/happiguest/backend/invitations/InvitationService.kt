@@ -155,7 +155,11 @@ class InvitationService(
                 it.setObject(2, id)
                 it.executeUpdate()
             }
-            writeAudit(actor, action, "INVITATION", id, requestId = requestId)
+            val metadata = reason?.takeIf(String::isNotBlank)?.let {
+                val escaped = it.replace("\\", "\\\\").replace("\"", "\\\"")
+                "{\"reason\":\"$escaped\"}"
+            } ?: "{}"
+            writeAudit(actor, action, "INVITATION", id, metadata = metadata, requestId = requestId)
             findById(id, includeQr = role == Role.ADMIN)!!
         }
 
@@ -269,7 +273,7 @@ class InvitationService(
         includeQr: Boolean = true,
     ): InvitationDto? {
         prepareStatement(
-            "SELECT i.id, i.qr_value, i.display_name, i.type, i.capacity, i.admitted_count, i.table_id, i.phone, i.notes, i.status FROM invitations i WHERE $predicate",
+            "SELECT i.id, i.qr_value, i.display_name, i.type, i.capacity, i.admitted_count, i.table_id, t.name AS table_name, i.phone, i.notes, i.status FROM invitations i LEFT JOIN event_tables t ON t.id = i.table_id WHERE $predicate",
         ).use { statement ->
             statement.setObject(1, value)
             statement.executeQuery().use { rows ->
@@ -299,6 +303,7 @@ class InvitationService(
                             admitted
                     ).coerceAtLeast(0),
                     rows.getObject("table_id")?.toString(),
+                    rows.getString("table_name"),
                     rows.getString("phone"),
                     rows.getString("notes"),
                     rows.getString("status"),

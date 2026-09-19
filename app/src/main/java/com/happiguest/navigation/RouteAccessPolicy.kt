@@ -14,7 +14,6 @@ fun isRouteAllowed(route: String?, role: UserRole?): Boolean {
         route == Screen.InvitationForm.route || route.startsWith("invitation/form") -> role.canManageInvitations
         route == Screen.InvitationBlock.route || route.startsWith("invitation/block") -> role.canBlockInvitation
         route == Screen.InvitationCancel.route || route.startsWith("invitation/cancel") -> role.canCancelInvitation
-        route == Screen.InvitationDelete.route || route.startsWith("invitation/delete") -> role.canDeleteInvitation
         else -> true
     }
 }
