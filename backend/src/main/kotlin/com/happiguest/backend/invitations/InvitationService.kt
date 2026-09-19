@@ -46,15 +46,16 @@ class InvitationService(
                 """
                 SELECT i.id, i.display_name FROM invitations i LEFT JOIN guests g ON g.invitation_id = i.id
                 LEFT JOIN event_tables t ON t.id = i.table_id
-                WHERE i.display_name ILIKE ? OR g.name ILIKE ? OR t.name ILIKE ? OR COALESCE(i.phone, '') ILIKE ?
+                WHERE i.display_name ILIKE ? OR g.name ILIKE ? OR t.name ILIKE ? OR COALESCE(i.phone, '') ILIKE ? OR i.qr_value = ?
                 GROUP BY i.id, i.display_name
                 ORDER BY i.display_name LIMIT ? OFFSET ?
                 """.trimIndent(),
             ).use { statement ->
                 val pattern = "%$query%"
                 repeat(4) { statement.setString(it + 1, pattern) }
-                statement.setInt(5, safeSize)
-                statement.setInt(6, page.coerceAtLeast(0) * safeSize)
+                statement.setString(5, query)
+                statement.setInt(6, safeSize)
+                statement.setInt(7, page.coerceAtLeast(0) * safeSize)
                 statement.executeQuery().use { rows ->
                     while (rows.next()) findById(rows.getObject(1, UUID::class.java), role == Role.ADMIN)?.let { result += it }
                 }

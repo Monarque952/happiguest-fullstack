@@ -116,6 +116,13 @@ class ApplicationHttpTest {
             assertEquals(HttpStatusCode.OK, adminResolve.status)
             assertTrue(adminResolve.bodyAsText().contains(qr))
 
+            val exactQrSearch =
+                client.get("/api/v1/invitations?query=$qr") {
+                    bearer(agentToken)
+                }
+            assertEquals(HttpStatusCode.OK, exactQrSearch.status)
+            assertTrue(exactQrSearch.bodyAsText().contains("HTTP invitation"))
+
             val ownHistory =
                 client.get("/api/v1/check-ins?agentId=$supervisorId") {
                     bearer(agentToken)
