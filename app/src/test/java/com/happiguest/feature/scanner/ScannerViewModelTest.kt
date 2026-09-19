@@ -325,7 +325,7 @@ class ScannerViewModelTest {
         ): CheckInResult {
             checkInKeys += idempotencyKey
             return CheckInResult.Success(
-                CheckIn(
+                checkIn = CheckIn(
                     id = "check-in-$idempotencyKey",
                     invitationId = "inv-clear",
                     invitationName = "Ameno",
@@ -333,6 +333,15 @@ class ScannerViewModelTest {
                     agentId = agentId,
                     agentName = agentName,
                 ),
+                updatedInvitation = Invitation(
+                    id = "inv-clear",
+                    qrValue = qrValue,
+                    displayName = "Ameno",
+                    type = InvitationType.SINGLE,
+                    capacity = countToAdmit,
+                    admittedCount = countToAdmit,
+                ),
+                message = "Check-in confirmé",
             )
         }
     }
