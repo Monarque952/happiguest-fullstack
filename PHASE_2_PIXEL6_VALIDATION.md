@@ -1,7 +1,7 @@
 # HappiGuest — Phase 2 Pixel 6 validation
 
 Date de référence : 2026-09-19
-Commit Android/backend intégré : `f6e85ce` (`main`, tag `fullstack-v1-integrated-final`)
+Commit Android/backend intégré : `1c02bf3` (`main`, correctif exact-QR-search en attente de validation CI)
 Backend local : Docker Compose, Ktor + PostgreSQL, `http://127.0.0.1:8080`
 Configuration Android debug : `adb reverse tcp:8080 tcp:8080`
 
@@ -14,7 +14,7 @@ Validation physique observée pendant la Phase 2 :
 - serial : `1828…0JQ` (partiellement masqué) ;
 - package : `com.happiguest.app`.
 
-Le Pixel a été observé et utilisé le 18/09. Il a de nouveau été détecté le 19/09 (`adb devices -l`) et le test instrumenté a été relancé avec succès, mais l’écran était ensuite verrouillé par un schéma Android, empêchant la reprise automatisée des parcours UI. Les résultats ci-dessous distinguent les scénarios réellement observés sur l’appareil des scénarios couverts uniquement par l’API ou les tests automatisés.
+Le Pixel a été observé et utilisé le 19/09 (`adb devices -l`). Il a été déverrouillé pour la reprise des parcours UI. Les résultats ci-dessous distinguent les scénarios réellement observés sur l’appareil des scénarios couverts uniquement par l’API ou les tests automatisés.
 
 ## Scénarios PASS
 
@@ -47,6 +47,11 @@ Le Pixel a été observé et utilisé le 18/09. Il a de nouveau été détecté 
 - logout depuis l’écran profil — PASS ;
 - après logout, l’écran Dashboard n’est plus accessible par le bouton Retour — PASS ;
 - aucune occurrence sensible détectée dans les lignes logcat de `com.happiguest` — PASS.
+- recherche manuelle exacte par QR via le backend réel — PASS ; le QR a retrouvé l’invitation sans être renvoyé à l’AGENT ;
+- check-in AGENT manuel distant `0/2 → 1/2` avec confirmation UI — PASS ;
+- second check-in AGENT manuel distant `1/2 → 2/2`, vérifié en PostgreSQL avec deux check-ins distincts — PASS ;
+- nouvelle tentative sur l’invitation consommée retournant `409 Conflict` côté API — PASS ;
+- build Docker reconstruit après le correctif de recherche QR, puis `/ready` — PASS.
 
 ### API PostgreSQL réelle exécutée pendant la reprise
 
@@ -73,8 +78,8 @@ Le Pixel a été observé et utilisé le 18/09. Il a de nouveau été détecté 
 
 `NON_REQUALIFIÉ` signifie que le scénario n’a pas été entièrement parcouru dans l’UI du Pixel pendant cette session. Ce statut ne signifie pas que le backend ou le code a échoué.
 
-- second passage jusqu’à `2/2` entièrement via scanner Pixel — NON_REQUALIFIÉ ;
-- USED / AlreadyUsed observé dans l’UI Pixel — NON_REQUALIFIÉ ;
+- second passage jusqu’à `2/2` entièrement via scanner Pixel — NON_REQUALIFIÉ ; le passage `2/2` a été réalisé via la recherche manuelle ;
+- libellé USED rafraîchi après retour dans l’UI Pixel — NON_REQUALIFIÉ ; l’état `2/2` et le refus `409` sont prouvés côté backend ;
 - block/unblock et cancel observés dans l’UI Pixel — NON_REQUALIFIÉ ;
 - reverse depuis l’historique UI Pixel — NON_REQUALIFIÉ ;
 - refus depuis l’UI Pixel — NON_REQUALIFIÉ ;
@@ -96,4 +101,4 @@ Les invariants correspondants sont toutefois couverts par les tests backend, les
 
 ## Limitation actuelle
 
-La validation physique couvre désormais le démarrage, l’authentification distante, la restauration de session, le scanner, un check-in partiel et le logout. Les workflows d’administration et les scénarios réseau listés comme `NON_REQUALIFIÉ` restent à rejouer visuellement si une qualification physique exhaustive est exigée ; ils sont couverts par les tests backend/API et ne constituent pas une preuve de parcours UI Pixel. La dernière limitation est le verrouillage de l’appareil par schéma Android pendant la reprise automatisée.
+La validation physique couvre désormais le démarrage, l’authentification distante, la restauration de session, le scanner, la recherche exacte par QR, deux check-ins partiels conduisant à `2/2` et le logout. Les workflows d’administration et les scénarios réseau listés comme `NON_REQUALIFIÉ` restent à rejouer visuellement si une qualification physique exhaustive est exigée ; ils sont couverts par les tests backend/API et ne constituent pas une preuve de parcours UI Pixel.
