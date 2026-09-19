@@ -1,5 +1,6 @@
 package com.happiguest.data.remote
 
+import com.happiguest.domain.model.ConnectionState
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -78,6 +79,55 @@ class RemoteHttpClientTest {
             assertEquals("CAPACITY_EXCEEDED", error.code)
             assertEquals("req-1", error.requestId)
         }
+    }
+
+    @Test
+    fun `ordinary successful API calls mark the connection as connected`() = runTest {
+        val client = RemoteHttpClient(
+            sessionStore = MemorySessionStore(),
+            baseUrl = "https://example.test/",
+            httpClient = HttpClient(MockEngine {
+                respond(content = "", status = HttpStatusCode.OK)
+            }) { install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) } },
+        )
+
+        client.get<Unit>("health")
+
+        assertEquals(ConnectionState.CONNECTED, client.connectionState.value)
+    }
+
+    @Test
+    fun `definitive authentication errors require authentication without waiting for refresh`() = runTest {
+        val client = RemoteHttpClient(
+            sessionStore = MemorySessionStore(),
+            baseUrl = "https://example.test/",
+            httpClient = HttpClient(MockEngine {
+                respond(
+                    content = """{"error":{"code":"ACCOUNT_DISABLED","message":"disabled"}}""",
+                    status = HttpStatusCode.Unauthorized,
+                    headers = Headers.build { append("Content-Type", ContentType.Application.Json.toString()) },
+                )
+            }) { install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) } },
+        )
+
+        runCatching { client.unauthenticatedGet<Unit>("api/v1/auth/me") }
+
+        assertEquals(ConnectionState.AUTHENTICATION_REQUIRED, client.connectionState.value)
+    }
+
+    @Test
+    fun `transport failures mark the server as unavailable`() = runTest {
+        val client = RemoteHttpClient(
+            sessionStore = MemorySessionStore(),
+            baseUrl = "https://example.test/",
+            httpClient = HttpClient(MockEngine {
+                throw IllegalStateException("socket closed")
+            }) { install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) } },
+        )
+
+        runCatching { client.unauthenticatedGet<Unit>("health") }
+
+        assertEquals(ConnectionState.SERVER_UNAVAILABLE, client.connectionState.value)
     }
 
     @Test
