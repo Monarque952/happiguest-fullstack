@@ -7,9 +7,9 @@ Status: **NOT_PRODUCTION_READY**
 
 - Baseline verified: `preprod-v1.0-rc1` -> `14dafe662cec48283907d393544e916680489ba1`.
 - Phase branch: `chore/phase-4-go-live-readiness`.
-- Current candidate commit: `4e46a08`.
-- PR/tag: not created yet; `production-v1.0.0` is intentionally not created.
-- Main branch protection remains unavailable on the current GitHub plan (API returned HTTP 403).
+- Candidate commit: `c809337`; merged main HEAD: `5370a9e`.
+- PR #14: merged into `main` as `5370a9e6386beed477f77b1cdaf025722e1b1375` ([PR #14](https://github.com/jupi-z/happiguest-fullstack/pull/14)).- Production tag: `production-v1.0.0` intentionally not created.
+- Main branch protection remains unavailable on the current GitHub plan (API returned HTTP 403).\n- Main CI after merge: Backend run `35503988722` PASS; Android run `35503988703` PASS.
 
 ## VPS and network
 
@@ -70,3 +70,4 @@ Status: **NOT_PRODUCTION_READY**
 ## Decision
 
 The technical preproduction baseline is materially safer: disk is below 80%, least privilege is live, secrets were rotated, local and encrypted-copy restore tests passed, HTTPS is healthy, the release APK is signed, and a bounded readiness load produced no errors. HappiGuest must remain **NOT_PRODUCTION_READY** until the external data, definitive operators, physical release-device/camera test, event networks, clean TLS-renewal proof, and approved remote offsite strategy are closed.
+
