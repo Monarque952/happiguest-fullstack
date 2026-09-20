@@ -36,6 +36,6 @@ La passe finale renforce l'idempotence par intention utilisateur, la conservatio
 
 ## Phase 4 readiness status
 
-La branche Phase 4 durcit les privilèges PostgreSQL, sépare Flyway du compte runtime, fait tourner les secrets de préproduction, sécurise les scripts de sauvegarde et consigne les preuves dans `PHASE_4_REPORT.md`. Elle ne constitue pas une déclaration production-ready : les données réelles, les identités opérateurs, la caméra physique, le réseau secondaire et la destination offsite automatisée restent à confirmer.
+La branche Phase 4 durcit les privilèges PostgreSQL, sépare Flyway du compte runtime, fait tourner les secrets de préproduction, sécurise les scripts de sauvegarde et consigne les preuves dans `PHASE_4_REPORT.md`. L'administration des utilisateurs est disponible depuis le profil ADMIN via l'écran `Utilisateurs` : création, rôles, activation/désactivation et réinitialisation de mot de passe. Elle ne constitue pas une déclaration production-ready : les données réelles, les identités opérateurs, la caméra physique, le réseau secondaire et la destination offsite automatisée restent à confirmer.
 
 Le contrat Android/API effectivement utilisé se trouve dans `BACKEND_INTEGRATION.md`. La Phase 2 est terminée : Android utilise déjà les `RemoteRepository`, un client Ktor Android et sa configuration réseau de debug. Aucune nouvelle phase fonctionnelle n'est incluse ici.

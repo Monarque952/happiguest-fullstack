@@ -60,6 +60,10 @@ Agent blocked: use a known operator account and device, re-login, and verify `/r
 
 Phone lost: disable the corresponding user account from an ADMIN session and revoke its refresh tokens through the controlled account procedure.
 
+## User administration
+
+From an ADMIN session in the Android profile, open `Utilisateurs`. Create only known operators with a unique username, display name, role, and strong initial password. Issue the password out-of-band, never record it in Git or the event report, and disable the account immediately when access is no longer required. Password reset revokes the user's active refresh tokens.
+
 Internet unavailable: move to the validated secondary connection if one exists. A local-only fallback is not supported.
 
 ## Incident evidence
