@@ -31,9 +31,21 @@ fun Route.authRoutes(
             call.respond(HttpStatusCode.NoContent)
         }
         authenticate("auth-jwt") {
+            post("/change-password") {
+                val user = call.currentUser(database)
+                val body = call.receive<ChangePasswordRequest>()
+                call.respond(
+                    service.changePassword(
+                        user.id,
+                        body.currentPassword,
+                        body.newPassword,
+                        call.requestId(),
+                    ),
+                )
+            }
             get("/me") {
                 val user = call.currentUser(database)
-                call.respond(PublicUser(user.id.toString(), user.username, user.displayName, user.role.name, true))
+                call.respond(PublicUser(user.id.toString(), user.username, user.displayName, user.role.name, true, user.mustChangePassword))
             }
         }
     }

@@ -14,7 +14,7 @@ class UserService(
     fun list(): List<UserDto> =
         database.transaction {
             val users = mutableListOf<UserDto>()
-            prepareStatement("SELECT id, username, display_name, role, active FROM users ORDER BY username").use {
+            prepareStatement("SELECT id, username, display_name, role, active, must_change_password FROM users ORDER BY username").use {
                 it.executeQuery().use { rows ->
                     while (rows.next()) {
                         users +=
@@ -34,7 +34,7 @@ class UserService(
             validate(body.username, body.displayName, body.password, body.role)
             val id = UUID.randomUUID()
             try {
-                prepareStatement("INSERT INTO users(id, username, display_name, password_hash, role) VALUES (?, ?, ?, ?, ?)").use {
+                prepareStatement("INSERT INTO users(id, username, display_name, password_hash, role, must_change_password) VALUES (?, ?, ?, ?, ?, TRUE)").use {
                     it.setObject(1, id)
                     it.setString(2, body.username)
                     it.setString(3, body.displayName)
@@ -102,7 +102,7 @@ class UserService(
             ) {
                 throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Le mot de passe doit contenir au moins 10 caractères.")
             }
-            prepareStatement("UPDATE users SET password_hash = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?").use {
+            prepareStatement("UPDATE users SET password_hash = ?, must_change_password = TRUE, updated_at = CURRENT_TIMESTAMP WHERE id = ?").use {
                 it.setString(1, hasher.hash(password))
                 it.setObject(2, id)
                 it.executeUpdate()
@@ -116,7 +116,7 @@ class UserService(
         }
 
     private fun java.sql.Connection.get(id: UUID): UserDto? =
-        prepareStatement("SELECT id, username, display_name, role, active FROM users WHERE id = ?").use {
+        prepareStatement("SELECT id, username, display_name, role, active, must_change_password FROM users WHERE id = ?").use {
             it.setObject(1, id)
             it.executeQuery().use { rows -> if (rows.next()) read(rows) else null }
         }
@@ -136,6 +136,7 @@ class UserService(
             rows.getString("display_name"),
             rows.getString("role"),
             rows.getBoolean("active"),
+            rows.getBoolean("must_change_password"),
         )
 
     private fun validate(

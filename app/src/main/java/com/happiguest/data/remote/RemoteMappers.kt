@@ -11,7 +11,7 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
 
-fun ApiUserDto.toDomainUser(): User = User(id, username, displayName, UserRole.fromString(role))
+fun ApiUserDto.toDomainUser(): User = User(id, username, displayName, UserRole.fromString(role), mustChangePassword)
 
 fun InvitationDto.toDomainInvitation(): Invitation = Invitation(
     id = id,

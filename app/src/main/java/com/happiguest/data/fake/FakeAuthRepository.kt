@@ -58,6 +58,9 @@ class FakeAuthRepository(
         Result.success(Unit)
     }
 
+    override suspend fun changePassword(currentPassword: String, newPassword: String): Result<User> =
+        Result.failure(UnsupportedOperationException("Le changement de mot de passe nécessite l'API."))
+
     override suspend fun switchRoleForDemo(user: User): Result<Unit> = mutex.withLock {
         _currentUser.value = user
         auditRepository.recordLog(

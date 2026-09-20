@@ -19,6 +19,7 @@ enum class ErrorCode {
     RATE_LIMITED,
     INTERNAL_ERROR,
     DATABASE_UNAVAILABLE,
+    PASSWORD_CHANGE_REQUIRED,
 }
 
 class ApiException(

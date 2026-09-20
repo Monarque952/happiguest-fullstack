@@ -2,9 +2,10 @@ package com.happiguest.navigation
 
 import com.happiguest.domain.model.UserRole
 
-fun isRouteAllowed(route: String?, role: UserRole?): Boolean {
+fun isRouteAllowed(route: String?, role: UserRole?, mustChangePassword: Boolean = false): Boolean {
     if (route == null || route == Screen.Login.route) return true
     if (role == null) return false
+    if (mustChangePassword) return route == Screen.ChangePassword.route
 
     return when {
         route == Screen.UserManagement.route -> role == UserRole.ADMIN
