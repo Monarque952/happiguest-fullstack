@@ -31,4 +31,11 @@ class RouteAccessPolicyTest {
         assertTrue(isRouteAllowed(Screen.Login.route, null))
         assertFalse(isRouteAllowed(Screen.Dashboard.route, null))
     }
+
+    @Test
+    fun onlyAdminsCanOpenUserManagement() {
+        assertTrue(isRouteAllowed(Screen.UserManagement.route, UserRole.ADMIN))
+        assertFalse(isRouteAllowed(Screen.UserManagement.route, UserRole.SUPERVISOR))
+        assertFalse(isRouteAllowed(Screen.UserManagement.route, UserRole.AGENT))
+    }
 }

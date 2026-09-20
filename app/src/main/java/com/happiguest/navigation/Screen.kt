@@ -15,6 +15,7 @@ sealed class Screen(val route: String) {
     data object Login : Screen("login")
     data object Profile : Screen("profile")
     data object Settings : Screen("settings")
+    data object UserManagement : Screen("users")
 
     // Bottom Bar Root Screens
     data object Dashboard : Screen("dashboard")
