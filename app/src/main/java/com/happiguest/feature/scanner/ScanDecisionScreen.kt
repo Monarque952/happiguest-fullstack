@@ -337,78 +337,107 @@ fun ScanDecisionScreen(
                     }
                 }
             } else {
-                // UNKNOWN QR CODE STATE
-                item {
-                    StatusBanner(
-                        title = "QR CODE INCONNU",
-                        message = "Le QR code scanné ne correspond à aucune invitation enregistrée dans la base de données.",
-                        isError = true
-                    )
-                }
+                val lookupError = checkInResult?.takeUnless { it is CheckInResult.UnknownInvitation }
+                if (lookupError != null) {
+                    item {
+                        StatusBanner(
+                            title = when (lookupError) {
+                                is CheckInResult.NetworkError -> "SERVEUR INDISPONIBLE"
+                                is CheckInResult.Unauthorized -> "AUTHENTIFICATION REQUISE"
+                                else -> "ERREUR DE VÉRIFICATION"
+                            },
+                            message = when (lookupError) {
+                                is CheckInResult.NetworkError -> lookupError.message
+                                is CheckInResult.Unauthorized -> lookupError.message
+                                is CheckInResult.ServerError -> lookupError.message
+                                is CheckInResult.Error -> lookupError.message
+                                else -> "Impossible de vérifier le QR code."
+                            },
+                            isError = true
+                        )
+                    }
+                    item {
+                        SecondaryButton(
+                            text = "Réessayer le scan",
+                            onClick = onNextScan,
+                            icon = Icons.Default.QrCodeScanner,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                } else {
+                    // UNKNOWN QR CODE STATE
+                    item {
+                        StatusBanner(
+                            title = "QR CODE INCONNU",
+                            message = "Le QR code scanné ne correspond à aucune invitation enregistrée dans la base de données.",
+                            isError = true
+                        )
+                    }
 
-                item {
-                    FlatContainer {
-                        Column(
-                            modifier = Modifier.fillMaxWidth().padding(16.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text(
-                                text = "Valeur exacte scannée :",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = CharcoalMuted
-                            )
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Text(
-                                text = displayedQr,
-                                style = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace),
-                                fontWeight = FontWeight.Bold,
-                                color = CharcoalText,
-                                textAlign = TextAlign.Center
-                            )
+                    item {
+                        FlatContainer {
+                            Column(
+                                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    text = "Valeur exacte scannée :",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = CharcoalMuted
+                                )
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Text(
+                                    text = displayedQr,
+                                    style = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace),
+                                    fontWeight = FontWeight.Bold,
+                                    color = CharcoalText,
+                                    textAlign = TextAlign.Center
+                                )
 
-                            Spacer(modifier = Modifier.height(20.dp))
+                                Spacer(modifier = Modifier.height(20.dp))
 
-                            // If user is Admin or Supervisor -> Offer to register this invitation immediately (Requirement 7)
-                            val canRegister = currentUser?.role?.canCreateInvitation == true
-                            if (canRegister) {
-                                PrimaryButton(
-                                    text = "Créer cette invitation avec ce QR",
-                                    onClick = { onCreateInvitation(qrValue) },
-                                    icon = Icons.Default.Add,
+                                // If user is Admin or Supervisor -> Offer to register this invitation immediately (Requirement 7)
+                                val canRegister = currentUser?.role?.canCreateInvitation == true
+                                if (canRegister) {
+                                    PrimaryButton(
+                                        text = "Créer cette invitation avec ce QR",
+                                        onClick = { onCreateInvitation(qrValue) },
+                                        icon = Icons.Default.Add,
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                    Spacer(modifier = Modifier.height(10.dp))
+                                }
+
+                                SecondaryButton(
+                                    text = "Rechercher manuellement l'invité",
+                                    onClick = onManualSearch,
+                                    icon = Icons.Default.Search,
                                     modifier = Modifier.fillMaxWidth()
                                 )
+
                                 Spacer(modifier = Modifier.height(10.dp))
-                            }
 
-                            SecondaryButton(
-                                text = "Rechercher manuellement l'invité",
-                                onClick = onManualSearch,
-                                icon = Icons.Default.Search,
-                                modifier = Modifier.fillMaxWidth()
-                            )
-
-                            Spacer(modifier = Modifier.height(10.dp))
-
-                            DangerButton(
-                                text = "Enregistrer la tentative invalide",
-                                onClick = {
-                                    viewModel.recordRefusal(
-                                        reason = "QR inconnu: ${displayedQr}",
-                                        onCompleted = onNextScan,
-                                        onError = { refusalErrorMessage = it }
-                                    )
-                                },
-                                testTag = "btn_record_unknown_qr",
-                                modifier = Modifier.fillMaxWidth()
-                            )
-
-                            refusalErrorMessage?.let { message ->
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Text(
-                                    text = message,
-                                    color = MaterialTheme.colorScheme.error,
-                                    style = MaterialTheme.typography.bodySmall
+                                DangerButton(
+                                    text = "Enregistrer la tentative invalide",
+                                    onClick = {
+                                        viewModel.recordRefusal(
+                                            reason = "QR inconnu: ${displayedQr}",
+                                            onCompleted = onNextScan,
+                                            onError = { refusalErrorMessage = it }
+                                        )
+                                    },
+                                    testTag = "btn_record_unknown_qr",
+                                    modifier = Modifier.fillMaxWidth()
                                 )
+
+                                refusalErrorMessage?.let { message ->
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Text(
+                                        text = message,
+                                        color = MaterialTheme.colorScheme.error,
+                                        style = MaterialTheme.typography.bodySmall
+                                    )
+                                }
                             }
                         }
                     }

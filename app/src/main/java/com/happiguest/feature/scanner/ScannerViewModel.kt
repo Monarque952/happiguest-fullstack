@@ -4,6 +4,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.happiguest.data.remote.RemoteApiException
+import com.happiguest.data.remote.RemoteNetworkException
 import com.happiguest.domain.model.CheckInResult
 import com.happiguest.domain.model.Invitation
 import com.happiguest.domain.model.UserRole
@@ -139,19 +141,33 @@ class ScannerViewModel(
         }
         _uiState.update { it.copy(isProcessing = true) }
         val result = invitationRepository.findByQr(qrValue)
-        val existing = result.getOrNull()
-
-        if (existing != null) {
-            _uiState.update {
-                it.copy(
-                    isProcessing = false,
-                    preparationExistingInvitation = existing
-                )
+        result.fold(
+            onSuccess = { invitation ->
+                if (invitation != null) {
+                    _uiState.update {
+                        it.copy(
+                            isProcessing = false,
+                            preparationExistingInvitation = invitation,
+                            operationError = null
+                        )
+                    }
+                } else {
+                    _uiState.update { it.copy(isProcessing = false, operationError = null) }
+                    _navigationEvents.emit(ScanNavigationEvent.NavigateToCreateInvitation(qrValue))
+                }
+            },
+            onFailure = { error ->
+                val lookupError = error.toInvitationLookupResult()
+                _uiState.update {
+                    it.copy(
+                        isProcessing = false,
+                        preparationExistingInvitation = null,
+                        operationError = lookupError.message,
+                        checkInResult = lookupError
+                    )
+                }
             }
-        } else {
-            _uiState.update { it.copy(isProcessing = false) }
-            _navigationEvents.emit(ScanNavigationEvent.NavigateToCreateInvitation(qrValue))
-        }
+        )
     }
 
     fun loadInvitationForDecision(qrValue: String) {
@@ -161,27 +177,42 @@ class ScannerViewModel(
         viewModelScope.launch {
             _uiState.update { it.copy(isProcessing = true) }
             val result = invitationRepository.findByQr(qrValue)
-            val invitation = result.getOrNull()
-
-            if (invitation != null) {
-                val initialCount = if (invitation.remainingCount > 0) 1 else 0
-                _uiState.update {
-                    it.copy(
-                        isProcessing = false,
-                        currentInvitation = invitation,
-                        selectedCountToAdmit = initialCount.coerceAtLeast(1),
-                        checkInResult = null
-                    )
+            result.fold(
+                onSuccess = { invitation ->
+                    if (invitation != null) {
+                        val initialCount = if (invitation.remainingCount > 0) 1 else 0
+                        _uiState.update {
+                            it.copy(
+                                isProcessing = false,
+                                currentInvitation = invitation,
+                                selectedCountToAdmit = initialCount.coerceAtLeast(1),
+                                checkInResult = null,
+                                operationError = null
+                            )
+                        }
+                    } else {
+                        _uiState.update {
+                            it.copy(
+                                isProcessing = false,
+                                currentInvitation = null,
+                                checkInResult = CheckInResult.UnknownInvitation(qrValue),
+                                operationError = null
+                            )
+                        }
+                    }
+                },
+                onFailure = { error ->
+                    val lookupError = error.toInvitationLookupResult()
+                    _uiState.update {
+                        it.copy(
+                            isProcessing = false,
+                            currentInvitation = null,
+                            checkInResult = lookupError,
+                            operationError = lookupError.message
+                        )
+                    }
                 }
-            } else {
-                _uiState.update {
-                    it.copy(
-                        isProcessing = false,
-                        currentInvitation = null,
-                        checkInResult = CheckInResult.UnknownInvitation(qrValue)
-                    )
-                }
-            }
+            )
         }
     }
 
@@ -207,28 +238,53 @@ class ScannerViewModel(
     private suspend fun handleAccessControlScan(qrValue: String) {
         _uiState.update { it.copy(isProcessing = true) }
         val result = invitationRepository.findByQr(qrValue)
-        val invitation = result.getOrNull()
-
-        if (invitation != null) {
-            val initialCount = if (invitation.remainingCount > 0) 1 else 0
-            _uiState.update {
-                it.copy(
-                    isProcessing = false,
-                    currentInvitation = invitation,
-                    selectedCountToAdmit = initialCount.coerceAtLeast(1),
-                    checkInResult = null
-                )
+        result.fold(
+            onSuccess = { invitation ->
+                if (invitation != null) {
+                    val initialCount = if (invitation.remainingCount > 0) 1 else 0
+                    _uiState.update {
+                        it.copy(
+                            isProcessing = false,
+                            currentInvitation = invitation,
+                            selectedCountToAdmit = initialCount.coerceAtLeast(1),
+                            checkInResult = null,
+                            operationError = null
+                        )
+                    }
+                } else {
+                    _uiState.update {
+                        it.copy(
+                            isProcessing = false,
+                            currentInvitation = null,
+                            checkInResult = CheckInResult.UnknownInvitation(qrValue),
+                            operationError = null
+                        )
+                    }
+                }
+            },
+            onFailure = { error ->
+                val lookupError = error.toInvitationLookupResult()
+                _uiState.update {
+                    it.copy(
+                        isProcessing = false,
+                        currentInvitation = null,
+                        checkInResult = lookupError,
+                        operationError = lookupError.message
+                    )
+                }
             }
-        } else {
-            _uiState.update {
-                it.copy(
-                    isProcessing = false,
-                    currentInvitation = null,
-                    checkInResult = CheckInResult.UnknownInvitation(qrValue)
-                )
-            }
-        }
+        )
         _navigationEvents.emit(ScanNavigationEvent.NavigateToDecision(qrValue))
+    }
+
+    private fun Throwable.toInvitationLookupResult(): CheckInResult = when (this) {
+        is RemoteNetworkException -> CheckInResult.NetworkError(message ?: "Erreur réseau.")
+        is RemoteApiException -> when {
+            code == "UNAUTHORIZED" || code == "ACCOUNT_DISABLED" -> CheckInResult.Unauthorized(message)
+            statusCode >= 500 -> CheckInResult.ServerError(message, statusCode)
+            else -> CheckInResult.Error(message, this)
+        }
+        else -> CheckInResult.Error(message ?: "Impossible de vérifier le QR code.", this)
     }
 
     fun updateCountToAdmit(newCount: Int) {

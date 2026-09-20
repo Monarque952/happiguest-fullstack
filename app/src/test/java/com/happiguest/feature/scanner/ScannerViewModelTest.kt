@@ -6,12 +6,14 @@ import com.happiguest.data.fake.FakeAuthRepository
 import com.happiguest.data.fake.FakeCheckInRepository
 import com.happiguest.data.fake.FakeInvitationRepository
 import com.happiguest.data.fake.FakeTableRepository
+import com.happiguest.data.remote.RemoteNetworkException
 import com.happiguest.domain.model.CheckIn
 import com.happiguest.domain.model.CheckInResult
 import com.happiguest.domain.model.Invitation
 import com.happiguest.domain.model.InvitationType
 import com.happiguest.domain.model.UserRole
 import com.happiguest.domain.repository.CheckInRepository
+import com.happiguest.domain.repository.InvitationRepository
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -126,6 +128,28 @@ class ScannerViewModelTest {
         assertTrue(viewModel.uiState.value.checkInResult is CheckInResult.Error)
         assertEquals("refusal failed", errorMessage)
         assertEquals("refusal failed", viewModel.uiState.value.operationError)
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun qrLookupNetworkFailureIsNotReportedAsUnknownInvitation() = runTest {
+        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+        val audit = FakeAuditRepository()
+        val auth = FakeAuthRepository(audit)
+        auth.login("agent.jean", "agent123")
+        val viewModel = ScannerViewModel(
+            FailingInvitationLookupRepository(),
+            FakeCheckInRepository(FakeInvitationRepository(FakeTableRepository()), audit),
+            auth
+        )
+
+        viewModel.loadInvitationForDecision("QR-NETWORK")
+        advanceUntilIdle()
+
+        assertTrue(viewModel.uiState.value.checkInResult is CheckInResult.NetworkError)
+        assertFalse(viewModel.uiState.value.checkInResult is CheckInResult.UnknownInvitation)
+        assertEquals("Impossible de joindre le serveur HappiGuest.", viewModel.uiState.value.operationError)
+        assertFalse(viewModel.uiState.value.isProcessing)
         Dispatchers.resetMain()
     }
 
@@ -274,6 +298,11 @@ class ScannerViewModelTest {
             invitationId: String?,
             invitationName: String?
         ): Result<CheckIn> = Result.failure(IllegalStateException("refusal failed"))
+    }
+
+    private class FailingInvitationLookupRepository : InvitationRepository by FakeInvitationRepository(FakeTableRepository()) {
+        override suspend fun findByQr(qrValue: String): Result<Invitation?> =
+            Result.failure(RemoteNetworkException(IllegalStateException("offline")))
     }
 
     private class RecordingFailedCheckInRepository(
