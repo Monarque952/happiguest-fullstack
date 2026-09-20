@@ -1,7 +1,7 @@
 # HappiGuest — Validation Android/API — Pixel 6 Pro
 
 Date de référence : 2026-09-20
-Commit final vérifié : `b0cc85471485f118e820f6bdb9db1dc988f4fd26` (`main`). L'APK installée a été produite par Android CI run `35525547409` ; SHA-256 vérifié : `D3CDC917729A50D5F8EDBA905B0D6D6297427F0DBBC00BD4CEF294BF6A4864B4`.
+Commit final vérifié : `5534450b844da262ae806f65e46a086c96ad8e45` (`main`, documentation finale caméra). L'APK installée a été produite par Android CI run `35525547409` sur le code applicatif `b0cc85471485f118e820f6bdb9db1dc988f4fd26` ; SHA-256 vérifié : `D3CDC917729A50D5F8EDBA905B0D6D6297427F0DBBC00BD4CEF294BF6A4864B4`.
 Backend local : Docker Compose, Ktor + PostgreSQL, `http://127.0.0.1:8080`
 Configuration Android debug : `adb reverse tcp:8080 tcp:8080`
 
