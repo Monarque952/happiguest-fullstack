@@ -66,7 +66,13 @@ fun UserManagementScreen(
     var resetPassword by remember { mutableStateOf("") }
 
     Scaffold(
-        topBar = { AppTopBar("Utilisateurs", "Création et accès opérateurs", onBackClick = onBackClick) },
+        topBar = {
+            AppTopBar(
+                title = "Utilisateurs",
+                subtitle = "Création et accès opérateurs",
+                onBackClick = onBackClick,
+            )
+        },
         containerColor = IvoryBackground,
         contentWindowInsets = WindowInsets.navigationBars,
         modifier = modifier,
