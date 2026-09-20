@@ -46,6 +46,8 @@ import com.happiguest.feature.scanner.ScannerScreen
 import com.happiguest.feature.scanner.ScannerViewModel
 import com.happiguest.feature.settings.SettingsScreen
 import com.happiguest.feature.settings.SettingsViewModel
+import com.happiguest.feature.users.UserManagementScreen
+import com.happiguest.feature.users.UserManagementViewModel
 import com.happiguest.feature.tables.TableDeleteScreen
 import com.happiguest.feature.tables.TableDetailScreen
 import com.happiguest.feature.tables.TableFormScreen
@@ -80,6 +82,7 @@ fun AppNavHost(
     val checkInViewModel: CheckInViewModel = viewModel(factory = factory)
     val auditViewModel: AuditViewModel = viewModel(factory = factory)
     val settingsViewModel: SettingsViewModel = viewModel(factory = factory)
+    val userManagementViewModel: UserManagementViewModel = viewModel(factory = factory)
 
     val scannerState by scannerViewModel.uiState.collectAsStateWithLifecycle()
     val currentUser = authState.currentUser
@@ -166,8 +169,23 @@ fun AppNavHost(
                             }
                         }
                     },
-                    onBackClick = { navController.popBackStack() }
+                    onBackClick = { navController.popBackStack() },
+                    onManageUsers = if (userRole == UserRole.ADMIN) {
+                        { navController.navigate(Screen.UserManagement.route) }
+                    } else {
+                        null
+                    }
                 )
+            }
+
+            // ADMIN USER MANAGEMENT
+            composable(Screen.UserManagement.route) {
+                ProtectedRoute(allowed = userRole == UserRole.ADMIN, onBackClick = { navController.popBackStack() }) {
+                    UserManagementScreen(
+                        viewModel = userManagementViewModel,
+                        onBackClick = { navController.popBackStack() },
+                    )
+                }
             }
 
             // SETTINGS

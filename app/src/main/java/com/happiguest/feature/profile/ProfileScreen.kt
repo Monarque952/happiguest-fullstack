@@ -59,6 +59,7 @@ import com.happiguest.core.designsystem.theme.StatusActiveGreen
 import com.happiguest.core.designsystem.theme.StatusActiveGreenBg
 import com.happiguest.core.designsystem.theme.StatusActiveGreenBorder
 import com.happiguest.core.designsystem.theme.StatusBlockedRed
+import androidx.compose.material.icons.filled.ManageAccounts
 import com.happiguest.domain.model.UserRole
 import com.happiguest.feature.auth.AuthViewModel
 
@@ -66,6 +67,7 @@ import com.happiguest.feature.auth.AuthViewModel
 fun ProfileScreen(
     authViewModel: AuthViewModel,
     onLogout: () -> Unit,
+    onManageUsers: (() -> Unit)? = null,
     onBackClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
@@ -245,6 +247,15 @@ fun ProfileScreen(
 
             // Session Logout
             item {
+                if (onManageUsers != null) {
+                    SecondaryButton(
+                        text = "Gérer les utilisateurs",
+                        onClick = onManageUsers,
+                        icon = Icons.Default.ManageAccounts,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
                 DangerButton(
                     text = "Se déconnecter",
                     onClick = {

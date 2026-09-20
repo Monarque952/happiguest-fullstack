@@ -11,6 +11,7 @@ import com.happiguest.data.remote.RemoteHttpClient
 import com.happiguest.data.remote.RemoteInvitationRepository
 import com.happiguest.data.remote.RemoteStatisticsRepository
 import com.happiguest.data.remote.RemoteTableRepository
+import com.happiguest.data.remote.RemoteUserRepository
 import com.happiguest.domain.repository.AuditRepository
 import com.happiguest.domain.repository.AuthRepository
 import com.happiguest.domain.repository.CheckInRepository
@@ -29,6 +30,7 @@ interface AppContainer {
     val auditRepository: AuditRepository
     val statisticsRepository: StatisticsRepository
     val settingsRepository: SettingsRepository
+    val userRepository: RemoteUserRepository
     val connectionState: StateFlow<ConnectionState>
 }
 
@@ -62,6 +64,10 @@ class DefaultAppContainer(context: Context) : AppContainer {
 
     override val settingsRepository: SettingsRepository by lazy {
         LocalSettingsRepository()
+    }
+
+    override val userRepository: RemoteUserRepository by lazy {
+        RemoteUserRepository(httpClient)
     }
 
     override val connectionState: StateFlow<ConnectionState>

@@ -14,6 +14,7 @@ import com.happiguest.feature.scanner.ScannerViewModel
 import com.happiguest.feature.scanner.ManualSearchViewModel
 import com.happiguest.feature.settings.SettingsViewModel
 import com.happiguest.feature.tables.TableViewModel
+import com.happiguest.feature.users.UserManagementViewModel
 
 class AppViewModelFactory(
     private val container: AppContainer
@@ -101,6 +102,9 @@ class AppViewModelFactory(
                     authRepository = container.authRepository,
                     connectionState = container.connectionState
                 ) as T
+            }
+            modelClass.isAssignableFrom(UserManagementViewModel::class.java) -> {
+                UserManagementViewModel(container.userRepository) as T
             }
             else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
         }

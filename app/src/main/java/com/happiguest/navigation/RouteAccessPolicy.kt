@@ -7,6 +7,7 @@ fun isRouteAllowed(route: String?, role: UserRole?): Boolean {
     if (role == null) return false
 
     return when {
+        route == Screen.UserManagement.route -> role == UserRole.ADMIN
         route == Screen.Tables.route || route.startsWith("table/") -> role.canManageTables
         route == Screen.Audit.route -> role.canViewAudit
         route == Screen.CheckInList.route || route.startsWith("checkin/") -> role.canViewStatistics
