@@ -2,7 +2,7 @@
 
 Backend autonome de HappiGuest, construit en Kotlin/Ktor avec PostgreSQL, HikariCP, Flyway et JWT. Il constitue l’autorité serveur pour l’authentification, les rôles, les invitations, les tables, les check-ins, les refus, l’audit et les statistiques.
 
-Le module Android n’est pas connecté pendant la Phase 1. Aucun `RemoteRepository`, client Retrofit/Ktor Android ou URL backend n’est ajouté.
+Le frontend Android utilise déjà les `RemoteRepository`, le client Ktor Android et la session distante. Le backend reste autonome et le module Android n’est pas compilé comme une dépendance du backend.
 
 ## Pré-requis
 
@@ -43,6 +43,6 @@ Les access tokens JWT sont courts. Les refresh tokens sont aléatoires, stockés
 
 Les admissions verrouillent l’invitation avec `SELECT ... FOR UPDATE`, vérifient la capacité, écrivent le check-in, recalculent le statut, auditent et enregistrent la réponse d’idempotence dans une seule transaction PostgreSQL.
 
-## API et Phase 2
+## API et intégration Android
 
-Le contrat complet se trouve dans `../BACKEND_INTEGRATION.md`. La Phase 2 pourra ajouter les `RemoteRepository` Android et l’authentification distante sans modifier les invariants métier du backend.
+Le contrat complet se trouve dans `../BACKEND_INTEGRATION.md`. L’intégration Android ↔ API est active sur le frontend actuel ; toute évolution doit préserver l’autorité serveur sur les rôles, la capacité, les statuts, la concurrence et l’audit.

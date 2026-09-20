@@ -1,29 +1,35 @@
-# HappiGuest — Final surgical pass — Pixel 6 validation
+# HappiGuest — Validation Android/API — Pixel 6 Pro
 
-Date de référence : 2026-09-19
-Commit final du code : `c943159` (branche `fix/final-surgical-pass`). L'APK installé pendant cette passe provenait du checkout local avant ce dernier commit ; sa provenance binaire exacte n'est donc pas revendiquée comme preuve du HEAD final.
+Date de référence : 2026-09-20
+Commit final vérifié : `f5f2d437f98b41814e52d9414378faf504e484d8` (`main`). L'APK installée a été produite par Android CI run `35518881428` et son SHA-256 a été vérifié avant installation.
 Backend local : Docker Compose, Ktor + PostgreSQL, `http://127.0.0.1:8080`
 Configuration Android debug : `adb reverse tcp:8080 tcp:8080`
 
 ## Device
 
-Validation physique observée pendant la Phase 2 :
+Validation physique observée pendant cette reprise :
 
-- modèle : Google Pixel 6 (`Pixel_6`) ;
+- modèle : Google Pixel 6 Pro (`Pixel_6_Pro`) ;
 - Android : 17 ;
-- serial : `1828…0JQ` (partiellement masqué) ;
+- serial : `1B171FDEE00BJC` (partiellement masqué) ;
 - package : `com.happiguest.app`.
 
-Le Pixel a été observé et utilisé le 19/09 (`adb devices -l`). Il a été déverrouillé pour la reprise des parcours UI. Les résultats ci-dessous distinguent les scénarios réellement observés sur l’appareil des scénarios couverts uniquement par l’API ou les tests automatisés.
+Le Pixel a été observé et utilisé le 20/09 (`adb devices -l`). Les résultats ci-dessous distinguent les scénarios réellement observés sur l’appareil des scénarios couverts uniquement par l’API ou les tests automatisés.
 
 ## Scénarios réellement vérifiés pendant cette passe
 
-- Pixel 6 détecté : PASS (`18281FDF6000JQ`, Android 17) ;
+- Pixel 6 Pro détecté : PASS (`1B171FDEE00BJC`, Android 17) ;
 - installation de `com.happiguest.app` : PASS ;
 - démarrage et affichage Login sans crash : PASS ;
 - connexion ADMIN contre PostgreSQL/Ktor local via `adb reverse tcp:8080 tcp:8080` : PASS sur l'APK local installé ;
 - backend local Docker Compose : PASS (`/ready` 200, conteneurs API et PostgreSQL healthy) ;
-- limitation observée : les parcours table loading, couple configurable, panne/retry et rotation/lifecycle n'ont pas encore été rejoués sur un APK issu de `c943159` ; ils restent `NON_REQUALIFIÉ` ci-dessous.
+- chargement distant des invitations, tables et audit avec reprise UI : PASS ;
+- création d’invitation avec table distante et capacité COUPLE configurable à 3 : PASS ;
+- changement de mot de passe obligatoire puis volontaire depuis Profil : PASS ;
+- recherche manuelle QR exact et refus d’une invitation USED : PASS ;
+- recherche manuelle d’une invitation ACTIVE, check-in distant 0/2 → 1/2 et vérification PostgreSQL : PASS ;
+- replay API avec même Idempotency-Key et payload identique : PASS ; payload différent avec même clé : 409 `IDEMPOTENCY_CONFLICT` ;
+- ouverture CameraX avec permission accordée : PASS ; décodage physique d’un QR sur ce Pixel : NON_REQUALIFIÉ faute de QR réel présenté à la caméra pendant cette session.
 
 ## Scénarios PASS hérités
 
@@ -104,10 +110,8 @@ Les scénarios ci-dessous sont des validations antérieures conservées comme hi
 - second passage jusqu’à `2/2` entièrement via scanner Pixel — NON_REQUALIFIÉ ; le passage `2/2` a été réalisé via la recherche manuelle ;
 - libellé USED rafraîchi après retour dans l’UI Pixel — NON_REQUALIFIÉ ; l’état `2/2` et le refus `409` sont prouvés côté backend ;
 - expiration réelle de l’access token depuis l’UI Pixel — NON_REQUALIFIÉ ;
-- rotation/lifecycle sur les écrans critiques — NON_REQUALIFIÉ ;
-- chargement des tables dans le formulaire d'invitation — NON_REQUALIFIÉ ;
-- capacité COUPLE configurable sur le Pixel — NON_REQUALIFIÉ ;
-- panne backend avec message UI et bouton Réessayer — NON_REQUALIFIÉ ;
+- rotation/lifecycle pendant la confirmation d’un check-in — NON_REQUALIFIÉ ;
+- panne backend suivie d’un retry sur chaque écran de données — PARTIELLEMENT REQUALIFIÉ ; recherche manuelle prouvée, tous les écrans non rejoués ;
 - pagination de plus de 100 invitations — NON_REQUALIFIÉ.
 
 Les invariants correspondants sont toutefois couverts par les tests backend, les tests Android, le test instrumenté de démarrage et les vérifications API réelles listées ci-dessus. Ils doivent être rejoués sur le Pixel reconnecté avant une nouvelle qualification physique complète.
@@ -124,4 +128,4 @@ Les invariants correspondants sont toutefois couverts par les tests backend, les
 
 ## Limitation actuelle
 
-La validation physique couvre le démarrage, l'installation, la présence du Pixel et le login contre le backend local sur l'APK local disponible. Les scénarios fonctionnels ajoutés ou corrigés dans cette passe restent explicitement non requalifiés sur l'APK final tant qu'un APK issu du commit `c943159` n'a pas été installé et parcouru sur le Pixel.
+La validation physique couvre désormais le HEAD `f5f2d437` sur le Pixel 6 Pro pour le démarrage, l’authentification, les données distantes, la modification de mot de passe, les tables, la capacité COUPLE, la recherche QR manuelle et un check-in réel. Restent à rejouer physiquement : un décodage caméra avec un QR réel, la rotation pendant confirmation, l’expiration réelle du token et la pagination >100.
