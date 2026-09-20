@@ -8,8 +8,10 @@ Status: **NOT_PRODUCTION_READY**
 - Baseline verified: `preprod-v1.0-rc1` -> `14dafe662cec48283907d393544e916680489ba1`.
 - Phase branch: `chore/phase-4-go-live-readiness`.
 - Candidate commit: `c809337`; merged main HEAD: `5370a9e`.
-- PR #14: merged into `main` as `5370a9e6386beed477f77b1cdaf025722e1b1375` ([PR #14](https://github.com/jupi-z/happiguest-fullstack/pull/14)).- Production tag: `production-v1.0.0` intentionally not created.
-- Main branch protection remains unavailable on the current GitHub plan (API returned HTTP 403).\n- Main CI after merge: Backend run `35503988722` PASS; Android run `35503988703` PASS.
+- PR #14: merged into `main` as `5370a9e6386beed477f77b1cdaf025722e1b1375` ([PR #14](https://github.com/jupi-z/happiguest-fullstack/pull/14)).
+- Production tag: `production-v1.0.0` intentionally not created.
+- Main branch protection remains unavailable on the current GitHub plan (API returned HTTP 403).
+- Main CI after merge: Backend run `35503988722` PASS; Android run `35503988703` PASS.
 
 ## VPS and network
 
