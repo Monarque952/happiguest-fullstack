@@ -21,7 +21,7 @@ services:
         max-file: "5"
 
   api:
-    image: happiguest-backend:preprod-v1.0-rc1
+    image: happiguest-backend:phase4-95337bf
     build:
       context: ./source/backend
       dockerfile: Dockerfile
