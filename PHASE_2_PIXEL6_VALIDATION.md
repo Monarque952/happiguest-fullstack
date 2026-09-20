@@ -1,7 +1,7 @@
 # HappiGuest — Validation Android/API — Pixel 6 Pro
 
 Date de référence : 2026-09-20
-Commit final vérifié : `5534450b844da262ae806f65e46a086c96ad8e45` (`main`, documentation finale caméra). L'APK installée a été produite par Android CI run `35525547409` sur le code applicatif `b0cc85471485f118e820f6bdb9db1dc988f4fd26` ; SHA-256 vérifié : `D3CDC917729A50D5F8EDBA905B0D6D6297427F0DBBC00BD4CEF294BF6A4864B4`.
+Commit final vérifié : `6a41429f3381e738610b359a9ccb80953291358a` (`main`, documentation finale Pixel). L'APK installée a été produite par Android CI run `35525547409` sur le code applicatif `b0cc85471485f118e820f6bdb9db1dc988f4fd26` ; SHA-256 vérifié : `D3CDC917729A50D5F8EDBA905B0D6D6297427F0DBBC00BD4CEF294BF6A4864B4`.
 Backend local : Docker Compose, Ktor + PostgreSQL, `http://127.0.0.1:8080`
 Configuration Android debug : `adb reverse tcp:8080 tcp:8080`
 
@@ -111,9 +111,10 @@ Les scénarios ci-dessous sont des validations antérieures conservées comme hi
 
 - second passage jusqu’à `2/2` entièrement via scanner Pixel — NON_REQUALIFIÉ ; le passage `2/2` a été réalisé via la recherche manuelle ;
 - libellé USED rafraîchi après retour dans l’UI Pixel — NON_REQUALIFIÉ ; l’état `2/2` et le refus `409` sont prouvés côté backend ;
-- rotation/lifecycle pendant la confirmation d’un check-in — NON_REQUALIFIÉ ;
+- expiration réelle de l’access token depuis l’UI Pixel — NON_REQUALIFIÉ ;
 - panne backend suivie d’un retry sur chaque écran de données — PARTIELLEMENT REQUALIFIÉ ; recherche manuelle prouvée, tous les écrans non rejoués ;
-- expiration réelle de l’access token depuis l’UI Pixel — NON_REQUALIFIÉ.
+
+La rotation d’écran pendant la confirmation a été requalifiée PASS sur le Pixel : l’entrée a été confirmée après rotation, puis vérifiée côté API avec `admittedCount=1`, `remainingCount=0` et `USED`.
 
 Les invariants correspondants sont toutefois couverts par les tests backend, les tests Android, le test instrumenté de démarrage et les vérifications API réelles listées ci-dessus. Ils doivent être rejoués sur le Pixel reconnecté avant une nouvelle qualification physique complète.
 
