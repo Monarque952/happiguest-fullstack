@@ -162,7 +162,7 @@ class ScannerViewModel(
                     it.copy(
                         isProcessing = false,
                         preparationExistingInvitation = null,
-                        operationError = lookupError.message,
+                        operationError = error.message ?: "Impossible de vérifier le QR code.",
                         checkInResult = lookupError
                     )
                 }
@@ -208,7 +208,7 @@ class ScannerViewModel(
                             isProcessing = false,
                             currentInvitation = null,
                             checkInResult = lookupError,
-                            operationError = lookupError.message
+                            operationError = error.message ?: "Impossible de vérifier le QR code."
                         )
                     }
                 }
@@ -269,7 +269,7 @@ class ScannerViewModel(
                         isProcessing = false,
                         currentInvitation = null,
                         checkInResult = lookupError,
-                        operationError = lookupError.message
+                        operationError = error.message ?: "Impossible de vérifier le QR code."
                     )
                 }
             }
