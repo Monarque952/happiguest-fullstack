@@ -15,9 +15,24 @@ class DatabaseFactory(
     fun isConnected(): Boolean = ::dataSource.isInitialized && !dataSource.isClosed
 
     fun connect() {
-        dataSource = HikariDataSource(dataSourceConfig("happiguest-runtime", config.databaseUser, config.databasePassword, 10))
+        dataSource =
+            HikariDataSource(
+                dataSourceConfig(
+                    "happiguest-runtime",
+                    config.databaseUser,
+                    config.databasePassword,
+                    10,
+                ),
+            )
         val migrationDataSource =
-            HikariDataSource(dataSourceConfig("happiguest-migration", config.migrationDatabaseUser, config.migrationDatabasePassword, 2))
+            HikariDataSource(
+                dataSourceConfig(
+                    "happiguest-migration",
+                    config.migrationDatabaseUser,
+                    config.migrationDatabasePassword,
+                    2,
+                ),
+            )
         try {
             Flyway
                 .configure()
@@ -30,16 +45,20 @@ class DatabaseFactory(
         }
     }
 
-    private fun dataSourceConfig(poolName: String, username: String, password: String, maximumPoolSize: Int) =
-        HikariConfig().apply {
-            jdbcUrl = config.databaseUrl
-            this.username = username
-            this.password = password
-            this.maximumPoolSize = maximumPoolSize
-            minimumIdle = 1
-            connectionTimeout = 5_000
-            this.poolName = poolName
-        }
+    private fun dataSourceConfig(
+        poolName: String,
+        username: String,
+        password: String,
+        maximumPoolSize: Int,
+    ) = HikariConfig().apply {
+        jdbcUrl = config.databaseUrl
+        this.username = username
+        this.password = password
+        this.maximumPoolSize = maximumPoolSize
+        minimumIdle = 1
+        connectionTimeout = 5_000
+        this.poolName = poolName
+    }
 
     fun healthCheck(): Boolean = ::dataSource.isInitialized && dataSource.connection.use { it.isValid(2) }
 
