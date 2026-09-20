@@ -54,6 +54,7 @@ class AuthViewModelTest {
         override suspend fun getCurrentUser(): User? = restored.await()
         override suspend fun login(username: String, password: String): Result<User> = error("unused")
         override suspend fun logout(): Result<Unit> { current.value = null; return Result.success(Unit) }
+        override suspend fun changePassword(currentPassword: String, newPassword: String): Result<User> = Result.success(user)
         override suspend fun switchRoleForDemo(user: User): Result<Unit> { current.value = user; return Result.success(Unit) }
     }
 }
