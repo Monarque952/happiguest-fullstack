@@ -60,6 +60,7 @@ import com.happiguest.core.designsystem.theme.StatusActiveGreenBg
 import com.happiguest.core.designsystem.theme.StatusActiveGreenBorder
 import com.happiguest.core.designsystem.theme.StatusBlockedRed
 import androidx.compose.material.icons.filled.ManageAccounts
+import androidx.compose.material.icons.filled.Lock
 import com.happiguest.domain.model.UserRole
 import com.happiguest.feature.auth.AuthViewModel
 
@@ -68,6 +69,7 @@ fun ProfileScreen(
     authViewModel: AuthViewModel,
     onLogout: () -> Unit,
     onManageUsers: (() -> Unit)? = null,
+    onChangePassword: (() -> Unit)? = null,
     onBackClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
@@ -247,6 +249,15 @@ fun ProfileScreen(
 
             // Session Logout
             item {
+                if (onChangePassword != null) {
+                    SecondaryButton(
+                        text = "Modifier le mot de passe",
+                        onClick = onChangePassword,
+                        icon = Icons.Default.Lock,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
                 if (onManageUsers != null) {
                     SecondaryButton(
                         text = "Gérer les utilisateurs",

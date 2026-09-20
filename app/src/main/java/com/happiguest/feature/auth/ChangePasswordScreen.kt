@@ -36,6 +36,7 @@ fun ChangePasswordScreen(
     authViewModel: AuthViewModel,
     onChanged: () -> Unit,
     onLogout: () -> Unit,
+    mandatory: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     val state by authViewModel.uiState.collectAsStateWithLifecycle()
@@ -44,7 +45,12 @@ fun ChangePasswordScreen(
     var confirmation by remember { mutableStateOf("") }
 
     Scaffold(
-        topBar = { AppTopBar(title = "Sécuriser le compte", subtitle = "Changement obligatoire") },
+        topBar = {
+            AppTopBar(
+                title = if (mandatory) "Sécuriser le compte" else "Modifier le mot de passe",
+                subtitle = if (mandatory) "Changement obligatoire" else "Sécurité du compte",
+            )
+        },
         containerColor = IvoryBackground,
         contentWindowInsets = WindowInsets.navigationBars,
         modifier = modifier,
@@ -56,7 +62,12 @@ fun ChangePasswordScreen(
             item {
                 FlatContainer {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("Votre mot de passe temporaire doit être remplacé avant de continuer.", color = CharcoalText, style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            if (mandatory) "Votre mot de passe temporaire doit être remplacé avant de continuer."
+                            else "Saisissez votre mot de passe actuel, puis choisissez un nouveau mot de passe.",
+                            color = CharcoalText,
+                            style = MaterialTheme.typography.titleMedium,
+                        )
                         Text("Choisissez un mot de passe d'au moins 10 caractères. Il ne sera jamais affiché dans les journaux.", color = CharcoalMuted)
                         PasswordField("Mot de passe temporaire", currentPassword) { currentPassword = it }
                         PasswordField("Nouveau mot de passe", newPassword) { newPassword = it }

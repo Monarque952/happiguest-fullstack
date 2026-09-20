@@ -38,4 +38,18 @@ class RouteAccessPolicyTest {
         assertFalse(isRouteAllowed(Screen.UserManagement.route, UserRole.SUPERVISOR))
         assertFalse(isRouteAllowed(Screen.UserManagement.route, UserRole.AGENT))
     }
+
+    @Test
+    fun authenticatedUsersCanOpenPasswordChange() {
+        assertTrue(isRouteAllowed(Screen.ChangePassword.route, UserRole.AGENT))
+        assertTrue(isRouteAllowed(Screen.ChangePassword.route, UserRole.SUPERVISOR))
+        assertTrue(isRouteAllowed(Screen.ChangePassword.route, UserRole.ADMIN))
+    }
+
+    @Test
+    fun forcedPasswordChangeUsersCannotOpenOtherRoutes() {
+        assertTrue(isRouteAllowed(Screen.ChangePassword.route, UserRole.ADMIN, mustChangePassword = true))
+        assertFalse(isRouteAllowed(Screen.Profile.route, UserRole.ADMIN, mustChangePassword = true))
+        assertFalse(isRouteAllowed(Screen.Dashboard.route, UserRole.ADMIN, mustChangePassword = true))
+    }
 }
