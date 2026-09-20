@@ -7,7 +7,7 @@ Status: **NOT_PRODUCTION_READY**
 
 - Baseline verified: `preprod-v1.0-rc1` -> `14dafe662cec48283907d393544e916680489ba1`.
 - Phase branch: `chore/phase-4-go-live-readiness`.
-- Current candidate commit: `a0c8b9f`.
+- Current candidate commit: `4e46a08`.
 - PR/tag: not created yet; `production-v1.0.0` is intentionally not created.
 - Main branch protection remains unavailable on the current GitHub plan (API returned HTTP 403).
 
