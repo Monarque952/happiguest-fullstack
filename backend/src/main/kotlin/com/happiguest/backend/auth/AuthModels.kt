@@ -20,12 +20,19 @@ data class LogoutRequest(
 )
 
 @Serializable
+data class ChangePasswordRequest(
+    val currentPassword: String,
+    val newPassword: String,
+)
+
+@Serializable
 data class PublicUser(
     val id: String,
     val username: String,
     val displayName: String,
     val role: String,
     val active: Boolean,
+    val mustChangePassword: Boolean = false,
 )
 
 @Serializable

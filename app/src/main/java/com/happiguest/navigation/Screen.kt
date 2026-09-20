@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 sealed class Screen(val route: String) {
     // Auth & Profile
     data object Login : Screen("login")
+    data object ChangePassword : Screen("change-password")
     data object Profile : Screen("profile")
     data object Settings : Screen("settings")
     data object UserManagement : Screen("users")

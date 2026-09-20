@@ -64,7 +64,7 @@ class AuthService(
             val user =
                 prepareStatement(
                     """
-                    SELECT u.id, u.username, u.display_name, u.password_hash, u.role, u.active
+                    SELECT u.id, u.username, u.display_name, u.password_hash, u.role, u.active, u.must_change_password
                     FROM refresh_tokens r JOIN users u ON u.id = r.user_id
                     WHERE r.token_hash = ? AND r.revoked_at IS NULL AND r.expires_at > CURRENT_TIMESTAMP
                     FOR UPDATE
@@ -100,9 +100,36 @@ class AuthService(
         writeAudit(userId, "LOGOUT", "USER", userId, requestId = requestId)
     }
 
+    fun changePassword(
+        userId: UUID,
+        currentPassword: String,
+        newPassword: String,
+        requestId: String,
+    ): AuthResponse =
+        database.transaction {
+            if (newPassword.length < 10 || newPassword == currentPassword) {
+                throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Le nouveau mot de passe doit contenir au moins 10 caractères et être différent de l'ancien.")
+            }
+            val user = findUserByIdForUpdate(userId) ?: throw ApiException(401, ErrorCode.UNAUTHORIZED, "Session utilisateur invalide.")
+            if (!hasher.verify(user.passwordHash, currentPassword)) {
+                throw ApiException(401, ErrorCode.INVALID_CREDENTIALS, "Mot de passe actuel incorrect.")
+            }
+            prepareStatement("UPDATE users SET password_hash = ?, must_change_password = FALSE, updated_at = CURRENT_TIMESTAMP WHERE id = ?").use {
+                it.setString(1, hasher.hash(newPassword))
+                it.setObject(2, userId)
+                it.executeUpdate()
+            }
+            prepareStatement("UPDATE refresh_tokens SET revoked_at = CURRENT_TIMESTAMP WHERE user_id = ? AND revoked_at IS NULL").use {
+                it.setObject(1, userId)
+                it.executeUpdate()
+            }
+            writeAudit(userId, "PASSWORD_CHANGED", "USER", userId, requestId = requestId)
+            createSession(user.copy(mustChangePassword = false), null)
+        }
+
     fun findUserById(id: UUID): PublicUser? =
         database.transaction {
-            prepareStatement("SELECT id, username, display_name, role, active FROM users WHERE id = ?").use { statement ->
+            prepareStatement("SELECT id, username, display_name, role, active, must_change_password FROM users WHERE id = ?").use { statement ->
                 statement.setObject(1, id)
                 statement.executeQuery().use { result ->
                     if (result.next()) {
@@ -112,6 +139,7 @@ class AuthService(
                             result.getString("display_name"),
                             result.getString("role"),
                             result.getBoolean("active"),
+                            result.getBoolean("must_change_password"),
                         )
                     } else {
                         null
@@ -121,7 +149,7 @@ class AuthService(
         }
 
     private fun Connection.findUser(username: String): DbUser? =
-        prepareStatement("SELECT id, username, display_name, password_hash, role, active FROM users WHERE username = ?").use { statement ->
+        prepareStatement("SELECT id, username, display_name, password_hash, role, active, must_change_password FROM users WHERE username = ?").use { statement ->
             statement.setString(1, username)
             statement.executeQuery().use { if (it.next()) readUser(it) else null }
         }
@@ -134,7 +162,14 @@ class AuthService(
             result.getString("password_hash"),
             result.getString("role"),
             result.getBoolean("active"),
+            result.getBoolean("must_change_password"),
         )
+
+    private fun Connection.findUserByIdForUpdate(id: UUID): DbUser? =
+        prepareStatement("SELECT id, username, display_name, password_hash, role, active, must_change_password FROM users WHERE id = ? FOR UPDATE").use { statement ->
+            statement.setObject(1, id)
+            statement.executeQuery().use { if (it.next()) readUser(it) else null }
+        }
 
     private fun Connection.createSession(
         user: DbUser,
@@ -157,7 +192,7 @@ class AuthService(
             accessToken,
             rawRefresh,
             expiresAt.toString(),
-            PublicUser(user.id.toString(), user.username, user.displayName, user.role, user.active),
+            PublicUser(user.id.toString(), user.username, user.displayName, user.role, user.active, user.mustChangePassword),
         )
     }
 
@@ -175,5 +210,6 @@ class AuthService(
         val passwordHash: String,
         val role: String,
         val active: Boolean,
+        val mustChangePassword: Boolean,
     )
 }

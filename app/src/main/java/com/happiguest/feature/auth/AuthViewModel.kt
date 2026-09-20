@@ -104,6 +104,23 @@ class AuthViewModel(
         }
     }
 
+    fun changePassword(currentPassword: String, newPassword: String, onChanged: () -> Unit) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            authRepository.changePassword(currentPassword, newPassword).fold(
+                onSuccess = { user ->
+                    _uiState.update {
+                        it.copy(currentUser = user, sessionState = SessionState.Authenticated(user), isLoading = false)
+                    }
+                    onChanged()
+                },
+                onFailure = { error ->
+                    _uiState.update { it.copy(isLoading = false, errorMessage = error.message ?: "Impossible de changer le mot de passe.") }
+                },
+            )
+        }
+    }
+
     companion object {
         fun provideFactory(
             authRepository: AuthRepository

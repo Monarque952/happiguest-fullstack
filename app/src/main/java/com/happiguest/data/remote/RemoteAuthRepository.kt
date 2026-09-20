@@ -67,8 +67,20 @@ class RemoteAuthRepository(
         currentUser.value = null
     }
 
+    override suspend fun changePassword(currentPassword: String, newPassword: String): Result<User> = runCatching {
+        val response = client.post<AuthResponseDto>(
+            "api/v1/auth/change-password",
+            ChangePasswordRequestDto(currentPassword, newPassword),
+        )
+        sessionStore.saveSession(SessionTokens(response.accessToken, response.refreshToken, response.accessTokenExpiresAt))
+        response.user.toDomain().also { user ->
+            sessionStore.saveCachedUser(user)
+            currentUser.value = user
+        }
+    }
+
     override suspend fun switchRoleForDemo(user: User): Result<Unit> =
         Result.failure(UnsupportedOperationException("Les changements de rôle de démonstration sont désactivés."))
 
-    private fun ApiUserDto.toDomain(): User = User(id, username, displayName, UserRole.fromString(role))
+    private fun ApiUserDto.toDomain(): User = User(id, username, displayName, UserRole.fromString(role), mustChangePassword)
 }

@@ -9,6 +9,7 @@ data class UserDto(
     val displayName: String,
     val role: String,
     val active: Boolean,
+    val mustChangePassword: Boolean = false,
 )
 
 @Serializable

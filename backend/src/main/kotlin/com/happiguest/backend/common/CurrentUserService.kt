@@ -8,6 +8,7 @@ data class CurrentUser(
     val username: String,
     val displayName: String,
     val role: Role,
+    val mustChangePassword: Boolean,
 )
 
 class CurrentUserService(
@@ -15,7 +16,7 @@ class CurrentUserService(
 ) {
     fun require(id: UUID): CurrentUser =
         database.transaction {
-            prepareStatement("SELECT username, display_name, role, active FROM users WHERE id = ?").use { statement ->
+            prepareStatement("SELECT username, display_name, role, active, must_change_password FROM users WHERE id = ?").use { statement ->
                 statement.setObject(1, id)
                 statement.executeQuery().use { rows ->
                     if (!rows.next()) {
@@ -27,7 +28,13 @@ class CurrentUserService(
                     val role =
                         runCatching { Role.valueOf(rows.getString("role")) }
                             .getOrElse { throw ApiException(401, ErrorCode.UNAUTHORIZED, "Rôle utilisateur invalide.") }
-                    CurrentUser(id, rows.getString("username"), rows.getString("display_name"), role)
+                    CurrentUser(
+                        id,
+                        rows.getString("username"),
+                        rows.getString("display_name"),
+                        role,
+                        rows.getBoolean("must_change_password"),
+                    )
                 }
             }
         }

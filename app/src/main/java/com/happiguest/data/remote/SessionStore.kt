@@ -43,14 +43,14 @@ class KeystoreSessionStore(context: Context) : SessionStore {
     }
 
     override fun saveCachedUser(user: User) {
-        val value = json.encodeToString(CachedUser.serializer(), CachedUser(user.id, user.username, user.displayName, user.role.name))
+        val value = json.encodeToString(CachedUser.serializer(), CachedUser(user.id, user.username, user.displayName, user.role.name, user.mustChangePassword))
         preferences.edit().putString(CACHED_USER_KEY, Base64.encodeToString(encrypt(value.toByteArray()), Base64.NO_WRAP)).apply()
     }
 
     override fun loadCachedUser(): User? = runCatching {
         val encoded = preferences.getString(CACHED_USER_KEY, null) ?: return null
         val cached = json.decodeFromString(CachedUser.serializer(), decrypt(Base64.decode(encoded, Base64.NO_WRAP)).toString(StandardCharsets.UTF_8))
-        User(cached.id, cached.username, cached.displayName, UserRole.fromString(cached.role))
+        User(cached.id, cached.username, cached.displayName, UserRole.fromString(cached.role), cached.mustChangePassword)
     }.getOrNull()
 
     private fun encrypt(value: ByteArray): ByteArray {
@@ -94,4 +94,4 @@ class KeystoreSessionStore(context: Context) : SessionStore {
 }
 
 @kotlinx.serialization.Serializable
-private data class CachedUser(val id: String, val username: String, val displayName: String, val role: String)
+private data class CachedUser(val id: String, val username: String, val displayName: String, val role: String, val mustChangePassword: Boolean = false)

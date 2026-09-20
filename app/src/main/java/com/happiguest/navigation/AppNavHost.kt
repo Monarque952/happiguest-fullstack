@@ -24,6 +24,7 @@ import com.happiguest.domain.model.UserRole
 import com.happiguest.feature.audit.AuditLogScreen
 import com.happiguest.feature.audit.AuditViewModel
 import com.happiguest.feature.auth.AuthViewModel
+import com.happiguest.feature.auth.ChangePasswordScreen
 import com.happiguest.feature.auth.LoginScreen
 import com.happiguest.feature.checkin.CheckInDetailScreen
 import com.happiguest.feature.checkin.CheckInListScreen
@@ -88,7 +89,8 @@ fun AppNavHost(
     val currentUser = authState.currentUser
     val userRole = currentUser?.role
 
-    val routeAllowed = isRouteAllowed(currentRoute, userRole)
+    val mustChangePassword = currentUser?.mustChangePassword == true
+    val routeAllowed = isRouteAllowed(currentRoute, userRole, mustChangePassword)
 
     LaunchedEffect(currentUser) {
         scannerViewModel.onSessionChanged(currentUser)
@@ -96,7 +98,13 @@ fun AppNavHost(
 
     LaunchedEffect(currentRoute, currentUser) {
         if (!routeAllowed) {
-            navController.navigate(if (currentUser == null) Screen.Login.route else Screen.Dashboard.route) {
+            navController.navigate(
+                when {
+                    currentUser == null -> Screen.Login.route
+                    mustChangePassword -> Screen.ChangePassword.route
+                    else -> Screen.Dashboard.route
+                },
+            ) {
                 popUpTo(0) { inclusive = true }
             }
         }
@@ -151,10 +159,29 @@ fun AppNavHost(
                 LoginScreen(
                     viewModel = authViewModel,
                     onLoginSuccess = {
-                        navController.navigate(Screen.Dashboard.route) {
+                        navController.navigate(
+                            if (authViewModel.uiState.value.currentUser?.mustChangePassword == true) {
+                                Screen.ChangePassword.route
+                            } else {
+                                Screen.Dashboard.route
+                            },
+                        ) {
                             popUpTo(Screen.Login.route) { inclusive = true }
                         }
                     }
+                )
+            }
+
+            // FORCED PASSWORD CHANGE
+            composable(Screen.ChangePassword.route) {
+                ChangePasswordScreen(
+                    authViewModel = authViewModel,
+                    onChanged = { navController.navigate(Screen.Dashboard.route) { popUpTo(Screen.ChangePassword.route) { inclusive = true } } },
+                    onLogout = {
+                        authViewModel.logout {
+                            navController.navigate(Screen.Login.route) { popUpTo(0) { inclusive = true } }
+                        }
+                    },
                 )
             }
 

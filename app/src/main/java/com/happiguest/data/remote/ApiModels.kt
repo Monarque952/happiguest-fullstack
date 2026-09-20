@@ -16,12 +16,14 @@ data class ApiUserDto(
     val displayName: String,
     val role: String,
     val active: Boolean = true,
+    val mustChangePassword: Boolean = false,
 )
 
 @Serializable
 data class LoginRequestDto(val username: String, val password: String, val deviceId: String? = null)
 @Serializable data class RefreshRequestDto(val refreshToken: String)
 @Serializable data class LogoutRequestDto(val refreshToken: String)
+@Serializable data class ChangePasswordRequestDto(val currentPassword: String, val newPassword: String)
 
 @Serializable
 data class AuthResponseDto(

@@ -48,6 +48,7 @@ class CurrentUserServiceTest {
             }
             val service = CurrentUserService(database)
             assertEquals("SUPERVISOR", service.require(userId).role.name)
+            assertEquals(false, service.require(userId).mustChangePassword)
 
             database.transaction {
                 prepareStatement("UPDATE users SET role = 'AGENT', active = FALSE WHERE id = ?").use { statement ->
