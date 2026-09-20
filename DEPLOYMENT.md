@@ -2,6 +2,15 @@
 
 This runbook deploys the Kotlin/Ktor API and a dedicated PostgreSQL instance to `/srv/happiguest`. It does not replace the existing `/opt/happiguest/staging` or `/opt/happiguest/production` stacks.
 
+## Phase 4 security boundary
+
+- Flyway uses `MIGRATION_DATABASE_USER` / `MIGRATION_DATABASE_PASSWORD`.
+- The API uses `RUNTIME_DATABASE_USER` / `RUNTIME_DATABASE_PASSWORD`.
+- The runtime role is not a superuser, cannot create databases or roles, and does not own application tables.
+- `POSTGRES_USER` is reserved for controlled maintenance and is never injected into the API container.
+- Run `source/deploy/scripts/provision-db-roles.sh` only after a verified backup.
+- Backup and restore scripts use a protected temporary `.pgpass` inside PostgreSQL; passwords are not passed as `PGPASSWORD` command arguments.
+
 ## Fixed boundaries
 
 - Public API hostname: `https://happiguest.happinesskolwezi.com`.

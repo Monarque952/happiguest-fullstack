@@ -34,4 +34,8 @@ La configuration locale est documentée dans `backend/.env.example` et `backend/
 
 La passe finale renforce l'idempotence par intention utilisateur, la conservation de session lors des erreurs transitoires, la visibilité QR par rôle, les read models enrichis, la pagination multi-pages, les états d'erreur UI et la politique de sauvegarde Android. Elle ne débute aucune nouvelle fonctionnalité.
 
+## Phase 4 readiness status
+
+La branche Phase 4 durcit les privilèges PostgreSQL, sépare Flyway du compte runtime, fait tourner les secrets de préproduction, sécurise les scripts de sauvegarde et consigne les preuves dans `PHASE_4_REPORT.md`. Elle ne constitue pas une déclaration production-ready : les données réelles, les identités opérateurs, la caméra physique, le réseau secondaire et la destination offsite automatisée restent à confirmer.
+
 Le contrat Android/API effectivement utilisé se trouve dans `BACKEND_INTEGRATION.md`. La Phase 2 est terminée : Android utilise déjà les `RemoteRepository`, un client Ktor Android et sa configuration réseau de debug. Aucune nouvelle phase fonctionnelle n'est incluse ici.
