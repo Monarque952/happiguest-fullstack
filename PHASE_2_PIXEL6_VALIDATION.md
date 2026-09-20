@@ -29,6 +29,7 @@ Le Pixel a été observé et utilisé le 20/09 (`adb devices -l`). Les résultat
 - recherche manuelle QR exact et refus d’une invitation USED : PASS ;
 - recherche manuelle d’une invitation ACTIVE, check-in distant 0/2 → 1/2 et vérification PostgreSQL : PASS ;
 - replay API avec même Idempotency-Key et payload identique : PASS ; payload différent avec même clé : 409 `IDEMPOTENCY_CONFLICT` ;
+- `force-stop` puis relance : session ADMIN restaurée sur le Dashboard avec données distantes : PASS ;
 - ouverture CameraX avec permission accordée : PASS ; décodage physique d’un QR sur ce Pixel : NON_REQUALIFIÉ faute de QR réel présenté à la caméra pendant cette session.
 
 ## Scénarios PASS hérités
