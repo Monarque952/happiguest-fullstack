@@ -177,6 +177,7 @@ fun AppNavHost(
                 ChangePasswordScreen(
                     authViewModel = authViewModel,
                     onChanged = { navController.navigate(Screen.Dashboard.route) { popUpTo(Screen.ChangePassword.route) { inclusive = true } } },
+                    mandatory = mustChangePassword,
                     onLogout = {
                         authViewModel.logout {
                             navController.navigate(Screen.Login.route) { popUpTo(0) { inclusive = true } }
@@ -201,7 +202,8 @@ fun AppNavHost(
                         { navController.navigate(Screen.UserManagement.route) }
                     } else {
                         null
-                    }
+                    },
+                    onChangePassword = { navController.navigate(Screen.ChangePassword.route) }
                 )
             }
 
