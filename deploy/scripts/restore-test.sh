@@ -11,23 +11,21 @@ set -a
 source "$ENV_FILE"
 set +a
 
+db_exec() {
+  docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" exec -T postgres \
+    sh -c 'set -eu; pgpass=$(mktemp); trap "rm -f \"$pgpass\"" EXIT; chmod 600 "$pgpass"; printf "%s:%s:%s:%s:%s\\n" "*" "*" "*" "$POSTGRES_USER" "$POSTGRES_PASSWORD" >"$pgpass"; PGPASSFILE="$pgpass" "$@"' \
+    sh "$@"
+}
+
 restore_db="${POSTGRES_DB}_restore_$(date -u +%Y%m%d%H%M%S)"
 cleanup() {
-  docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" exec -T \
-    -e PGPASSWORD="$POSTGRES_PASSWORD" postgres \
-    dropdb --if-exists --username "$POSTGRES_USER" "$restore_db" >/dev/null 2>&1 || true
+  db_exec dropdb --if-exists --username "$POSTGRES_USER" "$restore_db" >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
 
 sha256sum --check "$DUMP_FILE.sha256"
-docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" exec -T \
-  -e PGPASSWORD="$POSTGRES_PASSWORD" postgres \
-  createdb --username "$POSTGRES_USER" "$restore_db"
-docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" exec -T \
-  -e PGPASSWORD="$POSTGRES_PASSWORD" postgres \
-  pg_restore --exit-on-error --no-owner --username "$POSTGRES_USER" --dbname "$restore_db" <"$DUMP_FILE"
-docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" exec -T \
-  -e PGPASSWORD="$POSTGRES_PASSWORD" postgres \
-  psql --username "$POSTGRES_USER" --dbname "$restore_db" --tuples-only --no-align \
+db_exec createdb --username "$POSTGRES_USER" "$restore_db"
+db_exec pg_restore --exit-on-error --no-owner --username "$POSTGRES_USER" --dbname "$restore_db" <"$DUMP_FILE"
+db_exec psql --username "$POSTGRES_USER" --dbname "$restore_db" --tuples-only --no-align \
   --command 'SELECT current_database(), count(*) FROM users;'
 printf 'restore test passed for %s\n' "$DUMP_FILE"

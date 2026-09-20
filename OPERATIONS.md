@@ -10,6 +10,16 @@ docker compose --env-file .env -f compose.preprod.yml ps
 
 The expected API state is `healthy`, `/health` returns HTTP 200, and `/ready` returns HTTP 200 only when PostgreSQL is reachable. PostgreSQL must not appear with a published host port.
 
+## Phase 4 checks
+
+```bash
+df -h /
+docker compose --env-file .env -f compose.preprod.yml ps
+docker exec happiguest-postgres-1 psql -X -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "select rolname, rolsuper, rolcreatedb, rolcreaterole from pg_roles where rolname like 'happiguest%';"
+```
+
+The API must use `RUNTIME_DATABASE_USER`; Flyway must use `MIGRATION_DATABASE_USER`. A runtime `DROP TABLE` attempt must be rejected. PostgreSQL remains private to the Compose network and the API remains bound to `127.0.0.1:3501`.
+
 ## Backups and restore verification
 
 The backup script writes custom-format PostgreSQL dumps and SHA-256 sidecars to `/srv/happiguest/backups`, retaining 14 days. Run it daily from a root-owned systemd timer or an equivalent controlled scheduler. At least one recent dump must be tested with `restore-test.sh`; a checksum alone is not a restore proof.
@@ -21,6 +31,36 @@ If no offsite destination is configured, document the backup as local-only and t
 Use `restart-test.sh` for a bounded API restart and confirm `/ready` before continuing. For an image rollback, pin the previous image tag/digest in the Compose file, run `docker compose up -d api`, then verify both health endpoints and the Android login flow.
 
 Never stop or recreate the existing `/opt/happiguest/staging` or `/opt/happiguest/production` services as part of this runbook. Do not use `docker system prune`, `docker volume prune`, `rm -rf`, `ufw reset`, or `iptables -F`.
+
+## Incident runbook
+
+API down:
+
+```bash
+cd /srv/happiguest
+docker compose --env-file .env -f compose.preprod.yml ps api postgres
+docker compose --env-file .env -f compose.preprod.yml logs --tail=200 api
+docker compose --env-file .env -f compose.preprod.yml up -d api
+curl --fail --silent --show-error https://happiguest.happinesskolwezi.com/health
+curl --fail --silent --show-error https://happiguest.happinesskolwezi.com/ready
+```
+
+PostgreSQL down:
+
+```bash
+cd /srv/happiguest
+./source/deploy/scripts/backup-postgres.sh
+docker compose --env-file .env -f compose.preprod.yml logs --tail=200 postgres
+docker compose --env-file .env -f compose.preprod.yml up -d postgres
+```
+
+Disk above 90%: stop new imports, record `df -h`, `docker system df`, and `journalctl --disk-usage`; remove only identified unused build cache or old images. Never remove a volume without identifying its owner and validating a backup.
+
+Agent blocked: use a known operator account and device, re-login, and verify `/ready`; do not enable an offline mode. HappiGuest has no coherent global offline mode for multiple devices.
+
+Phone lost: disable the corresponding user account from an ADMIN session and revoke its refresh tokens through the controlled account procedure.
+
+Internet unavailable: move to the validated secondary connection if one exists. A local-only fallback is not supported.
 
 ## Incident evidence
 

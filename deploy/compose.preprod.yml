@@ -21,7 +21,7 @@ services:
         max-file: "5"
 
   api:
-    image: happiguest-backend:preprod-v1.0-rc1
+    image: happiguest-backend:phase4-95337bf
     build:
       context: ./source/backend
       dockerfile: Dockerfile
@@ -33,8 +33,10 @@ services:
       APP_ENV: ${APP_ENV}
       PORT: 8080
       DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
-      DATABASE_USER: ${POSTGRES_USER}
-      DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
+      DATABASE_USER: ${RUNTIME_DATABASE_USER}
+      DATABASE_PASSWORD: ${RUNTIME_DATABASE_PASSWORD}
+      MIGRATION_DATABASE_USER: ${MIGRATION_DATABASE_USER}
+      MIGRATION_DATABASE_PASSWORD: ${MIGRATION_DATABASE_PASSWORD}
       JWT_SECRET: ${JWT_SECRET}
       JWT_ISSUER: ${JWT_ISSUER}
       JWT_AUDIENCE: ${JWT_AUDIENCE}

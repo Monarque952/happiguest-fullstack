@@ -6,6 +6,8 @@ data class AppConfig(
     val databaseUrl: String,
     val databaseUser: String,
     val databasePassword: String,
+    val migrationDatabaseUser: String,
+    val migrationDatabasePassword: String,
     val jwtSecret: String,
     val jwtIssuer: String,
     val jwtAudience: String,
@@ -27,12 +29,16 @@ data class AppConfig(
             require(environment == "development" || secret.length >= 32) {
                 "JWT_SECRET must be at least 32 characters outside development"
             }
+            val databaseUser = env["DATABASE_USER"] ?: "happiguest"
+            val databasePassword = env["DATABASE_PASSWORD"] ?: "happiguest"
             return AppConfig(
                 environment = environment,
                 port = env["PORT"]?.toIntOrNull() ?: 8080,
                 databaseUrl = env["DATABASE_URL"] ?: "jdbc:postgresql://localhost:5432/happiguest",
-                databaseUser = env["DATABASE_USER"] ?: "happiguest",
-                databasePassword = env["DATABASE_PASSWORD"] ?: "happiguest",
+                databaseUser = databaseUser,
+                databasePassword = databasePassword,
+                migrationDatabaseUser = env["MIGRATION_DATABASE_USER"] ?: databaseUser,
+                migrationDatabasePassword = env["MIGRATION_DATABASE_PASSWORD"] ?: databasePassword,
                 jwtSecret = secret,
                 jwtIssuer = env["JWT_ISSUER"] ?: "happiguest-backend",
                 jwtAudience = env["JWT_AUDIENCE"] ?: "happiguest-android",
