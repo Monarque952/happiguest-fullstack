@@ -61,6 +61,7 @@ import com.happiguest.core.designsystem.component.InformationRow
 import com.happiguest.core.designsystem.component.InvitationTypeBadge
 import com.happiguest.core.designsystem.component.LoadingState
 import com.happiguest.core.designsystem.component.PrimaryButton
+import com.happiguest.core.designsystem.component.RetryableErrorMessage
 import com.happiguest.core.designsystem.component.SecondaryButton
 import com.happiguest.core.designsystem.component.SectionHeader
 import com.happiguest.core.designsystem.component.StatusBadge
@@ -127,8 +128,16 @@ fun InvitationDetailScreen(
         contentWindowInsets = WindowInsets.navigationBars,
         modifier = modifier
     ) { innerPadding ->
-        if (state.isLoading || invitation == null) {
+        if (state.isLoading) {
             LoadingState(message = "Chargement des détails...")
+        } else if (invitation == null && state.errorMessage != null) {
+            RetryableErrorMessage(
+                message = state.errorMessage.orEmpty(),
+                onRetry = { viewModel.loadInvitationDetail(invitationId) },
+                modifier = Modifier.padding(innerPadding),
+            )
+        } else if (invitation == null) {
+            LoadingState(message = "Invitation introuvable")
         } else {
             LazyColumn(
                 modifier = Modifier
@@ -137,6 +146,15 @@ fun InvitationDetailScreen(
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                state.errorMessage?.let { message ->
+                    item {
+                        RetryableErrorMessage(
+                            message = message,
+                            onRetry = { viewModel.loadInvitationDetail(invitationId) },
+                        )
+                    }
+                }
+
                 // Header overview
                 item {
                     FlatContainer {
