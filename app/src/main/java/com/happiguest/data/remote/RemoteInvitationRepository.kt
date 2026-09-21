@@ -3,6 +3,7 @@ package com.happiguest.data.remote
 import com.happiguest.domain.model.Invitation
 import com.happiguest.domain.model.InvitationStatus
 import com.happiguest.domain.model.InvitationType
+import com.happiguest.domain.model.Guest
 import com.happiguest.domain.repository.InvitationRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -49,7 +50,7 @@ class RemoteInvitationRepository(private val client: RemoteHttpClient) : Invitat
             tableId = invitation.tableId.ifBlank { null },
             phone = invitation.phone.ifBlank { null },
             notes = invitation.notes.ifBlank { null },
-            guests = invitation.guests.map { GuestDto(it.id.takeUnless(String::isBlank), it.name) },
+            guests = invitation.guests.map(Guest::toRequestDto),
         )
         client.post<InvitationDto>("api/v1/invitations", body).toDomainInvitation().also { replace(it) }
     }
@@ -62,7 +63,7 @@ class RemoteInvitationRepository(private val client: RemoteHttpClient) : Invitat
             tableId = invitation.tableId.ifBlank { null },
             phone = invitation.phone.ifBlank { null },
             notes = invitation.notes.ifBlank { null },
-            guests = invitation.guests.map { GuestDto(it.id.takeUnless(String::isBlank), it.name) },
+            guests = invitation.guests.map(Guest::toRequestDto),
         )
         client.patch<InvitationDto>("api/v1/invitations/${invitation.id}", body).toDomainInvitation().also { replace(it) }
     }

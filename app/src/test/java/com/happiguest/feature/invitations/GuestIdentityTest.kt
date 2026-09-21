@@ -36,7 +36,7 @@ class GuestIdentityTest {
     }
 
     @Test
-    fun onlyNewGuestGetsNewIdentity() {
+    fun onlyNewGuestHasNoPersistedIdentityBeforeServerCreation() {
         val result = mergeGuestDrafts(
             "inv-1",
             listOf(guest("id-1", "Jean")),
@@ -44,6 +44,6 @@ class GuestIdentityTest {
         )
         assertEquals("id-1", result[0].id)
         assertNotEquals("id-1", result[1].id)
-        assertTrue(result[1].id.startsWith("g-inv-1-"))
+        assertTrue(result[1].id.isBlank())
     }
 }
