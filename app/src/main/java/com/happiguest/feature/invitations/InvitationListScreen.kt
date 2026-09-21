@@ -194,16 +194,11 @@ fun InvitationListItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val shape = RoundedCornerShape(8.dp)
-
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(IvorySurface, shape)
-            .border(BorderStroke(1.dp, BorderSubtle), shape)
             .clickable(onClick = onClick)
-            .padding(14.dp)
+            .padding(vertical = 14.dp)
             .testTag("invitation_item_${invitation.id}")
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {

@@ -1,5 +1,6 @@
 package com.happiguest.core.designsystem.component
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -8,30 +9,25 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.happiguest.core.designsystem.theme.BorderSubtle
-import com.happiguest.core.designsystem.theme.IvorySurface
 
 /**
- * Strict Flat Container for HappiGuest design system.
- * Zero elevation, crisp border, solid background.
+ * Flat layout primitive for the HappiGuest design system.
+ *
+ * This is intentionally not a card: it has no fill, elevation, border or
+ * clipping. It only provides consistent spacing and an optional click target.
  */
 @Composable
 fun FlatContainer(
     modifier: Modifier = Modifier,
-    backgroundColor: Color = IvorySurface,
-    borderColor: Color = BorderSubtle,
-    borderWidth: Dp = 1.dp,
-    shape: Shape = RoundedCornerShape(8.dp),
-    padding: Dp = 16.dp,
+    backgroundColor: Color = Color.Transparent,
+    borderColor: Color = Color.Transparent,
+    borderWidth: Dp = 0.dp,
+    padding: Dp = 0.dp,
     onClick: (() -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit
 ) {
@@ -41,13 +37,16 @@ fun FlatContainer(
         Modifier
     }
 
+    val surfaceModifier = Modifier
+        .then(if (backgroundColor != Color.Transparent) Modifier.background(backgroundColor) else Modifier)
+        .then(if (borderWidth > 0.dp) Modifier.border(BorderStroke(borderWidth, borderColor)) else Modifier)
+
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(backgroundColor, shape)
-            .border(BorderStroke(borderWidth, borderColor), shape)
             .then(clickableModifier)
+            .animateContentSize()
+            .then(surfaceModifier)
             .padding(padding),
         content = content
     )

@@ -222,16 +222,11 @@ private fun ManualSearchResultItem(
     invitation: Invitation,
     onClick: () -> Unit
 ) {
-    val shape = RoundedCornerShape(8.dp)
-
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(IvorySurface, shape)
-            .border(BorderStroke(1.dp, BorderSubtle), shape)
             .clickable(onClick = onClick)
-            .padding(16.dp)
+            .padding(vertical = 16.dp)
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(
@@ -323,5 +318,6 @@ private fun ManualSearchResultItem(
                 )
             }
         }
+        HorizontalDivider(color = BorderSubtle, thickness = 1.dp)
     }
 }

@@ -1,8 +1,5 @@
 package com.happiguest.core.designsystem.component
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,8 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Refresh
@@ -28,8 +25,6 @@ import androidx.compose.ui.unit.dp
 import com.happiguest.core.designsystem.theme.CharcoalMuted
 import com.happiguest.core.designsystem.theme.CharcoalText
 import com.happiguest.core.designsystem.theme.StatusBlockedRed
-import com.happiguest.core.designsystem.theme.StatusBlockedRedBg
-import com.happiguest.core.designsystem.theme.StatusBlockedRedBorder
 
 @Composable
 fun ErrorState(
@@ -41,10 +36,7 @@ fun ErrorState(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .background(StatusBlockedRedBg)
-            .border(BorderStroke(1.dp, StatusBlockedRedBorder), RoundedCornerShape(8.dp))
-            .padding(24.dp),
+            .padding(vertical = 24.dp),
         contentAlignment = Alignment.Center
     ) {
         Column(
