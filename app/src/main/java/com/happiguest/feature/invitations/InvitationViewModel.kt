@@ -54,6 +54,7 @@ class InvitationViewModel(
     val availableTables: StateFlow<List<EventTable>> = _availableTables.asStateFlow()
     private val _availableTablesError = MutableStateFlow<String?>(null)
     val availableTablesError: StateFlow<String?> = _availableTablesError.asStateFlow()
+    private var cachedInvitations: List<Invitation> = emptyList()
 
     init {
         observeInvitations()
@@ -67,6 +68,7 @@ class InvitationViewModel(
             _listState.update { it.copy(isLoading = true) }
             invitationRepository.getInvitations().fold(
                 onSuccess = { all ->
+                    cachedInvitations = all
                     _listState.update { it.copy(isLoading = false, errorMessage = null) }
                     filterAndEmitList(all, _listState.value.searchQuery, _listState.value.selectedStatusFilter, _listState.value.selectedTypeFilter)
                 },
@@ -80,6 +82,7 @@ class InvitationViewModel(
     private fun observeInvitations() {
         viewModelScope.launch {
             invitationRepository.observeInvitations().collect { allList ->
+                cachedInvitations = allList
                 filterAndEmitList(allList, _listState.value.searchQuery, _listState.value.selectedStatusFilter, _listState.value.selectedTypeFilter)
             }
         }
@@ -118,16 +121,12 @@ class InvitationViewModel(
     }
 
     private fun applyCurrentFilters() {
-        viewModelScope.launch {
-            invitationRepository.getInvitations().fold(
-                onSuccess = { all ->
-                    filterAndEmitList(all, _listState.value.searchQuery, _listState.value.selectedStatusFilter, _listState.value.selectedTypeFilter)
-                },
-                onFailure = { error ->
-                    _listState.update { it.copy(isLoading = false, errorMessage = error.message ?: "Impossible de charger les invitations.") }
-                },
-            )
-        }
+        filterAndEmitList(
+            cachedInvitations,
+            _listState.value.searchQuery,
+            _listState.value.selectedStatusFilter,
+            _listState.value.selectedTypeFilter,
+        )
     }
 
     private fun filterAndEmitList(
@@ -168,14 +167,27 @@ class InvitationViewModel(
             val inv = invResult.getOrNull()
             if (inv != null) {
                 val checkInsResult = checkInRepository.getCheckInsByInvitation(invitationId)
-                val checkIns = checkInsResult.getOrDefault(emptyList())
-                _detailState.update {
-                    it.copy(
-                        isLoading = false,
-                        invitation = inv,
-                        checkIns = checkIns
-                    )
-                }
+                checkInsResult.fold(
+                    onSuccess = { checkIns ->
+                        _detailState.update {
+                            it.copy(
+                                isLoading = false,
+                                invitation = inv,
+                                checkIns = checkIns,
+                                errorMessage = null,
+                            )
+                        }
+                    },
+                    onFailure = { error ->
+                        _detailState.update {
+                            it.copy(
+                                isLoading = false,
+                                invitation = inv,
+                                errorMessage = error.message ?: "Impossible de charger l'historique de l'invitation.",
+                            )
+                        }
+                    },
+                )
             } else {
                 _detailState.update {
                     it.copy(
