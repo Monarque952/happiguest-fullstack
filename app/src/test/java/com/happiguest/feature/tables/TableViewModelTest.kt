@@ -34,11 +34,11 @@ class TableViewModelTest {
         advanceUntilIdle()
         val initialFetches = repository.fetchCalls
 
-        vm.updateSearchQuery("MELATONINE")
+        vm.updateSearchQuery("Table 12")
         advanceUntilIdle()
 
         assertEquals(initialFetches, repository.fetchCalls)
-        assertEquals(1, vm.listState.value.tables.count { it.name == "MELATONINE" })
+        assertEquals(1, vm.listState.value.tables.count { it.name.startsWith("Table 12") })
         Dispatchers.resetMain()
     }
 
