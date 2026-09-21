@@ -173,15 +173,10 @@ private fun AuditLogItem(log: AuditLog) {
         else -> Triple(Icons.Default.Info, CharcoalMuted.copy(alpha = 0.12f), CharcoalMuted)
     }
 
-    val shape = RoundedCornerShape(8.dp)
-
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(IvorySurface, shape)
-            .border(BorderStroke(1.dp, BorderSubtle), shape)
-            .padding(14.dp)
+            .padding(vertical = 14.dp)
             .testTag("audit_log_${log.id}")
     ) {
         Row(

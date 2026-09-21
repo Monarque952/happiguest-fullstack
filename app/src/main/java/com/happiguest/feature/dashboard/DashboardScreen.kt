@@ -361,14 +361,9 @@ private fun KpiBox(
     accentColor: Color,
     modifier: Modifier = Modifier
 ) {
-    val shape = RoundedCornerShape(8.dp)
-
     Box(
         modifier = modifier
-            .clip(shape)
-            .background(IvorySurface, shape)
-            .border(BorderStroke(1.dp, BorderSubtle), shape)
-            .padding(14.dp)
+            .padding(vertical = 10.dp)
     ) {
         Column {
             Text(
@@ -417,16 +412,11 @@ private fun QuickNavRow(
     icon: ImageVector,
     onClick: () -> Unit
 ) {
-    val shape = RoundedCornerShape(8.dp)
-
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(IvorySurface, shape)
-            .border(BorderStroke(1.dp, BorderSubtle), shape)
             .clickable(onClick = onClick)
-            .padding(14.dp)
+            .padding(vertical = 14.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -469,6 +459,7 @@ private fun QuickNavRow(
                 modifier = Modifier.size(18.dp)
             )
         }
+        HorizontalDivider(color = BorderSubtle, thickness = 1.dp)
     }
 }
 

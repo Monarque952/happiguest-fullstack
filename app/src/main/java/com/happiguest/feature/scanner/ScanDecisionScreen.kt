@@ -571,15 +571,10 @@ private fun StatPill(label: String, value: String) {
 
 @Composable
 private fun TableDirectionCard(tableName: String, displayName: String) {
-    val shape = RoundedCornerShape(8.dp)
-
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(IvorySurfaceAlt, shape)
-            .border(BorderStroke(1.dp, BorderStrong), shape)
-            .padding(16.dp)
+            .padding(vertical = 16.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -620,6 +615,7 @@ private fun TableDirectionCard(tableName: String, displayName: String) {
                 )
             }
         }
+        HorizontalDivider(color = BorderSubtle, thickness = 1.dp)
     }
 }
 
@@ -637,15 +633,10 @@ private fun StatusBanner(
         else -> Quadruple(StatusBlockedRedBg, StatusBlockedRedBorder, StatusBlockedRed, Icons.Default.Block)
     }
 
-    val shape = RoundedCornerShape(8.dp)
-
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(bgColor, shape)
-            .border(BorderStroke(1.dp, borderColor), shape)
-            .padding(16.dp)
+            .padding(vertical = 16.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -682,8 +673,6 @@ private fun DecisionSuccessBanner(
     result: CheckInResult.Success,
     onNextScan: () -> Unit
 ) {
-    val shape = RoundedCornerShape(8.dp)
-
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -691,10 +680,7 @@ private fun DecisionSuccessBanner(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(shape)
-                .background(StatusActiveGreenBg, shape)
-                .border(BorderStroke(2.dp, StatusActiveGreenBorder), shape)
-                .padding(24.dp),
+                .padding(vertical = 24.dp),
             contentAlignment = Alignment.Center
         ) {
             Column(

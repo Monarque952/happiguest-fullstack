@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -69,14 +68,9 @@ fun AppBottomNavigationBar(
             visibleItems.forEach { item ->
                 val isSelected = currentRoute == item.screen.route
 
-                val shape = RoundedCornerShape(8.dp)
-                val itemBg = if (isSelected) IvorySurfaceAlt else IvorySurface
-
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .clip(shape)
-                        .background(itemBg, shape)
                         .clickable { onNavigateToRoute(item.screen.route) }
                         .padding(vertical = 8.dp)
                         .testTag(item.testTag),

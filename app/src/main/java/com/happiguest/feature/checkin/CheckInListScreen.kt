@@ -184,16 +184,11 @@ fun CheckInListItem(
         CheckInStatus.REVERSED -> Quad(Icons.Default.Info, CharcoalMuted.copy(alpha = 0.12f), CharcoalMuted, BorderSubtle)
     }
 
-    val shape = RoundedCornerShape(8.dp)
-
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(IvorySurface, shape)
-            .border(BorderStroke(1.dp, BorderSubtle), shape)
             .clickable(onClick = onClick)
-            .padding(14.dp)
+            .padding(vertical = 14.dp)
             .testTag("checkin_item_${checkIn.id}")
     ) {
         Row(
