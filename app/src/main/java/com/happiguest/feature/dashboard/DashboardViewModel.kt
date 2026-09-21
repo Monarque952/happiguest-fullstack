@@ -24,8 +24,12 @@ data class DashboardUiState(
     val recentCheckIns: List<CheckIn> = emptyList(),
     val currentUser: User? = null,
     val connectionState: ConnectionState = ConnectionState.SERVER_UNAVAILABLE,
-    val errorMessage: String? = null
-)
+    val statisticsErrorMessage: String? = null,
+    val checkInsErrorMessage: String? = null,
+) {
+    val errorMessage: String?
+        get() = statisticsErrorMessage ?: checkInsErrorMessage
+}
 
 class DashboardViewModel(
     private val statisticsRepository: StatisticsRepository,
@@ -42,31 +46,12 @@ class DashboardViewModel(
     }
 
     fun retry() {
-        viewModelScope.launch {
-            statisticsRepository.getStatistics().fold(
-                onSuccess = { _uiState.update { it.copy(errorMessage = null) } },
-                onFailure = { error -> _uiState.update { it.copy(errorMessage = error.message ?: "Impossible de charger les statistiques.") } },
-            )
-        }
-        viewModelScope.launch {
-            checkInRepository.getCheckIns().fold(
-                onSuccess = { _uiState.update { it.copy(errorMessage = null) } },
-                onFailure = { error -> _uiState.update { it.copy(errorMessage = error.message ?: "Impossible de charger l'historique.") } },
-            )
-        }
+        loadStatistics()
+        loadCheckIns()
     }
 
     private fun observeData() {
-        viewModelScope.launch {
-            statisticsRepository.getStatistics().onFailure { error ->
-                _uiState.update { it.copy(errorMessage = error.message ?: "Impossible de charger les statistiques.") }
-            }
-        }
-        viewModelScope.launch {
-            checkInRepository.getCheckIns().onFailure { error ->
-                _uiState.update { it.copy(errorMessage = error.message ?: "Impossible de charger l'historique.") }
-            }
-        }
+        retry()
 
         viewModelScope.launch {
             statisticsRepository.observeStatistics().collect { stats ->
@@ -96,4 +81,39 @@ class DashboardViewModel(
             }
         }
     }
+
+    private fun loadStatistics() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+            statisticsRepository.getStatistics().fold(
+                onSuccess = { _uiState.update { it.copy(statisticsErrorMessage = null, isLoading = false) } },
+                onFailure = { error ->
+                    _uiState.update {
+                        it.copy(
+                            statisticsErrorMessage = error.message ?: "Impossible de charger les statistiques.",
+                            isLoading = false,
+                        )
+                    }
+                },
+            )
+        }
+    }
+
+    private fun loadCheckIns() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+            checkInRepository.getCheckIns().fold(
+                onSuccess = { _uiState.update { it.copy(checkInsErrorMessage = null, isLoading = false) } },
+                onFailure = { error ->
+                    _uiState.update {
+                        it.copy(
+                            checkInsErrorMessage = error.message ?: "Impossible de charger l'historique.",
+                            isLoading = false,
+                        )
+                    }
+                },
+            )
+        }
+    }
+
 }
