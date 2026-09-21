@@ -40,6 +40,7 @@ class TableViewModel(
 
     private val _detailState = MutableStateFlow(TableDetailUiState())
     val detailState: StateFlow<TableDetailUiState> = _detailState.asStateFlow()
+    private var cachedTables: List<EventTable> = emptyList()
 
     init {
         observeTables()
@@ -50,7 +51,11 @@ class TableViewModel(
         viewModelScope.launch {
             _listState.update { it.copy(isLoading = true) }
             tableRepository.getTables().fold(
-                onSuccess = { _listState.update { it.copy(isLoading = false, errorMessage = null) } },
+                onSuccess = { all ->
+                    cachedTables = all
+                    emitFilteredTables(all)
+                    _listState.update { it.copy(isLoading = false, errorMessage = null) }
+                },
                 onFailure = { error -> _listState.update { it.copy(isLoading = false, errorMessage = error.message ?: "Impossible de charger les tables.") } },
             )
         }
@@ -59,32 +64,24 @@ class TableViewModel(
     private fun observeTables() {
         viewModelScope.launch {
             tableRepository.observeTables().collect { allTables ->
-                val q = _listState.value.searchQuery.trim().lowercase()
-                val filtered = if (q.isBlank()) allTables else {
-                    allTables.filter { it.name.lowercase().contains(q) || it.notes.lowercase().contains(q) }
-                }
-                _listState.update {
-                    it.copy(
-                        isLoading = false,
-                        tables = filtered,
-                    )
-                }
+                cachedTables = allTables
+                emitFilteredTables(allTables)
+                _listState.update { it.copy(isLoading = false, errorMessage = null) }
             }
         }
     }
 
     fun updateSearchQuery(query: String) {
         _listState.update { it.copy(searchQuery = query) }
-        viewModelScope.launch {
-            tableRepository.getTables().fold(
-                onSuccess = { all ->
-                    val q = query.trim().lowercase()
-                    val filtered = if (q.isBlank()) all else all.filter { it.name.lowercase().contains(q) || it.notes.lowercase().contains(q) }
-                    _listState.update { it.copy(tables = filtered, errorMessage = null) }
-                },
-                onFailure = { error -> _listState.update { it.copy(isLoading = false, errorMessage = error.message ?: "Impossible de charger les tables.") } },
-            )
+        emitFilteredTables(cachedTables)
+    }
+
+    private fun emitFilteredTables(allTables: List<EventTable>) {
+        val q = _listState.value.searchQuery.trim().lowercase()
+        val filtered = if (q.isBlank()) allTables else {
+            allTables.filter { it.name.lowercase().contains(q) || it.notes.lowercase().contains(q) }
         }
+        _listState.update { it.copy(tables = filtered) }
     }
 
     fun loadTableDetail(tableId: String) {
@@ -94,14 +91,27 @@ class TableViewModel(
             val table = tableResult.getOrNull()
             if (table != null) {
                 val invsResult = invitationRepository.getInvitationsByTable(tableId)
-                val invs = invsResult.getOrDefault(emptyList())
-                _detailState.update {
-                    it.copy(
-                        isLoading = false,
-                        table = table,
-                        seatedInvitations = invs
-                    )
-                }
+                invsResult.fold(
+                    onSuccess = { invs ->
+                        _detailState.update {
+                            it.copy(
+                                isLoading = false,
+                                table = table,
+                                seatedInvitations = invs,
+                                errorMessage = null,
+                            )
+                        }
+                    },
+                    onFailure = { error ->
+                        _detailState.update {
+                            it.copy(
+                                isLoading = false,
+                                table = table,
+                                errorMessage = error.message ?: "Impossible de charger les invitations de cette table.",
+                            )
+                        }
+                    },
+                )
             } else {
                 _detailState.update {
                     it.copy(

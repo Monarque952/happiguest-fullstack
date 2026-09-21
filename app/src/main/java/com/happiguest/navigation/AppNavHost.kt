@@ -538,7 +538,13 @@ fun AppNavHost(
                         checkInId = checkInId,
                         viewModel = checkInViewModel,
                         currentUser = currentUser,
-                        onCompleted = { navController.popBackStack(Screen.CheckInList.route, false) },
+                        onCompleted = {
+                            // Reverse is opened from CheckInDetail. Returning by stack depth
+                            // works for both Dashboard and Check-in history entry points.
+                            dashboardViewModel.retry()
+                            navController.popBackStack()
+                            navController.popBackStack()
+                        },
                         onBackClick = { navController.popBackStack() }
                     )
                 }

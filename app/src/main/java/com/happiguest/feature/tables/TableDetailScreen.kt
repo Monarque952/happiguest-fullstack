@@ -37,6 +37,7 @@ import com.happiguest.core.designsystem.component.EmptyState
 import com.happiguest.core.designsystem.component.FlatContainer
 import com.happiguest.core.designsystem.component.InformationRow
 import com.happiguest.core.designsystem.component.LoadingState
+import com.happiguest.core.designsystem.component.RetryableErrorMessage
 import com.happiguest.core.designsystem.component.SecondaryButton
 import com.happiguest.core.designsystem.component.SectionHeader
 import com.happiguest.core.designsystem.theme.BorderSubtle
@@ -90,8 +91,16 @@ fun TableDetailScreen(
         contentWindowInsets = WindowInsets.navigationBars,
         modifier = modifier
     ) { innerPadding ->
-        if (state.isLoading || table == null) {
+        if (state.isLoading) {
             LoadingState(message = "Chargement des données de la table...")
+        } else if (table == null && state.errorMessage != null) {
+            RetryableErrorMessage(
+                message = state.errorMessage.orEmpty(),
+                onRetry = { viewModel.loadTableDetail(tableId) },
+                modifier = Modifier.padding(innerPadding),
+            )
+        } else if (table == null) {
+            LoadingState(message = "Table introuvable")
         } else {
             LazyColumn(
                 modifier = Modifier
@@ -100,6 +109,15 @@ fun TableDetailScreen(
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                state.errorMessage?.let { message ->
+                    item {
+                        RetryableErrorMessage(
+                            message = message,
+                            onRetry = { viewModel.loadTableDetail(tableId) },
+                        )
+                    }
+                }
+
                 // Table Summary Card
                 item {
                     FlatContainer {
