@@ -73,7 +73,7 @@ class DashboardViewModelTest {
         override fun observeStatistics(): Flow<Statistics> = state
 
         override suspend fun getStatistics(): Result<Statistics> {
-            nextResult.getOrNull()?.let(state::emit)
+            nextResult.getOrNull()?.let { statistics -> state.value = statistics }
             return nextResult
         }
     }
