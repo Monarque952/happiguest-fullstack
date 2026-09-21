@@ -10,8 +10,18 @@ import com.happiguest.domain.model.UserRole
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
+import java.util.UUID
 
 fun ApiUserDto.toDomainUser(): User = User(id, username, displayName, UserRole.fromString(role), mustChangePassword)
+
+/**
+ * Only server-issued guest UUIDs may cross the API boundary.
+ * Local drafts deliberately have no persisted identity until the backend creates them.
+ */
+fun Guest.toRequestDto(): GuestDto = GuestDto(
+    id = id.takeIf { it.isNotBlank() && runCatching { UUID.fromString(it) }.isSuccess },
+    name = name,
+)
 
 fun InvitationDto.toDomainInvitation(): Invitation = Invitation(
     id = id,

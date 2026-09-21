@@ -1,7 +1,6 @@
 package com.happiguest.feature.invitations
 
 import com.happiguest.domain.model.Guest
-import java.util.UUID
 
 data class GuestDraft(
     val existingId: String? = null,
@@ -20,7 +19,9 @@ fun mergeGuestDrafts(
         val existing = draft.existingId?.let(existingById::get)
         existing?.copy(invitationId = invitationId, name = name)
             ?: Guest(
-                id = "g-${invitationId}-${UUID.randomUUID()}",
+                // The backend is the authority for persisted guest UUIDs.
+                // A new draft must not invent an API-looking identifier.
+                id = "",
                 invitationId = invitationId,
                 name = name
             )
