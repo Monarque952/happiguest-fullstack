@@ -204,6 +204,36 @@ class RemoteHttpClientTest {
     }
 
     @Test
+    fun `malformed successful refresh response marks the server as unavailable`() = runTest {
+        val store = MemorySessionStore().apply {
+            saveSession(SessionTokens("expired-access", "refresh-1", "2026-09-18T12:15:00Z"))
+        }
+        val engine = MockEngine { request ->
+            if (request.url.encodedPath == "/api/v1/auth/refresh") {
+                respond(
+                    content = "{\"accessToken\":\"missing refresh fields\"}",
+                    status = HttpStatusCode.OK,
+                    headers = Headers.build { append("Content-Type", ContentType.Application.Json.toString()) },
+                )
+            } else {
+                respond(content = "", status = HttpStatusCode.Unauthorized)
+            }
+        }
+        val client = RemoteHttpClient(
+            sessionStore = store,
+            baseUrl = "https://example.test/",
+            httpClient = HttpClient(engine) {
+                install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
+            },
+        )
+
+        runCatching { client.get<Unit>("api/v1/auth/me") }
+
+        assertEquals(ConnectionState.SERVER_UNAVAILABLE, client.connectionState.value)
+        assertEquals("expired-access", store.loadSession()?.accessToken)
+    }
+
+    @Test
     fun `revoked refresh clears the session and notifies the auth repository`() = runTest {
         val store = MemorySessionStore().apply {
             saveSession(SessionTokens("expired-access", "refresh-1", "2026-09-18T12:15:00Z"))

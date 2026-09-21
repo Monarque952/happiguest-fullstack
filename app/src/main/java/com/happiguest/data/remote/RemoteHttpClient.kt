@@ -208,7 +208,10 @@ class RemoteHttpClient(
             return false
         }
         val refreshed = runCatching { response.body<AuthResponseDto>() }
-            .getOrElse { throw RemoteNetworkException(it) }
+            .getOrElse {
+                markServerUnavailable()
+                throw RemoteNetworkException(it)
+            }
         sessionStore.saveSession(
             SessionTokens(refreshed.accessToken, refreshed.refreshToken, refreshed.accessTokenExpiresAt),
         )
