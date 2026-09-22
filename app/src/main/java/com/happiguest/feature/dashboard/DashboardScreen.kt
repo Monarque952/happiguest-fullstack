@@ -108,8 +108,8 @@ fun DashboardScreen(
             modifier = Modifier
             .fillMaxSize()
             .padding(innerPadding)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-            contentPadding = PaddingValues(bottom = 96.dp),
+            .padding(horizontal = 16.dp),
+            contentPadding = PaddingValues(bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             // Big HERO Scanner Action
