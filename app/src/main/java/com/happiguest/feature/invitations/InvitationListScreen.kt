@@ -179,7 +179,7 @@ fun InvitationListScreen(
                         }
 
                         item {
-                            Spacer(modifier = Modifier.height(72.dp))
+                            Spacer(modifier = Modifier.height(88.dp))
                         }
                     }
                 }
@@ -198,7 +198,7 @@ fun InvitationListItem(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(vertical = 14.dp)
+            .padding(vertical = 11.dp)
             .testTag("invitation_item_${invitation.id}")
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {

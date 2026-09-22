@@ -173,7 +173,7 @@ fun TableListItem(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(vertical = 16.dp)
+            .padding(vertical = 12.dp)
             .testTag("table_item_${table.id}")
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {

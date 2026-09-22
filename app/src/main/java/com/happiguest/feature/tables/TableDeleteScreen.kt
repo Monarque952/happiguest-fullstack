@@ -30,6 +30,7 @@ import com.happiguest.core.designsystem.component.AppTopBar
 import com.happiguest.core.designsystem.component.DangerButton
 import com.happiguest.core.designsystem.component.FlatContainer
 import com.happiguest.core.designsystem.component.LoadingState
+import com.happiguest.core.designsystem.component.RetryableErrorMessage
 import com.happiguest.core.designsystem.component.SecondaryButton
 import com.happiguest.core.designsystem.theme.CharcoalMuted
 import com.happiguest.core.designsystem.theme.CharcoalText
@@ -46,6 +47,7 @@ fun TableDeleteScreen(
 ) {
     val state by viewModel.detailState.collectAsStateWithLifecycle()
     var isDeleting by remember { mutableStateOf(false) }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(tableId) {
         viewModel.loadTableDetail(tableId)
@@ -102,6 +104,26 @@ fun TableDeleteScreen(
                     }
                 }
 
+                errorMessage?.let { message ->
+                    RetryableErrorMessage(
+                        message = message,
+                        onRetry = {
+                            isDeleting = true
+                            viewModel.deleteTable(
+                                tableId = tableId,
+                                onSuccess = {
+                                    isDeleting = false
+                                    onDeleted()
+                                },
+                                onError = {
+                                    isDeleting = false
+                                    errorMessage = it
+                                }
+                            )
+                        }
+                    )
+                }
+
                 DangerButton(
                     text = "Oui, supprimer la table",
                     onClick = {
@@ -112,7 +134,10 @@ fun TableDeleteScreen(
                                 isDeleting = false
                                 onDeleted()
                             },
-                            onError = { isDeleting = false }
+                            onError = {
+                                isDeleting = false
+                                errorMessage = it
+                            }
                         )
                     },
                     icon = Icons.Default.Delete,
