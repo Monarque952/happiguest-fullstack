@@ -414,14 +414,15 @@ private fun QuickNavRow(
     icon: ImageVector,
     onClick: () -> Unit
 ) {
-    Box(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(vertical = 10.dp)
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
