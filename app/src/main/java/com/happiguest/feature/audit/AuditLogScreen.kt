@@ -176,7 +176,7 @@ private fun AuditLogItem(log: AuditLog) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 14.dp)
+            .padding(vertical = 11.dp)
             .testTag("audit_log_${log.id}")
     ) {
         Row(

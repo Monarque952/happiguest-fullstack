@@ -9,7 +9,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -62,6 +64,10 @@ fun <T> FilterChipRow(
                 onClick = { onItemSelected(if (isSelected) null else item) }
             )
         }
+
+        // Keeps the last chip fully reachable and makes horizontal scrolling
+        // possible even when the final chip is close to the screen edge.
+        androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(8.dp))
     }
 }
 
@@ -82,6 +88,7 @@ private fun FilterChipItem(
             .background(bgColor, shape)
             .border(BorderStroke(1.dp, borderColor), shape)
             .clickable(onClick = onClick)
+            .heightIn(min = 48.dp)
             .padding(horizontal = 14.dp, vertical = 7.dp),
         contentAlignment = Alignment.Center
     ) {

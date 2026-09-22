@@ -188,7 +188,7 @@ fun CheckInListItem(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(vertical = 14.dp)
+            .padding(vertical = 11.dp)
             .testTag("checkin_item_${checkIn.id}")
     ) {
         Row(
