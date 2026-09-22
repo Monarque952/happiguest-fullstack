@@ -46,3 +46,7 @@ Les admissions verrouillent l’invitation avec `SELECT ... FOR UPDATE`, vérifi
 ## API et intégration Android
 
 Le contrat complet se trouve dans `../BACKEND_INTEGRATION.md`. L’intégration Android ↔ API est active sur le frontend actuel ; toute évolution doit préserver l’autorité serveur sur les rôles, la capacité, les statuts, la concurrence et l’audit.
+
+## Licence et code source
+
+Le code original du backend est sous GNU AGPL v3.0 ou ultérieure. Voir `../LICENSE` et `../NOTICE`. Une version modifiée exécutée comme service réseau doit proposer aux utilisateurs distants le code source correspondant à cette version. Les secrets, les données PostgreSQL et les fichiers `.env` ne font pas partie du code source publié et ne doivent jamais être commités.

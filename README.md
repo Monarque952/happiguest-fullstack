@@ -34,6 +34,14 @@ La configuration locale est documentée dans `backend/.env.example` et `backend/
 
 La passe finale renforce l'idempotence par intention utilisateur, la conservation de session lors des erreurs transitoires, la visibilité QR par rôle, les read models enrichis, la pagination multi-pages, les états d'erreur UI et la politique de sauvegarde Android. Elle ne débute aucune nouvelle fonctionnalité.
 
+## Licence
+
+Le code original de HappiGuest est distribué sous licence **GNU Affero General Public License v3.0 ou ultérieure**. Le texte complet se trouve dans [`LICENSE`](LICENSE), avec les informations complémentaires dans [`NOTICE`](NOTICE).
+
+La licence couvre le code original Android et backend de ce dépôt. Les dépendances tierces conservent leurs propres licences et notices. La marque et le logo HappiGuest ne sont pas concédés par la licence logicielle.
+
+Le code source correspondant à la version déployée est disponible dans ce dépôt. Toute version modifiée du backend qui reste accessible à des utilisateurs via le réseau doit leur proposer l'accès au code source correspondant, conformément à l'article 13 de l'AGPL v3.
+
 ## Phase 4 readiness status
 
 La branche Phase 4 durcit les privilèges PostgreSQL, sépare Flyway du compte runtime, fait tourner les secrets de préproduction, sécurise les scripts de sauvegarde et consigne les preuves dans `PHASE_4_REPORT.md`. L'administration des utilisateurs est disponible depuis le profil ADMIN via l'écran `Utilisateurs` : création, rôles, activation/désactivation et réinitialisation de mot de passe. Elle ne constitue pas une déclaration production-ready : les données réelles, les identités opérateurs, la caméra physique, le réseau secondaire et la destination offsite automatisée restent à confirmer.
