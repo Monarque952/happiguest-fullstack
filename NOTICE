@@ -1,0 +1,14 @@
+HappiGuest
+Copyright (C) 2026 HappiGuest contributors.
+
+Original HappiGuest source code in this repository is licensed under the
+GNU Affero General Public License, version 3 or any later version. See
+LICENSE for the complete license text.
+
+Third-party dependencies are not relicensed by this notice. Their original
+license terms and notices continue to apply. The HappiGuest name, logo, and
+other branding are not granted as trademark rights by the AGPL.
+
+The corresponding source for the deployed HappiGuest version is maintained
+in this repository:
+https://github.com/jupi-z/happiguest-fullstack
