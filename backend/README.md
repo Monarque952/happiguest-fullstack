@@ -57,6 +57,12 @@ Pour rattacher explicitement l'ancien jeu de données à un événement, configu
 
 Le contrat complet se trouve dans `../BACKEND_INTEGRATION.md`. L’intégration Android ↔ API est active sur le frontend actuel ; toute évolution doit préserver l’autorité serveur sur les rôles, la capacité, les statuts, la concurrence et l’audit.
 
+## Collection Bruno
+
+La collection versionnée se trouve dans `backend/bruno/happiguest`. Elle couvre `/health`, `/ready`, `/openapi.yaml`
+et la connexion. Ouvrir ce dossier dans Bruno, sélectionner l’environnement `local`, puis définir les identifiants
+uniquement dans l’environnement local non versionné. Démarrer auparavant la stack avec `docker compose up --build`.
+
 ## Licence et code source
 
 Le code original du backend est sous GNU AGPL v3.0 ou ultérieure. Voir `../LICENSE` et `../NOTICE`. Une version modifiée exécutée comme service réseau doit proposer aux utilisateurs distants le code source correspondant à cette version. Les secrets, les données PostgreSQL et les fichiers `.env` ne font pas partie du code source publié et ne doivent jamais être commités.
