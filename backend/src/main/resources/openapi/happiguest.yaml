@@ -171,6 +171,51 @@ paths:
       parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ResetPasswordRequest' } } } }
       responses: { '200': { description: Password reset and sessions revoked } }
+  /api/v1/me/events:
+    get:
+      security: [{ bearerAuth: [] }]
+      description: Lists only the events for which the authenticated user has an active or historical membership.
+      responses:
+        '200':
+          description: Event memberships
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/EventMembership' } } } }
+        '401': { $ref: '#/components/responses/Error' }
+  /api/v1/organizations:
+    post:
+      security: [{ bearerAuth: [] }]
+      description: Creates an organization. Platform administration only.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/CreateOrganizationRequest' } } } }
+      responses:
+        '201': { description: Organization created, content: { application/json: { schema: { $ref: '#/components/schemas/Organization' } } } }
+        '403': { $ref: '#/components/responses/Error' }
+  /api/v1/organizations/{organizationId}/events:
+    get:
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: organizationId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        '200': { description: Organization events, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Event' } } } } }
+        '403': { $ref: '#/components/responses/Error' }
+    post:
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: organizationId, in: path, required: true, schema: { type: string, format: uuid } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/CreateEventRequest' } } } }
+      responses:
+        '201': { description: Event created, content: { application/json: { schema: { $ref: '#/components/schemas/Event' } } } }
+        '403': { $ref: '#/components/responses/Error' }
+  /api/v1/events/{eventId}:
+    get:
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: eventId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        '200': { description: Event, content: { application/json: { schema: { $ref: '#/components/schemas/Event' } } } }
+        '403': { $ref: '#/components/responses/Error' }
+  /api/v1/events/{eventId}/archive:
+    post:
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: eventId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        '200': { description: Event archived, content: { application/json: { schema: { $ref: '#/components/schemas/Event' } } } }
+        '403': { $ref: '#/components/responses/Error' }
 components:
   securitySchemes:
     bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
@@ -281,3 +326,44 @@ components:
       type: object
       required: [error]
       properties: { error: { type: object, required: [code, message, requestId], properties: { code: { type: string }, message: { type: string }, requestId: { type: string }, details: { type: object } } } }
+    Organization:
+      type: object
+      required: [id, name, slug]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        slug: { type: string }
+    CreateOrganizationRequest:
+      type: object
+      required: [name, slug]
+      properties:
+        name: { type: string, minLength: 1 }
+        slug: { type: string, minLength: 1, pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$' }
+    Event:
+      type: object
+      required: [id, organizationId, name, status]
+      properties:
+        id: { type: string, format: uuid }
+        organizationId: { type: string, format: uuid }
+        name: { type: string }
+        status: { type: string, enum: [DRAFT, ACTIVE, ARCHIVED] }
+        startsAt: { type: string, format: date-time, nullable: true }
+        endsAt: { type: string, format: date-time, nullable: true }
+    CreateEventRequest:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1 }
+        startsAt: { type: string, format: date-time, nullable: true }
+        endsAt: { type: string, format: date-time, nullable: true }
+    EventMembership:
+      type: object
+      required: [id, eventId, eventName, organizationId, role, status]
+      properties:
+        id: { type: string, format: uuid }
+        eventId: { type: string, format: uuid }
+        eventName: { type: string }
+        organizationId: { type: string, format: uuid }
+        role: { type: string }
+        status: { type: string, enum: [ACTIVE, EXPIRED, REVOKED] }
+        expiresAt: { type: string, format: date-time, nullable: true }
