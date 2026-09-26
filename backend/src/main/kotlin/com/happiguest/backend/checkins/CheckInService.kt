@@ -219,7 +219,10 @@ class CheckInService(
             response
         }
 
-    private fun java.sql.Connection.lockInvitation(id: UUID, eventId: UUID? = null): InvitationLock? =
+    private fun java.sql.Connection.lockInvitation(
+        id: UUID,
+        eventId: UUID? = null,
+    ): InvitationLock? =
         prepareStatement(
             "SELECT status, capacity, admitted_count FROM invitations WHERE id = ? AND (? IS NULL OR event_id = ?) FOR UPDATE",
         ).use { statement ->

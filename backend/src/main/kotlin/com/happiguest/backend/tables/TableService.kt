@@ -10,11 +10,16 @@ import java.util.UUID
 class TableService(
     private val database: DatabaseFactory,
 ) {
-    fun list(eventId: UUID? = null): List<TableDto> =
-        database.transaction { queryTables(null, eventId) }
+    fun list(eventId: UUID? = null): List<TableDto> {
+        return database.transaction { queryTables(null, eventId) }
+    }
 
-    fun get(id: UUID, eventId: UUID? = null): TableDto? =
-        database.transaction { queryTables(id, eventId).firstOrNull() }
+    fun get(
+        id: UUID,
+        eventId: UUID? = null,
+    ): TableDto? {
+        return database.transaction { queryTables(id, eventId).firstOrNull() }
+    }
 
     fun create(
         body: TableRequest,
@@ -84,7 +89,10 @@ class TableService(
         writeAudit(actor, "TABLE_DELETED", "TABLE", id, requestId = requestId)
     }
 
-    private fun Connection.queryTables(id: UUID?, eventId: UUID?): List<TableDto> {
+    private fun Connection.queryTables(
+        id: UUID?,
+        eventId: UUID?,
+    ): List<TableDto> {
         val result = mutableListOf<TableDto>()
         val sql =
             """
@@ -117,7 +125,10 @@ class TableService(
         return result
     }
 
-    private fun Connection.ensureExists(id: UUID, eventId: UUID?) {
+    private fun Connection.ensureExists(
+        id: UUID,
+        eventId: UUID?,
+    ) {
         prepareStatement(
             "SELECT 1 FROM event_tables WHERE id = ? AND (? IS NULL OR event_id = ?)",
         ).use { statement ->

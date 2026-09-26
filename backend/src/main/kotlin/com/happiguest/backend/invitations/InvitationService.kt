@@ -175,7 +175,10 @@ class InvitationService(
             findById(id, includeQr = role == Role.ADMIN, eventId = eventId)!!
         }
 
-    private fun Connection.lockState(id: UUID, eventId: UUID? = null): InvitationState? =
+    private fun Connection.lockState(
+        id: UUID,
+        eventId: UUID? = null,
+    ): InvitationState? =
         prepareStatement(
             "SELECT status, capacity, admitted_count FROM invitations WHERE id = ? AND (? IS NULL OR event_id = ?) FOR UPDATE",
         ).use { statement ->
