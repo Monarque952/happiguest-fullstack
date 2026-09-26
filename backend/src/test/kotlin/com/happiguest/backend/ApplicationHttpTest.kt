@@ -121,13 +121,25 @@ class ApplicationHttpTest {
                     bearer(agentToken)
                 }
             assertEquals(HttpStatusCode.OK, exactQrSearch.status)
+            assertEquals("0", exactQrSearch.headers["X-Page"])
+            assertEquals("50", exactQrSearch.headers["X-Page-Size"])
+            assertEquals("false", exactQrSearch.headers["X-Has-Next"])
             assertTrue(exactQrSearch.bodyAsText().contains("HTTP invitation"))
+
+            val invalidPagination =
+                client.get("/api/v1/invitations?query=$qr&size=101") {
+                    bearer(agentToken)
+                }
+            assertEquals(HttpStatusCode.BadRequest, invalidPagination.status)
+            assertTrue(invalidPagination.bodyAsText().contains("VALIDATION_ERROR"))
 
             val ownHistory =
                 client.get("/api/v1/check-ins?agentId=$supervisorId") {
                     bearer(agentToken)
                 }
             assertEquals(HttpStatusCode.OK, ownHistory.status)
+            assertEquals("0", ownHistory.headers["X-Page"])
+            assertEquals("50", ownHistory.headers["X-Page-Size"])
             assertTrue(ownHistory.bodyAsText().contains(agentId.toString()))
             assertTrue(ownHistory.bodyAsText().contains("HTTP invitation"))
             assertTrue(ownHistory.bodyAsText().contains("Agent"))

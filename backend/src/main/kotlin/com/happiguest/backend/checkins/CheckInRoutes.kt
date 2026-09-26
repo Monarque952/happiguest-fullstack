@@ -1,11 +1,13 @@
 package com.happiguest.backend.checkins
 
+import com.happiguest.backend.common.Pagination
 import com.happiguest.backend.common.Role
 import com.happiguest.backend.common.canonicalIdempotencyKey
 import com.happiguest.backend.common.parseUuidOrThrow
 import com.happiguest.backend.common.requestId
 import com.happiguest.backend.common.requireRole
 import com.happiguest.backend.common.resolveOperationalEventId
+import com.happiguest.backend.common.respondPaginationHeaders
 import com.happiguest.backend.database.DatabaseFactory
 import io.ktor.server.auth.authenticate
 import io.ktor.server.request.receive
@@ -25,15 +27,17 @@ fun Route.checkInRoutes(
         get {
             val (actor, role) = call.requireRole(database, Role.AGENT, Role.SUPERVISOR, Role.ADMIN)
             val eventId = call.resolveOperationalEventId(database, legacyEventId)
-            call.respond(
+            val pagination = Pagination.from(call.request.queryParameters["page"], call.request.queryParameters["size"])
+            val result =
                 service.history(
                     parseUuidOrThrow(actor, "actor"),
                     role,
-                    call.request.queryParameters["page"]?.toIntOrNull() ?: 0,
-                    call.request.queryParameters["size"]?.toIntOrNull() ?: 50,
+                    pagination.page,
+                    pagination.size,
                     eventId,
-                ),
-            )
+                )
+            call.respondPaginationHeaders(pagination, result.size)
+            call.respond(result)
         }
         post {
             val (actor, _) = call.requireRole(database, Role.AGENT, Role.SUPERVISOR, Role.ADMIN)

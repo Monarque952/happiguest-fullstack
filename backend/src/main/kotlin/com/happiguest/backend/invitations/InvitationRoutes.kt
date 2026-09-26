@@ -2,11 +2,13 @@ package com.happiguest.backend.invitations
 
 import com.happiguest.backend.common.ApiException
 import com.happiguest.backend.common.ErrorCode
+import com.happiguest.backend.common.Pagination
 import com.happiguest.backend.common.Role
 import com.happiguest.backend.common.parseUuidOrThrow
 import com.happiguest.backend.common.requestId
 import com.happiguest.backend.common.requireRole
 import com.happiguest.backend.common.resolveOperationalEventId
+import com.happiguest.backend.common.respondPaginationHeaders
 import com.happiguest.backend.database.DatabaseFactory
 import io.ktor.server.auth.authenticate
 import io.ktor.server.request.receive
@@ -28,9 +30,10 @@ fun Route.invitationRoutes(
             val (_, role) = call.requireRole(database, Role.AGENT, Role.SUPERVISOR, Role.ADMIN)
             val eventId = call.resolveOperationalEventId(database, legacyEventId)
             val query = call.request.queryParameters["query"] ?: ""
-            val page = call.request.queryParameters["page"]?.toIntOrNull() ?: 0
-            val size = call.request.queryParameters["size"]?.toIntOrNull() ?: 50
-            call.respond(service.search(query, page, size, role, eventId))
+            val pagination = Pagination.from(call.request.queryParameters["page"], call.request.queryParameters["size"])
+            val result = service.search(query, pagination.page, pagination.size, role, eventId)
+            call.respondPaginationHeaders(pagination, result.size)
+            call.respond(result)
         }
         get("/{id}") {
             val (_, role) = call.requireRole(database, Role.AGENT, Role.SUPERVISOR, Role.ADMIN)
