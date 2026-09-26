@@ -8,10 +8,10 @@ import com.happiguest.backend.organizations.OrganizationDto
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import java.util.UUID
 
 class PlatformContractTest {
     private val json = Json { encodeDefaults = true }
@@ -29,7 +29,14 @@ class PlatformContractTest {
             )
 
         val payload = json.encodeToString(EventDto.serializer(), event)
-        assertEquals("ACTIVE", json.parseToJsonElement(payload).jsonObject["status"]?.jsonPrimitive?.content)
+        assertEquals(
+            "ACTIVE",
+            json
+                .parseToJsonElement(payload)
+                .jsonObject["status"]
+                ?.jsonPrimitive
+                ?.content,
+        )
         assertTrue(payload.contains("organizationId"))
     }
 
