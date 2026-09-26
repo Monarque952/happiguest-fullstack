@@ -2,7 +2,7 @@ openapi: 3.0.3
 info:
   title: HappiGuest Backend API
   version: 1.1.0
-  description: API serveur HappiGuest durcie avant intégration Android Phase 2. Le backend reste l'autorité sur les sessions, rôles, QR, capacité, concurrence et idempotence.
+  description: API serveur HappiGuest durcie avant intégration Android Phase 2. Le backend reste l'autorité sur les sessions, rôles, QR, capacité, concurrence et idempotence. Les requêtes peuvent fournir X-Request-ID ; il est renvoyé dans la réponse et les erreurs. EVENT_CONTEXT_REQUIRED indique qu'aucun événement n'a été sélectionné.
 servers:
   - url: /
 paths:

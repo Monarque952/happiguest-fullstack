@@ -16,9 +16,9 @@ Le frontend conserve Compose, CameraX, ML Kit, AppContainer, AppViewModelFactory
 
 La CI Android se trouve dans `.github/workflows/android-ci.yml` et exécute `clean test lintDebug assembleDebug` avec JDK 21.
 
-## Backend Phase 1
+## Backend API-first multi-événement
 
-Le backend est autonome dans `backend/` et utilise Kotlin/JDK 21, Ktor, PostgreSQL, HikariCP, Flyway, JDBC transactionnel, Argon2id, JWT, refresh tokens hashés/rotatifs, audit append-only, idempotence, verrouillage PostgreSQL, Testcontainers, Docker Compose et OpenAPI.
+Le backend est autonome dans `backend/` et utilise Kotlin/JDK 21, Ktor, PostgreSQL, HikariCP, Flyway, JDBC transactionnel, Argon2id, JWT, refresh tokens hashés/rotatifs, audit append-only, idempotence, verrouillage PostgreSQL, Testcontainers, Docker Compose et OpenAPI. La fondation multi-organisation/multi-événement et les memberships événementielles sont additives et n'exigent pas de reconstruire l'application Android.
 
 ```powershell
 cd backend
@@ -32,7 +32,7 @@ docker compose down
 
 La configuration locale est documentée dans `backend/.env.example` et `backend/README.md`. Les endpoints techniques sont `/health`, `/ready` et `/openapi.yaml`; les routes métier sont sous `/api/v1`.
 
-La passe finale renforce l'idempotence par intention utilisateur, la conservation de session lors des erreurs transitoires, la visibilité QR par rôle, les read models enrichis, la pagination multi-pages, les états d'erreur UI et la politique de sauvegarde Android. Elle ne débute aucune nouvelle fonctionnalité.
+La branche de développement actuelle ajoute la fondation API-first multi-événement. `main` reste la version stable/production ; cette évolution doit être relue et validée par les CI avant intégration.
 
 ## Licence
 
