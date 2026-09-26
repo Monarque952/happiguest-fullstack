@@ -10,5 +10,8 @@ interface EventService {
         actor: CurrentUser,
     ): EventDto
 
-    fun get(id: UUID, actor: CurrentUser): EventDto
+    fun get(
+        id: UUID,
+        actor: CurrentUser,
+    ): EventDto
 }
