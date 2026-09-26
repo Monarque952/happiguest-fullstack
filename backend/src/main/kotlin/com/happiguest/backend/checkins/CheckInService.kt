@@ -26,7 +26,7 @@ class CheckInService(
         database.transaction {
             val result = mutableListOf<CheckInHistoryDto>()
             val safeSize = size.coerceIn(1, 100)
-            val filters = mutableListOf("(? IS NULL OR c.event_id = ?)")
+            val filters = mutableListOf("(CAST(? AS UUID) IS NULL OR c.event_id = CAST(? AS UUID))")
             if (role == Role.AGENT) filters += "c.agent_user_id = ?"
             val filter = " WHERE " + filters.joinToString(" AND ")
             val historySql =
@@ -142,7 +142,7 @@ class CheckInService(
     ) = database.transaction {
         if (reason.isBlank()) throw ApiException(400, ErrorCode.VALIDATION_ERROR, "La raison du reverse est obligatoire.")
         val check =
-            prepareStatement("SELECT invitation_id, persons_count, reversed_at, event_id FROM check_ins WHERE id = ? AND (? IS NULL OR event_id = ?) FOR UPDATE").use { statement ->
+            prepareStatement("SELECT invitation_id, persons_count, reversed_at, event_id FROM check_ins WHERE id = ? AND (CAST(? AS UUID) IS NULL OR event_id = CAST(? AS UUID)) FOR UPDATE").use { statement ->
                 statement.setObject(1, id)
                 statement.setObject(2, eventId)
                 statement.setObject(3, eventId)
@@ -224,7 +224,7 @@ class CheckInService(
         eventId: UUID? = null,
     ): InvitationLock? =
         prepareStatement(
-            "SELECT status, capacity, admitted_count FROM invitations WHERE id = ? AND (? IS NULL OR event_id = ?) FOR UPDATE",
+            "SELECT status, capacity, admitted_count FROM invitations WHERE id = ? AND (CAST(? AS UUID) IS NULL OR event_id = CAST(? AS UUID)) FOR UPDATE",
         ).use { statement ->
             statement.setObject(1, id)
             statement.setObject(2, eventId)

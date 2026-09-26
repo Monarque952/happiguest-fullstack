@@ -22,7 +22,7 @@ class AuditService(
                     "FROM audit_logs a " +
                     "LEFT JOIN users u ON u.id = a.actor_user_id " +
                     "LEFT JOIN invitations i ON i.id = a.entity_id AND a.entity_type = 'INVITATION' " +
-                    "WHERE (? IS NULL OR a.event_id = ?) " +
+                    "WHERE (CAST(? AS UUID) IS NULL OR a.event_id = CAST(? AS UUID)) " +
                     (if (action == null) "" else "AND a.action = ? ") +
                     "ORDER BY a.created_at DESC LIMIT ? OFFSET ?"
             prepareStatement(sql).use { statement ->

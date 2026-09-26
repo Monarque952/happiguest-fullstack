@@ -50,7 +50,7 @@ class InvitationService(
                 SELECT i.id, i.display_name FROM invitations i LEFT JOIN guests g ON g.invitation_id = i.id
                 LEFT JOIN event_tables t ON t.id = i.table_id
                 WHERE (i.display_name ILIKE ? OR g.name ILIKE ? OR t.name ILIKE ? OR COALESCE(i.phone, '') ILIKE ? OR i.qr_value = ?)
-                  AND (? IS NULL OR i.event_id = ?)
+                  AND (CAST(? AS UUID) IS NULL OR i.event_id = CAST(? AS UUID))
                 GROUP BY i.id, i.display_name
                 ORDER BY i.display_name LIMIT ? OFFSET ?
                 """.trimIndent(),
@@ -108,7 +108,7 @@ class InvitationService(
                     operationalStatus(current.admittedCount, body.capacity)
                 }
             prepareStatement(
-                "UPDATE invitations SET display_name = ?, type = ?, capacity = ?, admitted_count = ?, status = ?, table_id = ?, phone = ?, notes = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND (? IS NULL OR event_id = ?)",
+                "UPDATE invitations SET display_name = ?, type = ?, capacity = ?, admitted_count = ?, status = ?, table_id = ?, phone = ?, notes = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND (CAST(? AS UUID) IS NULL OR event_id = CAST(? AS UUID))",
             ).use {
                 it.setString(1, body.displayName.trim())
                 it.setString(2, body.type)
@@ -180,7 +180,7 @@ class InvitationService(
         eventId: UUID? = null,
     ): InvitationState? =
         prepareStatement(
-            "SELECT status, capacity, admitted_count FROM invitations WHERE id = ? AND (? IS NULL OR event_id = ?) FOR UPDATE",
+            "SELECT status, capacity, admitted_count FROM invitations WHERE id = ? AND (CAST(? AS UUID) IS NULL OR event_id = CAST(? AS UUID)) FOR UPDATE",
         ).use { statement ->
             statement.setObject(1, id)
             statement.setObject(2, eventId)
@@ -297,7 +297,7 @@ class InvitationService(
         eventId: UUID? = null,
     ): InvitationDto? {
         prepareStatement(
-            "SELECT i.id, i.qr_value, i.display_name, i.type, i.capacity, i.admitted_count, i.table_id, t.name AS table_name, i.phone, i.notes, i.status FROM invitations i LEFT JOIN event_tables t ON t.id = i.table_id WHERE $predicate AND (? IS NULL OR i.event_id = ?)",
+            "SELECT i.id, i.qr_value, i.display_name, i.type, i.capacity, i.admitted_count, i.table_id, t.name AS table_name, i.phone, i.notes, i.status FROM invitations i LEFT JOIN event_tables t ON t.id = i.table_id WHERE $predicate AND (CAST(? AS UUID) IS NULL OR i.event_id = CAST(? AS UUID))",
         ).use { statement ->
             statement.setObject(1, value)
             statement.setObject(2, eventId)

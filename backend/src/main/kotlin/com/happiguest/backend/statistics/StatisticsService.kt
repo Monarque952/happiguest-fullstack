@@ -18,7 +18,7 @@ class StatisticsService(
                 COUNT(*) FILTER (WHERE status = 'BLOCKED') invitations_blocked,
                 COUNT(*) FILTER (WHERE status = 'CANCELLED') invitations_cancelled
                 FROM invitations
-                WHERE (? IS NULL OR event_id = ?)
+                WHERE (CAST(? AS UUID) IS NULL OR event_id = CAST(? AS UUID))
                 """.trimIndent(),
             ).use { statement ->
                 statement.setObject(1, eventId)
@@ -28,7 +28,7 @@ class StatisticsService(
                     val expected = rows.getInt("people_expected")
                     val admitted = rows.getInt("people_admitted")
                     val refused =
-                        prepareStatement("SELECT COUNT(*) FROM access_refusals WHERE (? IS NULL OR event_id = ?)").use { refusal ->
+                        prepareStatement("SELECT COUNT(*) FROM access_refusals WHERE (CAST(? AS UUID) IS NULL OR event_id = CAST(? AS UUID))").use { refusal ->
                             refusal.setObject(1, eventId)
                             refusal.setObject(2, eventId)
                             refusal.executeQuery().use {

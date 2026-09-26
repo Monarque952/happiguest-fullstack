@@ -71,7 +71,7 @@ class TableService(
     ) = database.transaction {
         ensureExists(id, eventId)
         try {
-            prepareStatement("DELETE FROM event_tables WHERE id = ? AND (? IS NULL OR event_id = ?)").use {
+            prepareStatement("DELETE FROM event_tables WHERE id = ? AND (CAST(? AS UUID) IS NULL OR event_id = CAST(? AS UUID))").use {
                 it.setObject(1, id)
                 it.setObject(2, eventId)
                 it.setObject(3, eventId)
@@ -96,7 +96,7 @@ class TableService(
               COUNT(DISTINCT i.id) invitation_count,
               COALESCE(SUM(i.capacity), 0) assigned_guests_count
             FROM event_tables t LEFT JOIN invitations i ON i.table_id = t.id
-            WHERE (? IS NULL OR t.event_id = ?) AND (${if (id == null) "TRUE" else "t.id = ?"})
+            WHERE (CAST(? AS UUID) IS NULL OR t.event_id = CAST(? AS UUID)) AND (${if (id == null) "TRUE" else "t.id = ?"})
             GROUP BY t.id ORDER BY t.name
             """.trimIndent()
         prepareStatement(sql).use { statement ->
@@ -126,7 +126,7 @@ class TableService(
         eventId: UUID?,
     ) {
         prepareStatement(
-            "SELECT 1 FROM event_tables WHERE id = ? AND (? IS NULL OR event_id = ?)",
+            "SELECT 1 FROM event_tables WHERE id = ? AND (CAST(? AS UUID) IS NULL OR event_id = CAST(? AS UUID))",
         ).use { statement ->
             statement.setObject(1, id)
             statement.setObject(2, eventId)
