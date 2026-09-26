@@ -35,6 +35,59 @@ paths:
     get:
       security: [{ bearerAuth: [] }]
       responses: { '200': { description: Current user } }
+  /api/v1/me/events:
+    get:
+      security: [{ bearerAuth: [] }]
+      description: Returns the authenticated user's event memberships. Expired and revoked memberships remain visible with their status.
+      responses:
+        '200': { description: Event memberships, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/EventMembership' } } } } }
+        '401': { $ref: '#/components/responses/Error' }
+  /api/v1/organizations:
+    post:
+      security: [{ bearerAuth: [] }]
+      description: Platform ADMIN only.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/CreateOrganizationRequest' } } } }
+      responses:
+        '200': { description: Organization created, content: { application/json: { schema: { $ref: '#/components/schemas/Organization' } } } }
+        '403': { $ref: '#/components/responses/Error' }
+  /api/v1/organizations/{organizationId}:
+    get:
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: organizationId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        '200': { description: Organization, content: { application/json: { schema: { $ref: '#/components/schemas/Organization' } } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+  /api/v1/organizations/{organizationId}/events:
+    post:
+      security: [{ bearerAuth: [] }]
+      description: Creates a DRAFT event and grants the creator an active event membership.
+      parameters: [{ name: organizationId, in: path, required: true, schema: { type: string, format: uuid } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/CreateEventRequest' } } } }
+      responses:
+        '200': { description: Event created, content: { application/json: { schema: { $ref: '#/components/schemas/Event' } } } }
+        '409': { $ref: '#/components/responses/Error' }
+  /api/v1/events/{eventId}:
+    get:
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: eventId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        '200': { description: Event, content: { application/json: { schema: { $ref: '#/components/schemas/Event' } } } }
+        '403': { $ref: '#/components/responses/Error' }
+  /api/v1/events/{eventId}/archive:
+    post:
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: eventId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        '200': { description: Archived event, content: { application/json: { schema: { $ref: '#/components/schemas/Event' } } } }
+        '403': { $ref: '#/components/responses/Error' }
+  /api/v1/events/{eventId}/restore:
+    post:
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: eventId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        '200': { description: Restored event, content: { application/json: { schema: { $ref: '#/components/schemas/Event' } } } }
+        '403': { $ref: '#/components/responses/Error' }
   /api/v1/invitations/resolve:
     post:
       security: [{ bearerAuth: [] }]
