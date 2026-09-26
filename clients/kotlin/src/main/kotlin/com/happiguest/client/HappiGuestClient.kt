@@ -30,48 +30,49 @@ class HappiGuestClient(
 
     suspend fun me(): User = get("/api/v1/auth/me")
 
-    suspend fun listInvitations(query: String = "", page: Int = 0, size: Int = 50, eventId: String? = null): Page<Invitation> {
+    suspend fun listInvitations(query: String = "", page: Int = 0, size: Int = 50, eventId: String? = null, requestId: String? = null): Page<Invitation> {
         val response = httpClient.get {
             url("$baseUrl/api/v1/invitations")
             parameter("query", query)
             parameter("page", page)
             parameter("size", size)
-            headers(eventId = eventId)
+            headers(eventId = eventId, requestId = requestId)
         }
         ensureSuccess(response)
         return Page(response.body(), response.pageMetadata())
     }
 
-    suspend fun resolveInvitation(qrValue: String, eventId: String? = null): Invitation = post<Invitation>("/api/v1/invitations/resolve", ResolveQrRequest(qrValue), eventId)
+    suspend fun resolveInvitation(qrValue: String, eventId: String? = null, requestId: String? = null): Invitation = post<Invitation>("/api/v1/invitations/resolve", ResolveQrRequest(qrValue), eventId, requestId)
 
-    suspend fun listTables(eventId: String? = null): List<Table> = get("/api/v1/tables", eventId)
+    suspend fun listTables(eventId: String? = null, requestId: String? = null): List<Table> = get("/api/v1/tables", eventId, requestId)
 
-    suspend fun checkIn(invitationId: String, persons: Int, idempotencyKey: String, eventId: String? = null): CheckInResponse = post<CheckInResponse>("/api/v1/check-ins", CheckInRequest(invitationId, persons), eventId, idempotencyKey)
+    suspend fun checkIn(invitationId: String, persons: Int, idempotencyKey: String, eventId: String? = null, requestId: String? = null): CheckInResponse = post<CheckInResponse>("/api/v1/check-ins", CheckInRequest(invitationId, persons), eventId, requestId, idempotencyKey)
 
-    suspend fun recordRefusal(reason: String, idempotencyKey: String, invitationId: String? = null, eventId: String? = null): RefusalResponse = post<RefusalResponse>("/api/v1/access-refusals", RefusalRequest(reason, invitationId), eventId, idempotencyKey)
+    suspend fun recordRefusal(reason: String, idempotencyKey: String, invitationId: String? = null, eventId: String? = null, requestId: String? = null): RefusalResponse = post<RefusalResponse>("/api/v1/access-refusals", RefusalRequest(reason, invitationId), eventId, requestId, idempotencyKey)
 
-    suspend fun dashboard(eventId: String? = null): DashboardStatistics = get("/api/v1/statistics/dashboard", eventId)
+    suspend fun dashboard(eventId: String? = null, requestId: String? = null): DashboardStatistics = get("/api/v1/statistics/dashboard", eventId, requestId)
 
-    private suspend inline fun <reified T> get(path: String, eventId: String? = null): T {
-        val response = httpClient.get { url(baseUrl + path); headers(eventId = eventId) }
+    private suspend inline fun <reified T> get(path: String, eventId: String? = null, requestId: String? = null): T {
+        val response = httpClient.get { url(baseUrl + path); headers(eventId = eventId, requestId = requestId) }
         ensureSuccess(response)
         return response.body()
     }
 
-    private suspend inline fun <reified T> post(path: String, body: Any, eventId: String?, idempotencyKey: String? = null): T {
+    private suspend inline fun <reified T> post(path: String, body: Any, eventId: String?, requestId: String? = null, idempotencyKey: String? = null): T {
         val response = httpClient.post {
             url(baseUrl + path)
             contentType(ContentType.Application.Json)
-            headers(eventId, idempotencyKey)
+            headers(eventId, requestId, idempotencyKey)
             setBody(body)
         }
         ensureSuccess(response)
         return response.body()
     }
 
-    private fun io.ktor.client.request.HttpRequestBuilder.headers(eventId: String? = null, idempotencyKey: String? = null) {
+    private fun io.ktor.client.request.HttpRequestBuilder.headers(eventId: String? = null, requestId: String? = null, idempotencyKey: String? = null) {
         accessToken?.let { header("Authorization", "Bearer $it") }
         eventId?.let { header("X-Event-ID", it) }
+        requestId?.let { header("X-Request-ID", it) }
         idempotencyKey?.let { header("Idempotency-Key", it) }
     }
 
