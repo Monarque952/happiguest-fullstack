@@ -25,9 +25,11 @@ class MultiTenantMigrationPostgresTest {
         database.connect()
         try {
             database.dataSource.connection.use { connection ->
-                connection.createStatement().executeQuery(
-                    "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_name IN ('organizations', 'events', 'event_memberships')",
-                ).use { rows ->
+                connection
+                    .createStatement()
+                    .executeQuery(
+                        "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_name IN ('organizations', 'events', 'event_memberships')",
+                    ).use { rows ->
                     rows.next()
                     assertEquals(3, rows.getInt(1))
                 }
@@ -35,22 +37,25 @@ class MultiTenantMigrationPostgresTest {
                 val organizationId = UUID.randomUUID()
                 val eventId = UUID.randomUUID()
                 val userId = UUID.randomUUID()
-                connection.prepareStatement(
-                    "INSERT INTO organizations(id, name, slug) VALUES (?, 'HappiGuest Events', 'happiguest-events')",
-                ).use { statement ->
+                connection
+                    .prepareStatement(
+                        "INSERT INTO organizations(id, name, slug) VALUES (?, 'HappiGuest Events', 'happiguest-events')",
+                    ).use { statement ->
                     statement.setObject(1, organizationId)
                     statement.executeUpdate()
                 }
-                connection.prepareStatement(
-                    "INSERT INTO events(id, organization_id, name, status) VALUES (?, ?, 'Mariage Landry & Winnie', 'ACTIVE')",
-                ).use { statement ->
+                connection
+                    .prepareStatement(
+                        "INSERT INTO events(id, organization_id, name, status) VALUES (?, ?, 'Mariage Landry & Winnie', 'ACTIVE')",
+                    ).use { statement ->
                     statement.setObject(1, eventId)
                     statement.setObject(2, organizationId)
                     statement.executeUpdate()
                 }
-                connection.prepareStatement(
-                    "INSERT INTO event_memberships(id, event_id, user_id, role, status) VALUES (?, ?, ?, 'EVENT_OWNER', 'ACTIVE')",
-                ).use { statement ->
+                connection
+                    .prepareStatement(
+                        "INSERT INTO event_memberships(id, event_id, user_id, role, status) VALUES (?, ?, ?, 'EVENT_OWNER', 'ACTIVE')",
+                    ).use { statement ->
                     statement.setObject(1, UUID.randomUUID())
                     statement.setObject(2, eventId)
                     statement.setObject(3, userId)
@@ -59,9 +64,10 @@ class MultiTenantMigrationPostgresTest {
 
                 assertTrue(
                     runCatching {
-                        connection.prepareStatement(
-                            "INSERT INTO event_memberships(id, event_id, user_id, role, status) VALUES (?, ?, ?, 'EVENT_OWNER', 'ACTIVE')",
-                        ).use { statement ->
+                        connection
+                            .prepareStatement(
+                                "INSERT INTO event_memberships(id, event_id, user_id, role, status) VALUES (?, ?, ?, 'EVENT_OWNER', 'ACTIVE')",
+                            ).use { statement ->
                             statement.setObject(1, UUID.randomUUID())
                             statement.setObject(2, eventId)
                             statement.setObject(3, userId)
@@ -70,7 +76,9 @@ class MultiTenantMigrationPostgresTest {
                     }.exceptionOrNull() is SQLException,
                 )
 
-                connection.prepareStatement("SELECT created_at FROM events WHERE id = ?").use { statement ->
+                connection
+                    .prepareStatement("SELECT created_at FROM events WHERE id = ?")
+                    .use { statement ->
                     statement.setObject(1, eventId)
                     statement.executeQuery().use { rows ->
                         rows.next()
