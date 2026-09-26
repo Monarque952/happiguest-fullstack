@@ -55,6 +55,40 @@ class JdbcEventService(
             event
         }
 
+    override fun listForOrganization(
+        organizationId: UUID,
+        actor: CurrentUser,
+    ): List<EventDto> =
+        database.transaction {
+            prepareStatement(
+                """
+                SELECT e.id, e.organization_id, e.name, e.status, e.starts_at, e.ends_at
+                FROM events e
+                WHERE e.organization_id = ?
+                  AND (
+                    ? = 'ADMIN'
+                    OR EXISTS (
+                        SELECT 1 FROM event_memberships em
+                        WHERE em.event_id = e.id
+                          AND em.user_id = ?
+                          AND em.status = 'ACTIVE'
+                          AND (em.expires_at IS NULL OR em.expires_at > CURRENT_TIMESTAMP)
+                    )
+                  )
+                ORDER BY e.starts_at NULLS LAST, e.name
+                """.trimIndent(),
+            ).use { statement ->
+                statement.setObject(1, organizationId)
+                statement.setString(2, actor.role.name)
+                statement.setObject(3, actor.id)
+                statement.executeQuery().use { rows ->
+                    buildList {
+                        while (rows.next()) add(rows.toEvent())
+                    }
+                }
+            }
+        }
+
     fun archive(
         id: UUID,
         actor: CurrentUser,

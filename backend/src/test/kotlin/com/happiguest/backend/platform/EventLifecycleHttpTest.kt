@@ -5,6 +5,7 @@ import com.happiguest.backend.auth.JwtService
 import com.happiguest.backend.config.AppConfig
 import com.happiguest.backend.database.DatabaseFactory
 import com.happiguest.backend.module
+import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
@@ -80,6 +81,87 @@ class EventLifecycleHttpTest {
                 }
             assertEquals(HttpStatusCode.OK, archived.status)
             assertTrue(archived.bodyAsText().contains("ARCHIVED"))
+            database.close()
+        }
+
+    @Test
+    fun `admin can assign and revoke an event membership`() =
+        testApplication {
+            val config =
+                AppConfig.fromEnvironment(
+                    mapOf(
+                        "DATABASE_URL" to postgres.jdbcUrl,
+                        "DATABASE_USER" to postgres.username,
+                        "DATABASE_PASSWORD" to postgres.password,
+                        "JWT_SECRET" to "12345678901234567890123456789012",
+                    ),
+                )
+            val database = DatabaseFactory(config)
+            database.connect()
+            val adminId = UUID.randomUUID()
+            val agentId = UUID.randomUUID()
+            database.transaction {
+                prepareStatement(
+                    "INSERT INTO users(id, username, display_name, password_hash, role) VALUES (?, 'platform-admin-membership', 'Platform Admin', 'hash', 'ADMIN'), (?, 'event-agent-membership', 'Event Agent', 'hash', 'AGENT')",
+                ).use {
+                    it.setObject(1, adminId)
+                    it.setObject(2, agentId)
+                    it.executeUpdate()
+                }
+            }
+            val jwt = JwtService(config)
+            val adminToken = jwt.createAccessToken(AuthenticatedUser(adminId.toString(), "platform-admin-membership", "ADMIN")).first
+            val agentToken = jwt.createAccessToken(AuthenticatedUser(agentId.toString(), "event-agent-membership", "AGENT")).first
+            application { module(config, database) }
+
+            val organization =
+                client.post("/api/v1/organizations") {
+                    bearer(adminToken)
+                    contentType(ContentType.Application.Json)
+                    setBody("{\"name\":\"Membership Weddings\",\"slug\":\"membership-weddings\"}")
+                }
+            val organizationId = Regex("\"id\":\"([^\"]+)\"").find(organization.bodyAsText())!!.groupValues[1]
+            val event =
+                client.post("/api/v1/organizations/$organizationId/events") {
+                    bearer(adminToken)
+                    contentType(ContentType.Application.Json)
+                    setBody("{\"name\":\"Membership Event\"}")
+                }
+            val eventId = Regex("\"id\":\"([^\"]+)\"").find(event.bodyAsText())!!.groupValues[1]
+
+            val organizationEvents = client.get("/api/v1/organizations/$organizationId/events") { bearer(adminToken) }
+            assertEquals(HttpStatusCode.OK, organizationEvents.status)
+            assertTrue(organizationEvents.bodyAsText().contains(eventId))
+
+            val created =
+                client.post("/api/v1/events/$eventId/memberships") {
+                    bearer(adminToken)
+                    contentType(ContentType.Application.Json)
+                    setBody("{\"userId\":\"$agentId\",\"role\":\"CHECKIN_AGENT\"}")
+                }
+            assertEquals(HttpStatusCode.OK, created.status)
+            val membershipId = Regex("\"id\":\"([^\"]+)\"").find(created.bodyAsText())!!.groupValues[1]
+
+            val listed = client.get("/api/v1/events/$eventId/memberships") { bearer(adminToken) }
+            assertEquals(HttpStatusCode.OK, listed.status)
+            assertTrue(listed.bodyAsText().contains(agentId.toString()))
+
+            val agentEvents = client.get("/api/v1/me/events") { bearer(agentToken) }
+            assertEquals(HttpStatusCode.OK, agentEvents.status)
+            assertTrue(agentEvents.bodyAsText().contains(eventId))
+
+            val agentCannotListMembers = client.get("/api/v1/events/$eventId/memberships") { bearer(agentToken) }
+            assertEquals(HttpStatusCode.Forbidden, agentCannotListMembers.status)
+
+            val revoked = client.post("/api/v1/events/$eventId/memberships/$membershipId/revoke") { bearer(adminToken) }
+            assertEquals(HttpStatusCode.OK, revoked.status)
+
+            val revokedAgentEvents = client.get("/api/v1/me/events") { bearer(agentToken) }
+            assertEquals(HttpStatusCode.OK, revokedAgentEvents.status)
+            assertTrue(revokedAgentEvents.bodyAsText().contains(eventId))
+            assertTrue(revokedAgentEvents.bodyAsText().contains("REVOKED"))
+            val revokedAgentAccess = client.get("/api/v1/events/$eventId") { bearer(agentToken) }
+            assertEquals(HttpStatusCode.Forbidden, revokedAgentAccess.status)
             database.close()
         }
 

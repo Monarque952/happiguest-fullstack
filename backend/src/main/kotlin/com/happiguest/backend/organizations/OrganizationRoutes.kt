@@ -26,6 +26,14 @@ fun Route.organizationRoutes(
             val actor = call.currentUser(database)
             call.respond(service.get(parseUuidOrThrow(call.parameters["organizationId"], "organizationId"), actor))
         }
+        get("/{organizationId}/events") {
+            call.respond(
+                eventService.listForOrganization(
+                    parseUuidOrThrow(call.parameters["organizationId"], "organizationId"),
+                    call.currentUser(database),
+                ),
+            )
+        }
         post("/{organizationId}/events") {
             val actor = call.currentUser(database)
             val body = call.receive<com.happiguest.backend.events.CreateEventRequest>()
