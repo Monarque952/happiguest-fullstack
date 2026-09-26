@@ -15,8 +15,7 @@ class TableService(
     fun get(
         id: UUID,
         eventId: UUID? = null,
-    ): TableDto? =
-        database.transaction { queryTables(id, eventId).firstOrNull() }
+    ): TableDto? = database.transaction { queryTables(id, eventId).firstOrNull() }
 
     fun create(
         body: TableRequest,
