@@ -1,8 +1,10 @@
 package com.happiguest.backend.audit
 
+import com.happiguest.backend.common.Pagination
 import com.happiguest.backend.common.Role
 import com.happiguest.backend.common.requireRole
 import com.happiguest.backend.common.resolveOperationalEventId
+import com.happiguest.backend.common.respondPaginationHeaders
 import com.happiguest.backend.database.DatabaseFactory
 import io.ktor.server.auth.authenticate
 import io.ktor.server.response.respond
@@ -18,14 +20,16 @@ fun Route.auditRoutes(
     route("/api/v1/audit") {
         get {
             call.requireRole(database, Role.SUPERVISOR, Role.ADMIN)
-            call.respond(
+            val pagination = Pagination.from(call.request.queryParameters["page"], call.request.queryParameters["size"])
+            val result =
                 service.list(
-                    call.request.queryParameters["page"]?.toIntOrNull() ?: 0,
-                    call.request.queryParameters["size"]?.toIntOrNull() ?: 50,
+                    pagination.page,
+                    pagination.size,
                     call.request.queryParameters["action"],
                     call.resolveOperationalEventId(database, legacyEventId),
-                ),
-            )
+                )
+            call.respondPaginationHeaders(pagination, result.size)
+            call.respond(result)
         }
     }
 }

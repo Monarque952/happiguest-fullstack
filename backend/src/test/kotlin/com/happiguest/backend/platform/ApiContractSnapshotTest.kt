@@ -17,10 +17,17 @@ class ApiContractSnapshotTest {
             "/api/v1/events/{eventId}/archive:",
             "/api/v1/events/{eventId}/memberships:",
             "/api/v1/events/{eventId}/memberships/{membershipId}/revoke:",
+            "/api/v1/auth/change-password:",
             "CreateEventMembershipRequest",
             "Idempotency-Key",
             "X-Request-ID",
+            "X-Event-ID",
+            "X-Page",
+            "X-Has-Next",
+            "happiguest.happinesskolwezi.com",
             "EVENT_CONTEXT_REQUIRED",
+            "PASSWORD_CHANGE_REQUIRED",
+            "DATABASE_UNAVAILABLE",
             "assignedGuestsCount",
         ).forEach { requiredFragment ->
             assertTrue(openApi.contains(requiredFragment), "OpenAPI is missing $requiredFragment")
