@@ -31,6 +31,8 @@ import com.happiguest.backend.tables.tableRoutes
 import com.happiguest.backend.users.UserService
 import com.happiguest.backend.users.userRoutes
 import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
@@ -45,7 +47,10 @@ import io.ktor.server.engine.embeddedServer
 import io.ktor.server.netty.Netty
 import io.ktor.server.plugins.calllogging.CallLogging
 import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.server.plugins.cors.routing.CORS
 import io.ktor.server.plugins.statuspages.StatusPages
+import io.ktor.server.request.httpMethod
+import io.ktor.server.request.path
 import io.ktor.server.response.respond
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.get
@@ -83,6 +88,28 @@ fun Application.module(
     }
     install(CallLogging) {
         mdc("requestId") { applicationCall -> applicationCall.requestId() }
+        format { call ->
+            val status = call.response.status()?.value ?: 0
+            "${call.request.httpMethod.value} ${call.request.path()} $status requestId=${call.requestId()}"
+        }
+    }
+    install(CORS) {
+        config.corsAllowedOrigins.forEach { origin ->
+            val uri = java.net.URI.create(origin)
+            require(uri.scheme == "http" || uri.scheme == "https") { "CORS origin must use HTTP or HTTPS" }
+            require(!uri.host.isNullOrBlank()) { "CORS origin must contain a host" }
+            allowHost(uri.authority, schemes = listOf(uri.scheme))
+        }
+        allowHeader(HttpHeaders.Authorization)
+        allowHeader(HttpHeaders.ContentType)
+        allowHeader("X-Event-ID")
+        allowHeader("X-Request-ID")
+        allowHeader("Idempotency-Key")
+        allowMethod(HttpMethod.Get)
+        allowMethod(HttpMethod.Post)
+        allowMethod(HttpMethod.Patch)
+        allowMethod(HttpMethod.Delete)
+        allowNonSimpleContentTypes = true
     }
     install(io.ktor.server.auth.Authentication) {
         jwt("auth-jwt") {
