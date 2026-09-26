@@ -20,12 +20,23 @@ class AuthService(
     private val random: SecureRandom = SecureRandom(),
 ) {
     fun bootstrapAdmin() {
-        val username = config.bootstrapAdminUsername ?: return
-        val password = config.bootstrapAdminPassword ?: return
-        val displayName = config.bootstrapAdminDisplayName ?: return
         database.transaction {
-            prepareStatement("SELECT COUNT(*) FROM users").use { statement ->
-                statement.executeQuery().use { if (it.next() && it.getInt(1) != 0) return@transaction }
+            val userCount =
+                prepareStatement("SELECT COUNT(*) FROM users").use { statement ->
+                    statement.executeQuery().use { if (it.next()) it.getInt(1) else 0 }
+                }
+            if (userCount != 0) return@transaction
+            val username = config.bootstrapAdminUsername
+            val password = config.bootstrapAdminPassword
+            val displayName = config.bootstrapAdminDisplayName
+            if (username.isNullOrBlank() || password.isNullOrBlank() || displayName.isNullOrBlank()) {
+                if (config.environment != "development") {
+                    error("Bootstrap admin configuration is required for an empty database outside development")
+                }
+                return@transaction
+            }
+            if (password.length < 10) {
+                error("BOOTSTRAP_ADMIN_PASSWORD must contain at least 10 characters")
             }
             prepareStatement("INSERT INTO users(id, username, display_name, password_hash, role) VALUES (?, ?, ?, ?, 'ADMIN')").use {
                 it.setObject(1, UUID.randomUUID())

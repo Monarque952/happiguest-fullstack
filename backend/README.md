@@ -14,7 +14,9 @@ Le frontend Android utilise déjà les `RemoteRepository`, le client Ktor Androi
 
 Copier `.env.example` vers `.env` uniquement en local et définir les valeurs hors Git. En dehors de `development`, `JWT_SECRET` doit contenir au moins 32 caractères.
 
-Si la base est vide et que les trois variables `BOOTSTRAP_ADMIN_*` sont renseignées, un premier administrateur est créé avec un hash Argon2id. Le mot de passe n’est jamais journalisé et l’utilisateur n’est jamais recréé sur une base déjà peuplée.
+Si la base est vide et que les trois variables `BOOTSTRAP_ADMIN_*` sont renseignées, un premier administrateur est créé avec un hash Argon2id. Le mot de passe n'est jamais journalisé et l'utilisateur n'est jamais recréé sur une base déjà peuplée.
+
+En dehors de `development`, `DATABASE_URL`, `DATABASE_USER`, `DATABASE_PASSWORD`, `MIGRATION_DATABASE_USER` et `MIGRATION_DATABASE_PASSWORD` sont obligatoires. Une base vide sans configuration complète `BOOTSTRAP_ADMIN_*` bloque le démarrage plutôt que de lancer une API sans administrateur.
 
 ## Lancement
 

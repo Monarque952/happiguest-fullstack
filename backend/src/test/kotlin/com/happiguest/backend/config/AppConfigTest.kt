@@ -39,4 +39,16 @@ class AppConfigTest {
         assertEquals("runtime", config.databaseUser)
         assertEquals("migration", config.migrationDatabaseUser)
     }
+
+    @Test
+    fun `production rejects missing database credentials`() {
+        assertFailsWith<IllegalArgumentException> {
+            AppConfig.fromEnvironment(
+                mapOf(
+                    "APP_ENV" to "production",
+                    "JWT_SECRET" to "12345678901234567890123456789012",
+                ),
+            )
+        }
+    }
 }
