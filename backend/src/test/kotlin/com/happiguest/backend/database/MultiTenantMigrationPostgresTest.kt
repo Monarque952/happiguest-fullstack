@@ -39,6 +39,13 @@ class MultiTenantMigrationPostgresTest {
                 val userId = UUID.randomUUID()
                 connection
                     .prepareStatement(
+                        "INSERT INTO users(id, username, display_name, password_hash, role) VALUES (?, 'owner', 'Event Owner', 'test-hash', 'ADMIN')",
+                    ).use { statement ->
+                        statement.setObject(1, userId)
+                        statement.executeUpdate()
+                    }
+                connection
+                    .prepareStatement(
                         "INSERT INTO organizations(id, name, slug) VALUES (?, 'HappiGuest Events', 'happiguest-events')",
                     ).use { statement ->
                         statement.setObject(1, organizationId)
