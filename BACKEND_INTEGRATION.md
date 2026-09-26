@@ -34,6 +34,8 @@ Pendant la migration des données historiques, `LEGACY_EVENT_ID` peut désigner 
 
 Les access tokens JWT sont courts et signés. Le JWT identifie la session, mais le serveur recharge l'utilisateur en PostgreSQL à chaque requête authentifiée sensible. `active` et `role` en base sont l'autorité finale : un compte désactivé reçoit `401 ACCOUNT_DISABLED`, et un changement de rôle prend effet immédiatement sans attendre l'expiration du JWT. Le rôle fourni par le client ou celui du JWT ne peut jamais accorder une permission supérieure au rôle courant en base.
 
+Le rate limit du login est partagé entre les instances via PostgreSQL. Un client doit traiter `429 RATE_LIMITED` comme une erreur temporaire et appliquer un délai avant nouvelle tentative. Les clients web doivent utiliser une origine explicitement autorisée par `CORS_ALLOWED_ORIGINS`; aucun wildcard CORS n'est accepté.
+
 Rôles stricts : `AGENT`, `SUPERVISOR`, `ADMIN`.
 
 ## Matrice de permissions
