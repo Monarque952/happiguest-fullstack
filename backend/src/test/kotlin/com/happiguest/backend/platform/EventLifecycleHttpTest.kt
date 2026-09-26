@@ -4,6 +4,7 @@ import com.happiguest.backend.auth.AuthenticatedUser
 import com.happiguest.backend.auth.JwtService
 import com.happiguest.backend.config.AppConfig
 import com.happiguest.backend.database.DatabaseFactory
+import com.happiguest.backend.module
 import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
