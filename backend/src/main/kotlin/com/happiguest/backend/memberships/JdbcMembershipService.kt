@@ -155,6 +155,7 @@ class JdbcMembershipService(
             WHERE em.user_id = ?
               AND em.event_id = ?
               AND em.status = 'ACTIVE'
+              AND e.status <> 'ARCHIVED'
               AND (em.expires_at IS NULL OR em.expires_at > CURRENT_TIMESTAMP)
             """.trimIndent(),
         ).use { statement ->

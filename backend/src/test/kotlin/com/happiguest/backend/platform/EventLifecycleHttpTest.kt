@@ -81,6 +81,12 @@ class EventLifecycleHttpTest {
                 }
             assertEquals(HttpStatusCode.OK, archived.status)
             assertTrue(archived.bodyAsText().contains("ARCHIVED"))
+            val archivedOperationalContext =
+                client.get("/api/v1/invitations") {
+                    bearer(token)
+                    header("X-Event-ID", eventId)
+                }
+            assertEquals(HttpStatusCode.Forbidden, archivedOperationalContext.status)
             database.close()
         }
 
