@@ -14,4 +14,9 @@ interface EventService {
         id: UUID,
         actor: CurrentUser,
     ): EventDto
+
+    fun listForOrganization(
+        organizationId: UUID,
+        actor: CurrentUser,
+    ): List<EventDto>
 }

@@ -1,6 +1,7 @@
 package com.happiguest.backend.memberships
 
 import com.happiguest.backend.common.ApiException
+import com.happiguest.backend.common.CurrentUser
 import com.happiguest.backend.common.ErrorCode
 import com.happiguest.backend.database.DatabaseFactory
 import java.sql.Connection
@@ -39,6 +40,93 @@ class JdbcMembershipService(
             memberships
         }
 
+    override fun listForEvent(
+        eventId: UUID,
+        actor: CurrentUser,
+    ): List<EventMembership> =
+        database.transaction {
+            requireManager(this, eventId, actor)
+            prepareStatement(
+                """
+                SELECT em.id, em.event_id, e.organization_id, em.user_id,
+                       em.role, em.status, em.expires_at
+                FROM event_memberships em
+                JOIN events e ON e.id = em.event_id
+                WHERE em.event_id = ?
+                ORDER BY em.created_at, em.id
+                """.trimIndent(),
+            ).use { statement ->
+                statement.setObject(1, eventId)
+                statement.executeQuery().use { rows ->
+                    buildList {
+                        while (rows.next()) add(rows.toMembership())
+                    }
+                }
+            }
+        }
+
+    override fun create(
+        eventId: UUID,
+        userId: UUID,
+        role: String,
+        expiresAt: String?,
+        actor: CurrentUser,
+    ): EventMembership =
+        database.transaction {
+            requireManager(this, eventId, actor)
+            val normalizedRole = role.trim().uppercase()
+            if (normalizedRole !in EVENT_ROLES) {
+                throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Rôle événementiel invalide.")
+            }
+            val expiration = parseExpiration(expiresAt)
+            if (!userExistsAndActive(this, userId)) {
+                throw ApiException(404, ErrorCode.NOT_FOUND, "Utilisateur introuvable ou désactivé.")
+            }
+            val membershipId = UUID.randomUUID()
+            try {
+                prepareStatement(
+                    "INSERT INTO event_memberships(id, event_id, user_id, role, status, expires_at) VALUES (?, ?, ?, ?, 'ACTIVE', ?)",
+                ).use { statement ->
+                    statement.setObject(1, membershipId)
+                    statement.setObject(2, eventId)
+                    statement.setObject(3, userId)
+                    statement.setString(4, normalizedRole)
+                    statement.setTimestamp(5, expiration)
+                    statement.executeUpdate()
+                }
+            } catch (error: java.sql.SQLException) {
+                if (error.sqlState == "23505") {
+                    throw ApiException(409, ErrorCode.CONFLICT, "Cet utilisateur possède déjà une membership pour cet événement.")
+                }
+                throw error
+            }
+            findMembership(this, eventId, membershipId)!!
+        }
+
+    override fun revoke(
+        eventId: UUID,
+        membershipId: UUID,
+        actor: CurrentUser,
+    ): EventMembership =
+        database.transaction {
+            requireManager(this, eventId, actor)
+            val current =
+                lockMembership(this, eventId, membershipId)
+                    ?: throw ApiException(404, ErrorCode.NOT_FOUND, "Membership introuvable.")
+            if (current.userId == actor.id.toString()) {
+                throw ApiException(409, ErrorCode.CONFLICT, "Un utilisateur ne peut pas révoquer sa propre membership.")
+            }
+            if (current.status == MembershipStatus.REVOKED) return@transaction current
+            prepareStatement(
+                "UPDATE event_memberships SET status = 'REVOKED', revoked_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND event_id = ?",
+            ).use { statement ->
+                statement.setObject(1, membershipId)
+                statement.setObject(2, eventId)
+                statement.executeUpdate()
+            }
+            findMembership(this, eventId, membershipId)!!
+        }
+
     override fun requirePermission(
         membership: EventMembership,
         permission: EventPermission,
@@ -67,6 +155,7 @@ class JdbcMembershipService(
             WHERE em.user_id = ?
               AND em.event_id = ?
               AND em.status = 'ACTIVE'
+              AND e.status <> 'ARCHIVED'
               AND (em.expires_at IS NULL OR em.expires_at > CURRENT_TIMESTAMP)
             """.trimIndent(),
         ).use { statement ->
@@ -76,6 +165,88 @@ class JdbcMembershipService(
                 if (!rows.next()) null else rows.toMembership()
             }
         }
+
+    private fun requireManager(
+        connection: Connection,
+        eventId: UUID,
+        actor: CurrentUser,
+    ) {
+        if (actor.role.name == "ADMIN") return
+        connection
+            .prepareStatement(
+                """
+                SELECT 1 FROM event_memberships
+                WHERE event_id = ? AND user_id = ?
+                  AND role IN ('PLATFORM_ADMIN', 'ORG_ADMIN', 'EVENT_OWNER')
+                  AND status = 'ACTIVE'
+                  AND (expires_at IS NULL OR expires_at > CURRENT_TIMESTAMP)
+                """.trimIndent(),
+            ).use { statement ->
+                statement.setObject(1, eventId)
+                statement.setObject(2, actor.id)
+                statement.executeQuery().use { rows ->
+                    if (!rows.next()) throw ApiException(403, ErrorCode.FORBIDDEN, "Gestion des memberships refusée.")
+                }
+            }
+    }
+
+    private fun userExistsAndActive(
+        connection: Connection,
+        userId: UUID,
+    ): Boolean =
+        connection.prepareStatement("SELECT active FROM users WHERE id = ?").use { statement ->
+            statement.setObject(1, userId)
+            statement.executeQuery().use { rows -> rows.next() && rows.getBoolean("active") }
+        }
+
+    private fun parseExpiration(value: String?): java.sql.Timestamp? {
+        if (value.isNullOrBlank()) return null
+        val instant =
+            runCatching { java.time.Instant.parse(value) }
+                .getOrElse { throw ApiException(400, ErrorCode.VALIDATION_ERROR, "expiresAt doit être une date ISO-8601 UTC valide.") }
+        return java.sql.Timestamp.from(instant)
+    }
+
+    private fun findMembership(
+        connection: Connection,
+        eventId: UUID,
+        membershipId: UUID,
+    ): EventMembership? =
+        connection
+            .prepareStatement(
+                """
+                SELECT em.id, em.event_id, e.organization_id, em.user_id,
+                       em.role, em.status, em.expires_at
+                FROM event_memberships em
+                JOIN events e ON e.id = em.event_id
+                WHERE em.event_id = ? AND em.id = ?
+                """.trimIndent(),
+            ).use { statement ->
+                statement.setObject(1, eventId)
+                statement.setObject(2, membershipId)
+                statement.executeQuery().use { rows -> if (rows.next()) rows.toMembership() else null }
+            }
+
+    private fun lockMembership(
+        connection: Connection,
+        eventId: UUID,
+        membershipId: UUID,
+    ): EventMembership? =
+        connection
+            .prepareStatement(
+                """
+                SELECT em.id, em.event_id, e.organization_id, em.user_id,
+                       em.role, em.status, em.expires_at
+                FROM event_memberships em
+                JOIN events e ON e.id = em.event_id
+                WHERE em.event_id = ? AND em.id = ?
+                FOR UPDATE
+                """.trimIndent(),
+            ).use { statement ->
+                statement.setObject(1, eventId)
+                statement.setObject(2, membershipId)
+                statement.executeQuery().use { rows -> if (rows.next()) rows.toMembership() else null }
+            }
 
     private fun java.sql.ResultSet.toMembership(): EventMembership =
         EventMembership(
@@ -100,6 +271,7 @@ class JdbcMembershipService(
         )
 
     private companion object {
+        val EVENT_ROLES = setOf("ORG_ADMIN", "EVENT_OWNER", "EVENT_MANAGER", "SUPERVISOR", "CHECKIN_AGENT", "VENDOR", "GUEST")
         val CHECK_IN_ROLES = setOf("PLATFORM_ADMIN", "ORG_ADMIN", "EVENT_OWNER", "EVENT_MANAGER", "SUPERVISOR", "CHECKIN_AGENT")
         val EVENT_MANAGER_ROLES = setOf("PLATFORM_ADMIN", "ORG_ADMIN", "EVENT_OWNER", "EVENT_MANAGER")
         val MEMBERSHIP_MANAGER_ROLES = setOf("PLATFORM_ADMIN", "ORG_ADMIN", "EVENT_OWNER")

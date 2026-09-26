@@ -30,3 +30,10 @@ data class EventMembership(
     val status: MembershipStatus,
     val expiresAt: String? = null,
 )
+
+@Serializable
+data class CreateEventMembershipRequest(
+    val userId: String,
+    val role: String,
+    val expiresAt: String? = null,
+)

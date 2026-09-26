@@ -31,16 +31,19 @@ data class AppConfig(
             require(environment == "development" || secret.length >= 32) {
                 "JWT_SECRET must be at least 32 characters outside development"
             }
-            val databaseUser = env["DATABASE_USER"] ?: "happiguest"
-            val databasePassword = env["DATABASE_PASSWORD"] ?: "happiguest"
+            val databaseUrl = env.requiredOutsideDevelopment("DATABASE_URL", "jdbc:postgresql://localhost:5432/happiguest")
+            val databaseUser = env.requiredOutsideDevelopment("DATABASE_USER", "happiguest")
+            val databasePassword = env.requiredOutsideDevelopment("DATABASE_PASSWORD", "happiguest")
+            val migrationDatabaseUser = env.requiredOutsideDevelopment("MIGRATION_DATABASE_USER", databaseUser)
+            val migrationDatabasePassword = env.requiredOutsideDevelopment("MIGRATION_DATABASE_PASSWORD", databasePassword)
             return AppConfig(
                 environment = environment,
                 port = env["PORT"]?.toIntOrNull() ?: 8080,
-                databaseUrl = env["DATABASE_URL"] ?: "jdbc:postgresql://localhost:5432/happiguest",
+                databaseUrl = databaseUrl,
                 databaseUser = databaseUser,
                 databasePassword = databasePassword,
-                migrationDatabaseUser = env["MIGRATION_DATABASE_USER"] ?: databaseUser,
-                migrationDatabasePassword = env["MIGRATION_DATABASE_PASSWORD"] ?: databasePassword,
+                migrationDatabaseUser = migrationDatabaseUser,
+                migrationDatabasePassword = migrationDatabasePassword,
                 jwtSecret = secret,
                 jwtIssuer = env["JWT_ISSUER"] ?: "happiguest-backend",
                 jwtAudience = env["JWT_AUDIENCE"] ?: "happiguest-android",
@@ -52,6 +55,16 @@ data class AppConfig(
                 legacyEventId = env["LEGACY_EVENT_ID"],
                 legacyEventBootstrapConfirm = env["LEGACY_EVENT_BOOTSTRAP_CONFIRM"]?.toBooleanStrictOrNull() ?: false,
             )
+        }
+
+        private fun Map<String, String>.requiredOutsideDevelopment(
+            key: String,
+            developmentDefault: String,
+        ): String {
+            val value = this[key]
+            if (!value.isNullOrBlank()) return value
+            if ((this["APP_ENV"] ?: "development") == "development") return developmentDefault
+            throw IllegalArgumentException("$key must be configured outside development")
         }
     }
 }

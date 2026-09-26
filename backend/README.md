@@ -14,7 +14,9 @@ Le frontend Android utilise déjà les `RemoteRepository`, le client Ktor Androi
 
 Copier `.env.example` vers `.env` uniquement en local et définir les valeurs hors Git. En dehors de `development`, `JWT_SECRET` doit contenir au moins 32 caractères.
 
-Si la base est vide et que les trois variables `BOOTSTRAP_ADMIN_*` sont renseignées, un premier administrateur est créé avec un hash Argon2id. Le mot de passe n’est jamais journalisé et l’utilisateur n’est jamais recréé sur une base déjà peuplée.
+Si la base est vide et que les trois variables `BOOTSTRAP_ADMIN_*` sont renseignées, un premier administrateur est créé avec un hash Argon2id. Le mot de passe n'est jamais journalisé et l'utilisateur n'est jamais recréé sur une base déjà peuplée.
+
+En dehors de `development`, `DATABASE_URL`, `DATABASE_USER`, `DATABASE_PASSWORD`, `MIGRATION_DATABASE_USER` et `MIGRATION_DATABASE_PASSWORD` sont obligatoires. Une base vide sans configuration complète `BOOTSTRAP_ADMIN_*` bloque le démarrage plutôt que de lancer une API sans administrateur.
 
 ## Lancement
 
@@ -46,6 +48,8 @@ Les admissions verrouillent l’invitation avec `SELECT ... FOR UPDATE`, vérifi
 ## Organisations et événements
 
 Le backend possède une fondation multi-organisation/multi-événement : `organizations`, `events` et `event_memberships` sont créées par Flyway. Les memberships actives sont vérifiées depuis PostgreSQL et les accès à un autre événement sont refusés côté serveur. `GET /api/v1/me/events`, la création d'organisation, la création d'événement et l'archivage sont documentés dans OpenAPI.
+
+L'administration événementielle permet également à un administrateur de plateforme, administrateur d'organisation ou propriétaire d'événement de lister, créer et révoquer les memberships via `/api/v1/events/{eventId}/memberships`. Une révocation conserve l'historique mais retire immédiatement l'accès opérationnel.
 
 Pour rattacher explicitement l'ancien jeu de données à un événement, configurer `LEGACY_EVENT_ID` vers un événement existant puis activer ponctuellement `LEGACY_EVENT_BOOTSTRAP_CONFIRM=true`. Sans cette confirmation, les lignes historiques non contextualisées restent intactes et le démarrage est refusé plutôt que de les attribuer silencieusement.
 

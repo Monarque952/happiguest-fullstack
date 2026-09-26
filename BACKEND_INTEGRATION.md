@@ -17,6 +17,15 @@ Le backend est multi-organisation et multi-événement. `GET /api/v1/me/events` 
 
 Les statuts d'événement sont `DRAFT`, `ACTIVE` et `ARCHIVED`. L'archivage est idempotent, conserve les données d'audit et bloque les futures commandes opérationnelles. Les identifiants `organizationId` et `eventId` sont des UUID opaques et ne peuvent pas être utilisés pour traverser une autre organisation.
 
+La gestion des memberships est réservée au rôle global ADMIN ou à une membership événementielle `ORG_ADMIN`, `EVENT_OWNER` ou `PLATFORM_ADMIN` active :
+
+- `GET /api/v1/events/{eventId}/memberships` liste les memberships de l'événement ;
+- `POST /api/v1/events/{eventId}/memberships` affecte un utilisateur actif avec un rôle événementiel et une expiration optionnelle ;
+- `POST /api/v1/events/{eventId}/memberships/{membershipId}/revoke` révoque l'accès sans supprimer l'historique ;
+- `GET /api/v1/organizations/{organizationId}/events` liste les événements visibles par l'administrateur de plateforme ou les membres actifs de l'organisation.
+
+Une membership révoquée reste visible dans `GET /api/v1/me/events` comme historique `REVOKED`, mais ne peut plus fournir de contexte actif ni autoriser une opération métier.
+
 Pendant la migration des données historiques, `LEGACY_EVENT_ID` peut désigner un événement de compatibilité existant. Si des lignes opérationnelles ne possèdent pas encore de contexte, le serveur exige `LEGACY_EVENT_BOOTSTRAP_CONFIRM=true` avant toute association ; aucune donnée n'est réassignée silencieusement. La migration append-only V6 ajoute les colonnes de contexte sans modifier les QR, invités, check-ins ou acteurs d'audit.
 
 ## Authentification et autorité serveur
