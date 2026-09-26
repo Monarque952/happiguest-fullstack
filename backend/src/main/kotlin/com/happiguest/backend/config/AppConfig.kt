@@ -13,6 +13,9 @@ data class AppConfig(
     val jwtAudience: String,
     val accessTokenTtlMinutes: Long,
     val refreshTokenTtlDays: Long,
+    val loginRateLimitMaxFailures: Int,
+    val loginRateLimitWindowSeconds: Long,
+    val corsAllowedOrigins: Set<String>,
     val bootstrapAdminUsername: String?,
     val bootstrapAdminPassword: String?,
     val bootstrapAdminDisplayName: String?,
@@ -36,6 +39,14 @@ data class AppConfig(
             val databasePassword = env.requiredOutsideDevelopment("DATABASE_PASSWORD", "happiguest")
             val migrationDatabaseUser = env.requiredOutsideDevelopment("MIGRATION_DATABASE_USER", databaseUser)
             val migrationDatabasePassword = env.requiredOutsideDevelopment("MIGRATION_DATABASE_PASSWORD", databasePassword)
+            val corsAllowedOrigins =
+                env["CORS_ALLOWED_ORIGINS"]
+                    ?.split(",")
+                    ?.map(String::trim)
+                    ?.filter(String::isNotBlank)
+                    ?.toSet()
+                    ?: emptySet()
+            require("*" !in corsAllowedOrigins) { "CORS_ALLOWED_ORIGINS cannot contain wildcard origins" }
             return AppConfig(
                 environment = environment,
                 port = env["PORT"]?.toIntOrNull() ?: 8080,
@@ -49,6 +60,9 @@ data class AppConfig(
                 jwtAudience = env["JWT_AUDIENCE"] ?: "happiguest-android",
                 accessTokenTtlMinutes = env["ACCESS_TOKEN_TTL_MINUTES"]?.toLongOrNull() ?: 15,
                 refreshTokenTtlDays = env["REFRESH_TOKEN_TTL_DAYS"]?.toLongOrNull() ?: 7,
+                loginRateLimitMaxFailures = env["LOGIN_RATE_LIMIT_MAX_FAILURES"]?.toIntOrNull() ?: 10,
+                loginRateLimitWindowSeconds = env["LOGIN_RATE_LIMIT_WINDOW_SECONDS"]?.toLongOrNull() ?: 60,
+                corsAllowedOrigins = corsAllowedOrigins,
                 bootstrapAdminUsername = env["BOOTSTRAP_ADMIN_USERNAME"],
                 bootstrapAdminPassword = env["BOOTSTRAP_ADMIN_PASSWORD"],
                 bootstrapAdminDisplayName = env["BOOTSTRAP_ADMIN_DISPLAY_NAME"],
