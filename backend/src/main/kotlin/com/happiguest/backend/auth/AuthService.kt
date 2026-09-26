@@ -16,7 +16,8 @@ class AuthService(
     private val config: com.happiguest.backend.config.AppConfig,
     private val hasher: PasswordHasher = PasswordHasher(),
     private val jwt: JwtService = JwtService(config),
-    private val rateLimiter: LoginRateLimiter = LoginRateLimiter(),
+    private val rateLimiter: LoginRateLimiter =
+        JdbcLoginRateLimiter(config.loginRateLimitMaxFailures, config.loginRateLimitWindowSeconds),
     private val random: SecureRandom = SecureRandom(),
 ) {
     fun bootstrapAdmin() {
@@ -55,15 +56,15 @@ class AuthService(
         requestId: String,
     ): AuthResponse =
         database.transaction {
-            if (!rateLimiter.check(username)) {
+            if (!rateLimiter.check(this, username)) {
                 throw ApiException(429, ErrorCode.RATE_LIMITED, "Trop de tentatives. Réessayez plus tard.")
             }
             val user = findUser(username)
             if (user == null || !user.active || !hasher.verify(user.passwordHash, password)) {
-                rateLimiter.failure(username)
+                rateLimiter.failure(this, username)
                 throw invalidCredentials()
             }
-            rateLimiter.success(username)
+            rateLimiter.success(this, username)
             val response = createSession(user, deviceId)
             writeAudit(user.id, "LOGIN", "USER", user.id, requestId = requestId)
             response

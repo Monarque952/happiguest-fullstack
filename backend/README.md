@@ -37,11 +37,26 @@ curl http://localhost:8080/ready
 docker compose down
 ```
 
+Les contrôles opérationnels et la récupération disposable sont disponibles sans modifier une base de production :
+
+```powershell
+./backend/scripts/smoke.ps1
+./backend/scripts/load-test.ps1 -Requests 100
+./backend/scripts/backup.ps1 -OutputFile $env:TEMP\happiguest.dump
+./backend/scripts/restore-disposable.ps1 -BackupFile $env:TEMP\happiguest.dump -ConfirmDisposable
+```
+
+La restauration exige explicitement `-ConfirmDisposable`; elle ne doit être utilisée que contre une base jetable dédiée aux tests ou à la reprise contrôlée.
+
 La configuration de production publique doit placer Ktor derrière HTTPS. Le backend peut aussi fonctionner sur un réseau local sans service SaaS externe.
+
+Le rate limit des connexions est persisté dans PostgreSQL (`login_rate_limits`) et verrouillé dans la transaction : il est partagé par plusieurs instances du backend. CORS est désactivé par défaut et n'autorise que les origines explicitement listées dans `CORS_ALLOWED_ORIGINS`; le wildcard `*` est interdit.
 
 ## Sécurité et transactions
 
 Les access tokens JWT sont courts. Les refresh tokens sont aléatoires, stockés uniquement sous forme de hash et renouvelés par rotation. Les rôles sont dérivés du token vérifié, jamais du body client. Les QR ne sont pas exposés dans les URLs et ne sont pas écrits en clair dans les logs.
+
+Les logs incluent le `X-Request-ID` de corrélation et les erreurs renvoient le même identifiant. Les sauvegardes PostgreSQL et leur restauration doivent être exécutées vers une cible disposable avec les scripts d'exploitation documentés dans `backend/scripts`.
 
 Les admissions verrouillent l’invitation avec `SELECT ... FOR UPDATE`, vérifient la capacité, écrivent le check-in, recalculent le statut, auditent et enregistrent la réponse d’idempotence dans une seule transaction PostgreSQL.
 

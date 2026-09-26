@@ -18,6 +18,9 @@ class AppConfigTest {
 
         assertEquals("development", config.environment)
         assertEquals(15, config.accessTokenTtlMinutes)
+        assertEquals(10, config.loginRateLimitMaxFailures)
+        assertEquals(60, config.loginRateLimitWindowSeconds)
+        assertEquals(emptySet(), config.corsAllowedOrigins)
         assertEquals(config.databaseUser, config.migrationDatabaseUser)
         assertEquals(config.databasePassword, config.migrationDatabasePassword)
     }
@@ -50,6 +53,30 @@ class AppConfigTest {
                     "JWT_SECRET" to "12345678901234567890123456789012",
                 ),
             )
+        }
+    }
+
+    @Test
+    fun `configuration parses cors and distributed rate limit settings`() {
+        val config =
+            AppConfig.fromEnvironment(
+                mapOf(
+                    "APP_ENV" to "development",
+                    "CORS_ALLOWED_ORIGINS" to "https://admin.example, https://guest.example",
+                    "LOGIN_RATE_LIMIT_MAX_FAILURES" to "5",
+                    "LOGIN_RATE_LIMIT_WINDOW_SECONDS" to "30",
+                ),
+            )
+
+        assertEquals(setOf("https://admin.example", "https://guest.example"), config.corsAllowedOrigins)
+        assertEquals(5, config.loginRateLimitMaxFailures)
+        assertEquals(30, config.loginRateLimitWindowSeconds)
+    }
+
+    @Test
+    fun `configuration rejects wildcard cors`() {
+        assertFailsWith<IllegalArgumentException> {
+            AppConfig.fromEnvironment(mapOf("CORS_ALLOWED_ORIGINS" to "*"))
         }
     }
 }
