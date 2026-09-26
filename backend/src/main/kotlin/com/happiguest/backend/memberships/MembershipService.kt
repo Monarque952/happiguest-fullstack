@@ -6,7 +6,20 @@ interface MembershipService {
     fun requireActive(
         userId: UUID,
         eventId: UUID,
-    ): EventMembershipSummary
+    ): EventMembership
 
     fun listForUser(userId: UUID): List<EventMembershipSummary>
+
+    fun requirePermission(
+        membership: EventMembership,
+        permission: EventPermission,
+    )
+}
+
+enum class EventPermission {
+    READ,
+    CHECK_IN,
+    MANAGE_EVENT,
+    MANAGE_MEMBERSHIPS,
+    AUDIT,
 }

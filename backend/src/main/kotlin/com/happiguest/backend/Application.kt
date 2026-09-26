@@ -16,6 +16,8 @@ import com.happiguest.backend.config.AppConfig
 import com.happiguest.backend.database.DatabaseFactory
 import com.happiguest.backend.invitations.InvitationService
 import com.happiguest.backend.invitations.invitationRoutes
+import com.happiguest.backend.memberships.JdbcMembershipService
+import com.happiguest.backend.memberships.membershipRoutes
 import com.happiguest.backend.statistics.StatisticsService
 import com.happiguest.backend.statistics.statisticsRoutes
 import com.happiguest.backend.tables.TableService
@@ -59,6 +61,7 @@ fun Application.module(
     val userService = UserService(database)
     val auditService = AuditService(database)
     val statisticsService = StatisticsService(database)
+    val membershipService = JdbcMembershipService(database)
 
     install(ContentNegotiation) {
         json(
@@ -112,6 +115,7 @@ fun Application.module(
         userRoutes(userService, database)
         auditRoutes(auditService, database)
         statisticsRoutes(statisticsService, database)
+        membershipRoutes(membershipService, database)
         get("/health") { call.respond(mapOf("status" to "ok")) }
         get("/openapi.yaml") {
             call.respondText(

@@ -20,6 +20,7 @@ enum class ErrorCode {
     INTERNAL_ERROR,
     DATABASE_UNAVAILABLE,
     PASSWORD_CHANGE_REQUIRED,
+    EVENT_CONTEXT_REQUIRED,
 }
 
 class ApiException(

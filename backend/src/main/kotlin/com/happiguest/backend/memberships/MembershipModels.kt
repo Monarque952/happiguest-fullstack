@@ -19,3 +19,14 @@ data class EventMembershipSummary(
     val status: MembershipStatus,
     val expiresAt: String? = null,
 )
+
+@Serializable
+data class EventMembership(
+    val id: String,
+    val eventId: String,
+    val organizationId: String,
+    val userId: String,
+    val role: String,
+    val status: MembershipStatus,
+    val expiresAt: String? = null,
+)
