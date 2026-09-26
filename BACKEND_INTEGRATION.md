@@ -11,6 +11,14 @@ Ce document est le contrat Android ↔ API appliqué depuis la Phase 2 terminée
 - `X-Request-ID` est accepté s'il est non vide, sans CR/LF et de longueur raisonnable. Sinon, le serveur génère un UUID. La même valeur est utilisée dans le logging, l'audit pertinent, le body d'erreur et la réponse `X-Request-ID`.
 - Un UUID de chemin ou de body invalide produit `400 VALIDATION_ERROR`, jamais une erreur 500.
 
+## Organisations, événements et contexte actif
+
+Le backend est multi-organisation et multi-événement. `GET /api/v1/me/events` liste les memberships de l'utilisateur courant. Les accès événementiels utilisent `X-Event-ID` ou un `eventId` de chemin ; une membership doit être `ACTIVE` et non expirée. Une membership `EXPIRED` ou `REVOKED` produit `403 FORBIDDEN`, et l'absence de sélection explicite produit `400 EVENT_CONTEXT_REQUIRED` lorsque la route exige un contexte.
+
+Les statuts d'événement sont `DRAFT`, `ACTIVE` et `ARCHIVED`. L'archivage est idempotent, conserve les données d'audit et bloque les futures commandes opérationnelles. Les identifiants `organizationId` et `eventId` sont des UUID opaques et ne peuvent pas être utilisés pour traverser une autre organisation.
+
+Pendant la migration des données historiques, `LEGACY_EVENT_ID` peut désigner un événement de compatibilité existant. Si des lignes opérationnelles ne possèdent pas encore de contexte, le serveur exige `LEGACY_EVENT_BOOTSTRAP_CONFIRM=true` avant toute association ; aucune donnée n'est réassignée silencieusement. La migration append-only V6 ajoute les colonnes de contexte sans modifier les QR, invités, check-ins ou acteurs d'audit.
+
 ## Authentification et autorité serveur
 
 `POST /api/v1/auth/login` reçoit `{username,password,deviceId?}` et renvoie `{accessToken,refreshToken,accessTokenExpiresAt,user}`. `POST /api/v1/auth/refresh` effectue une rotation ; `POST /api/v1/auth/logout` révoque la session ; `GET /api/v1/auth/me` renvoie l'utilisateur courant.

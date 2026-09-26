@@ -1,0 +1,153 @@
+package com.happiguest.backend.events
+
+import com.happiguest.backend.common.ApiException
+import com.happiguest.backend.common.CurrentUser
+import com.happiguest.backend.common.ErrorCode
+import com.happiguest.backend.database.DatabaseFactory
+import java.util.UUID
+
+class JdbcEventService(
+    private val database: DatabaseFactory,
+) : EventService {
+    override fun create(
+        organizationId: UUID,
+        input: CreateEventRequest,
+        actor: CurrentUser,
+    ): EventDto =
+        database.transaction {
+            if (!canManageOrganization(actor, organizationId)) {
+                throw ApiException(403, ErrorCode.FORBIDDEN, "Création d'événement non autorisée.")
+            }
+            val eventId = UUID.randomUUID()
+            try {
+                prepareStatement(
+                    "INSERT INTO events(id, organization_id, name, status, starts_at, ends_at) VALUES (?, ?, ?, 'DRAFT', ?::timestamptz, ?::timestamptz)",
+                ).use {
+                    it.setObject(1, eventId)
+                    it.setObject(2, organizationId)
+                    it.setString(3, input.name.trim())
+                    it.setString(4, input.startsAt)
+                    it.setString(5, input.endsAt)
+                    it.executeUpdate()
+                }
+                prepareStatement(
+                    "INSERT INTO event_memberships(id, event_id, user_id, role, status) VALUES (?, ?, ?, ?, 'ACTIVE')",
+                ).use {
+                    it.setObject(1, UUID.randomUUID())
+                    it.setObject(2, eventId)
+                    it.setObject(3, actor.id)
+                    it.setString(4, if (actor.role.name == "ADMIN") "PLATFORM_ADMIN" else "EVENT_OWNER")
+                    it.executeUpdate()
+                }
+            } catch (_: java.sql.SQLException) {
+                throw ApiException(409, ErrorCode.CONFLICT, "Un événement portant ce nom existe déjà dans cette organisation.")
+            }
+            find(eventId)!!
+        }
+
+    override fun get(
+        id: UUID,
+        actor: CurrentUser,
+    ): EventDto =
+        database.transaction {
+            val event = find(id) ?: throw ApiException(404, ErrorCode.NOT_FOUND, "Événement introuvable.")
+            if (!canAccessEvent(actor, id)) throw ApiException(403, ErrorCode.FORBIDDEN, "Accès à cet événement refusé.")
+            event
+        }
+
+    fun archive(
+        id: UUID,
+        actor: CurrentUser,
+    ): EventDto = changeArchiveState(id, actor, archived = true)
+
+    fun restore(
+        id: UUID,
+        actor: CurrentUser,
+    ): EventDto = changeArchiveState(id, actor, archived = false)
+
+    private fun changeArchiveState(
+        id: UUID,
+        actor: CurrentUser,
+        archived: Boolean,
+    ): EventDto =
+        database.transaction {
+            val current = lock(id) ?: throw ApiException(404, ErrorCode.NOT_FOUND, "Événement introuvable.")
+            if (!canManageEvent(actor, id)) throw ApiException(403, ErrorCode.FORBIDDEN, "Modification de cet événement refusée.")
+            if (archived && current.status == EventStatus.ARCHIVED) return@transaction current
+            if (!archived && current.status != EventStatus.ARCHIVED) return@transaction current
+            prepareStatement("UPDATE events SET status = ?, archived_at = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?").use {
+                it.setString(1, if (archived) "ARCHIVED" else "ACTIVE")
+                it.setTimestamp(2, if (archived) java.sql.Timestamp.from(java.time.Instant.now()) else null)
+                it.setObject(3, id)
+                it.executeUpdate()
+            }
+            find(id)!!
+        }
+
+    private fun java.sql.Connection.canManageOrganization(
+        actor: CurrentUser,
+        organizationId: UUID,
+    ): Boolean =
+        actor.role.name == "ADMIN" ||
+            prepareStatement(
+                """
+                SELECT 1 FROM event_memberships em JOIN events e ON e.id = em.event_id
+                WHERE em.user_id = ? AND e.organization_id = ?
+                  AND em.role IN ('PLATFORM_ADMIN', 'ORG_ADMIN', 'EVENT_OWNER')
+                  AND em.status = 'ACTIVE'
+                LIMIT 1
+                """.trimIndent(),
+            ).use { statement ->
+                statement.setObject(1, actor.id)
+                statement.setObject(2, organizationId)
+                statement.executeQuery().use { it.next() }
+            }
+
+    private fun java.sql.Connection.canAccessEvent(
+        actor: CurrentUser,
+        eventId: UUID,
+    ): Boolean =
+        actor.role.name == "ADMIN" ||
+            prepareStatement(
+                "SELECT 1 FROM event_memberships WHERE event_id = ? AND user_id = ? AND status = 'ACTIVE' AND (expires_at IS NULL OR expires_at > CURRENT_TIMESTAMP)",
+            ).use { statement ->
+                statement.setObject(1, eventId)
+                statement.setObject(2, actor.id)
+                statement.executeQuery().use { it.next() }
+            }
+
+    private fun java.sql.Connection.canManageEvent(
+        actor: CurrentUser,
+        eventId: UUID,
+    ): Boolean =
+        actor.role.name == "ADMIN" ||
+            prepareStatement(
+                "SELECT 1 FROM event_memberships WHERE event_id = ? AND user_id = ? AND role IN ('PLATFORM_ADMIN', 'ORG_ADMIN', 'EVENT_OWNER') AND status = 'ACTIVE'",
+            ).use { statement ->
+                statement.setObject(1, eventId)
+                statement.setObject(2, actor.id)
+                statement.executeQuery().use { it.next() }
+            }
+
+    private fun java.sql.Connection.lock(id: UUID): EventDto? =
+        prepareStatement("SELECT id, organization_id, name, status, starts_at, ends_at FROM events WHERE id = ? FOR UPDATE").use { statement ->
+            statement.setObject(1, id)
+            statement.executeQuery().use { rows -> if (!rows.next()) null else rows.toEvent() }
+        }
+
+    private fun java.sql.Connection.find(id: UUID): EventDto? =
+        prepareStatement("SELECT id, organization_id, name, status, starts_at, ends_at FROM events WHERE id = ?").use { statement ->
+            statement.setObject(1, id)
+            statement.executeQuery().use { rows -> if (!rows.next()) null else rows.toEvent() }
+        }
+
+    private fun java.sql.ResultSet.toEvent(): EventDto =
+        EventDto(
+            id = getObject("id", UUID::class.java).toString(),
+            organizationId = getObject("organization_id", UUID::class.java).toString(),
+            name = getString("name"),
+            status = EventStatus.valueOf(getString("status")),
+            startsAt = getTimestamp("starts_at")?.toInstant()?.toString(),
+            endsAt = getTimestamp("ends_at")?.toInstant()?.toString(),
+        )
+}

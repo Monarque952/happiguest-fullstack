@@ -10,12 +10,20 @@ import com.happiguest.backend.checkins.checkInRoutes
 import com.happiguest.backend.common.ApiException
 import com.happiguest.backend.common.ErrorBody
 import com.happiguest.backend.common.ErrorPayload
+import com.happiguest.backend.common.parseUuidOrThrow
 import com.happiguest.backend.common.requestId
 import com.happiguest.backend.common.withRequestId
 import com.happiguest.backend.config.AppConfig
 import com.happiguest.backend.database.DatabaseFactory
+import com.happiguest.backend.events.JdbcEventService
+import com.happiguest.backend.events.eventRoutes
 import com.happiguest.backend.invitations.InvitationService
 import com.happiguest.backend.invitations.invitationRoutes
+import com.happiguest.backend.memberships.JdbcMembershipService
+import com.happiguest.backend.memberships.membershipRoutes
+import com.happiguest.backend.organizations.JdbcOrganizationService
+import com.happiguest.backend.organizations.organizationRoutes
+import com.happiguest.backend.platform.LegacyEventBootstrap
 import com.happiguest.backend.statistics.StatisticsService
 import com.happiguest.backend.statistics.statisticsRoutes
 import com.happiguest.backend.tables.TableService
@@ -50,6 +58,7 @@ fun Application.module(
     database: DatabaseFactory = DatabaseFactory(config),
 ) {
     if (!database.isConnected()) database.connect()
+    LegacyEventBootstrap(database).ensure(config)
     monitor.subscribe(ApplicationStopped) { database.close() }
     val authService = AuthService(database, config)
     authService.bootstrapAdmin()
@@ -59,6 +68,10 @@ fun Application.module(
     val userService = UserService(database)
     val auditService = AuditService(database)
     val statisticsService = StatisticsService(database)
+    val membershipService = JdbcMembershipService(database)
+    val organizationService = JdbcOrganizationService(database)
+    val eventService = JdbcEventService(database)
+    val legacyEventId = config.legacyEventId?.let { parseUuidOrThrow(it, "LEGACY_EVENT_ID") }
 
     install(ContentNegotiation) {
         json(
@@ -106,12 +119,15 @@ fun Application.module(
 
     routing {
         authRoutes(authService, database)
-        tableRoutes(tableService, database)
-        invitationRoutes(invitationService, database)
-        checkInRoutes(checkInService, database)
+        tableRoutes(tableService, database, legacyEventId)
+        invitationRoutes(invitationService, database, legacyEventId)
+        checkInRoutes(checkInService, database, legacyEventId)
         userRoutes(userService, database)
-        auditRoutes(auditService, database)
-        statisticsRoutes(statisticsService, database)
+        auditRoutes(auditService, database, legacyEventId)
+        statisticsRoutes(statisticsService, database, legacyEventId)
+        membershipRoutes(membershipService, database)
+        organizationRoutes(organizationService, eventService, database)
+        eventRoutes(eventService, database)
         get("/health") { call.respond(mapOf("status" to "ok")) }
         get("/openapi.yaml") {
             call.respondText(

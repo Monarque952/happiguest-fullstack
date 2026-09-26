@@ -1,11 +1,12 @@
 package com.happiguest.backend.statistics
 
 import com.happiguest.backend.database.DatabaseFactory
+import java.util.UUID
 
 class StatisticsService(
     private val database: DatabaseFactory,
 ) {
-    fun dashboard(): DashboardStatistics =
+    fun dashboard(eventId: UUID? = null): DashboardStatistics =
         database.transaction {
             prepareStatement(
                 """
@@ -17,14 +18,19 @@ class StatisticsService(
                 COUNT(*) FILTER (WHERE status = 'BLOCKED') invitations_blocked,
                 COUNT(*) FILTER (WHERE status = 'CANCELLED') invitations_cancelled
                 FROM invitations
+                WHERE (CAST(? AS UUID) IS NULL OR event_id = CAST(? AS UUID))
                 """.trimIndent(),
             ).use { statement ->
+                statement.setObject(1, eventId)
+                statement.setObject(2, eventId)
                 statement.executeQuery().use { rows ->
                     rows.next()
                     val expected = rows.getInt("people_expected")
                     val admitted = rows.getInt("people_admitted")
                     val refused =
-                        prepareStatement("SELECT COUNT(*) FROM access_refusals").use { refusal ->
+                        prepareStatement("SELECT COUNT(*) FROM access_refusals WHERE (CAST(? AS UUID) IS NULL OR event_id = CAST(? AS UUID))").use { refusal ->
+                            refusal.setObject(1, eventId)
+                            refusal.setObject(2, eventId)
                             refusal.executeQuery().use {
                                 it.next()
                                 it.getInt(1)

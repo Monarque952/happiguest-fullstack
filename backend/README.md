@@ -43,6 +43,12 @@ Les access tokens JWT sont courts. Les refresh tokens sont aléatoires, stockés
 
 Les admissions verrouillent l’invitation avec `SELECT ... FOR UPDATE`, vérifient la capacité, écrivent le check-in, recalculent le statut, auditent et enregistrent la réponse d’idempotence dans une seule transaction PostgreSQL.
 
+## Organisations et événements
+
+Le backend possède une fondation multi-organisation/multi-événement : `organizations`, `events` et `event_memberships` sont créées par Flyway. Les memberships actives sont vérifiées depuis PostgreSQL et les accès à un autre événement sont refusés côté serveur. `GET /api/v1/me/events`, la création d'organisation, la création d'événement et l'archivage sont documentés dans OpenAPI.
+
+Pour rattacher explicitement l'ancien jeu de données à un événement, configurer `LEGACY_EVENT_ID` vers un événement existant puis activer ponctuellement `LEGACY_EVENT_BOOTSTRAP_CONFIRM=true`. Sans cette confirmation, les lignes historiques non contextualisées restent intactes et le démarrage est refusé plutôt que de les attribuer silencieusement.
+
 ## API et intégration Android
 
 Le contrat complet se trouve dans `../BACKEND_INTEGRATION.md`. L’intégration Android ↔ API est active sur le frontend actuel ; toute évolution doit préserver l’autorité serveur sur les rôles, la capacité, les statuts, la concurrence et l’audit.

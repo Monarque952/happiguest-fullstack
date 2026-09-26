@@ -2,7 +2,7 @@ openapi: 3.0.3
 info:
   title: HappiGuest Backend API
   version: 1.1.0
-  description: API serveur HappiGuest durcie avant intégration Android Phase 2. Le backend reste l'autorité sur les sessions, rôles, QR, capacité, concurrence et idempotence.
+  description: API serveur HappiGuest durcie avant intégration Android Phase 2. Le backend reste l'autorité sur les sessions, rôles, QR, capacité, concurrence et idempotence. Les requêtes peuvent fournir X-Request-ID ; il est renvoyé dans la réponse et les erreurs. EVENT_CONTEXT_REQUIRED indique qu'aucun événement n'a été sélectionné.
 servers:
   - url: /
 paths:
@@ -35,6 +35,59 @@ paths:
     get:
       security: [{ bearerAuth: [] }]
       responses: { '200': { description: Current user } }
+  /api/v1/me/events:
+    get:
+      security: [{ bearerAuth: [] }]
+      description: Returns the authenticated user's event memberships. Expired and revoked memberships remain visible with their status.
+      responses:
+        '200': { description: Event memberships, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/EventMembership' } } } } }
+        '401': { $ref: '#/components/responses/Error' }
+  /api/v1/organizations:
+    post:
+      security: [{ bearerAuth: [] }]
+      description: Platform ADMIN only.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/CreateOrganizationRequest' } } } }
+      responses:
+        '200': { description: Organization created, content: { application/json: { schema: { $ref: '#/components/schemas/Organization' } } } }
+        '403': { $ref: '#/components/responses/Error' }
+  /api/v1/organizations/{organizationId}:
+    get:
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: organizationId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        '200': { description: Organization, content: { application/json: { schema: { $ref: '#/components/schemas/Organization' } } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+  /api/v1/organizations/{organizationId}/events:
+    post:
+      security: [{ bearerAuth: [] }]
+      description: Creates a DRAFT event and grants the creator an active event membership.
+      parameters: [{ name: organizationId, in: path, required: true, schema: { type: string, format: uuid } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/CreateEventRequest' } } } }
+      responses:
+        '200': { description: Event created, content: { application/json: { schema: { $ref: '#/components/schemas/Event' } } } }
+        '409': { $ref: '#/components/responses/Error' }
+  /api/v1/events/{eventId}:
+    get:
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: eventId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        '200': { description: Event, content: { application/json: { schema: { $ref: '#/components/schemas/Event' } } } }
+        '403': { $ref: '#/components/responses/Error' }
+  /api/v1/events/{eventId}/archive:
+    post:
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: eventId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        '200': { description: Archived event, content: { application/json: { schema: { $ref: '#/components/schemas/Event' } } } }
+        '403': { $ref: '#/components/responses/Error' }
+  /api/v1/events/{eventId}/restore:
+    post:
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: eventId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        '200': { description: Restored event, content: { application/json: { schema: { $ref: '#/components/schemas/Event' } } } }
+        '403': { $ref: '#/components/responses/Error' }
   /api/v1/invitations/resolve:
     post:
       security: [{ bearerAuth: [] }]
@@ -171,6 +224,51 @@ paths:
       parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ResetPasswordRequest' } } } }
       responses: { '200': { description: Password reset and sessions revoked } }
+  /api/v1/me/events:
+    get:
+      security: [{ bearerAuth: [] }]
+      description: Lists only the events for which the authenticated user has an active or historical membership.
+      responses:
+        '200':
+          description: Event memberships
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/EventMembership' } } } }
+        '401': { $ref: '#/components/responses/Error' }
+  /api/v1/organizations:
+    post:
+      security: [{ bearerAuth: [] }]
+      description: Creates an organization. Platform administration only.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/CreateOrganizationRequest' } } } }
+      responses:
+        '201': { description: Organization created, content: { application/json: { schema: { $ref: '#/components/schemas/Organization' } } } }
+        '403': { $ref: '#/components/responses/Error' }
+  /api/v1/organizations/{organizationId}/events:
+    get:
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: organizationId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        '200': { description: Organization events, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Event' } } } } }
+        '403': { $ref: '#/components/responses/Error' }
+    post:
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: organizationId, in: path, required: true, schema: { type: string, format: uuid } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/CreateEventRequest' } } } }
+      responses:
+        '201': { description: Event created, content: { application/json: { schema: { $ref: '#/components/schemas/Event' } } } }
+        '403': { $ref: '#/components/responses/Error' }
+  /api/v1/events/{eventId}:
+    get:
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: eventId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        '200': { description: Event, content: { application/json: { schema: { $ref: '#/components/schemas/Event' } } } }
+        '403': { $ref: '#/components/responses/Error' }
+  /api/v1/events/{eventId}/archive:
+    post:
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: eventId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        '200': { description: Event archived, content: { application/json: { schema: { $ref: '#/components/schemas/Event' } } } }
+        '403': { $ref: '#/components/responses/Error' }
 components:
   securitySchemes:
     bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
@@ -281,3 +379,44 @@ components:
       type: object
       required: [error]
       properties: { error: { type: object, required: [code, message, requestId], properties: { code: { type: string }, message: { type: string }, requestId: { type: string }, details: { type: object } } } }
+    Organization:
+      type: object
+      required: [id, name, slug]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        slug: { type: string }
+    CreateOrganizationRequest:
+      type: object
+      required: [name, slug]
+      properties:
+        name: { type: string, minLength: 1 }
+        slug: { type: string, minLength: 1, pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$' }
+    Event:
+      type: object
+      required: [id, organizationId, name, status]
+      properties:
+        id: { type: string, format: uuid }
+        organizationId: { type: string, format: uuid }
+        name: { type: string }
+        status: { type: string, enum: [DRAFT, ACTIVE, ARCHIVED] }
+        startsAt: { type: string, format: date-time, nullable: true }
+        endsAt: { type: string, format: date-time, nullable: true }
+    CreateEventRequest:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1 }
+        startsAt: { type: string, format: date-time, nullable: true }
+        endsAt: { type: string, format: date-time, nullable: true }
+    EventMembership:
+      type: object
+      required: [id, eventId, eventName, organizationId, role, status]
+      properties:
+        id: { type: string, format: uuid }
+        eventId: { type: string, format: uuid }
+        eventName: { type: string }
+        organizationId: { type: string, format: uuid }
+        role: { type: string }
+        status: { type: string, enum: [ACTIVE, EXPIRED, REVOKED] }
+        expiresAt: { type: string, format: date-time, nullable: true }

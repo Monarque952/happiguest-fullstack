@@ -18,9 +18,10 @@ class InvitationService(
         actor: UUID,
         requestId: String,
         role: Role,
+        eventId: UUID? = null,
     ): InvitationDto? =
         database.transaction {
-            val invitation = findByQr(qrValue, role == Role.ADMIN)
+            val invitation = findByQr(qrValue, role == Role.ADMIN, eventId)
             if (invitation == null) {
                 val fingerprint = MessageDigest.getInstance("SHA-256").digest(qrValue.toByteArray()).joinToString("") { "%02x".format(it) }
                 writeAudit(actor, "UNKNOWN_QR_SCANNED", "INVITATION", null, "{\"qrFingerprint\":\"$fingerprint\"}", requestId)
@@ -31,13 +32,15 @@ class InvitationService(
     fun get(
         id: UUID,
         role: Role,
-    ): InvitationDto? = database.transaction { findById(id, role == Role.ADMIN) }
+        eventId: UUID? = null,
+    ): InvitationDto? = database.transaction { findById(id, role == Role.ADMIN, eventId) }
 
     fun search(
         query: String,
         page: Int,
         size: Int,
         role: Role = Role.ADMIN,
+        eventId: UUID? = null,
     ): List<InvitationDto> =
         database.transaction {
             val safeSize = size.coerceIn(1, 100)
@@ -46,7 +49,8 @@ class InvitationService(
                 """
                 SELECT i.id, i.display_name FROM invitations i LEFT JOIN guests g ON g.invitation_id = i.id
                 LEFT JOIN event_tables t ON t.id = i.table_id
-                WHERE i.display_name ILIKE ? OR g.name ILIKE ? OR t.name ILIKE ? OR COALESCE(i.phone, '') ILIKE ? OR i.qr_value = ?
+                WHERE (i.display_name ILIKE ? OR g.name ILIKE ? OR t.name ILIKE ? OR COALESCE(i.phone, '') ILIKE ? OR i.qr_value = ?)
+                  AND (CAST(? AS UUID) IS NULL OR i.event_id = CAST(? AS UUID))
                 GROUP BY i.id, i.display_name
                 ORDER BY i.display_name LIMIT ? OFFSET ?
                 """.trimIndent(),
@@ -54,10 +58,12 @@ class InvitationService(
                 val pattern = "%$query%"
                 repeat(4) { statement.setString(it + 1, pattern) }
                 statement.setString(5, query)
-                statement.setInt(6, safeSize)
-                statement.setInt(7, page.coerceAtLeast(0) * safeSize)
+                statement.setObject(6, eventId)
+                statement.setObject(7, eventId)
+                statement.setInt(8, safeSize)
+                statement.setInt(9, page.coerceAtLeast(0) * safeSize)
                 statement.executeQuery().use { rows ->
-                    while (rows.next()) findById(rows.getObject(1, UUID::class.java), role == Role.ADMIN)?.let { result += it }
+                    while (rows.next()) findById(rows.getObject(1, UUID::class.java), role == Role.ADMIN, eventId)?.let { result += it }
                 }
             }
             result
@@ -67,18 +73,19 @@ class InvitationService(
         body: CreateInvitationRequest,
         actor: UUID,
         requestId: String,
+        eventId: UUID? = null,
     ): InvitationDto =
         database.transaction {
             validate(body.qrValue, body.displayName, body.type, body.capacity, body.guests)
             val id = UUID.randomUUID()
             try {
-                insertInvitation(id, body.qrValue, body.displayName, body.type, body.capacity, body.tableId, body.phone, body.notes)
+                insertInvitation(id, body.qrValue, body.displayName, body.type, body.capacity, body.tableId, body.phone, body.notes, eventId)
                 insertGuests(id, body.guests)
             } catch (_: java.sql.SQLException) {
                 throw ApiException(409, ErrorCode.CONFLICT, "Le QR ou une référence existe déjà.")
             }
             writeAudit(actor, "INVITATION_CREATED", "INVITATION", id, requestId = requestId)
-            findById(id)!!
+            findById(id, eventId = eventId)!!
         }
 
     fun update(
@@ -86,10 +93,11 @@ class InvitationService(
         body: UpdateInvitationRequest,
         actor: UUID,
         requestId: String,
+        eventId: UUID? = null,
     ): InvitationDto =
         database.transaction {
             validate(null, body.displayName, body.type, body.capacity, body.guests)
-            val current = findById(id) ?: throw ApiException(404, ErrorCode.NOT_FOUND, "Invitation introuvable.")
+            val current = findById(id, eventId = eventId) ?: throw ApiException(404, ErrorCode.NOT_FOUND, "Invitation introuvable.")
             if (body.capacity < current.admittedCount) {
                 throw ApiException(409, ErrorCode.CONFLICT, "La capacité ne peut pas être inférieure aux entrées déjà admises.")
             }
@@ -100,7 +108,7 @@ class InvitationService(
                     operationalStatus(current.admittedCount, body.capacity)
                 }
             prepareStatement(
-                "UPDATE invitations SET display_name = ?, type = ?, capacity = ?, admitted_count = ?, status = ?, table_id = ?, phone = ?, notes = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+                "UPDATE invitations SET display_name = ?, type = ?, capacity = ?, admitted_count = ?, status = ?, table_id = ?, phone = ?, notes = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND (CAST(? AS UUID) IS NULL OR event_id = CAST(? AS UUID))",
             ).use {
                 it.setString(1, body.displayName.trim())
                 it.setString(2, body.type)
@@ -111,6 +119,8 @@ class InvitationService(
                 it.setString(7, body.phone)
                 it.setString(8, body.notes)
                 it.setObject(9, id)
+                it.setObject(10, eventId)
+                it.setObject(11, eventId)
                 it.executeUpdate()
             }
             reconcileGuests(id, body.guests)
@@ -125,9 +135,10 @@ class InvitationService(
         actor: UUID,
         requestId: String,
         role: Role = Role.ADMIN,
+        eventId: UUID? = null,
     ): InvitationDto =
         database.transaction {
-            val current = lockState(id) ?: throw ApiException(404, ErrorCode.NOT_FOUND, "Invitation introuvable.")
+            val current = lockState(id, eventId) ?: throw ApiException(404, ErrorCode.NOT_FOUND, "Invitation introuvable.")
             if (command == "CANCEL" &&
                 reason.isNullOrBlank()
             ) {
@@ -161,12 +172,19 @@ class InvitationService(
                     "{\"reason\":\"$escaped\"}"
                 } ?: "{}"
             writeAudit(actor, action, "INVITATION", id, metadata = metadata, requestId = requestId)
-            findById(id, includeQr = role == Role.ADMIN)!!
+            findById(id, includeQr = role == Role.ADMIN, eventId = eventId)!!
         }
 
-    private fun Connection.lockState(id: UUID): InvitationState? =
-        prepareStatement("SELECT status, capacity, admitted_count FROM invitations WHERE id = ? FOR UPDATE").use { statement ->
+    private fun Connection.lockState(
+        id: UUID,
+        eventId: UUID? = null,
+    ): InvitationState? =
+        prepareStatement(
+            "SELECT status, capacity, admitted_count FROM invitations WHERE id = ? AND (CAST(? AS UUID) IS NULL OR event_id = CAST(? AS UUID)) FOR UPDATE",
+        ).use { statement ->
             statement.setObject(1, id)
+            statement.setObject(2, eventId)
+            statement.setObject(3, eventId)
             statement.executeQuery().use { rows ->
                 if (rows.next()) InvitationState(rows.getString("status"), rows.getInt("capacity"), rows.getInt("admitted_count")) else null
             }
@@ -181,9 +199,10 @@ class InvitationService(
         tableId: String?,
         phone: String?,
         notes: String?,
+        eventId: UUID?,
     ) {
         prepareStatement(
-            "INSERT INTO invitations(id, qr_value, display_name, type, capacity, status, table_id, phone, notes) VALUES (?, ?, ?, ?, ?, 'ACTIVE', ?, ?, ?)",
+            "INSERT INTO invitations(id, qr_value, display_name, type, capacity, status, table_id, phone, notes, event_id) VALUES (?, ?, ?, ?, ?, 'ACTIVE', ?, ?, ?, ?)",
         ).use {
             it.setObject(1, id)
             it.setString(2, qr)
@@ -193,6 +212,7 @@ class InvitationService(
             it.setObject(6, tableId?.let { value -> parseUuidOrThrow(value, "tableId") })
             it.setString(7, phone)
             it.setString(8, notes)
+            it.setObject(9, eventId)
             it.executeUpdate()
         }
     }
@@ -261,22 +281,27 @@ class InvitationService(
     private fun Connection.findByQr(
         qr: String,
         includeQr: Boolean,
-    ): InvitationDto? = find("i.qr_value = ?", qr, includeQr)
+        eventId: UUID? = null,
+    ): InvitationDto? = find("i.qr_value = ?", qr, includeQr, eventId)
 
     private fun Connection.findById(
         id: UUID,
         includeQr: Boolean = true,
-    ): InvitationDto? = find("i.id = ?", id, includeQr)
+        eventId: UUID? = null,
+    ): InvitationDto? = find("i.id = ?", id, includeQr, eventId)
 
     private fun Connection.find(
         predicate: String,
         value: Any,
         includeQr: Boolean = true,
+        eventId: UUID? = null,
     ): InvitationDto? {
         prepareStatement(
-            "SELECT i.id, i.qr_value, i.display_name, i.type, i.capacity, i.admitted_count, i.table_id, t.name AS table_name, i.phone, i.notes, i.status FROM invitations i LEFT JOIN event_tables t ON t.id = i.table_id WHERE $predicate",
+            "SELECT i.id, i.qr_value, i.display_name, i.type, i.capacity, i.admitted_count, i.table_id, t.name AS table_name, i.phone, i.notes, i.status FROM invitations i LEFT JOIN event_tables t ON t.id = i.table_id WHERE $predicate AND (CAST(? AS UUID) IS NULL OR i.event_id = CAST(? AS UUID))",
         ).use { statement ->
             statement.setObject(1, value)
+            statement.setObject(2, eventId)
+            statement.setObject(3, eventId)
             statement.executeQuery().use { rows ->
                 if (!rows.next()) return null
                 val id = rows.getObject("id", UUID::class.java)

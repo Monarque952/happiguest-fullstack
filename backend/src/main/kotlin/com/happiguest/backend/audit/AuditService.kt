@@ -10,6 +10,7 @@ class AuditService(
         page: Int,
         size: Int,
         action: String?,
+        eventId: UUID? = null,
     ): List<AuditDto> =
         database.transaction {
             val result = mutableListOf<AuditDto>()
@@ -21,10 +22,13 @@ class AuditService(
                     "FROM audit_logs a " +
                     "LEFT JOIN users u ON u.id = a.actor_user_id " +
                     "LEFT JOIN invitations i ON i.id = a.entity_id AND a.entity_type = 'INVITATION' " +
-                    (if (action == null) "" else "WHERE a.action = ? ") +
+                    "WHERE (CAST(? AS UUID) IS NULL OR a.event_id = CAST(? AS UUID)) " +
+                    (if (action == null) "" else "AND a.action = ? ") +
                     "ORDER BY a.created_at DESC LIMIT ? OFFSET ?"
             prepareStatement(sql).use { statement ->
                 var index = 1
+                statement.setObject(index++, eventId)
+                statement.setObject(index++, eventId)
                 if (action != null) statement.setString(index++, action)
                 statement.setInt(index++, safeSize)
                 statement.setInt(index, page.coerceAtLeast(0) * safeSize)

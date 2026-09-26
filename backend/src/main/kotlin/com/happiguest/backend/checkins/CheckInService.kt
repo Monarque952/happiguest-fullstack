@@ -21,11 +21,14 @@ class CheckInService(
         role: Role,
         page: Int,
         size: Int,
+        eventId: UUID? = null,
     ): List<CheckInHistoryDto> =
         database.transaction {
             val result = mutableListOf<CheckInHistoryDto>()
             val safeSize = size.coerceIn(1, 100)
-            val filter = if (role == Role.AGENT) " WHERE c.agent_user_id = ?" else ""
+            val filters = mutableListOf("(CAST(? AS UUID) IS NULL OR c.event_id = CAST(? AS UUID))")
+            if (role == Role.AGENT) filters += "c.agent_user_id = ?"
+            val filter = " WHERE " + filters.joinToString(" AND ")
             val historySql =
                 """
                 SELECT c.id, c.invitation_id, c.persons_count, c.agent_user_id,
@@ -42,6 +45,8 @@ class CheckInService(
                 """.trimIndent()
             prepareStatement(historySql).use { statement ->
                 var index = 1
+                statement.setObject(index++, eventId)
+                statement.setObject(index++, eventId)
                 if (role == Role.AGENT) statement.setObject(index++, actor)
                 statement.setInt(index++, safeSize)
                 statement.setInt(index, page.coerceAtLeast(0) * safeSize)
@@ -70,6 +75,7 @@ class CheckInService(
         body: CheckInRequest,
         actor: UUID,
         requestId: String,
+        eventId: UUID? = null,
     ): CheckInResponse =
         database.transaction {
             if (body.persons <= 0) throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Le nombre de personnes doit être positif.")
@@ -82,7 +88,7 @@ class CheckInService(
                 }
             }
             val invitation =
-                lockInvitation(invitationId) ?: throw ApiException(404, ErrorCode.UNKNOWN_INVITATION, "Invitation introuvable.")
+                lockInvitation(invitationId, eventId) ?: throw ApiException(404, ErrorCode.UNKNOWN_INVITATION, "Invitation introuvable.")
             if (invitation.status == "BLOCKED") throw ApiException(409, ErrorCode.BLOCKED, "Invitation bloquée.")
             if (invitation.status == "CANCELLED") throw ApiException(409, ErrorCode.CANCELLED, "Invitation annulée.")
             if (invitation.admitted >= invitation.capacity) throw ApiException(409, ErrorCode.ALREADY_USED, "Invitation déjà utilisée.")
@@ -93,7 +99,7 @@ class CheckInService(
             }
             val checkInId = UUID.randomUUID()
             prepareStatement(
-                "INSERT INTO check_ins(id, invitation_id, persons_count, agent_user_id, device_id, client_request_id) VALUES (?, ?, ?, ?, ?, ?)",
+                "INSERT INTO check_ins(id, invitation_id, persons_count, agent_user_id, device_id, client_request_id, event_id) VALUES (?, ?, ?, ?, ?, ?, ?)",
             ).use {
                 it.setObject(1, checkInId)
                 it.setObject(2, invitationId)
@@ -101,6 +107,7 @@ class CheckInService(
                 it.setObject(4, actor)
                 it.setString(5, body.deviceId)
                 it.setString(6, key)
+                it.setObject(7, eventId)
                 it.executeUpdate()
             }
             val admitted = invitation.admitted + body.persons
@@ -131,11 +138,14 @@ class CheckInService(
         reason: String,
         actor: UUID,
         requestId: String,
+        eventId: UUID? = null,
     ) = database.transaction {
         if (reason.isBlank()) throw ApiException(400, ErrorCode.VALIDATION_ERROR, "La raison du reverse est obligatoire.")
         val check =
-            prepareStatement("SELECT invitation_id, persons_count, reversed_at FROM check_ins WHERE id = ? FOR UPDATE").use { statement ->
+            prepareStatement("SELECT invitation_id, persons_count, reversed_at, event_id FROM check_ins WHERE id = ? AND (CAST(? AS UUID) IS NULL OR event_id = CAST(? AS UUID)) FOR UPDATE").use { statement ->
                 statement.setObject(1, id)
+                statement.setObject(2, eventId)
+                statement.setObject(3, eventId)
                 statement.executeQuery().use { rows ->
                     if (!rows.next()) throw ApiException(404, ErrorCode.NOT_FOUND, "Check-in introuvable.")
                     Triple(
@@ -146,7 +156,9 @@ class CheckInService(
                 }
             }
         if (check.third != null) throw ApiException(409, ErrorCode.CONFLICT, "Ce check-in est déjà reversé.")
-        val invitation = lockInvitation(check.first) ?: throw ApiException(404, ErrorCode.NOT_FOUND, "Invitation introuvable.")
+        val invitation =
+            lockInvitation(check.first, eventId)
+                ?: throw ApiException(404, ErrorCode.NOT_FOUND, "Invitation introuvable.")
         val admitted = invitation.admitted - check.second
         if (admitted < 0) throw ApiException(409, ErrorCode.CONFLICT, "Compteur d'admission incohérent.")
         val status =
@@ -174,6 +186,7 @@ class CheckInService(
         body: RefusalRequest,
         actor: UUID,
         requestId: String,
+        eventId: UUID? = null,
     ): RefusalResponse =
         database.transaction {
             if (body.reason.isBlank()) throw ApiException(400, ErrorCode.VALIDATION_ERROR, "La raison du refus est obligatoire.")
@@ -188,7 +201,7 @@ class CheckInService(
             val invitationId = body.invitationId?.let { parseUuidOrThrow(it, "invitationId") }
             val fingerprint = body.qrValue?.let(::sha256)
             prepareStatement(
-                "INSERT INTO access_refusals(id, invitation_id, qr_fingerprint, reason, agent_user_id, device_id, client_request_id) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                "INSERT INTO access_refusals(id, invitation_id, qr_fingerprint, reason, agent_user_id, device_id, client_request_id, event_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
             ).use {
                 it.setObject(1, id)
                 it.setObject(2, invitationId)
@@ -197,6 +210,7 @@ class CheckInService(
                 it.setObject(5, actor)
                 it.setString(6, body.deviceId)
                 it.setString(7, body.clientRequestId)
+                it.setObject(8, eventId)
                 it.executeUpdate()
             }
             writeAudit(actor, "ACCESS_REFUSAL", "ACCESS_REFUSAL", id, requestId = requestId)
@@ -205,9 +219,16 @@ class CheckInService(
             response
         }
 
-    private fun java.sql.Connection.lockInvitation(id: UUID): InvitationLock? =
-        prepareStatement("SELECT status, capacity, admitted_count FROM invitations WHERE id = ? FOR UPDATE").use { statement ->
+    private fun java.sql.Connection.lockInvitation(
+        id: UUID,
+        eventId: UUID? = null,
+    ): InvitationLock? =
+        prepareStatement(
+            "SELECT status, capacity, admitted_count FROM invitations WHERE id = ? AND (CAST(? AS UUID) IS NULL OR event_id = CAST(? AS UUID)) FOR UPDATE",
+        ).use { statement ->
             statement.setObject(1, id)
+            statement.setObject(2, eventId)
+            statement.setObject(3, eventId)
             statement.executeQuery().use { rows ->
                 if (rows.next()) InvitationLock(rows.getString("status"), rows.getInt("capacity"), rows.getInt("admitted_count")) else null
             }
