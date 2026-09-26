@@ -1,0 +1,17 @@
+meta {
+  name: List invitations with pagination
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/v1/invitations?page=0&size=50
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{accessToken}}
+  X-Event-ID: {{eventId}}
+  X-Request-ID: bruno-invitations-check
+}

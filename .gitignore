@@ -16,6 +16,10 @@
 local.properties
 .env
 backend/backups/
+clients/typescript/node_modules/
+clients/typescript/dist/
+clients/kotlin/.gradle/
+clients/kotlin/build/
 debug.keystore
 *.jks
 *.keystore

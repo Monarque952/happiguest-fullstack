@@ -9,7 +9,9 @@ Ce document est le contrat Android ↔ API appliqué depuis la Phase 2 terminée
 - JSON, UUID et dates UTC ISO-8601.
 - Production publique derrière HTTPS ; HTTP peut être utilisé sur un réseau local isolé.
 - `X-Request-ID` est accepté s'il est non vide, sans CR/LF et de longueur raisonnable. Sinon, le serveur génère un UUID. La même valeur est utilisée dans le logging, l'audit pertinent, le body d'erreur et la réponse `X-Request-ID`.
+- `X-Event-ID` sélectionne l'événement actif pour les routes multi-événements qui n'ont pas d'`eventId` dans le chemin. Il doit être un UUID et la membership active de l'utilisateur est vérifiée côté serveur.
 - Un UUID de chemin ou de body invalide produit `400 VALIDATION_ERROR`, jamais une erreur 500.
+- Les listes conservent un tableau JSON pour compatibilité Android. Elles exposent les headers additifs `X-Page`, `X-Page-Size` et `X-Has-Next`. La page est indexée à partir de zéro, la taille par défaut est 50 et la taille maximale est 100. `X-Has-Next=true` signifie qu'une page suivante est possible lorsque la page est pleine.
 
 ## Organisations, événements et contexte actif
 
@@ -63,7 +65,7 @@ Le QR n'est jamais placé dans une URL. `POST /api/v1/invitations/resolve` reço
 
 Endpoints :
 
-- `GET /api/v1/invitations?query=&page=&size=` : recherche par libellé, invité, table, téléphone ou QR exact ; pas de consommation.
+- `GET /api/v1/invitations?query=&page=&size=` : recherche par libellé, invité, table, téléphone ou QR exact ; pas de consommation. La réponse est un tableau et porte les headers de pagination.
 - `GET /api/v1/invitations/{id}` : détail selon rôle.
 - `POST /api/v1/invitations` : ADMIN ; le QR est fourni par l'appelant.
 - `PATCH /api/v1/invitations/{id}` : ADMIN ; le DTO ne contient pas `qrValue`.
@@ -101,7 +103,7 @@ La transaction verrouille l'invitation avec `SELECT ... FOR UPDATE`, vérifie le
 
 Endpoints :
 
-- `GET /api/v1/check-ins?page=&size=` : AGENT voit uniquement ses propres passages ; SUPERVISOR/ADMIN voient l'historique global. Un `agentId` fourni par AGENT ne peut pas élargir le périmètre. Chaque ligne contient aussi `invitationName`, `agentName` et `tableName` (nullable) résolus par le serveur dans une seule lecture jointe ; Android ne doit pas effectuer de requêtes additionnelles par ligne.
+- `GET /api/v1/check-ins?page=&size=` : AGENT voit uniquement ses propres passages ; SUPERVISOR/ADMIN voient l'historique global. Un `agentId` fourni par AGENT ne peut pas élargir le périmètre. Chaque ligne contient aussi `invitationName`, `agentName` et `tableName` (nullable) résolus par le serveur dans une seule lecture jointe ; Android ne doit pas effectuer de requêtes additionnelles par ligne. La réponse reste un tableau avec les headers de pagination.
 - `POST /api/v1/check-ins` : tous les rôles authentifiés autorisés aux opérations Agent.
 - `POST /api/v1/check-ins/{id}/reverse` avec une raison obligatoire : SUPERVISOR/ADMIN ; la ligne originale reste en base, marquée `reversedAt`, `reversedBy`, `reverseReason`. Un second reverse → `409 CONFLICT`.
 
@@ -113,7 +115,7 @@ Résultats métier : `Success`, `AlreadyUsed`, `CapacityExceeded`, `Blocked`, `C
 
 ## Audit et statistiques
 
-`GET /api/v1/audit?page=&size=&action=&actor=&entity=` est réservé à SUPERVISOR/ADMIN, paginé et append-only. `GET /api/v1/statistics/dashboard` est accessible à AGENT, SUPERVISOR et ADMIN pour les KPI opérationnels non sensibles.
+`GET /api/v1/audit?page=&size=&action=&actor=&entity=` est réservé à SUPERVISOR/ADMIN, paginé et append-only. La réponse reste un tableau avec les headers de pagination. `GET /api/v1/statistics/dashboard` est accessible à AGENT, SUPERVISOR et ADMIN pour les KPI opérationnels non sensibles.
 
 Les actions couvrent notamment `LOGIN`, `LOGOUT`, `USER_CREATED`, `USER_UPDATED`, `USER_DISABLED`, `INVITATION_CREATED`, `INVITATION_UPDATED`, `INVITATION_CANCELLED`, `INVITATION_BLOCKED`, `INVITATION_UNBLOCKED`, `CHECKIN_CREATED`, `CHECKIN_REVERSED`, `TABLE_CREATED`, `TABLE_UPDATED`, `TABLE_DELETED`, `UNKNOWN_QR_SCANNED` et `ACCESS_REFUSAL`. Aucun mot de passe, token ou QR brut n'est stocké dans l'audit.
 
@@ -125,12 +127,19 @@ Toutes les erreurs utilisent :
 {"error":{"code":"CAPACITY_EXCEEDED","message":"...","requestId":"...","details":{}}}
 ```
 
-Codes contractuels : `VALIDATION_ERROR`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `UNKNOWN_INVITATION`, `ALREADY_USED`, `CAPACITY_EXCEEDED`, `BLOCKED`, `CANCELLED`, `CONFLICT`, `IDEMPOTENCY_CONFLICT`, `INVALID_CREDENTIALS`, `ACCOUNT_DISABLED`, `RATE_LIMITED`, `INTERNAL_ERROR`.
+Codes contractuels : `VALIDATION_ERROR`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `UNKNOWN_INVITATION`, `ALREADY_USED`, `CAPACITY_EXCEEDED`, `BLOCKED`, `CANCELLED`, `CONFLICT`, `IDEMPOTENCY_CONFLICT`, `INVALID_CREDENTIALS`, `ACCOUNT_DISABLED`, `RATE_LIMITED`, `INTERNAL_ERROR`, `DATABASE_UNAVAILABLE`, `PASSWORD_CHANGE_REQUIRED`, `EVENT_CONTEXT_REQUIRED`.
 
 Les clients peuvent retenter une mutation uniquement avec la même clé et le même payload. Ils doivent traiter `IDEMPOTENCY_CONFLICT` comme une erreur de requête et ne jamais répéter avec un payload différent sous la même clé.
 
 ## Contrat machine-readable
 
 La spécification complète est `backend/src/main/resources/openapi/happiguest.yaml` et est servie par `GET /openapi.yaml`. Elle décrit les schémas JSON, le Bearer JWT, les permissions, `Idempotency-Key`, les codes d'erreur et la visibilité du QR.
+
+## Outils clients et vérification
+
+- Collection Bruno sans secrets : `backend/bruno/happiguest`. Renseigner uniquement l'environnement local de Bruno pour les appels authentifiés.
+- Client TypeScript typé : `clients/typescript`, utilisable côté web ou Node avec `fetch`.
+- Client Kotlin/JVM typé : `clients/kotlin`, utilisable par un client JVM ou comme base d'un client Android ultérieur.
+- Les clients ne doivent pas changer la forme des mutations lors d'un retry : conserver la même `Idempotency-Key` pour la même intention, et générer une nouvelle clé pour un payload différent. Les GET peuvent être relancés après une erreur réseau ; les mutations ne sont pas relancées automatiquement sans clé idempotente.
 
 La Phase 2 a implémenté les RemoteRepository Android, la session distante, la configuration réseau de debug et le mapping des réponses. Android ne doit jamais déplacer hors du backend l'autorité des permissions, de la capacité, de la concurrence ou de l'audit.

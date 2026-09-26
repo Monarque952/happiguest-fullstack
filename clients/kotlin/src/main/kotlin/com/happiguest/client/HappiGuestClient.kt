@@ -1,0 +1,85 @@
+package com.happiguest.client
+
+import io.ktor.client.HttpClient
+import io.ktor.client.call.body
+import io.ktor.client.request.header
+import io.ktor.client.request.setBody
+import io.ktor.client.request.get
+import io.ktor.client.request.post
+import io.ktor.client.request.url
+import io.ktor.client.request.parameter
+import io.ktor.client.statement.HttpResponse
+import io.ktor.http.ContentType
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.contentType
+
+class HappiGuestApiException(val status: HttpStatusCode, val code: String, override val message: String, val requestId: String? = null) : RuntimeException(message)
+
+class HappiGuestClient(
+    private val httpClient: HttpClient,
+    baseUrl: String,
+) {
+    private val baseUrl = baseUrl.trimEnd('/')
+    var accessToken: String? = null
+
+    suspend fun login(username: String, password: String, deviceId: String? = null): AuthResponse = post<AuthResponse>("/api/v1/auth/login", LoginRequest(username, password, deviceId), null)
+        .also { accessToken = it.accessToken }
+
+    suspend fun refresh(refreshToken: String): AuthResponse = post<AuthResponse>("/api/v1/auth/refresh", RefreshRequest(refreshToken), null)
+        .also { accessToken = it.accessToken }
+
+    suspend fun me(): User = get("/api/v1/auth/me")
+
+    suspend fun listInvitations(query: String = "", page: Int = 0, size: Int = 50, eventId: String? = null): Page<Invitation> {
+        val response = httpClient.get {
+            url("$baseUrl/api/v1/invitations")
+            parameter("query", query)
+            parameter("page", page)
+            parameter("size", size)
+            headers(eventId = eventId)
+        }
+        ensureSuccess(response)
+        return Page(response.body(), response.pageMetadata())
+    }
+
+    suspend fun resolveInvitation(qrValue: String, eventId: String? = null): Invitation = post<Invitation>("/api/v1/invitations/resolve", ResolveQrRequest(qrValue), eventId)
+
+    suspend fun listTables(eventId: String? = null): List<Table> = get("/api/v1/tables", eventId)
+
+    suspend fun checkIn(invitationId: String, persons: Int, idempotencyKey: String, eventId: String? = null): CheckInResponse = post<CheckInResponse>("/api/v1/check-ins", CheckInRequest(invitationId, persons), eventId, idempotencyKey)
+
+    suspend fun recordRefusal(reason: String, idempotencyKey: String, invitationId: String? = null, eventId: String? = null): RefusalResponse = post<RefusalResponse>("/api/v1/access-refusals", RefusalRequest(reason, invitationId), eventId, idempotencyKey)
+
+    suspend fun dashboard(eventId: String? = null): DashboardStatistics = get("/api/v1/statistics/dashboard", eventId)
+
+    private suspend inline fun <reified T> get(path: String, eventId: String? = null): T {
+        val response = httpClient.get { url(baseUrl + path); headers(eventId = eventId) }
+        ensureSuccess(response)
+        return response.body()
+    }
+
+    private suspend inline fun <reified T> post(path: String, body: Any, eventId: String?, idempotencyKey: String? = null): T {
+        val response = httpClient.post {
+            url(baseUrl + path)
+            contentType(ContentType.Application.Json)
+            headers(eventId, idempotencyKey)
+            setBody(body)
+        }
+        ensureSuccess(response)
+        return response.body()
+    }
+
+    private fun io.ktor.client.request.HttpRequestBuilder.headers(eventId: String? = null, idempotencyKey: String? = null) {
+        accessToken?.let { header("Authorization", "Bearer $it") }
+        eventId?.let { header("X-Event-ID", it) }
+        idempotencyKey?.let { header("Idempotency-Key", it) }
+    }
+
+    private suspend fun ensureSuccess(response: HttpResponse) {
+        if (response.status.value in 200..299) return
+        val error = runCatching { response.body<ApiErrorEnvelope>().error }.getOrNull()
+        throw HappiGuestApiException(response.status, error?.code ?: "HTTP_ERROR", error?.message ?: "HTTP ${response.status.value}", error?.requestId)
+    }
+
+    private fun HttpResponse.pageMetadata() = PageMetadata(headers["X-Page"]?.toIntOrNull() ?: 0, headers["X-Page-Size"]?.toIntOrNull() ?: 50, headers["X-Has-Next"] == "true")
+}

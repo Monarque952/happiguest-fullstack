@@ -1,0 +1,17 @@
+meta {
+  name: List tables
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/api/v1/tables
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{accessToken}}
+  X-Event-ID: {{eventId}}
+  X-Request-ID: bruno-tables-check
+}

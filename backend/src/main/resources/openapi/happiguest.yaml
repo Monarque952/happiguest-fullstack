@@ -2,9 +2,12 @@ openapi: 3.0.3
 info:
   title: HappiGuest Backend API
   version: 1.1.0
-  description: API-first autonome HappiGuest. Le backend reste l'autorité sur les sessions, rôles, memberships, QR, capacité, concurrence et idempotence. Les requêtes peuvent fournir X-Request-ID ; il est renvoyé dans la réponse et les erreurs. EVENT_CONTEXT_REQUIRED indique qu'aucun événement n'a été sélectionné.
+  description: API-first autonome HappiGuest. Le backend reste l'autorité sur les sessions, rôles, memberships, QR, capacité, concurrence et idempotence. Toute requête peut fournir X-Request-ID (sans CR/LF, 200 caractères maximum) ; le serveur le réutilise ou génère un UUID et le renvoie dans X-Request-ID, les erreurs et les audits pertinents. Les routes événementielles acceptent X-Event-ID. EVENT_CONTEXT_REQUIRED indique qu'aucun événement n'a été sélectionné.
 servers:
-  - url: /
+  - url: https://happiguest.happinesskolwezi.com
+    description: Production API
+  - url: http://localhost:8080
+    description: Local Docker API
 paths:
   /health:
     get:
@@ -17,6 +20,7 @@ paths:
         '503': { description: Database is unavailable }
   /api/v1/auth/login:
     post:
+      parameters: [{ $ref: '#/components/parameters/XRequestId' }]
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/LoginRequest' } } } }
       responses:
         '200': { description: Authenticated, content: { application/json: { schema: { $ref: '#/components/schemas/AuthResponse' } } } }
@@ -31,6 +35,15 @@ paths:
     post:
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/LogoutRequest' } } } }
       responses: { '204': { description: Session revoked }, '401': { $ref: '#/components/responses/Error' } }
+  /api/v1/auth/change-password:
+    post:
+      security: [{ bearerAuth: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ChangePasswordRequest' } } } }
+      responses:
+        '200': { description: Password changed, content: { application/json: { schema: { $ref: '#/components/schemas/PublicUser' } } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
   /api/v1/auth/me:
     get:
       security: [{ bearerAuth: [] }]
@@ -133,10 +146,20 @@ paths:
     get:
       security: [{ bearerAuth: [] }]
       parameters:
+        - { $ref: '#/components/parameters/XRequestId' }
+        - { $ref: '#/components/parameters/XEventId' }
         - { name: query, in: query, schema: { type: string } }
         - { name: page, in: query, schema: { type: integer, minimum: 0 } }
         - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
-      responses: { '200': { description: Invitations } }
+      responses:
+        '200':
+          description: Invitations. The JSON body remains an array for Android compatibility.
+          headers:
+            X-Page: { $ref: '#/components/headers/XPage' }
+            X-Page-Size: { $ref: '#/components/headers/XPageSize' }
+            X-Has-Next: { $ref: '#/components/headers/XHasNext' }
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Invitation' } } } }
+        '400': { $ref: '#/components/responses/Error' }
     post:
       security: [{ bearerAuth: [] }]
       description: ADMIN only. qrValue is supplied by the event invitation and never generated.
@@ -168,6 +191,7 @@ paths:
   /api/v1/invitations/{id}/cancel:
     post:
       security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/StatusReasonRequest' } } } }
       responses: { '200': { description: ADMIN only; reason required }, '409': { $ref: '#/components/responses/Error' } }
   /api/v1/tables:
@@ -200,7 +224,15 @@ paths:
         - { name: page, in: query, schema: { type: integer, minimum: 0 } }
         - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
         - { name: agentId, in: query, schema: { type: string, format: uuid }, description: Ignored for AGENT; server forces the authenticated user }
-      responses: { '200': { description: Check-in history, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/CheckInHistory' } } } } } }
+      responses:
+        '200':
+          description: Check-in history. The JSON body remains an array for Android compatibility.
+          headers:
+            X-Page: { $ref: '#/components/headers/XPage' }
+            X-Page-Size: { $ref: '#/components/headers/XPageSize' }
+            X-Has-Next: { $ref: '#/components/headers/XHasNext' }
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/CheckInHistory' } } } }
+        '400': { $ref: '#/components/responses/Error' }
     post:
       security: [{ bearerAuth: [] }]
       parameters: [{ name: Idempotency-Key, in: header, schema: { type: string, maxLength: 200 }, description: Canonical idempotency key. If clientRequestId is also sent it must match. }]
@@ -221,12 +253,27 @@ paths:
   /api/v1/statistics/dashboard:
     get:
       security: [{ bearerAuth: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/XRequestId' }
+        - { $ref: '#/components/parameters/XEventId' }
       description: Operational dashboard available to AGENT, SUPERVISOR and ADMIN. It does not expose audit records or QR credentials.
       responses: { '200': { description: Dashboard aggregates, content: { application/json: { schema: { $ref: '#/components/schemas/DashboardStatistics' } } } } }
   /api/v1/audit:
     get:
       security: [{ bearerAuth: [] }]
-      responses: { '200': { description: Paginated audit; SUPERVISOR or ADMIN } }
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 0 } }
+        - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+        - { name: action, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: Paginated audit for SUPERVISOR or ADMIN.
+          headers:
+            X-Page: { $ref: '#/components/headers/XPage' }
+            X-Page-Size: { $ref: '#/components/headers/XPageSize' }
+            X-Has-Next: { $ref: '#/components/headers/XHasNext' }
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Audit' } } } }
+        '400': { $ref: '#/components/responses/Error' }
   /api/v1/users:
     get:
       security: [{ bearerAuth: [] }]
@@ -258,8 +305,31 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ResetPasswordRequest' } } } }
       responses: { '200': { description: Password reset and sessions revoked } }
 components:
+  parameters:
+    XRequestId:
+      name: X-Request-ID
+      in: header
+      required: false
+      description: Identifiant de corrélation fourni par le client ou généré par le serveur.
+      schema: { type: string, maxLength: 200 }
+    XEventId:
+      name: X-Event-ID
+      in: header
+      required: false
+      description: Événement actif pour les routes métier multi-événement.
+      schema: { type: string, format: uuid }
   securitySchemes:
     bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  headers:
+    XPage:
+      description: Zero-based page index returned by the server.
+      schema: { type: integer, minimum: 0 }
+    XPageSize:
+      description: Effective page size used by the server.
+      schema: { type: integer, minimum: 1, maximum: 100 }
+    XHasNext:
+      description: True when the page is full and another page may exist.
+      schema: { type: boolean }
   responses:
     Error:
       description: Error envelope
@@ -277,10 +347,18 @@ components:
       type: object
       required: [refreshToken]
       properties: { refreshToken: { type: string } }
+    ChangePasswordRequest:
+      type: object
+      required: [currentPassword, newPassword]
+      properties: { currentPassword: { type: string, format: password }, newPassword: { type: string, format: password, minLength: 10 } }
+    PublicUser:
+      type: object
+      required: [id, username, displayName, role, active, mustChangePassword]
+      properties: { id: { type: string, format: uuid }, username: { type: string }, displayName: { type: string }, role: { type: string, enum: [AGENT, SUPERVISOR, ADMIN] }, active: { type: boolean }, mustChangePassword: { type: boolean } }
     User:
       type: object
-      required: [id, username, displayName, role, active]
-      properties: { id: { type: string, format: uuid }, username: { type: string }, displayName: { type: string }, role: { type: string, enum: [AGENT, SUPERVISOR, ADMIN] }, active: { type: boolean } }
+      required: [id, username, displayName, role, active, mustChangePassword]
+      properties: { id: { type: string, format: uuid }, username: { type: string }, displayName: { type: string }, role: { type: string, enum: [AGENT, SUPERVISOR, ADMIN] }, active: { type: boolean }, mustChangePassword: { type: boolean } }
     CreateUserRequest:
       type: object
       required: [username, displayName, password, role]
@@ -296,7 +374,7 @@ components:
     AuthResponse:
       type: object
       required: [accessToken, refreshToken, accessTokenExpiresAt, user]
-      properties: { accessToken: { type: string }, refreshToken: { type: string }, accessTokenExpiresAt: { type: string, format: date-time }, user: { type: object } }
+      properties: { accessToken: { type: string }, refreshToken: { type: string }, accessTokenExpiresAt: { type: string, format: date-time }, user: { $ref: '#/components/schemas/PublicUser' } }
     ResolveQrRequest:
       type: object
       required: [qrValue]
@@ -366,7 +444,11 @@ components:
     Error:
       type: object
       required: [error]
-      properties: { error: { type: object, required: [code, message, requestId], properties: { code: { type: string }, message: { type: string }, requestId: { type: string }, details: { type: object } } } }
+      properties: { error: { type: object, required: [code, message, requestId], properties: { code: { type: string, enum: [VALIDATION_ERROR, UNAUTHORIZED, FORBIDDEN, NOT_FOUND, CONFLICT, UNKNOWN_INVITATION, ALREADY_USED, CAPACITY_EXCEEDED, BLOCKED, CANCELLED, IDEMPOTENCY_CONFLICT, INVALID_CREDENTIALS, ACCOUNT_DISABLED, RATE_LIMITED, INTERNAL_ERROR, DATABASE_UNAVAILABLE, PASSWORD_CHANGE_REQUIRED, EVENT_CONTEXT_REQUIRED] }, message: { type: string }, requestId: { type: string }, details: { type: object, additionalProperties: { type: string } } } } }
+    Audit:
+      type: object
+      required: [id, action, metadata, requestId, createdAt]
+      properties: { id: { type: string, format: uuid }, actorUserId: { type: string, format: uuid, nullable: true }, actorDisplayName: { type: string, nullable: true }, action: { type: string }, entityType: { type: string, nullable: true }, entityId: { type: string, format: uuid, nullable: true }, invitationName: { type: string, nullable: true }, description: { type: string }, metadata: { type: string }, requestId: { type: string }, createdAt: { type: string, format: date-time } }
     Organization:
       type: object
       required: [id, name, slug]

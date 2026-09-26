@@ -32,6 +32,16 @@ docker compose down
 
 La configuration locale est documentée dans `backend/.env.example` et `backend/README.md`. Les endpoints techniques sont `/health`, `/ready` et `/openapi.yaml`; les routes métier sont sous `/api/v1`.
 
+## Consommer l'API
+
+Le contrat machine-readable est [OpenAPI](backend/src/main/resources/openapi/happiguest.yaml). Des clients de référence sont fournis sans dépendance métier Android :
+
+- `clients/typescript` pour les applications web/Node (`npm ci && npm test`) ;
+- `clients/kotlin` pour les applications JVM (`gradle test`) ;
+- `backend/bruno/happiguest` pour les vérifications manuelles sans secret versionné.
+
+Les clients doivent propager `X-Request-ID`, `X-Event-ID` lorsque le contexte événementiel est requis et `Idempotency-Key` pour les mutations rejouables. Les réponses de liste restent des tableaux compatibles Android et exposent leur pagination via `X-Page`, `X-Page-Size` et `X-Has-Next`.
+
 La branche de développement actuelle ajoute la fondation API-first multi-événement. `main` reste la version stable/production ; cette évolution doit être relue et validée par les CI avant intégration.
 
 ## Licence

@@ -1,0 +1,26 @@
+meta {
+  name: Check-in with idempotency
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/api/v1/check-ins
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{accessToken}}
+  Content-Type: application/json
+  Idempotency-Key: {{idempotencyKey}}
+  X-Event-ID: {{eventId}}
+  X-Request-ID: bruno-check-in-check
+}
+
+body:json {
+  {
+    "invitationId": "{{invitationId}}",
+    "persons": 1
+  }
+}

@@ -1,0 +1,17 @@
+meta {
+  name: Dashboard statistics
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/api/v1/statistics/dashboard
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{accessToken}}
+  X-Event-ID: {{eventId}}
+  X-Request-ID: bruno-dashboard-check
+}
