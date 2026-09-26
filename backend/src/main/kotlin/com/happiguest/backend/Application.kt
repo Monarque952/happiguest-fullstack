@@ -22,6 +22,7 @@ import com.happiguest.backend.memberships.JdbcMembershipService
 import com.happiguest.backend.memberships.membershipRoutes
 import com.happiguest.backend.organizations.JdbcOrganizationService
 import com.happiguest.backend.organizations.organizationRoutes
+import com.happiguest.backend.platform.LegacyEventBootstrap
 import com.happiguest.backend.statistics.StatisticsService
 import com.happiguest.backend.statistics.statisticsRoutes
 import com.happiguest.backend.tables.TableService
@@ -56,6 +57,7 @@ fun Application.module(
     database: DatabaseFactory = DatabaseFactory(config),
 ) {
     if (!database.isConnected()) database.connect()
+    LegacyEventBootstrap(database).ensure(config)
     monitor.subscribe(ApplicationStopped) { database.close() }
     val authService = AuthService(database, config)
     authService.bootstrapAdmin()

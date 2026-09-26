@@ -16,6 +16,8 @@ data class AppConfig(
     val bootstrapAdminUsername: String?,
     val bootstrapAdminPassword: String?,
     val bootstrapAdminDisplayName: String?,
+    val legacyEventId: String?,
+    val legacyEventBootstrapConfirm: Boolean,
 ) {
     companion object {
         fun fromEnvironment(env: Map<String, String> = System.getenv()): AppConfig {
@@ -47,6 +49,8 @@ data class AppConfig(
                 bootstrapAdminUsername = env["BOOTSTRAP_ADMIN_USERNAME"],
                 bootstrapAdminPassword = env["BOOTSTRAP_ADMIN_PASSWORD"],
                 bootstrapAdminDisplayName = env["BOOTSTRAP_ADMIN_DISPLAY_NAME"],
+                legacyEventId = env["LEGACY_EVENT_ID"],
+                legacyEventBootstrapConfirm = env["LEGACY_EVENT_BOOTSTRAP_CONFIRM"]?.toBooleanStrictOrNull() ?: false,
             )
         }
     }
