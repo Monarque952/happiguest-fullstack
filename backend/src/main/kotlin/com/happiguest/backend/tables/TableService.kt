@@ -10,16 +10,14 @@ import java.util.UUID
 class TableService(
     private val database: DatabaseFactory,
 ) {
-    fun list(eventId: UUID? = null): List<TableDto> {
-        return database.transaction { queryTables(null, eventId) }
-    }
+    fun list(
+        eventId: UUID? = null,
+    ): List<TableDto> = database.transaction { queryTables(null, eventId) }
 
     fun get(
         id: UUID,
         eventId: UUID? = null,
-    ): TableDto? {
-        return database.transaction { queryTables(id, eventId).firstOrNull() }
-    }
+    ): TableDto? = database.transaction { queryTables(id, eventId).firstOrNull() }
 
     fun create(
         body: TableRequest,
