@@ -76,6 +76,8 @@ jobs:
           ruby-version: '3.3'
       - name: Parse OpenAPI YAML
         run: ruby -e "require 'yaml'; YAML.load_file('backend/src/main/resources/openapi/happiguest.yaml'); puts 'OpenAPI YAML OK'"
+      - name: Lint OpenAPI structure and references
+        run: npx --yes @redocly/cli@1.34.0 lint --config .redocly.yaml backend/src/main/resources/openapi/happiguest.yaml
       - name: Verify required contract fragments
         shell: bash
         run: |
