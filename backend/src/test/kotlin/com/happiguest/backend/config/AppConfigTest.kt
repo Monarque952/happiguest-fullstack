@@ -29,6 +29,7 @@ class AppConfigTest {
                 mapOf(
                     "APP_ENV" to "production",
                     "JWT_SECRET" to "12345678901234567890123456789012",
+                    "DATABASE_URL" to "jdbc:postgresql://db.internal:5432/happiguest",
                     "DATABASE_USER" to "runtime",
                     "DATABASE_PASSWORD" to "runtime-password",
                     "MIGRATION_DATABASE_USER" to "migration",
