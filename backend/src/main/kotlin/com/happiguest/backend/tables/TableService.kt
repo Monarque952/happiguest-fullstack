@@ -10,9 +10,11 @@ import java.util.UUID
 class TableService(
     private val database: DatabaseFactory,
 ) {
-    fun list(eventId: UUID? = null): List<TableDto> = database.transaction { queryTables(null, eventId) }
+    fun list(eventId: UUID? = null): List<TableDto> =
+        database.transaction { queryTables(null, eventId) }
 
-    fun get(id: UUID, eventId: UUID? = null): TableDto? = database.transaction { queryTables(id, eventId).firstOrNull() }
+    fun get(id: UUID, eventId: UUID? = null): TableDto? =
+        database.transaction { queryTables(id, eventId).firstOrNull() }
 
     fun create(
         body: TableRequest,
@@ -116,7 +118,9 @@ class TableService(
     }
 
     private fun Connection.ensureExists(id: UUID, eventId: UUID?) {
-        prepareStatement("SELECT 1 FROM event_tables WHERE id = ? AND (? IS NULL OR event_id = ?)").use { statement ->
+        prepareStatement(
+            "SELECT 1 FROM event_tables WHERE id = ? AND (? IS NULL OR event_id = ?)",
+        ).use { statement ->
             statement.setObject(1, id)
             statement.setObject(2, eventId)
             statement.setObject(3, eventId)

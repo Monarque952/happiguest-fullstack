@@ -156,7 +156,9 @@ class CheckInService(
                 }
             }
         if (check.third != null) throw ApiException(409, ErrorCode.CONFLICT, "Ce check-in est déjà reversé.")
-            val invitation = lockInvitation(check.first, eventId) ?: throw ApiException(404, ErrorCode.NOT_FOUND, "Invitation introuvable.")
+        val invitation =
+            lockInvitation(check.first, eventId)
+                ?: throw ApiException(404, ErrorCode.NOT_FOUND, "Invitation introuvable.")
         val admitted = invitation.admitted - check.second
         if (admitted < 0) throw ApiException(409, ErrorCode.CONFLICT, "Compteur d'admission incohérent.")
         val status =
@@ -218,7 +220,9 @@ class CheckInService(
         }
 
     private fun java.sql.Connection.lockInvitation(id: UUID, eventId: UUID? = null): InvitationLock? =
-        prepareStatement("SELECT status, capacity, admitted_count FROM invitations WHERE id = ? AND (? IS NULL OR event_id = ?) FOR UPDATE").use { statement ->
+        prepareStatement(
+            "SELECT status, capacity, admitted_count FROM invitations WHERE id = ? AND (? IS NULL OR event_id = ?) FOR UPDATE",
+        ).use { statement ->
             statement.setObject(1, id)
             statement.setObject(2, eventId)
             statement.setObject(3, eventId)

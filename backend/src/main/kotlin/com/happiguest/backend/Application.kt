@@ -10,8 +10,8 @@ import com.happiguest.backend.checkins.checkInRoutes
 import com.happiguest.backend.common.ApiException
 import com.happiguest.backend.common.ErrorBody
 import com.happiguest.backend.common.ErrorPayload
-import com.happiguest.backend.common.requestId
 import com.happiguest.backend.common.parseUuidOrThrow
+import com.happiguest.backend.common.requestId
 import com.happiguest.backend.common.withRequestId
 import com.happiguest.backend.config.AppConfig
 import com.happiguest.backend.database.DatabaseFactory

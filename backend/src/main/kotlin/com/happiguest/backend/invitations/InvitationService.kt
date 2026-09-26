@@ -176,7 +176,9 @@ class InvitationService(
         }
 
     private fun Connection.lockState(id: UUID, eventId: UUID? = null): InvitationState? =
-        prepareStatement("SELECT status, capacity, admitted_count FROM invitations WHERE id = ? AND (? IS NULL OR event_id = ?) FOR UPDATE").use { statement ->
+        prepareStatement(
+            "SELECT status, capacity, admitted_count FROM invitations WHERE id = ? AND (? IS NULL OR event_id = ?) FOR UPDATE",
+        ).use { statement ->
             statement.setObject(1, id)
             statement.setObject(2, eventId)
             statement.setObject(3, eventId)
