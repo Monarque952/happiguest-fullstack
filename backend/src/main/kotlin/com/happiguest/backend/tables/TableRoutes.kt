@@ -5,6 +5,7 @@ import com.happiguest.backend.common.ErrorCode
 import com.happiguest.backend.common.Role
 import com.happiguest.backend.common.parseUuidOrThrow
 import com.happiguest.backend.common.requestId
+import com.happiguest.backend.common.resolveOperationalEventId
 import com.happiguest.backend.common.requireRole
 import com.happiguest.backend.database.DatabaseFactory
 import io.ktor.server.auth.authenticate
@@ -21,31 +22,34 @@ import java.util.UUID
 fun Route.tableRoutes(
     service: TableService,
     database: DatabaseFactory,
+    legacyEventId: UUID? = null,
 ) = authenticate("auth-jwt") {
     route("/api/v1/tables") {
         get {
             call.requireRole(database, Role.AGENT, Role.SUPERVISOR, Role.ADMIN)
-            call.respond(service.list())
+            call.respond(service.list(call.resolveOperationalEventId(database, legacyEventId)))
         }
         get("/{id}") {
             call.requireRole(database, Role.AGENT, Role.SUPERVISOR, Role.ADMIN)
+            val eventId = call.resolveOperationalEventId(database, legacyEventId)
             call.respond(
-                service.get(parseUuidOrThrow(call.parameters["id"], "id")) ?: throw ApiException(404, ErrorCode.NOT_FOUND, "Table introuvable."),
+                service.get(parseUuidOrThrow(call.parameters["id"], "id"), eventId) ?: throw ApiException(404, ErrorCode.NOT_FOUND, "Table introuvable."),
             )
         }
         post {
             val (actor, _) = call.requireRole(database, Role.ADMIN)
-            call.respond(service.create(call.receive(), parseUuidOrThrow(actor, "actor"), call.requestId()))
+            call.respond(service.create(call.receive(), parseUuidOrThrow(actor, "actor"), call.requestId(), call.resolveOperationalEventId(database, legacyEventId)))
         }
         patch("/{id}") {
             val (actor, _) = call.requireRole(database, Role.ADMIN)
+            val eventId = call.resolveOperationalEventId(database, legacyEventId)
             call.respond(
-                service.update(parseUuidOrThrow(call.parameters["id"], "id"), call.receive(), parseUuidOrThrow(actor, "actor"), call.requestId()),
+                service.update(parseUuidOrThrow(call.parameters["id"], "id"), call.receive(), parseUuidOrThrow(actor, "actor"), call.requestId(), eventId),
             )
         }
         delete("/{id}") {
             val (actor, _) = call.requireRole(database, Role.ADMIN)
-            service.delete(parseUuidOrThrow(call.parameters["id"], "id"), parseUuidOrThrow(actor, "actor"), call.requestId())
+            service.delete(parseUuidOrThrow(call.parameters["id"], "id"), parseUuidOrThrow(actor, "actor"), call.requestId(), call.resolveOperationalEventId(database, legacyEventId))
             call.respond(
                 mapOf("deleted" to true),
             )

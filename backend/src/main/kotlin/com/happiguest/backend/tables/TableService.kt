@@ -10,31 +10,33 @@ import java.util.UUID
 class TableService(
     private val database: DatabaseFactory,
 ) {
-    fun list(): List<TableDto> = database.transaction { queryTables(null) }
+    fun list(eventId: UUID? = null): List<TableDto> = database.transaction { queryTables(null, eventId) }
 
-    fun get(id: UUID): TableDto? = database.transaction { queryTables(id).firstOrNull() }
+    fun get(id: UUID, eventId: UUID? = null): TableDto? = database.transaction { queryTables(id, eventId).firstOrNull() }
 
     fun create(
         body: TableRequest,
         actor: UUID,
         requestId: String,
+        eventId: UUID? = null,
     ): TableDto =
         database.transaction {
             validate(body)
             val id = UUID.randomUUID()
             try {
-                prepareStatement("INSERT INTO event_tables(id, name, capacity, notes) VALUES (?, ?, ?, ?)").use {
+                prepareStatement("INSERT INTO event_tables(id, name, capacity, notes, event_id) VALUES (?, ?, ?, ?, ?)").use {
                     it.setObject(1, id)
                     it.setString(2, body.name.trim())
                     it.setObject(3, body.capacity)
                     it.setString(4, body.notes)
+                    it.setObject(5, eventId)
                     it.executeUpdate()
                 }
             } catch (_: java.sql.SQLException) {
                 throw ApiException(409, ErrorCode.CONFLICT, "Le nom de table existe déjà.")
             }
             writeAudit(actor, "TABLE_CREATED", "TABLE", id, requestId = requestId)
-            queryTables(id).single()
+            queryTables(id, eventId).single()
         }
 
     fun update(
@@ -42,10 +44,11 @@ class TableService(
         body: TableRequest,
         actor: UUID,
         requestId: String,
+        eventId: UUID? = null,
     ): TableDto =
         database.transaction {
             validate(body)
-            ensureExists(id)
+            ensureExists(id, eventId)
             prepareStatement("UPDATE event_tables SET name = ?, capacity = ?, notes = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?").use {
                 it.setString(1, body.name.trim())
                 it.setObject(2, body.capacity)
@@ -54,18 +57,21 @@ class TableService(
                 it.executeUpdate()
             }
             writeAudit(actor, "TABLE_UPDATED", "TABLE", id, requestId = requestId)
-            queryTables(id).single()
+            queryTables(id, eventId).single()
         }
 
     fun delete(
         id: UUID,
         actor: UUID,
         requestId: String,
+        eventId: UUID? = null,
     ) = database.transaction {
-        ensureExists(id)
+        ensureExists(id, eventId)
         try {
-            prepareStatement("DELETE FROM event_tables WHERE id = ?").use {
+            prepareStatement("DELETE FROM event_tables WHERE id = ? AND (? IS NULL OR event_id = ?)").use {
                 it.setObject(1, id)
+                it.setObject(2, eventId)
+                it.setObject(3, eventId)
                 it.executeUpdate()
             }
         } catch (
@@ -76,7 +82,7 @@ class TableService(
         writeAudit(actor, "TABLE_DELETED", "TABLE", id, requestId = requestId)
     }
 
-    private fun Connection.queryTables(id: UUID?): List<TableDto> {
+    private fun Connection.queryTables(id: UUID?, eventId: UUID?): List<TableDto> {
         val result = mutableListOf<TableDto>()
         val sql =
             """
@@ -84,11 +90,13 @@ class TableService(
               COUNT(DISTINCT i.id) invitation_count,
               COALESCE(SUM(i.capacity), 0) assigned_guests_count
             FROM event_tables t LEFT JOIN invitations i ON i.table_id = t.id
-            ${if (id == null) "" else "WHERE t.id = ?"}
+            WHERE (? IS NULL OR t.event_id = ?) AND (${if (id == null) "TRUE" else "t.id = ?"})
             GROUP BY t.id ORDER BY t.name
             """.trimIndent()
         prepareStatement(sql).use { statement ->
-            if (id != null) statement.setObject(1, id)
+            statement.setObject(1, eventId)
+            statement.setObject(2, eventId)
+            if (id != null) statement.setObject(3, id)
             statement.executeQuery().use { rows ->
                 while (rows.next()) {
                     val capacity = rows.getObject("capacity")?.let { (it as Number).toInt() }
@@ -107,9 +115,11 @@ class TableService(
         return result
     }
 
-    private fun Connection.ensureExists(id: UUID) {
-        prepareStatement("SELECT 1 FROM event_tables WHERE id = ?").use { statement ->
+    private fun Connection.ensureExists(id: UUID, eventId: UUID?) {
+        prepareStatement("SELECT 1 FROM event_tables WHERE id = ? AND (? IS NULL OR event_id = ?)").use { statement ->
             statement.setObject(1, id)
+            statement.setObject(2, eventId)
+            statement.setObject(3, eventId)
             statement.executeQuery().use { rows -> if (!rows.next()) throw ApiException(404, ErrorCode.NOT_FOUND, "Table introuvable.") }
         }
     }

@@ -28,3 +28,12 @@ fun ApplicationCall.requireEventContext(
         membership = membership,
     )
 }
+
+fun ApplicationCall.resolveOperationalEventId(
+    database: DatabaseFactory,
+    fallbackEventId: UUID? = null,
+): UUID? {
+    val selected = request.header("X-Event-ID")?.let { parseUuidOrThrow(it, "X-Event-ID") } ?: fallbackEventId
+    if (selected != null) requireEventContext(database, selected)
+    return selected
+}

@@ -11,6 +11,7 @@ import com.happiguest.backend.common.ApiException
 import com.happiguest.backend.common.ErrorBody
 import com.happiguest.backend.common.ErrorPayload
 import com.happiguest.backend.common.requestId
+import com.happiguest.backend.common.parseUuidOrThrow
 import com.happiguest.backend.common.withRequestId
 import com.happiguest.backend.config.AppConfig
 import com.happiguest.backend.database.DatabaseFactory
@@ -70,6 +71,7 @@ fun Application.module(
     val membershipService = JdbcMembershipService(database)
     val organizationService = JdbcOrganizationService(database)
     val eventService = JdbcEventService(database)
+    val legacyEventId = config.legacyEventId?.let { parseUuidOrThrow(it, "LEGACY_EVENT_ID") }
 
     install(ContentNegotiation) {
         json(
@@ -117,12 +119,12 @@ fun Application.module(
 
     routing {
         authRoutes(authService, database)
-        tableRoutes(tableService, database)
-        invitationRoutes(invitationService, database)
-        checkInRoutes(checkInService, database)
+        tableRoutes(tableService, database, legacyEventId)
+        invitationRoutes(invitationService, database, legacyEventId)
+        checkInRoutes(checkInService, database, legacyEventId)
         userRoutes(userService, database)
-        auditRoutes(auditService, database)
-        statisticsRoutes(statisticsService, database)
+        auditRoutes(auditService, database, legacyEventId)
+        statisticsRoutes(statisticsService, database, legacyEventId)
         membershipRoutes(membershipService, database)
         organizationRoutes(organizationService, eventService, database)
         eventRoutes(eventService, database)
