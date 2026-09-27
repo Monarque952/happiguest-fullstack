@@ -12,9 +12,9 @@ Le client doit rendre la préparation et le pilotage d'un événement compréhen
 
 ## État de la tranche initiale
 
-Déjà implémenté : session HttpOnly avec renouvellement, garde de routes, sélection d'événement, dashboard, invitations, tables, lecture de l'équipe, paramètres en lecture, profil et changement de mot de passe, proxy API, états réseau et CI dédiée.
+Déjà implémenté : session HttpOnly avec renouvellement, garde de routes, sélection d'événement, dashboard, invitations, tables, lecture de l'équipe, archivage/restauration des événements, profil et changement de mot de passe, proxy API, états réseau, icône d'application et CI dédiée.
 
-Encore volontairement limité avant la PR finale : mutations d'équipe et de paramètres événementiels, revue visuelle assistée par navigateur et validation contre un environnement API de test. Ces limites ne doivent pas être masquées par l'interface.
+Limites contractuelles explicites : les mutations d'équipe ne sont pas exposées par le contrat backend actuel avec un `userId` exploitable, et les mutations d'invitations/tables restent soumises aux permissions globales ADMIN du backend. L'interface n'invente donc pas de boutons qui échoueraient ou contourneraient l'autorité serveur. La revue visuelle locale a été effectuée sur desktop et mobile ; une validation HTTP contre une API de test reste à faire avant déploiement.
 
 ## Périmètre fonctionnel initial
 
