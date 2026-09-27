@@ -2,7 +2,6 @@ package com.happiguest.backend.invitations
 
 import com.happiguest.backend.common.ApiException
 import com.happiguest.backend.common.ErrorCode
-import com.happiguest.backend.common.EventPermission
 import com.happiguest.backend.common.Pagination
 import com.happiguest.backend.common.Role
 import com.happiguest.backend.common.parseUuidOrThrow
@@ -11,6 +10,7 @@ import com.happiguest.backend.common.requireRole
 import com.happiguest.backend.common.resolveOperationalEventId
 import com.happiguest.backend.common.respondPaginationHeaders
 import com.happiguest.backend.database.DatabaseFactory
+import com.happiguest.backend.memberships.EventPermission
 import io.ktor.server.auth.authenticate
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
