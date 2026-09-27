@@ -4,8 +4,13 @@ export interface SessionPayload {
   user: OrganizerUser;
 }
 
+export function normalizeSessionUser(payload: OrganizerUser | SessionPayload): OrganizerUser {
+  return "user" in payload ? payload.user : payload;
+}
+
 export async function getSession(): Promise<SessionPayload> {
-  return apiFetch<SessionPayload>("/api/v1/auth/me");
+  const payload = await apiFetch<OrganizerUser | SessionPayload>("/api/v1/auth/me");
+  return { user: normalizeSessionUser(payload) };
 }
 
 export async function getEventMemberships(): Promise<EventMembership[]> {
