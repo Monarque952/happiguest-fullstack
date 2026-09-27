@@ -2,6 +2,8 @@ FROM node:20-alpine AS build
 
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
+ARG NEXT_PUBLIC_BASE_PATH=/organizer
+ENV NEXT_PUBLIC_BASE_PATH=$NEXT_PUBLIC_BASE_PATH
 
 COPY package.json package-lock.json ./
 RUN npm ci

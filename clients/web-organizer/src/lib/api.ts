@@ -1,3 +1,5 @@
+import { appPath } from "./runtime";
+
 export type ApiErrorCode =
   | "UNAUTHORIZED"
   | "FORBIDDEN"
@@ -45,10 +47,10 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}, context:
   new Headers(init.headers).forEach((value, key) => headers.set(key, value));
   let response: Response;
   try {
-    response = await fetch(`/api/backend${path}`, { ...init, headers });
+    response = await fetch(appPath(`/api/backend${path}`), { ...init, headers });
     if (response.status === 401) {
-      const refreshed = await fetch("/api/auth/refresh", { method: "POST" });
-      if (refreshed.ok) response = await fetch(`/api/backend${path}`, { ...init, headers });
+      const refreshed = await fetch(appPath("/api/auth/refresh"), { method: "POST" });
+      if (refreshed.ok) response = await fetch(appPath(`/api/backend${path}`), { ...init, headers });
     }
   } catch {
     throw new OrganizerApiError("NETWORK_ERROR", "Le service est momentanément indisponible.");
