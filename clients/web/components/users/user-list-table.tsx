@@ -1,0 +1,139 @@
+'use client';
+
+import React from 'react';
+import { Edit2, ShieldAlert, CheckCircle, KeyRound, User as UserIcon } from 'lucide-react';
+import { User } from '@/types/auth.types';
+import { StatusBadge } from '@/components/ui/status-badge';
+
+interface UserListTableProps {
+  users: User[];
+  onEdit: (user: User) => void;
+  onToggleStatus: (user: User) => void;
+  onResetPassword: (user: User) => void;
+}
+
+export function UserListTable({
+  users,
+  onEdit,
+  onToggleStatus,
+  onResetPassword,
+}: UserListTableProps) {
+  return (
+    <div className="overflow-x-auto border border-slate-200 bg-white">
+      <table className="w-full text-left border-collapse text-xs">
+        <thead>
+          <tr className="border-b border-slate-200 bg-slate-50 font-semibold uppercase tracking-wider text-slate-600">
+            <th scope="col" className="px-4 py-3">
+              Utilisateur
+            </th>
+            <th scope="col" className="px-4 py-3">
+              Nom complet
+            </th>
+            <th scope="col" className="px-4 py-3">
+              Rôle
+            </th>
+            <th scope="col" className="px-4 py-3">
+              État du compte
+            </th>
+            <th scope="col" className="px-4 py-3">
+              Mot de passe
+            </th>
+            <th scope="col" className="px-4 py-3 text-right">
+              Actions
+            </th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-200">
+          {users.map((user) => (
+            <tr key={user.id} className="hover:bg-slate-50/70 transition-colors">
+              <td className="px-4 py-3 font-mono font-bold text-slate-900 flex items-center gap-2">
+                <UserIcon className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                @{user.username}
+              </td>
+
+              <td className="px-4 py-3 font-medium text-slate-800">
+                {user.displayName}
+              </td>
+
+              <td className="px-4 py-3">
+                <StatusBadge status={user.role} />
+              </td>
+
+              <td className="px-4 py-3">
+                <span
+                  className={`inline-flex items-center gap-1.5 text-xs font-medium ${
+                    user.active ? 'text-emerald-800' : 'text-rose-800'
+                  }`}
+                >
+                  <span
+                    className={`h-1.5 w-1.5 shrink-0 ${
+                      user.active ? 'bg-emerald-500' : 'bg-rose-500'
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <span>{user.active ? 'Actif' : 'Désactivé'}</span>
+                </span>
+              </td>
+
+              <td className="px-4 py-3 text-slate-500">
+                {user.mustChangePassword ? (
+                  <span className="text-amber-700 font-medium">
+                    Changement requis
+                  </span>
+                ) : (
+                  <span>À jour</span>
+                )}
+              </td>
+
+              <td className="px-4 py-3 text-right">
+                <div className="inline-flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => onEdit(user)}
+                    className="border border-slate-300 p-1 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                    title="Modifier l'utilisateur"
+                    aria-label={`Modifier ${user.username}`}
+                  >
+                    <Edit2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => onResetPassword(user)}
+                    className="border border-slate-300 p-1 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                    title="Réinitialiser le mot de passe"
+                    aria-label={`Réinitialiser le mot de passe de ${user.username}`}
+                  >
+                    <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => onToggleStatus(user)}
+                    className={`border p-1 ${
+                      user.active
+                        ? 'border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100'
+                        : 'border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                    }`}
+                    title={user.active ? 'Désactiver le compte' : 'Activer le compte'}
+                    aria-label={
+                      user.active
+                        ? `Désactiver le compte de ${user.username}`
+                        : `Activer le compte de ${user.username}`
+                    }
+                  >
+                    {user.active ? (
+                      <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
+                    ) : (
+                      <CheckCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

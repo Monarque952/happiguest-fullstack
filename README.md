@@ -5,7 +5,8 @@ HappiGuest est une application Android native de gestion et de contrôle d’inv
 ```text
 HappiGuest
 ├── app/       Android Compose connecté à l'API (Phase 2 terminée)
-└── backend/   API Kotlin/Ktor + PostgreSQL
+├── backend/   API Kotlin/Ktor + PostgreSQL
+└── clients/web/ Portail Web d'administration et de contrôle d'accès
 ```
 
 HappiGuest utilise des QR codes existants, déjà imprimés sur les invitations. Il ne génère jamais de QR. `qrValue` est opaque, unique, immuable et sensible à la casse.
@@ -41,6 +42,19 @@ Le contrat machine-readable est [OpenAPI](backend/src/main/resources/openapi/hap
 - `backend/bruno/happiguest` pour les vérifications manuelles sans secret versionné.
 
 Les clients doivent propager `X-Request-ID`, `X-Event-ID` lorsque le contexte événementiel est requis et `Idempotency-Key` pour les mutations rejouables. Les réponses de liste restent des tableaux compatibles Android et exposent leur pagination via `X-Page`, `X-Page-Size` et `X-Has-Next`.
+
+Le premier client Web officiel se trouve dans `clients/web/`. Il utilise Next.js, TypeScript, TanStack Query et le contrat OpenAPI du backend :
+
+```powershell
+cd clients/web
+npm ci
+npm run typecheck
+npm run lint
+npm test
+npm run build
+```
+
+En développement, renseignez `HAPPIGUEST_BACKEND_URL` dans `.env.local` et laissez `NEXT_PUBLIC_API_BASE_URL` vide afin d'utiliser le proxy same-origin Next.js. Le client Web ne doit jamais recevoir de secret backend ni de fichier `.env.local` versionné.
 
 La branche de développement actuelle ajoute la fondation API-first multi-événement. `main` reste la version stable/production ; cette évolution doit être relue et validée par les CI avant intégration.
 

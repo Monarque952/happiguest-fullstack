@@ -1,0 +1,129 @@
+'use client';
+
+import React from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import {
+  LogOut,
+  Calendar,
+  User as UserIcon,
+  Shield,
+  Menu,
+} from 'lucide-react';
+import { useAuth } from '@/context/auth-context';
+import { useEvent } from '@/context/event-context';
+import { StatusBadge } from '@/components/ui/status-badge';
+
+interface AppHeaderProps {
+  onToggleSidebar?: () => void;
+}
+
+export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
+  const { user, logout } = useAuth();
+  const { currentEvent, events, setCurrentEventId } = useEvent();
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    await logout();
+    router.push('/login');
+  };
+
+  return (
+    <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6">
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          onClick={onToggleSidebar}
+          className="p-1.5 text-slate-600 hover:text-slate-900 md:hidden"
+          aria-label="Ouvrir le menu"
+        >
+          <Menu className="h-5 w-5" aria-hidden="true" />
+        </button>
+
+        <div className="flex items-center gap-2">
+          <Link
+            href="/"
+            className="flex items-center gap-2 text-sm font-bold tracking-tight text-slate-900"
+          >
+            <span className="flex h-7 w-7 items-center justify-center border border-slate-900 bg-slate-900 font-mono text-xs text-white">
+              H
+            </span>
+            <span className="hidden sm:inline">HappiGuest</span>
+          </Link>
+          <span className="hidden font-mono text-xs text-slate-400 sm:inline">
+            /
+          </span>
+          <span className="hidden text-xs text-slate-500 sm:inline">
+            Portail Web Officiel
+          </span>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-4">
+        {/* Event selector */}
+        {events && events.length > 0 ? (
+          <div className="flex items-center gap-2 border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs">
+            <Calendar className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+            <label htmlFor="event-selector" className="sr-only">
+              Événement actif
+            </label>
+            <select
+              id="event-selector"
+              value={currentEvent?.eventId || ''}
+              onChange={(e) => setCurrentEventId(e.target.value || null)}
+              className="bg-transparent font-medium text-slate-800 outline-none"
+            >
+              {events.map((ev) => (
+                <option key={ev.id} value={ev.eventId}>
+                  {ev.eventName} ({ev.role})
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : (
+          <div className="hidden items-center gap-1.5 text-xs text-slate-500 md:flex">
+            <Calendar className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+            <span>Événement par défaut</span>
+          </div>
+        )}
+
+        {/* User info */}
+        {user && (
+          <div className="flex items-center gap-3">
+            <Link
+              href="/profile"
+              className="flex items-center gap-2 border-l border-slate-200 pl-3 text-left hover:opacity-80"
+              title="Voir mon profil"
+            >
+              <div className="hidden flex-col items-end text-xs sm:flex">
+                <span className="font-semibold text-slate-900">
+                  {user.displayName}
+                </span>
+                <span className="font-mono text-[10px] text-slate-500">
+                  @{user.username}
+                </span>
+              </div>
+              <div className="flex h-7 w-7 items-center justify-center border border-slate-300 bg-slate-100 text-slate-700">
+                <UserIcon className="h-3.5 w-3.5" aria-hidden="true" />
+              </div>
+            </Link>
+
+            <span className="hidden sm:inline">
+              <StatusBadge status={user.role} />
+            </span>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="border border-slate-300 p-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+              title="Se déconnecter"
+              aria-label="Se déconnecter"
+            >
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+      </div>
+    </header>
+  );
+}
