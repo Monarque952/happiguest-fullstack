@@ -69,6 +69,15 @@ export interface EventMembership {
   expiresAt?: string | null;
 }
 
+export interface EventDetails {
+  id: string;
+  organizationId: string;
+  name: string;
+  status: "DRAFT" | "ACTIVE" | "ARCHIVED";
+  startsAt?: string | null;
+  endsAt?: string | null;
+}
+
 export interface DashboardStatistics {
   invitationsTotal: number;
   peopleExpected: number;
