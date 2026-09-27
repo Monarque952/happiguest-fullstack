@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { accessCookieName } from "@/lib/runtime";
 
 const apiBaseUrl = () => (process.env.HAPPIGUEST_API_BASE_URL ?? process.env.NEXT_PUBLIC_API_BASE_URL ?? "").replace(/\/$/, "");
 
@@ -9,7 +10,7 @@ async function proxy(request: Request, context: { params: Promise<{ path: string
   const target = `${apiBaseUrl()}/${path.join("/")}${source.search}`;
   const session = await cookies();
   const headers = new Headers(request.headers);
-  const access = session.get("hg_access_token")?.value;
+  const access = session.get(accessCookieName)?.value;
   if (access) headers.set("Authorization", `Bearer ${access}`);
   headers.delete("host");
 

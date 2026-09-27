@@ -24,4 +24,4 @@ La variable `HAPPIGUEST_API_BASE_URL` pointe vers l'API. Aucun secret ne doit ê
 - gestion d'équipe, création/révocation de memberships et création/suppression de tables via les routes événementielles autorisées ;
 - création d'invitation avec QR existant fourni par l'organisateur, jamais généré par le client.
 
-Ce client est prêt pour revue et validation HTTP contre une instance API de test ; il n'est pas déployé en production.
+En production, ce client est prévu sous le chemin `https://guest.happinesskolwezi.com/organizer` afin de ne pas remplacer le back-office opérateur. Le `basePath` et les cookies `hgo_*` isolent ses routes et sa session du client principal.

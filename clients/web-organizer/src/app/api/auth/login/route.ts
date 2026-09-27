@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { accessCookieName, accessCookiePath, refreshCookieName, refreshCookiePath } from "@/lib/runtime";
 
 const apiBaseUrl = () => (process.env.HAPPIGUEST_API_BASE_URL ?? process.env.NEXT_PUBLIC_API_BASE_URL ?? "").replace(/\/$/, "");
 
@@ -12,7 +13,7 @@ export async function POST(request: Request) {
 
   const result = NextResponse.json({ user: payload.user });
   const secure = process.env.NODE_ENV === "production";
-  result.cookies.set("hg_access_token", payload.accessToken, { httpOnly: true, secure, sameSite: "lax", path: "/", maxAge: 60 * 15 });
-  result.cookies.set("hg_refresh_token", payload.refreshToken, { httpOnly: true, secure, sameSite: "lax", path: "/api", maxAge: 60 * 60 * 24 * 7 });
+  result.cookies.set(accessCookieName, payload.accessToken, { httpOnly: true, secure, sameSite: "lax", path: accessCookiePath, maxAge: 60 * 15 });
+  result.cookies.set(refreshCookieName, payload.refreshToken, { httpOnly: true, secure, sameSite: "lax", path: refreshCookiePath, maxAge: 60 * 60 * 24 * 7 });
   return result;
 }
