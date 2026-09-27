@@ -170,7 +170,7 @@ paths:
         '400': { $ref: '#/components/responses/Error' }
     post:
       security: [{ bearerAuth: [] }]
-      description: ADMIN only. qrValue is supplied by the event invitation and never generated.
+      description: Global ADMIN or an active event owner/manager with MANAGE_EVENT. qrValue is supplied by the event invitation and never generated.
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/CreateInvitationRequest' } } } }
       responses: { '200': { description: Created invitation, content: { application/json: { schema: { $ref: '#/components/schemas/Invitation' } } } }, '400': { $ref: '#/components/responses/Error' }, '409': { $ref: '#/components/responses/Error' } }
   /api/v1/invitations/{id}:
@@ -180,7 +180,7 @@ paths:
       responses: { '200': { description: Invitation detail, content: { application/json: { schema: { $ref: '#/components/schemas/Invitation' } } } }, '400': { $ref: '#/components/responses/Error' }, '404': { $ref: '#/components/responses/Error' } }
     patch:
       security: [{ bearerAuth: [] }]
-      description: ADMIN only. The update schema intentionally has no qrValue property.
+      description: Global ADMIN or an active event owner/manager with MANAGE_EVENT. The update schema intentionally has no qrValue property.
       parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/UpdateInvitationRequest' } } } }
       responses: { '200': { description: Updated invitation, content: { application/json: { schema: { $ref: '#/components/schemas/Invitation' } } } }, '400': { $ref: '#/components/responses/Error' }, '409': { $ref: '#/components/responses/Error' } }
@@ -208,6 +208,7 @@ paths:
       responses: { '200': { description: Tables, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Table' } } } } } }
     post:
       security: [{ bearerAuth: [] }]
+      description: Global ADMIN or an active event owner/manager with MANAGE_EVENT.
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/TableRequest' } } } }
       responses: { '200': { description: Created table, content: { application/json: { schema: { $ref: '#/components/schemas/Table' } } } }, '403': { $ref: '#/components/responses/Error' } }
   /api/v1/tables/{id}:
@@ -217,11 +218,13 @@ paths:
       responses: { '200': { description: Table, content: { application/json: { schema: { $ref: '#/components/schemas/Table' } } } }, '400': { $ref: '#/components/responses/Error' }, '404': { $ref: '#/components/responses/Error' } }
     patch:
       security: [{ bearerAuth: [] }]
+      description: Global ADMIN or an active event owner/manager with MANAGE_EVENT.
       parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/TableRequest' } } } }
       responses: { '200': { description: Updated table }, '409': { $ref: '#/components/responses/Error' } }
     delete:
       security: [{ bearerAuth: [] }]
+      description: Global ADMIN or an active event owner/manager with MANAGE_EVENT. Deletion is rejected when invitations still reference the table.
       parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
       responses: { '200': { description: Deleted table }, '409': { $ref: '#/components/responses/Error' } }
   /api/v1/check-ins:
@@ -489,12 +492,14 @@ components:
         endsAt: { type: string, format: date-time, nullable: true }
     EventMembership:
       type: object
-      required: [id, eventId, eventName, organizationId, role, status]
+      required: [id, eventId, organizationId, userId, role, status]
       properties:
         id: { type: string, format: uuid }
         eventId: { type: string, format: uuid }
-        eventName: { type: string }
         organizationId: { type: string, format: uuid }
+        userId: { type: string, format: uuid }
+        username: { type: string, nullable: true }
+        displayName: { type: string, nullable: true }
         role: { type: string }
         status: { type: string, enum: [ACTIVE, EXPIRED, REVOKED] }
         expiresAt: { type: string, format: date-time, nullable: true }
