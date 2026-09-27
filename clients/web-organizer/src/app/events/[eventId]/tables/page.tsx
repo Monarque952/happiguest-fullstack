@@ -16,6 +16,9 @@ export default function TablesPage({ params }: { params: Promise<{ eventId: stri
   const [tables, setTables] = useState<EventTable[]>([]);
   const [name, setName] = useState("");
   const [capacity, setCapacity] = useState("");
+  const [editing, setEditing] = useState<string | null>(null);
+  const [editName, setEditName] = useState("");
+  const [editCapacity, setEditCapacity] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -67,6 +70,15 @@ export default function TablesPage({ params }: { params: Promise<{ eventId: stri
     }
   }
 
+  async function updateTable(table: EventTable) {
+    if (!eventId) return;
+    setBusy(true); setError(null); setNotice(null);
+    try {
+      const updated = await apiFetch<EventTable>(`/api/v1/tables/${table.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(buildTableRequest(editName, editCapacity)) }, { eventId, requestId: createRequestId() });
+      setTables((current) => current.map((item) => item.id === table.id ? updated : item)); setEditing(null); setNotice("La table a été mise à jour.");
+    } catch (caught) { setError(caught instanceof Error ? caught.message : "Impossible de modifier la table."); } finally { setBusy(false); }
+  }
+
   useEffect(() => {
     void params.then(({ eventId: id }) => { setEventId(id); void load(id); });
   }, [params]);
@@ -80,6 +92,6 @@ export default function TablesPage({ params }: { params: Promise<{ eventId: stri
       <Input type="number" min="1" value={capacity} onChange={(event) => setCapacity(event.target.value)} placeholder="Capacité" aria-label="Capacité" />
       <Button type="submit" disabled={busy || !name.trim()}>Créer</Button>
     </form>
-    <div className="divide-y divide-[var(--line)] border-y border-[var(--line)]">{tables.length === 0 && !error ? <p className="px-2 py-12 text-sm text-[var(--muted)]">Aucune table n’est encore configurée.</p> : tables.map((table) => <div key={table.id} className="flex flex-wrap items-center justify-between gap-4 px-2 py-5"><div><p className="font-semibold">{table.name}</p><p className="mt-1 text-sm text-[var(--muted)]">{table.invitationCount} invitation(s) affectée(s)</p></div><div className="flex items-center gap-3"><Badge>{table.assignedGuestsCount} places affectées</Badge>{table.capacity != null && <span className="text-sm text-[var(--muted)]">capacité {table.capacity}</span>}<Button variant="ghost" size="sm" disabled={busy || table.invitationCount > 0} onClick={() => void deleteTable(table)}>Supprimer</Button></div></div>)}</div>
+    <div className="divide-y divide-[var(--line)] border-y border-[var(--line)]">{tables.length === 0 && !error ? <p className="px-2 py-12 text-sm text-[var(--muted)]">Aucune table n’est encore configurée.</p> : tables.map((table) => <div key={table.id} className="flex flex-wrap items-center justify-between gap-4 px-2 py-5">{editing === table.id ? <form className="grid w-full gap-3 sm:grid-cols-[minmax(0,1fr)_10rem_auto_auto]" onSubmit={(event) => { event.preventDefault(); void updateTable(table); }}><Input value={editName} onChange={(event) => setEditName(event.target.value)} aria-label="Nom de la table à modifier" required /><Input type="number" min="1" value={editCapacity} onChange={(event) => setEditCapacity(event.target.value)} aria-label="Capacité de la table à modifier" /><Button type="submit" disabled={busy}>Enregistrer</Button><Button type="button" variant="secondary" onClick={() => setEditing(null)}>Annuler</Button></form> : <><div><p className="font-semibold">{table.name}</p><p className="mt-1 text-sm text-[var(--muted)]">{table.invitationCount} invitation(s) affectée(s)</p></div><div className="flex items-center gap-3"><Badge>{table.assignedGuestsCount} places affectées</Badge>{table.capacity != null && <span className="text-sm text-[var(--muted)]">capacité {table.capacity}</span>}<Button variant="ghost" size="sm" disabled={busy} onClick={() => { setEditing(table.id); setEditName(table.name); setEditCapacity(table.capacity?.toString() ?? ""); }}>Modifier</Button><Button variant="ghost" size="sm" disabled={busy || table.invitationCount > 0} onClick={() => void deleteTable(table)}>Supprimer</Button></div></>}</div>)}</div>
   </div>;
 }
