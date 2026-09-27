@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, RefreshCw, Grid3X3 } from 'lucide-react';
 import { tablesService } from '@/lib/api/tables.service';
@@ -20,6 +21,7 @@ export default function TablesPage() {
   const queryClient = useQueryClient();
   const { hasRole } = useAuth();
   const isAdmin = hasRole('ADMIN');
+  const router = useRouter();
 
   const [tableToDelete, setTableToDelete] = useState<Table | null>(null);
 
@@ -124,7 +126,7 @@ export default function TablesPage() {
                 ? {
                     label: 'Créer une table',
                     onClick: () => {
-                      window.location.href = '/tables/new';
+                      router.push('/tables/new');
                     },
                   }
                 : undefined

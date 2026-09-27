@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import { Plus, RefreshCw, Mail } from 'lucide-react';
 import { invitationsService } from '@/lib/api/invitations.service';
@@ -22,6 +23,7 @@ export default function InvitationsPage() {
   const queryClient = useQueryClient();
   const { hasRole } = useAuth();
   const { currentEvent } = useEvent();
+  const router = useRouter();
   const isAdmin = hasRole('ADMIN');
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -232,7 +234,7 @@ export default function InvitationsPage() {
                 ? {
                     label: 'Créer la première invitation',
                     onClick: () => {
-                      window.location.href = '/invitations/new';
+                      router.push('/invitations/new');
                     },
                   }
                 : undefined

@@ -60,7 +60,10 @@ export function EventProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (isAuthenticated) {
-      refreshEvents();
+      // This effect intentionally synchronizes the authenticated event scope.
+      // The fetch is asynchronous; the rule otherwise flags the call site rather than the updates.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      void refreshEvents();
     } else {
       setEvents([]);
       setCurrentEventIdState(null);
