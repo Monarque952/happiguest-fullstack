@@ -93,6 +93,7 @@ npm run build
 ```bash
 npm start
 ```
+Le build utilise `output: standalone`; le serveur généré est donc démarré avec `.next/standalone/server.js`. Les variables `HOSTNAME` et `PORT` restent configurables par l'environnement d'exécution.
 
 ---
 
