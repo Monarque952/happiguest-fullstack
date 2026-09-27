@@ -12,7 +12,7 @@ Le backend existant (Kotlin/Ktor + PostgreSQL) constitue l'unique source de vér
   - Connexion avec gestion du rafraîchissement automatique de token JWT (`/api/v1/auth/refresh`).
   - Détection des comptes désactivés (`ACCOUNT_DISABLED`) et expiration de session.
   - Gestion du changement de mot de passe obligatoire (`PASSWORD_CHANGE_REQUIRED`).
-  - Aucun stockage en clair de refresh token dans `localStorage`.
+  - Les access/refresh tokens ne sont jamais accessibles au JavaScript : le proxy Next les conserve dans des cookies `HttpOnly`, `Secure` en production et `SameSite=Lax`.
 
 - **Contrôle d'Accès basé sur les Rôles (RBAC)** :
   - **ADMIN** : Gestion complète des invitations, tables, utilisateurs, annulations irréversibles et statistiques.
@@ -57,8 +57,6 @@ Contenu de configuration :
 ```env
 # URL backend utilisée par le proxy serveur Next.js
 HAPPIGUEST_BACKEND_URL=https://happiguest.happinesskolwezi.com
-# Laisser vide pour utiliser le proxy same-origin
-NEXT_PUBLIC_API_BASE_URL=
 ```
 
 ---
@@ -195,7 +193,7 @@ Pour l'analyse des limitations et propositions d'amélioration, consultez [API_G
 
 Le projet est configuré en mode `standalone` dans `next.config.ts`, idéal pour conteneurisation Docker ou hébergement Cloud Run / Vercel.
 
-Par défaut, le navigateur utilise le proxy Next.js same-origin. Configurez `HAPPIGUEST_BACKEND_URL` côté serveur avec l'URL du backend et laissez `NEXT_PUBLIC_API_BASE_URL` vide. Le client ne contient aucune donnée métier locale : les invitations, tables, utilisateurs, check-ins et statistiques viennent de l'API HappiGuest.
+Par défaut, le navigateur utilise le proxy Next.js same-origin. Configurez uniquement `HAPPIGUEST_BACKEND_URL` côté serveur. Le client ne contient aucune donnée métier locale : les invitations, tables, utilisateurs, check-ins et statistiques viennent de l'API HappiGuest. Les JWT ne sont pas persistés dans `localStorage` ou `sessionStorage`.
 
 Exemple Docker :
 ```bash

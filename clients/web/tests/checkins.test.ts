@@ -6,7 +6,6 @@ import { apiClient } from '@/lib/api/client';
 describe('Passages, Contrôle d’Accès & Reverse Check-in', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
-    apiClient.setTokens('mock-token', 'mock-refresh');
   });
 
   it('exécute un check-in avec l’en-tête Idempotency-Key', async () => {

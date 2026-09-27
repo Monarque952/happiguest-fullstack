@@ -1,5 +1,7 @@
 export const appConfig = {
-  apiBaseUrl: process.env.NEXT_PUBLIC_API_BASE_URL || '',
+  // Authentication is handled by the same-origin Next.js proxy. Keeping the
+  // browser API origin relative ensures HttpOnly cookies are always included.
+  apiBaseUrl: '',
   apiVersion: '/api/v1',
   defaultPageSize: 50,
   maxPageSize: 100,

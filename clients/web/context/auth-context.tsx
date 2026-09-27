@@ -30,10 +30,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const refreshUser = useCallback(async (): Promise<PublicUser | null> => {
     try {
-      if (!apiClient.getAccessToken()) {
-        setUser(null);
-        return null;
-      }
       const currentUser = await authService.getCurrentUser();
       setUser(currentUser);
       return currentUser;
@@ -48,13 +44,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const restore = async () => {
       setIsLoading(true);
-      if (apiClient.getAccessToken()) {
-        try {
-          const u = await authService.getCurrentUser();
-          if (mounted) setUser(u);
-        } catch {
-          if (mounted) setUser(null);
-        }
+      try {
+        const u = await authService.getCurrentUser();
+        if (mounted) setUser(u);
+      } catch {
+        if (mounted) setUser(null);
       }
       if (mounted) setIsLoading(false);
     };

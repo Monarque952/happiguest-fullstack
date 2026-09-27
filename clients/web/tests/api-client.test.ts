@@ -8,7 +8,6 @@ describe('client HTTP HappiGuest', () => {
   });
 
   it('ne tente pas de rafraîchir une session lorsqu’elle est définitivement désactivée', async () => {
-    apiClient.setTokens('access-token', 'refresh-token');
     const fetchMock = vi.spyOn(global, 'fetch').mockResolvedValueOnce(
       new Response(
         JSON.stringify({
@@ -29,7 +28,6 @@ describe('client HTTP HappiGuest', () => {
   });
 
   it('propague le contexte événementiel et un identifiant de requête unique', async () => {
-    apiClient.setTokens('access-token', 'refresh-token');
     apiClient.setCurrentEventId('11111111-1111-1111-1111-111111111111');
     let capturedHeaders: Headers | undefined;
     vi.spyOn(global, 'fetch').mockImplementationOnce(async (_url, init) => {
@@ -48,5 +46,6 @@ describe('client HTTP HappiGuest', () => {
     expect(capturedHeaders?.get('X-Request-ID')).toMatch(
       /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
     );
+    expect(capturedHeaders?.get('Authorization')).toBeNull();
   });
 });

@@ -15,22 +15,17 @@ export const authService = {
       skipAuth: true,
       skipEventContext: true,
     });
-    apiClient.setTokens(res.data.accessToken, res.data.refreshToken);
     return res.data;
   },
 
   async logout(): Promise<void> {
-    const refreshToken = apiClient.getRefreshToken();
-    if (refreshToken) {
-      try {
-        await apiClient.request('/auth/logout', {
-          method: 'POST',
-          body: JSON.stringify({ refreshToken }),
-          skipEventContext: true,
-        });
-      } catch {
-        // Safe ignore on logout network fail
-      }
+    try {
+      await apiClient.request('/auth/logout', {
+        method: 'POST',
+        skipEventContext: true,
+      });
+    } catch {
+      // Safe ignore on logout network fail; the proxy still clears its cookies.
     }
     apiClient.clearSession();
   },

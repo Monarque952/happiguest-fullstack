@@ -13,7 +13,7 @@ describe('Authentification et Gestion de Session', () => {
     vi.restoreAllMocks();
   });
 
-  it('gère une connexion réussie et stocke les tokens', async () => {
+  it('gère une connexion réussie sans exposer les tokens au JavaScript', async () => {
     const mockAuthResponse = {
       accessToken: 'test-access-token',
       refreshToken: 'test-refresh-token',
@@ -40,10 +40,10 @@ describe('Authentification et Gestion de Session', () => {
       password: 'StrongPassword123!',
     });
 
-    expect(result.accessToken).toBe('test-access-token');
     expect(result.user.role).toBe('ADMIN');
-    expect(apiClient.getAccessToken()).toBe('test-access-token');
-    expect(apiClient.getRefreshToken()).toBe('test-refresh-token');
+    expect(result.accessToken).toBe('test-access-token');
+    expect(sessionStorage.getItem('hg_at')).toBeNull();
+    expect(sessionStorage.getItem('hg_rt')).toBeNull();
   });
 
   it('gère une erreur de mauvais mot de passe (INVALID_CREDENTIALS / 401)', async () => {
@@ -70,25 +70,20 @@ describe('Authentification et Gestion de Session', () => {
       })
     ).rejects.toThrow(ApiError);
 
-    expect(apiClient.getAccessToken()).toBeNull();
   });
 
   it('gère la déconnexion et révoque les sessions locales', async () => {
-    apiClient.setTokens('existing-at', 'existing-rt');
-
     vi.spyOn(global, 'fetch').mockResolvedValueOnce(
       new Response(null, { status: 204 })
     );
 
     await authService.logout();
 
-    expect(apiClient.getAccessToken()).toBeNull();
-    expect(apiClient.getRefreshToken()).toBeNull();
+    expect(sessionStorage.getItem('hg_at')).toBeNull();
+    expect(sessionStorage.getItem('hg_rt')).toBeNull();
   });
 
   it('restaure et récupère le profil de l’utilisateur connecté', async () => {
-    apiClient.setTokens('valid-token', 'valid-refresh');
-
     const mockUser = {
       id: '22222222-2222-2222-2222-222222222222',
       username: 'supervisor1',

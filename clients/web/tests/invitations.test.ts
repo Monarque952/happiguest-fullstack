@@ -5,7 +5,6 @@ import { apiClient } from '@/lib/api/client';
 describe('Invitations & Contrat QR', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
-    apiClient.setTokens('mock-token', 'mock-refresh');
   });
 
   it('crée une invitation avec le code QR préexistant', async () => {
