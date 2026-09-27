@@ -55,8 +55,10 @@ cp .env.local.example .env.local
 
 Contenu de configuration :
 ```env
-# URL de l'API backend HappiGuest
-NEXT_PUBLIC_API_BASE_URL=https://happiguest.happinesskolwezi.com
+# URL backend utilisée par le proxy serveur Next.js
+HAPPIGUEST_BACKEND_URL=https://happiguest.happinesskolwezi.com
+# Laisser vide pour utiliser le proxy same-origin
+NEXT_PUBLIC_API_BASE_URL=
 ```
 
 ---
@@ -185,5 +187,5 @@ Par défaut, le navigateur utilise le proxy Next.js same-origin. Configurez `HAP
 Exemple Docker :
 ```bash
 docker build -t happiguest-web .
-docker run -p 3000:3000 -e NEXT_PUBLIC_API_BASE_URL=https://happiguest.happinesskolwezi.com happiguest-web
+docker run -p 3000:3000 -e HAPPIGUEST_BACKEND_URL=https://happiguest.happinesskolwezi.com happiguest-web
 ```

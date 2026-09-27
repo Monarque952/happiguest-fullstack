@@ -1,8 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-
-const BACKEND_BASE_URL =
-  process.env.HAPPIGUEST_BACKEND_URL ||
-  'https://happiguest.happinesskolwezi.com';
+import { getBackendBaseUrl } from '@/lib/server/backend-url';
 
 async function handleProxy(
   req: NextRequest,
@@ -12,7 +9,7 @@ async function handleProxy(
     const { path } = await params;
     const pathString = Array.isArray(path) ? path.join('/') : '';
     const search = req.nextUrl.search;
-    const targetUrl = `${BACKEND_BASE_URL}/api/v1/${pathString}${search}`;
+    const targetUrl = `${getBackendBaseUrl()}/api/v1/${pathString}${search}`;
 
     const forwardedHeaders: Record<string, string> = {};
 
