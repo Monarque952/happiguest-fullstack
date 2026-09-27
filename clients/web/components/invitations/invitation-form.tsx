@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { useForm, Controller } from 'react-hook-form';
+import { useForm, Controller, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Loader2, Save, QrCode } from 'lucide-react';
@@ -72,7 +72,6 @@ export function InvitationForm({
     register,
     handleSubmit,
     setValue,
-    watch,
     control,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
@@ -88,8 +87,8 @@ export function InvitationForm({
     },
   });
 
-  const selectedType = watch('type');
-  const currentCapacity = watch('capacity');
+  const selectedType = useWatch({ control, name: 'type' });
+  const currentCapacity = useWatch({ control, name: 'capacity' });
 
   // Adjust recommended capacity when type changes on creation
   const handleTypeChange = (newType: InvitationType) => {
