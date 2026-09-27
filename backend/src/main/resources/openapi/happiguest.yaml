@@ -61,7 +61,7 @@ paths:
       security: [{ bearerAuth: [] }]
       description: Returns the authenticated user's event memberships. Expired and revoked memberships remain visible with their status.
       responses:
-        '200': { description: Event memberships, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/EventMembership' } } } } }
+        '200': { description: Event memberships, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/EventMembershipSummary' } } } } }
         '401': { $ref: '#/components/responses/Error' }
   /api/v1/organizations:
     post:
@@ -122,7 +122,7 @@ paths:
       description: Lists event memberships. Event owner, organization admin or platform admin only.
       parameters: [{ name: eventId, in: path, required: true, schema: { type: string, format: uuid } }]
       responses:
-        '200': { description: Event memberships, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/EventMembership' } } } } }
+        '200': { description: Event memberships, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/EventMembershipSummary' } } } } }
         '403': { $ref: '#/components/responses/Error' }
     post:
       security: [{ bearerAuth: [] }]
@@ -500,6 +500,17 @@ components:
         userId: { type: string, format: uuid }
         username: { type: string, nullable: true }
         displayName: { type: string, nullable: true }
+        role: { type: string }
+        status: { type: string, enum: [ACTIVE, EXPIRED, REVOKED] }
+        expiresAt: { type: string, format: date-time, nullable: true }
+    EventMembershipSummary:
+      type: object
+      required: [id, eventId, eventName, organizationId, role, status]
+      properties:
+        id: { type: string, format: uuid }
+        eventId: { type: string, format: uuid }
+        eventName: { type: string }
+        organizationId: { type: string, format: uuid }
         role: { type: string }
         status: { type: string, enum: [ACTIVE, EXPIRED, REVOKED] }
         expiresAt: { type: string, format: date-time, nullable: true }
