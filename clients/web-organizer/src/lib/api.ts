@@ -71,8 +71,11 @@ export interface OrganizerUser {
 export interface EventMembership {
   id: string;
   eventId: string;
-  eventName: string;
+  eventName?: string;
   organizationId: string;
+  userId: string;
+  username?: string | null;
+  displayName?: string | null;
   role: string;
   status: "ACTIVE" | "EXPIRED" | "REVOKED";
   expiresAt?: string | null;

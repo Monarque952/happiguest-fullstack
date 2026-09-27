@@ -1,0 +1,32 @@
+import type { InvitationSummary } from "./api";
+
+export function buildMembershipRequest(userId: string, role: string) {
+  const normalized = userId.trim();
+  if (!normalized) throw new Error("userId est obligatoire.");
+  return { userId: normalized, role };
+}
+
+export function buildTableRequest(name: string, capacity: string) {
+  const normalizedName = name.trim();
+  if (!normalizedName) throw new Error("name est obligatoire.");
+  if (!capacity.trim()) return { name: normalizedName, capacity: null };
+  const parsedCapacity = Number(capacity);
+  if (!Number.isInteger(parsedCapacity) || parsedCapacity < 1) throw new Error("capacity doit être supérieur ou égal à 1.");
+  return { name: normalizedName, capacity: parsedCapacity };
+}
+
+export function buildInvitationRequest(input: { qrValue: string; displayName: string; type: InvitationSummary["type"]; capacity: string; guestNames: string }) {
+  const qrValue = input.qrValue.trim();
+  const displayName = input.displayName.trim();
+  const capacity = Number(input.capacity);
+  if (!qrValue) throw new Error("qrValue est obligatoire.");
+  if (!displayName) throw new Error("displayName est obligatoire.");
+  if (!Number.isInteger(capacity) || capacity < 1) throw new Error("capacity doit être supérieur ou égal à 1.");
+  return {
+    qrValue,
+    displayName,
+    type: input.type,
+    capacity,
+    guests: input.guestNames.split(",").map((name) => name.trim()).filter(Boolean).map((name) => ({ name })),
+  };
+}
