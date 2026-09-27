@@ -60,13 +60,13 @@ export interface OrganizerUser {
 }
 
 export interface EventMembership {
+  id: string;
   eventId: string;
-  organizationId: string;
   eventName: string;
-  organizationName: string;
-  eventStatus: "DRAFT" | "ACTIVE" | "ARCHIVED";
-  membershipRole: string;
-  active: boolean;
+  organizationId: string;
+  role: string;
+  status: "ACTIVE" | "EXPIRED" | "REVOKED";
+  expiresAt?: string | null;
 }
 
 export interface DashboardStatistics {
