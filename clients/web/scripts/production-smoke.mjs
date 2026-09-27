@@ -1,0 +1,72 @@
+const baseUrl = (process.env.HAPPIGUEST_BACKEND_URL || '').replace(/\/+$/, '');
+const username = process.env.HAPPI_SMOKE_USERNAME;
+const password = process.env.HAPPI_SMOKE_PASSWORD;
+
+if (!baseUrl) {
+  throw new Error('HAPPIGUEST_BACKEND_URL is required');
+}
+
+async function request(path, options = {}) {
+  const response = await fetch(`${baseUrl}${path}`, {
+    ...options,
+    headers: {
+      Accept: 'application/json',
+      ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+      ...(options.headers || {}),
+    },
+  });
+
+  const text = await response.text();
+  let body = text;
+  try {
+    body = text ? JSON.parse(text) : null;
+  } catch {
+    // Keep non-JSON responses available for a useful failure message.
+  }
+
+  if (!response.ok) {
+    const code = body?.error?.code || response.statusText;
+    throw new Error(`${path}: ${response.status} ${code}`);
+  }
+
+  return body;
+}
+
+await request('/health');
+await request('/ready');
+await request('/openapi.yaml');
+console.log('Public health, readiness and OpenAPI checks: PASS');
+
+if (!username || !password) {
+  console.log('Authenticated checks: SKIPPED (set HAPPI_SMOKE_USERNAME and HAPPI_SMOKE_PASSWORD)');
+  process.exit(0);
+}
+
+const login = await request('/api/v1/auth/login', {
+  method: 'POST',
+  body: JSON.stringify({ username, password, deviceId: 'happiguest-web-smoke' }),
+});
+
+if (!login?.accessToken || !login?.refreshToken) {
+  throw new Error('Login response did not contain the expected tokens');
+}
+
+const authHeaders = { Authorization: `Bearer ${login.accessToken}` };
+await request('/api/v1/auth/me', { headers: authHeaders });
+
+const refreshed = await request('/api/v1/auth/refresh', {
+  method: 'POST',
+  body: JSON.stringify({ refreshToken: login.refreshToken }),
+});
+
+if (!refreshed?.accessToken || !refreshed?.refreshToken) {
+  throw new Error('Refresh response did not contain rotated tokens');
+}
+
+await request('/api/v1/auth/logout', {
+  method: 'POST',
+  headers: { Authorization: `Bearer ${refreshed.accessToken}` },
+  body: JSON.stringify({ refreshToken: refreshed.refreshToken }),
+});
+
+console.log('Authenticated login, me, refresh rotation and logout: PASS');

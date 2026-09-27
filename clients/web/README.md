@@ -97,6 +97,19 @@ npm start
 ```
 Le build utilise `output: standalone`; le serveur généré est donc démarré avec `.next/standalone/server.js`. Les variables `HOSTNAME` et `PORT` restent configurables par l'environnement d'exécution.
 
+### Smoke test de production
+
+Le smoke test ne stocke aucun secret. Il vérifie toujours la santé, la disponibilité PostgreSQL et l'OpenAPI. Pour vérifier également login, `me`, rotation du refresh token et logout, fournissez les identifiants uniquement dans l'environnement du processus :
+
+```bash
+HAPPIGUEST_BACKEND_URL=https://happiguest.happinesskolwezi.com \
+HAPPI_SMOKE_USERNAME='<identifiant de test>' \
+HAPPI_SMOKE_PASSWORD='<mot de passe de test>' \
+npm run smoke:production
+```
+
+Sans ces deux variables, la partie authentifiée est explicitement signalée `SKIPPED`.
+
 ---
 
 ## 4. Endpoints API Utilisés
