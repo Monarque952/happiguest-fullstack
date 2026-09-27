@@ -14,6 +14,7 @@ import { StateLoading } from '@/components/ui/state-loading';
 import { StateError } from '@/components/ui/state-error';
 import { StateEmpty } from '@/components/ui/state-empty';
 import { useAuth } from '@/context/auth-context';
+import { shouldShowEmptyState } from '@/lib/ui-state';
 
 export default function TablesPage() {
   const queryClient = useQueryClient();
@@ -109,7 +110,11 @@ export default function TablesPage() {
           <div className="border border-slate-200 bg-white p-12">
             <StateLoading message="Chargement des tables..." />
           </div>
-        ) : tables.length === 0 ? (
+        ) : shouldShowEmptyState({
+            hasError: Boolean(error),
+            isLoading,
+            hasData: tables.length > 0,
+          }) ? (
           <StateEmpty
             icon={Grid3X3}
             title="Aucune table configurée"
