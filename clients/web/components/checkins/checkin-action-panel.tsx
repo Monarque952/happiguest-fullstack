@@ -218,7 +218,7 @@ export function CheckinActionPanel({
             <button
               type="submit"
               disabled={!canAdmit || isSubmitting || persons < 1}
-              className="inline-flex items-center gap-2 border border-slate-900 bg-slate-900 px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-slate-800 disabled:opacity-50"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-2 border border-slate-900 bg-slate-900 px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-slate-800 disabled:opacity-50 sm:w-auto"
             >
               {isSubmitting ? (
                 <>

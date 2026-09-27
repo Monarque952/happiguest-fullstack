@@ -17,16 +17,16 @@ export function AppLayout({ children, allowedRoles }: AppLayoutProps) {
 
   return (
     <ProtectedRoute allowedRoles={allowedRoles}>
-      <div className="flex min-h-screen bg-slate-100 text-slate-900">
+      <div className="flex min-h-[100dvh] min-w-0 bg-slate-100 text-slate-900">
         <AppSidebar
           isOpen={sidebarOpen}
           onClose={() => setSidebarOpen(false)}
         />
 
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex min-w-0 flex-1 flex-col overflow-x-hidden">
           <MustChangePasswordBanner />
           <AppHeader onToggleSidebar={() => setSidebarOpen(true)} />
-          <main className="flex-1 p-4 sm:p-6 md:p-8">{children}</main>
+          <main className="min-w-0 flex-1 p-3 sm:p-5 lg:p-8">{children}</main>
         </div>
       </div>
     </ProtectedRoute>

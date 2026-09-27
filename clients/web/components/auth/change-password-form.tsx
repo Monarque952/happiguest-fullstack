@@ -64,7 +64,7 @@ export function ChangePasswordForm() {
   };
 
   return (
-    <div className="w-full max-w-lg border border-slate-300 bg-white p-6 sm:p-8">
+    <div className="w-full max-w-lg border border-slate-300 bg-white p-4 sm:p-6 lg:p-8">
       <div className="mb-6 border-b border-slate-200 pb-4">
         <h2 className="text-base font-bold text-slate-900">
           Changement de mot de passe

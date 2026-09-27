@@ -18,9 +18,9 @@ export function PageHeader({
   actions,
 }: PageHeaderProps) {
   return (
-    <div className="border-b border-slate-200 bg-white px-6 py-5">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
+    <div className="border-b border-slate-200 bg-white px-4 py-4 sm:px-6 sm:py-5">
+      <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
           {backHref && (
             <Link
               href={backHref}
@@ -30,14 +30,18 @@ export function PageHeader({
               {backLabel}
             </Link>
           )}
-          <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+          <h1 className="break-words text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
             {title}
           </h1>
           {description && (
-            <p className="mt-1 text-sm text-slate-500">{description}</p>
+            <p className="mt-1 max-w-3xl text-sm leading-5 text-slate-500">{description}</p>
           )}
         </div>
-        {actions && <div className="flex flex-wrap items-center gap-2.5">{actions}</div>}
+        {actions && (
+          <div className="flex w-full min-w-0 flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
+            {actions}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -26,8 +26,8 @@ export function InvitationListTable({
   const isSupervisorOrAdmin = hasRole(['SUPERVISOR', 'ADMIN']);
 
   return (
-    <div className="overflow-x-auto border border-slate-200 bg-white">
-      <table className="w-full text-left border-collapse text-xs">
+    <div className="responsive-data-scroll overflow-x-auto border border-slate-200 bg-white">
+      <table className="min-w-[60rem] w-full text-left border-collapse text-xs">
         <thead>
           <tr className="border-b border-slate-200 bg-slate-50 font-semibold uppercase tracking-wider text-slate-600">
             <th scope="col" className="px-4 py-3">

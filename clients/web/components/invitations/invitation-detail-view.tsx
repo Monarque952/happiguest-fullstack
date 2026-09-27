@@ -256,8 +256,8 @@ export function InvitationDetailView({
         </div>
 
         {invitation.guests && invitation.guests.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
+          <div className="responsive-data-scroll overflow-x-auto">
+            <table className="min-w-[40rem] w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 bg-white text-slate-500 uppercase tracking-wider font-semibold">
                   <th scope="col" className="px-5 py-2.5">

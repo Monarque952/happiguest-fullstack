@@ -46,12 +46,12 @@ export default function DashboardPage() {
             : "Supervision opérationnelle des admissions et de l'état des invitations."
         }
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap">
             <button
               type="button"
               onClick={() => refetch()}
               disabled={isFetching}
-              className="inline-flex items-center gap-1.5 border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+              className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 sm:w-auto"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${isFetching ? 'animate-spin' : ''}`}
@@ -62,7 +62,7 @@ export default function DashboardPage() {
 
             <Link
               href="/checkins/control"
-              className="inline-flex items-center gap-1.5 border border-slate-900 bg-slate-900 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-slate-800"
+              className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 border border-slate-900 bg-slate-900 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-slate-800 sm:w-auto"
             >
               <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
               Contrôler un badge QR
@@ -71,7 +71,7 @@ export default function DashboardPage() {
             {isAdmin && (
               <Link
                 href="/invitations/new"
-                className="inline-flex items-center gap-1.5 border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 sm:w-auto"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 Nouvelle invitation

@@ -23,7 +23,7 @@ export default function ProfilePage() {
         actions={
           <Link
             href="/change-password"
-            className="inline-flex items-center gap-1.5 border border-slate-900 bg-slate-900 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-slate-800"
+            className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 border border-slate-900 bg-slate-900 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-slate-800 sm:w-auto"
           >
             <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
             Modifier mon mot de passe
