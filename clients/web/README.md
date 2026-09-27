@@ -39,7 +39,7 @@ Le backend existant (Kotlin/Ktor + PostgreSQL) constitue l'unique source de vér
 ## 2. Prérequis & Installation
 
 ### Prérequis
-- Node.js 20+
+- Node.js 20.9+ (requis par Next.js 16)
 - npm 10+
 
 ### Installation des dépendances
