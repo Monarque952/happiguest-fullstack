@@ -3,6 +3,7 @@ package com.happiguest.backend.memberships
 import com.happiguest.backend.common.ApiException
 import com.happiguest.backend.common.CurrentUser
 import com.happiguest.backend.common.ErrorCode
+import com.happiguest.backend.common.Pagination
 import com.happiguest.backend.database.DatabaseFactory
 import java.sql.Connection
 import java.util.UUID
@@ -64,6 +65,36 @@ class JdbcMembershipService(
                     }
                 }
             }
+        }
+
+    override fun listUserDirectory(
+        eventId: UUID,
+        actor: CurrentUser,
+        query: String?,
+        page: Int,
+        size: Int,
+    ): List<EventUserDirectoryEntry> =
+        database.transaction {
+            requireManager(this, eventId, actor)
+            val result = mutableListOf<EventUserDirectoryEntry>()
+            val term = query?.trim()?.takeIf { it.isNotEmpty() }
+            prepareStatement(
+                """
+                SELECT id, username, display_name, active
+                FROM users
+                WHERE active = TRUE
+                  AND (? IS NULL OR username ILIKE '%' || ? || '%' OR display_name ILIKE '%' || ? || '%')
+                ORDER BY display_name, username
+                LIMIT ? OFFSET ?
+                """.trimIndent(),
+            ).use { statement ->
+                statement.setString(1, term); statement.setString(2, term); statement.setString(3, term)
+                statement.setInt(4, size.coerceIn(1, Pagination.MAX_SIZE)); statement.setInt(5, page.coerceAtLeast(0) * size.coerceIn(1, Pagination.MAX_SIZE))
+                statement.executeQuery().use { rows ->
+                    while (rows.next()) result += EventUserDirectoryEntry(rows.getObject("id", UUID::class.java).toString(), rows.getString("username"), rows.getString("display_name"), rows.getBoolean("active"))
+                }
+            }
+            result
         }
 
     override fun create(

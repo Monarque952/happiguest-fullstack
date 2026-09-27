@@ -34,6 +34,14 @@ data class EventMembership(
 )
 
 @Serializable
+data class EventUserDirectoryEntry(
+    val id: String,
+    val username: String,
+    val displayName: String,
+    val active: Boolean,
+)
+
+@Serializable
 data class CreateEventMembershipRequest(
     val userId: String,
     val role: String,

@@ -16,6 +16,14 @@ interface MembershipService {
         actor: CurrentUser,
     ): List<EventMembership>
 
+    fun listUserDirectory(
+        eventId: UUID,
+        actor: CurrentUser,
+        query: String?,
+        page: Int,
+        size: Int,
+    ): List<EventUserDirectoryEntry>
+
     fun create(
         eventId: UUID,
         userId: UUID,

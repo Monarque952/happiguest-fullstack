@@ -83,6 +83,13 @@ export interface EventMembership {
   expiresAt?: string | null;
 }
 
+export interface EventUserDirectoryEntry {
+  id: string;
+  username: string;
+  displayName: string;
+  active: boolean;
+}
+
 export interface EventDetails {
   id: string;
   organizationId: string;
@@ -126,4 +133,40 @@ export interface InvitationSummary {
   notes?: string | null;
   status: "ACTIVE" | "PARTIALLY_USED" | "USED" | "BLOCKED" | "CANCELLED";
   guests: Array<{ id: string; name: string }>;
+}
+
+export interface EventTable {
+  id: string;
+  name: string;
+  capacity?: number | null;
+  notes?: string | null;
+  invitationCount: number;
+  assignedGuestsCount: number;
+}
+
+export interface CheckInHistory {
+  id: string;
+  invitationId: string;
+  persons: number;
+  agentUserId: string;
+  createdAt: string;
+  reversedAt?: string | null;
+  reverseReason?: string | null;
+  invitationName?: string | null;
+  agentName?: string | null;
+  tableName?: string | null;
+}
+
+export interface AuditEntry {
+  id: string;
+  actorUserId?: string | null;
+  actorDisplayName?: string | null;
+  action: string;
+  entityType?: string | null;
+  entityId?: string | null;
+  invitationName?: string | null;
+  description: string;
+  metadata: string;
+  requestId: string;
+  createdAt: string;
 }
