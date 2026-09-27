@@ -171,6 +171,94 @@ class EventLifecycleHttpTest {
             database.close()
         }
 
+    @Test
+    fun `event owner can manage invitations and tables only inside their event`() =
+        testApplication {
+            val config =
+                AppConfig.fromEnvironment(
+                    mapOf(
+                        "DATABASE_URL" to postgres.jdbcUrl,
+                        "DATABASE_USER" to postgres.username,
+                        "DATABASE_PASSWORD" to postgres.password,
+                        "JWT_SECRET" to "12345678901234567890123456789012",
+                    ),
+                )
+            val database = DatabaseFactory(config)
+            database.connect()
+            val adminId = UUID.randomUUID()
+            val ownerId = UUID.randomUUID()
+            val agentId = UUID.randomUUID()
+            database.transaction {
+                prepareStatement(
+                    "INSERT INTO users(id, username, display_name, password_hash, role) VALUES (?, 'contract-admin', 'Contract Admin', 'hash', 'ADMIN'), (?, 'contract-owner', 'Contract Owner', 'hash', 'AGENT'), (?, 'contract-agent', 'Contract Agent', 'hash', 'AGENT')",
+                ).use {
+                    it.setObject(1, adminId)
+                    it.setObject(2, ownerId)
+                    it.setObject(3, agentId)
+                    it.executeUpdate()
+                }
+            }
+            val jwt = JwtService(config)
+            val adminToken = jwt.createAccessToken(AuthenticatedUser(adminId.toString(), "contract-admin", "ADMIN")).first
+            val ownerToken = jwt.createAccessToken(AuthenticatedUser(ownerId.toString(), "contract-owner", "AGENT")).first
+            val agentToken = jwt.createAccessToken(AuthenticatedUser(agentId.toString(), "contract-agent", "AGENT")).first
+            application { module(config, database) }
+
+            val organization = client.post("/api/v1/organizations") {
+                bearer(adminToken)
+                contentType(ContentType.Application.Json)
+                setBody("{\"name\":\"Contract Weddings\",\"slug\":\"contract-weddings-${UUID.randomUUID()}\"}")
+            }
+            val organizationId = Regex("\"id\":\"([^\"]+)\"").find(organization.bodyAsText())!!.groupValues[1]
+            val event = client.post("/api/v1/organizations/$organizationId/events") {
+                bearer(adminToken)
+                contentType(ContentType.Application.Json)
+                setBody("{\"name\":\"Contract Event\"}")
+            }
+            val eventId = Regex("\"id\":\"([^\"]+)\"").find(event.bodyAsText())!!.groupValues[1]
+            database.transaction {
+                prepareStatement("INSERT INTO event_memberships(id, event_id, user_id, role, status) VALUES (?, ?, ?, 'EVENT_OWNER', 'ACTIVE'), (?, ?, ?, 'CHECKIN_AGENT', 'ACTIVE')").use {
+                    it.setObject(1, UUID.randomUUID())
+                    it.setObject(2, UUID.fromString(eventId))
+                    it.setObject(3, ownerId)
+                    it.setObject(4, UUID.randomUUID())
+                    it.setObject(5, UUID.fromString(eventId))
+                    it.setObject(6, agentId)
+                    it.executeUpdate()
+                }
+            }
+
+            val ownerTable = client.post("/api/v1/tables") {
+                bearer(ownerToken)
+                header("X-Event-ID", eventId)
+                contentType(ContentType.Application.Json)
+                setBody("{\"name\":\"Owner Table\",\"capacity\":8}")
+            }
+            assertEquals(HttpStatusCode.OK, ownerTable.status)
+            val agentTable = client.post("/api/v1/tables") {
+                bearer(agentToken)
+                header("X-Event-ID", eventId)
+                contentType(ContentType.Application.Json)
+                setBody("{\"name\":\"Forbidden Table\"}")
+            }
+            assertEquals(HttpStatusCode.Forbidden, agentTable.status)
+            val ownerInvitation = client.post("/api/v1/invitations") {
+                bearer(ownerToken)
+                header("X-Event-ID", eventId)
+                contentType(ContentType.Application.Json)
+                setBody("{\"qrValue\":\"contract-${UUID.randomUUID()}\",\"displayName\":\"Owner Invitation\",\"type\":\"SINGLE\",\"capacity\":1,\"guests\":[]}")
+            }
+            assertEquals(HttpStatusCode.OK, ownerInvitation.status)
+            val agentInvitation = client.post("/api/v1/invitations") {
+                bearer(agentToken)
+                header("X-Event-ID", eventId)
+                contentType(ContentType.Application.Json)
+                setBody("{\"qrValue\":\"forbidden-${UUID.randomUUID()}\",\"displayName\":\"Forbidden Invitation\",\"type\":\"SINGLE\",\"capacity\":1,\"guests\":[]}")
+            }
+            assertEquals(HttpStatusCode.Forbidden, agentInvitation.status)
+            database.close()
+        }
+
     private fun io.ktor.client.request.HttpRequestBuilder.bearer(token: String) {
         header(HttpHeaders.Authorization, "Bearer $token")
     }
