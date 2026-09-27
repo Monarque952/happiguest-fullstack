@@ -24,6 +24,7 @@ La gestion des memberships est réservée au rôle global ADMIN ou à une member
 - `GET /api/v1/events/{eventId}/memberships` liste les memberships de l'événement ;
 - `POST /api/v1/events/{eventId}/memberships` affecte un utilisateur actif avec un rôle événementiel et une expiration optionnelle ;
 - `POST /api/v1/events/{eventId}/memberships/{membershipId}/revoke` révoque l'accès sans supprimer l'historique ;
+- Les réponses de gestion contiennent `userId` et, lorsqu'ils existent, `username` et `displayName`. Aucun hash de mot de passe ni secret n'est exposé.
 - `GET /api/v1/organizations/{organizationId}/events` liste les événements visibles par l'administrateur de plateforme ou les membres actifs de l'organisation.
 
 Une membership révoquée reste visible dans `GET /api/v1/me/events` comme historique `REVOKED`, mais ne peut plus fournir de contexte actif ni autoriser une opération métier.
@@ -67,8 +68,8 @@ Endpoints :
 
 - `GET /api/v1/invitations?query=&page=&size=` : recherche par libellé, invité, table, téléphone ou QR exact ; pas de consommation. La réponse est un tableau et porte les headers de pagination.
 - `GET /api/v1/invitations/{id}` : détail selon rôle.
-- `POST /api/v1/invitations` : ADMIN ; le QR est fourni par l'appelant.
-- `PATCH /api/v1/invitations/{id}` : ADMIN ; le DTO ne contient pas `qrValue`.
+- `POST /api/v1/invitations` : ADMIN global ou membership événementielle active disposant de `MANAGE_EVENT` (`PLATFORM_ADMIN`, `ORG_ADMIN`, `EVENT_OWNER`, `EVENT_MANAGER`) ; le QR est fourni par l'appelant.
+- `PATCH /api/v1/invitations/{id}` : ADMIN global ou membership événementielle active disposant de `MANAGE_EVENT` ; le DTO ne contient pas `qrValue`.
 - `POST /api/v1/invitations/{id}/block` : SUPERVISOR/ADMIN.
 - `POST /api/v1/invitations/{id}/unblock` : SUPERVISOR/ADMIN.
 - `POST /api/v1/invitations/{id}/cancel` avec `{reason}` : ADMIN uniquement.
@@ -89,7 +90,7 @@ Les statuts sont `ACTIVE`, `PARTIALLY_USED`, `USED`, `BLOCKED`, `CANCELLED`.
 
 ## Tables
 
-`GET /api/v1/tables`, `GET /api/v1/tables/{id}` sont accessibles aux utilisateurs authentifiés. POST/PATCH/DELETE sont ADMIN-only. Une table référencée par une invitation ne peut pas être supprimée de façon à casser l'intégrité référentielle.
+`GET /api/v1/tables`, `GET /api/v1/tables/{id}` sont accessibles aux utilisateurs authentifiés avec membership active. POST/PATCH/DELETE sont accessibles à ADMIN global ou à une membership événementielle active disposant de `MANAGE_EVENT`. Une table référencée par une invitation ne peut pas être supprimée de façon à casser l'intégrité référentielle.
 
 Dans le DTO table, `assignedGuestsCount` signifie la somme des `capacity` des invitations affectées à la table, et non le nombre déjà admis. Un KPI d'admission, s'il est ajouté, doit avoir un nom distinct.
 

@@ -49,9 +49,10 @@ class JdbcMembershipService(
             prepareStatement(
                 """
                 SELECT em.id, em.event_id, e.organization_id, em.user_id,
-                       em.role, em.status, em.expires_at
+                       u.username, u.display_name, em.role, em.status, em.expires_at
                 FROM event_memberships em
                 JOIN events e ON e.id = em.event_id
+                JOIN users u ON u.id = em.user_id
                 WHERE em.event_id = ?
                 ORDER BY em.created_at, em.id
                 """.trimIndent(),
@@ -149,9 +150,10 @@ class JdbcMembershipService(
         prepareStatement(
             """
             SELECT em.id, em.event_id, e.organization_id, em.user_id,
-                   em.role, em.status, em.expires_at
+                   u.username, u.display_name, em.role, em.status, em.expires_at
             FROM event_memberships em
             JOIN events e ON e.id = em.event_id
+            JOIN users u ON u.id = em.user_id
             WHERE em.user_id = ?
               AND em.event_id = ?
               AND em.status = 'ACTIVE'
@@ -216,9 +218,10 @@ class JdbcMembershipService(
             .prepareStatement(
                 """
                 SELECT em.id, em.event_id, e.organization_id, em.user_id,
-                       em.role, em.status, em.expires_at
+                       u.username, u.display_name, em.role, em.status, em.expires_at
                 FROM event_memberships em
                 JOIN events e ON e.id = em.event_id
+                JOIN users u ON u.id = em.user_id
                 WHERE em.event_id = ? AND em.id = ?
                 """.trimIndent(),
             ).use { statement ->
@@ -236,9 +239,10 @@ class JdbcMembershipService(
             .prepareStatement(
                 """
                 SELECT em.id, em.event_id, e.organization_id, em.user_id,
-                       em.role, em.status, em.expires_at
+                       u.username, u.display_name, em.role, em.status, em.expires_at
                 FROM event_memberships em
                 JOIN events e ON e.id = em.event_id
+                JOIN users u ON u.id = em.user_id
                 WHERE em.event_id = ? AND em.id = ?
                 FOR UPDATE
                 """.trimIndent(),
@@ -254,6 +258,8 @@ class JdbcMembershipService(
             eventId = getObject("event_id", UUID::class.java).toString(),
             organizationId = getObject("organization_id", UUID::class.java).toString(),
             userId = getObject("user_id", UUID::class.java).toString(),
+            username = getString("username"),
+            displayName = getString("display_name"),
             role = getString("role"),
             status = MembershipStatus.valueOf(getString("status")),
             expiresAt = getTimestamp("expires_at")?.toInstant()?.toString(),

@@ -26,6 +26,8 @@ data class EventMembership(
     val eventId: String,
     val organizationId: String,
     val userId: String,
+    val username: String? = null,
+    val displayName: String? = null,
     val role: String,
     val status: MembershipStatus,
     val expiresAt: String? = null,

@@ -1,0 +1,18 @@
+"use client";
+
+import Link from "next/link";
+import { CalendarDays, RefreshCw } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { getEventMemberships } from "@/lib/session";
+import type { EventMembership } from "@/lib/api";
+
+export default function EventsPage() {
+  const [events, setEvents] = useState<EventMembership[]>([]); const [error, setError] = useState<string | null>(null); const [loading, setLoading] = useState(true);
+  const load = useCallback(async () => { setLoading(true); setError(null); try { setEvents(await getEventMemberships()); } catch (e) { setError(e instanceof Error ? e.message : "Impossible de charger vos événements."); } finally { setLoading(false); } }, []);
+  useEffect(() => { const timer = window.setTimeout(() => void load(), 0); return () => window.clearTimeout(timer); }, [load]);
+  if (loading) return <div className="mx-auto max-w-4xl space-y-5"><Skeleton className="h-8 w-56" /><Skeleton className="h-20 w-full" /><Skeleton className="h-20 w-full" /></div>;
+  return <main className="mx-auto max-w-4xl"><div className="mb-10 flex items-end justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--accent)]">HappiGuest</p><h1 className="mt-3 text-3xl font-semibold tracking-tight">Vos événements</h1><p className="mt-2 text-sm text-[var(--muted)]">Choisissez l’événement que vous souhaitez préparer ou suivre.</p></div><Button variant="ghost" size="sm" onClick={() => void load()}><RefreshCw size={15} /> Actualiser</Button></div>{error && <Alert tone="danger" className="mb-7"><div className="flex flex-wrap items-center justify-between gap-3"><span>{error}</span><Button variant="secondary" size="sm" onClick={() => void load()}>Réessayer</Button></div></Alert>}{events.length === 0 && !error ? <div className="border-y border-[var(--line)] py-12 text-center"><CalendarDays className="mx-auto text-[var(--brand)]" /><h2 className="mt-4 font-semibold">Aucun événement disponible</h2><p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[var(--muted)]">Votre compte n’est encore associé à aucun événement actif.</p></div> : <div className="divide-y divide-[var(--line)] border-y border-[var(--line)]">{events.map((event) => <Link key={event.eventId} href={`/events/${event.eventId}`} className="flex flex-wrap items-center justify-between gap-4 px-1 py-6 transition-colors hover:bg-white"><div><p className="font-semibold">{event.eventName}</p><p className="mt-1 text-sm text-[var(--muted)]">{event.role} · {event.status}</p></div><span className="text-sm font-semibold text-[var(--brand)]">Ouvrir →</span></Link>)}</div>}</main>;
+}
