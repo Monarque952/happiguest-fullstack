@@ -1,5 +1,12 @@
 import type { InvitationSummary } from "./api";
 
+export function buildEventRequest(name: string, startsAt: string, endsAt: string) {
+  const normalizedName = name.trim();
+  if (!normalizedName) throw new Error("name est obligatoire.");
+  const date = (value: string) => value.trim() ? `${value.trim()}T00:00:00Z` : null;
+  return { name: normalizedName, startsAt: date(startsAt), endsAt: date(endsAt) };
+}
+
 export function buildMembershipRequest(userId: string, role: string) {
   const normalized = userId.trim();
   if (!normalized) throw new Error("userId est obligatoire.");

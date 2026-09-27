@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildInvitationRequest, buildMembershipRequest, buildTableRequest } from "./organizer-actions";
+import { buildEventRequest, buildInvitationRequest, buildMembershipRequest, buildTableRequest } from "./organizer-actions";
 
 describe("organizer mutation payloads", () => {
   it("trims membership identity but preserves the selected event role", () => {
@@ -19,5 +19,13 @@ describe("organizer mutation payloads", () => {
       capacity: 2,
       guests: [{ name: "Jean" }, { name: "Marie" }],
     });
+  });
+
+  it("builds a bounded event payload and omits empty dates", () => {
+    expect(buildEventRequest("  Mariage Ameno  ", "2026-10-01", "")).toEqual({ name: "Mariage Ameno", startsAt: "2026-10-01T00:00:00Z", endsAt: null });
+  });
+
+  it("rejects an empty event name", () => {
+    expect(() => buildEventRequest("", "", "")).toThrow("name");
   });
 });
