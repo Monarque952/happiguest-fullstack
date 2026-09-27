@@ -114,7 +114,7 @@ export function QrResolverPanel({
           <button
             type="submit"
             disabled={isResolving || isLoading || !qrInput.trim()}
-            className="inline-flex items-center gap-2 border border-slate-900 bg-slate-900 px-5 py-2 text-xs font-semibold uppercase tracking-wider text-white hover:bg-slate-800 disabled:opacity-60"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 border border-slate-900 bg-slate-900 px-5 py-2 text-xs font-semibold uppercase tracking-wider text-white hover:bg-slate-800 disabled:opacity-60 sm:w-auto"
           >
             {isResolving ? (
               <>

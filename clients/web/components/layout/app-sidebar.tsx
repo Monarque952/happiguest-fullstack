@@ -182,7 +182,9 @@ export function AppSidebar({ isOpen = false, onClose }: AppSidebarProps) {
             onClick={onClose}
             aria-hidden="true"
           />
-          <div className="relative flex w-64 flex-1 flex-col">{sidebarContent}</div>
+          <div className="relative flex w-[min(18rem,calc(100vw-2.5rem))] max-w-full flex-1 flex-col">
+            {sidebarContent}
+          </div>
         </div>
       )}
     </>

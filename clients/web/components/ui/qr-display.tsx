@@ -52,8 +52,8 @@ export function QrDisplay({
   };
 
   return (
-    <div className={`inline-flex items-center gap-2 ${className}`}>
-      <span className="font-mono text-xs font-semibold text-slate-900 select-all">
+    <div className={`flex min-w-0 max-w-full flex-wrap items-center gap-2 ${className}`}>
+      <span className="min-w-0 max-w-full break-all font-mono text-xs font-semibold text-slate-900 select-all">
         {qrValue}
       </span>
       <button

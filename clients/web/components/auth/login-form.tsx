@@ -48,7 +48,7 @@ export function LoginForm() {
   };
 
   return (
-    <div className="w-full max-w-md border border-slate-300 bg-white p-8">
+    <div className="w-full max-w-md border border-slate-300 bg-white p-4 sm:p-8">
       <div className="mb-6 border-b border-slate-200 pb-5">
         <div className="flex items-center gap-2">
           <div className="flex h-9 w-9 items-center justify-center border border-slate-900 bg-slate-900 text-white font-mono font-bold text-sm">

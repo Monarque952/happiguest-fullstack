@@ -71,7 +71,7 @@ export function InvitationDetailView({
               </h2>
               <StatusBadge status={invitation.status} />
             </div>
-            <p className="mt-1 font-mono text-xs text-slate-500">
+            <p className="mt-1 break-all font-mono text-xs text-slate-500">
               ID Système : {invitation.id}
             </p>
           </div>
@@ -215,7 +215,7 @@ export function InvitationDetailView({
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               Identifiant Code QR
             </span>
-            <div className="mt-2">
+            <div className="mt-2 min-w-0">
               <QrDisplay qrValue={invitation.qrValue} />
             </div>
           </div>
@@ -223,26 +223,26 @@ export function InvitationDetailView({
 
         {/* Extra Metadata */}
         <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3 border-t border-slate-200 pt-5 text-xs">
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 items-center gap-2">
             <Grid3X3 className="h-4 w-4 text-slate-400" aria-hidden="true" />
             <span className="text-slate-500">Table :</span>
-            <span className="font-semibold text-slate-900">
+            <span className="min-w-0 break-words font-semibold text-slate-900">
               {invitation.tableName || 'Aucune table assignée'}
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 items-center gap-2">
             <Phone className="h-4 w-4 text-slate-400" aria-hidden="true" />
             <span className="text-slate-500">Téléphone :</span>
-            <span className="font-mono font-medium text-slate-900">
+            <span className="min-w-0 break-all font-mono font-medium text-slate-900">
               {invitation.phone || 'Non renseigné'}
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 items-center gap-2">
             <FileText className="h-4 w-4 text-slate-400" aria-hidden="true" />
             <span className="text-slate-500">Notes :</span>
-            <span className="text-slate-800">{invitation.notes || 'Aucune note'}</span>
+            <span className="min-w-0 break-words text-slate-800">{invitation.notes || 'Aucune note'}</span>
           </div>
         </div>
       </div>
@@ -256,8 +256,8 @@ export function InvitationDetailView({
         </div>
 
         {invitation.guests && invitation.guests.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
+          <div className="responsive-data-scroll overflow-x-auto">
+            <table className="min-w-[40rem] w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 bg-white text-slate-500 uppercase tracking-wider font-semibold">
                   <th scope="col" className="px-5 py-2.5">
@@ -275,7 +275,7 @@ export function InvitationDetailView({
                       <User className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
                       {guest.name}
                     </td>
-                    <td className="px-5 py-2.5 font-mono text-[11px] text-slate-500">
+                    <td className="break-all px-5 py-2.5 font-mono text-[11px] text-slate-500">
                       {guest.id}
                     </td>
                   </tr>

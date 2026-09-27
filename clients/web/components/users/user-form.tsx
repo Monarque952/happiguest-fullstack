@@ -86,7 +86,7 @@ export function UserForm({
   };
 
   return (
-    <div className="border border-slate-200 bg-white p-6 sm:p-8">
+    <div className="min-w-0 border border-slate-200 bg-white p-4 sm:p-6 lg:p-8">
       {Boolean(apiError) && (
         <div className="mb-6">
           <StateError
@@ -203,11 +203,11 @@ export function UserForm({
           </div>
         )}
 
-        <div className="border-t border-slate-200 pt-5 flex items-center justify-end">
+        <div className="flex flex-col-reverse items-stretch justify-end border-t border-slate-200 pt-5 sm:flex-row sm:items-center">
           <button
             type="submit"
             disabled={isSubmitting || isLoading}
-            className="inline-flex items-center gap-2 border border-slate-900 bg-slate-900 px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-slate-800 disabled:opacity-60"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 border border-slate-900 bg-slate-900 px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-slate-800 disabled:opacity-60 sm:w-auto"
           >
             {isSubmitting || isLoading ? (
               <>

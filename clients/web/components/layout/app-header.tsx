@@ -29,8 +29,8 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
   };
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6">
-      <div className="flex items-center gap-3">
+    <header className="sticky top-0 z-30 flex min-h-16 w-full min-w-0 items-center justify-between gap-3 border-b border-slate-200 bg-white px-3 py-2 sm:px-6">
+      <div className="flex min-w-0 items-center gap-2 sm:gap-3">
         <button
           type="button"
           onClick={onToggleSidebar}
@@ -59,10 +59,10 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
         </div>
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className="flex min-w-0 items-center justify-end gap-2 sm:gap-4">
         {/* Event selector */}
         {events && events.length > 0 ? (
-          <div className="flex items-center gap-2 border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs">
+          <div className="flex min-w-0 max-w-[48vw] items-center gap-2 border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs sm:max-w-none">
             <Calendar className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
             <label htmlFor="event-selector" className="sr-only">
               Événement actif
@@ -71,7 +71,7 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
               id="event-selector"
               value={currentEvent?.eventId || ''}
               onChange={(e) => setCurrentEventId(e.target.value || null)}
-              className="bg-transparent font-medium text-slate-800 outline-none"
+              className="min-w-0 max-w-[35vw] bg-transparent font-medium text-slate-800 outline-none sm:max-w-none"
             >
               {events.map((ev) => (
                 <option key={ev.id} value={ev.eventId}>
@@ -89,14 +89,14 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
 
         {/* User info */}
         {user && (
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <Link
               href="/profile"
               className="flex items-center gap-2 border-l border-slate-200 pl-3 text-left hover:opacity-80"
               title="Voir mon profil"
             >
               <div className="hidden flex-col items-end text-xs sm:flex">
-                <span className="font-semibold text-slate-900">
+                <span className="max-w-[8rem] truncate font-semibold text-slate-900">
                   {user.displayName}
                 </span>
                 <span className="font-mono text-[10px] text-slate-500">
