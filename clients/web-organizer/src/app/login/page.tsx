@@ -6,6 +6,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { appPath } from "@/lib/runtime";
+import { getPostLoginPath } from "@/lib/auth-guard";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -22,7 +23,8 @@ export default function LoginPage() {
       const payload = await response.json().catch(() => undefined);
       setError(payload?.error?.message ?? "Impossible de vous connecter."); setPending(false); return;
     }
-    router.replace("/events"); router.refresh();
+    const payload = await response.json().catch(() => ({ user: { mustChangePassword: false } }));
+    router.replace(getPostLoginPath(payload.user)); router.refresh();
   }
 
   return <main className="grid min-h-screen place-items-center px-5 py-10">
