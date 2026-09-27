@@ -97,6 +97,7 @@ export function UserResetPasswordPanel({
           <input
             id="reset-password-input"
             type="password"
+            autoComplete="new-password"
             disabled={isLoading}
             {...register('password')}
             placeholder="••••••••••••"
