@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildEventRequest, buildInvitationRequest, buildMembershipRequest, buildTableRequest } from "./organizer-actions";
+import { buildEventRequest, buildInvitationRequest, buildInvitationUpdate, buildMembershipRequest, buildTableRequest } from "./organizer-actions";
 
 describe("organizer mutation payloads", () => {
   it("trims membership identity but preserves the selected event role", () => {
@@ -27,5 +27,12 @@ describe("organizer mutation payloads", () => {
 
   it("rejects an empty event name", () => {
     expect(() => buildEventRequest("", "", "")).toThrow("name");
+  });
+
+  it("preserves existing guest IDs when building an invitation update", () => {
+    expect(buildInvitationUpdate({ displayName: "Ameno", type: "COUPLE", capacity: "2", tableId: "table-1", phone: "", notes: "", guests: [{ id: "guest-2", name: "Maria" }, { name: "Paul" }] })).toEqual({
+      displayName: "Ameno", type: "COUPLE", capacity: 2, tableId: "table-1", phone: null, notes: null,
+      guests: [{ id: "guest-2", name: "Maria" }, { name: "Paul" }],
+    });
   });
 });

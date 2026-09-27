@@ -114,12 +114,16 @@ export interface Page<T> {
 
 export interface InvitationSummary {
   id: string;
+  qrValue?: string | null;
   displayName: string;
   type: "SINGLE" | "COUPLE" | "GROUP";
   capacity: number;
   admittedCount: number;
   remainingCount: number;
   tableName?: string | null;
+  tableId?: string | null;
+  phone?: string | null;
+  notes?: string | null;
   status: "ACTIVE" | "PARTIALLY_USED" | "USED" | "BLOCKED" | "CANCELLED";
   guests: Array<{ id: string; name: string }>;
 }

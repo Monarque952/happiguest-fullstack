@@ -37,3 +37,19 @@ export function buildInvitationRequest(input: { qrValue: string; displayName: st
     guests: input.guestNames.split(",").map((name) => name.trim()).filter(Boolean).map((name) => ({ name })),
   };
 }
+
+export function buildInvitationUpdate(input: { displayName: string; type: InvitationSummary["type"]; capacity: string; tableId: string; phone: string; notes: string; guests: Array<{ id?: string; name: string }> }) {
+  const displayName = input.displayName.trim();
+  const capacity = Number(input.capacity);
+  if (!displayName) throw new Error("displayName est obligatoire.");
+  if (!Number.isInteger(capacity) || capacity < 1) throw new Error("capacity doit être supérieur ou égal à 1.");
+  return {
+    displayName,
+    type: input.type,
+    capacity,
+    tableId: input.tableId.trim() || null,
+    phone: input.phone.trim() || null,
+    notes: input.notes.trim() || null,
+    guests: input.guests.map((guest) => ({ ...(guest.id ? { id: guest.id } : {}), name: guest.name.trim() })).filter((guest) => guest.name),
+  };
+}
