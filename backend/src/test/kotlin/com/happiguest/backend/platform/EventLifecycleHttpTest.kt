@@ -204,17 +204,19 @@ class EventLifecycleHttpTest {
             val agentToken = jwt.createAccessToken(AuthenticatedUser(agentId.toString(), "contract-agent", "AGENT")).first
             application { module(config, database) }
 
-            val organization = client.post("/api/v1/organizations") {
-                bearer(adminToken)
-                contentType(ContentType.Application.Json)
-                setBody("{\"name\":\"Contract Weddings\",\"slug\":\"contract-weddings-${UUID.randomUUID()}\"}")
-            }
+            val organization =
+                client.post("/api/v1/organizations") {
+                    bearer(adminToken)
+                    contentType(ContentType.Application.Json)
+                    setBody("{\"name\":\"Contract Weddings\",\"slug\":\"contract-weddings-${UUID.randomUUID()}\"}")
+                }
             val organizationId = Regex("\"id\":\"([^\"]+)\"").find(organization.bodyAsText())!!.groupValues[1]
-            val event = client.post("/api/v1/organizations/$organizationId/events") {
-                bearer(adminToken)
-                contentType(ContentType.Application.Json)
-                setBody("{\"name\":\"Contract Event\"}")
-            }
+            val event =
+                client.post("/api/v1/organizations/$organizationId/events") {
+                    bearer(adminToken)
+                    contentType(ContentType.Application.Json)
+                    setBody("{\"name\":\"Contract Event\"}")
+                }
             val eventId = Regex("\"id\":\"([^\"]+)\"").find(event.bodyAsText())!!.groupValues[1]
             database.transaction {
                 prepareStatement("INSERT INTO event_memberships(id, event_id, user_id, role, status) VALUES (?, ?, ?, 'EVENT_OWNER', 'ACTIVE'), (?, ?, ?, 'CHECKIN_AGENT', 'ACTIVE')").use {
@@ -228,33 +230,37 @@ class EventLifecycleHttpTest {
                 }
             }
 
-            val ownerTable = client.post("/api/v1/tables") {
-                bearer(ownerToken)
-                header("X-Event-ID", eventId)
-                contentType(ContentType.Application.Json)
-                setBody("{\"name\":\"Owner Table\",\"capacity\":8}")
-            }
+            val ownerTable =
+                client.post("/api/v1/tables") {
+                    bearer(ownerToken)
+                    header("X-Event-ID", eventId)
+                    contentType(ContentType.Application.Json)
+                    setBody("{\"name\":\"Owner Table\",\"capacity\":8}")
+                }
             assertEquals(HttpStatusCode.OK, ownerTable.status)
-            val agentTable = client.post("/api/v1/tables") {
-                bearer(agentToken)
-                header("X-Event-ID", eventId)
-                contentType(ContentType.Application.Json)
-                setBody("{\"name\":\"Forbidden Table\"}")
-            }
+            val agentTable =
+                client.post("/api/v1/tables") {
+                    bearer(agentToken)
+                    header("X-Event-ID", eventId)
+                    contentType(ContentType.Application.Json)
+                    setBody("{\"name\":\"Forbidden Table\"}")
+                }
             assertEquals(HttpStatusCode.Forbidden, agentTable.status)
-            val ownerInvitation = client.post("/api/v1/invitations") {
-                bearer(ownerToken)
-                header("X-Event-ID", eventId)
-                contentType(ContentType.Application.Json)
-                setBody("{\"qrValue\":\"contract-${UUID.randomUUID()}\",\"displayName\":\"Owner Invitation\",\"type\":\"SINGLE\",\"capacity\":1,\"guests\":[]}")
-            }
+            val ownerInvitation =
+                client.post("/api/v1/invitations") {
+                    bearer(ownerToken)
+                    header("X-Event-ID", eventId)
+                    contentType(ContentType.Application.Json)
+                    setBody("{\"qrValue\":\"contract-${UUID.randomUUID()}\",\"displayName\":\"Owner Invitation\",\"type\":\"SINGLE\",\"capacity\":1,\"guests\":[]}")
+                }
             assertEquals(HttpStatusCode.OK, ownerInvitation.status)
-            val agentInvitation = client.post("/api/v1/invitations") {
-                bearer(agentToken)
-                header("X-Event-ID", eventId)
-                contentType(ContentType.Application.Json)
-                setBody("{\"qrValue\":\"forbidden-${UUID.randomUUID()}\",\"displayName\":\"Forbidden Invitation\",\"type\":\"SINGLE\",\"capacity\":1,\"guests\":[]}")
-            }
+            val agentInvitation =
+                client.post("/api/v1/invitations") {
+                    bearer(agentToken)
+                    header("X-Event-ID", eventId)
+                    contentType(ContentType.Application.Json)
+                    setBody("{\"qrValue\":\"forbidden-${UUID.randomUUID()}\",\"displayName\":\"Forbidden Invitation\",\"type\":\"SINGLE\",\"capacity\":1,\"guests\":[]}")
+                }
             assertEquals(HttpStatusCode.Forbidden, agentInvitation.status)
             database.close()
         }
