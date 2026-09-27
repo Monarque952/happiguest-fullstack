@@ -2,13 +2,19 @@
 
 ## Statut
 
-Spécification approuvée pour cadrage et planification. Aucun code applicatif de ce client n'est encore implémenté.
+Spécification approuvée. Le socle initial est implémenté sur la branche `monarque/feat/organizer-portal` ; le client n'est pas encore déployé.
 
 ## Objectif
 
 Créer un client web indépendant destiné aux mariés et aux organisateurs d'événements. Il complète le back-office opérateur existant sans le remplacer, ne modifie pas l'application Android et consomme uniquement l'API HappiGuest existante.
 
 Le client doit rendre la préparation et le pilotage d'un événement compréhensibles sans formation, tout en restant suffisamment structuré pour gérer plusieurs événements et plusieurs membres d'équipe.
+
+## État de la tranche initiale
+
+Déjà implémenté : session HttpOnly avec renouvellement, garde de routes, sélection d'événement, dashboard, invitations, tables, lecture de l'équipe, paramètres en lecture, profil et changement de mot de passe, proxy API, états réseau et CI dédiée.
+
+Encore volontairement limité avant la PR finale : mutations d'équipe et de paramètres événementiels, revue visuelle assistée par navigateur et validation contre un environnement API de test. Ces limites ne doivent pas être masquées par l'interface.
 
 ## Périmètre fonctionnel initial
 
