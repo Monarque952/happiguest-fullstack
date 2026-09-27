@@ -185,6 +185,7 @@ export function UserForm({
             <input
               id="password"
               type="password"
+              autoComplete="new-password"
               disabled={isSubmitting || isLoading}
               {...register('password')}
               placeholder="••••••••••••"
