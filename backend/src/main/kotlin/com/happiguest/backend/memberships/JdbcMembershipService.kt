@@ -88,8 +88,11 @@ class JdbcMembershipService(
                 LIMIT ? OFFSET ?
                 """.trimIndent(),
             ).use { statement ->
-                statement.setString(1, term); statement.setString(2, term); statement.setString(3, term)
-                statement.setInt(4, size.coerceIn(1, Pagination.MAX_SIZE)); statement.setInt(5, page.coerceAtLeast(0) * size.coerceIn(1, Pagination.MAX_SIZE))
+                statement.setString(1, term)
+                statement.setString(2, term)
+                statement.setString(3, term)
+                statement.setInt(4, size.coerceIn(1, Pagination.MAX_SIZE))
+                statement.setInt(5, page.coerceAtLeast(0) * size.coerceIn(1, Pagination.MAX_SIZE))
                 statement.executeQuery().use { rows ->
                     while (rows.next()) result += EventUserDirectoryEntry(rows.getObject("id", UUID::class.java).toString(), rows.getString("username"), rows.getString("display_name"), rows.getBoolean("active"))
                 }

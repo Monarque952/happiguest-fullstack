@@ -1,8 +1,8 @@
 package com.happiguest.backend.memberships
 
+import com.happiguest.backend.common.Pagination
 import com.happiguest.backend.common.currentUser
 import com.happiguest.backend.common.parseUuidOrThrow
-import com.happiguest.backend.common.Pagination
 import com.happiguest.backend.common.respondPaginationHeaders
 import com.happiguest.backend.database.DatabaseFactory
 import io.ktor.server.auth.authenticate
@@ -56,13 +56,14 @@ fun Route.membershipRoutes(
     route("/api/v1/events/{eventId}/user-directory") {
         get {
             val pagination = Pagination.from(call.request.queryParameters["page"], call.request.queryParameters["size"])
-            val result = service.listUserDirectory(
-                parseUuidOrThrow(call.parameters["eventId"], "eventId"),
-                call.currentUser(database),
-                call.request.queryParameters["query"],
-                pagination.page,
-                pagination.size,
-            )
+            val result =
+                service.listUserDirectory(
+                    parseUuidOrThrow(call.parameters["eventId"], "eventId"),
+                    call.currentUser(database),
+                    call.request.queryParameters["query"],
+                    pagination.page,
+                    pagination.size,
+                )
             call.respondPaginationHeaders(pagination, result.size)
             call.respond(result)
         }
