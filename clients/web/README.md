@@ -74,6 +74,11 @@ L'application est accessible à l'adresse [http://localhost:3000](http://localho
 npm run lint
 ```
 
+### Vérification TypeScript
+```bash
+npm run typecheck
+```
+
 ### Exécution des tests unitaires & composants
 ```bash
 npm test
@@ -173,6 +178,8 @@ Pour l'analyse des limitations et propositions d'amélioration, consultez [API_G
 ## 6. Déploiement
 
 Le projet est configuré en mode `standalone` dans `next.config.ts`, idéal pour conteneurisation Docker ou hébergement Cloud Run / Vercel.
+
+Par défaut, le navigateur utilise le proxy Next.js same-origin. Configurez `HAPPIGUEST_BACKEND_URL` côté serveur avec l'URL du backend et laissez `NEXT_PUBLIC_API_BASE_URL` vide. Le client ne contient aucune donnée métier locale : les invitations, tables, utilisateurs, check-ins et statistiques viennent de l'API HappiGuest.
 
 Exemple Docker :
 ```bash

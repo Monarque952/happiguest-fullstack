@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { apiClient } from '@/lib/api/client';
-import { ApiError } from '@/lib/api/errors';
 
 describe('client HTTP HappiGuest', () => {
   afterEach(() => {
@@ -23,7 +22,7 @@ describe('client HTTP HappiGuest', () => {
       )
     );
 
-    await expect(apiClient.request('/statistics/dashboard')).rejects.toMatchObject<ApiError>({
+    await expect(apiClient.request('/statistics/dashboard')).rejects.toMatchObject({
       code: 'ACCOUNT_DISABLED',
     });
     expect(fetchMock).toHaveBeenCalledTimes(1);
