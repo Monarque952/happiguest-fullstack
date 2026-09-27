@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildApiHeaders, toApiError } from "./api";
+import { apiFetch, buildApiHeaders, toApiError } from "./api";
 
 describe("organizer API transport", () => {
   it("propagates event and request context without exposing credentials", () => {
@@ -20,5 +20,12 @@ describe("organizer API transport", () => {
     expect(error.code).toBe("FORBIDDEN");
     expect(error.message).toBe("Accès refusé.");
     expect(error.requestId).toBe("request-2");
+  });
+
+  it("uses a stable network error when fetch cannot reach the proxy", async () => {
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = async () => { throw new TypeError("offline"); };
+    await expect(apiFetch("/api/v1/me/events")).rejects.toMatchObject({ code: "NETWORK_ERROR" });
+    globalThis.fetch = originalFetch;
   });
 });

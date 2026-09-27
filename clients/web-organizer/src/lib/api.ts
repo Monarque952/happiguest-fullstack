@@ -43,7 +43,16 @@ export async function toApiError(response: Response): Promise<OrganizerApiError>
 export async function apiFetch<T>(path: string, init: RequestInit = {}, context: { eventId?: string; requestId?: string } = {}): Promise<T> {
   const headers = buildApiHeaders(context);
   new Headers(init.headers).forEach((value, key) => headers.set(key, value));
-  const response = await fetch(`/api/backend${path}`, { ...init, headers });
+  let response: Response;
+  try {
+    response = await fetch(`/api/backend${path}`, { ...init, headers });
+    if (response.status === 401) {
+      const refreshed = await fetch("/api/auth/refresh", { method: "POST" });
+      if (refreshed.ok) response = await fetch(`/api/backend${path}`, { ...init, headers });
+    }
+  } catch {
+    throw new OrganizerApiError("NETWORK_ERROR", "Le service est momentanément indisponible.");
+  }
 
   if (!response.ok) throw await toApiError(response);
   if (response.status === 204) return undefined as T;

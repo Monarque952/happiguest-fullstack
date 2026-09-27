@@ -4,12 +4,9 @@ const apiBaseUrl = () => (process.env.HAPPIGUEST_API_BASE_URL ?? process.env.NEX
 
 export async function POST(request: Request) {
   const body = await request.json();
-  const response = await fetch(`${apiBaseUrl()}/api/v1/auth/login`, {
-    method: "POST",
-    headers: { Accept: "application/json", "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-    cache: "no-store",
-  });
+  let response: Response;
+  try { response = await fetch(`${apiBaseUrl()}/api/v1/auth/login`, { method: "POST", headers: { Accept: "application/json", "Content-Type": "application/json" }, body: JSON.stringify(body), cache: "no-store" }); }
+  catch { return NextResponse.json({ error: { code: "NETWORK_ERROR", message: "Le service est momentanément indisponible." } }, { status: 503 }); }
   const payload = await response.json().catch(() => ({ error: { code: "INTERNAL_ERROR", message: "Réponse API invalide." } }));
   if (!response.ok) return NextResponse.json(payload, { status: response.status });
 
