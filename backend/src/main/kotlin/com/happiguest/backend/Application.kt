@@ -45,6 +45,7 @@ import io.ktor.server.auth.jwt.JWTPrincipal
 import io.ktor.server.auth.jwt.jwt
 import io.ktor.server.engine.embeddedServer
 import io.ktor.server.netty.Netty
+import io.ktor.server.plugins.BadRequestException
 import io.ktor.server.plugins.calllogging.CallLogging
 import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.server.plugins.cors.routing.CORS
@@ -132,6 +133,14 @@ fun Application.module(
             call.respond(
                 HttpStatusCode.fromValue(error.status),
                 ErrorBody(ErrorPayload(error.code.name, error.message, id)),
+            )
+        }
+        exception<BadRequestException> { call, _ ->
+            val id = call.requestId()
+            call.withRequestId(id)
+            call.respond(
+                HttpStatusCode.BadRequest,
+                ErrorBody(ErrorPayload("VALIDATION_ERROR", "Le corps de la requête est invalide.", id)),
             )
         }
         exception<Throwable> { call, error ->
