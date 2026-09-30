@@ -11,3 +11,7 @@ export function getLoginErrorMessage(payload: unknown): string {
   }
   return "Impossible de vous connecter.";
 }
+
+export function shouldLogDetailedClientError(environment: string | undefined): boolean {
+  return environment !== "production";
+}

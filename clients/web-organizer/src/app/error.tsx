@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
+import { shouldLogDetailedClientError } from "@/lib/ui-state";
 
 export default function OrganizerError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
-  useEffect(() => { console.error(error); }, [error]);
+  useEffect(() => { if (shouldLogDetailedClientError(process.env.NODE_ENV)) console.error(error); }, [error]);
   return <main className="grid min-h-screen place-items-center px-5 py-10">
     <section className="w-full max-w-lg border-y border-[var(--line)] py-10 sm:border-x sm:px-10">
       <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--accent)]">HappiGuest</p>
