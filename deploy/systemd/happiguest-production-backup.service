@@ -1,0 +1,11 @@
+[Unit]
+Description=HappiGuest production PostgreSQL backup
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/opt/happiguest/production/ops/backup-production.sh /opt/happiguest/production/.env /opt/happiguest/production/compose.production.yml /opt/happiguest/production/backups
+NoNewPrivileges=true
+PrivateTmp=true
