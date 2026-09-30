@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { apiFetch, type EventTable } from "@/lib/api";
 import { createRequestId } from "@/lib/utils";
@@ -19,6 +20,7 @@ export default function TablesPage({ params }: { params: Promise<{ eventId: stri
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [tableToDelete, setTableToDelete] = useState<EventTable | null>(null);
 
   async function load(id: string) {
     setError(null);
@@ -49,9 +51,9 @@ export default function TablesPage({ params }: { params: Promise<{ eventId: stri
   }
 
   async function deleteTable(table: EventTable) {
-    if (!eventId || !window.confirm(`Supprimer la table « ${table.name} » ?`)) return;
+    if (!eventId) return;
     setBusy(true); setError(null); setNotice(null);
-    try { await apiFetch(`/api/v1/tables/${table.id}`, { method: "DELETE" }, { eventId, requestId: createRequestId() }); setTables((current) => current.filter((item) => item.id !== table.id)); setNotice("La table a été supprimée."); }
+    try { await apiFetch(`/api/v1/tables/${table.id}`, { method: "DELETE" }, { eventId, requestId: createRequestId() }); setTables((current) => current.filter((item) => item.id !== table.id)); setTableToDelete(null); setNotice("La table a été supprimée."); }
     catch (caught) { setError(caught instanceof Error ? caught.message : "Impossible de supprimer la table."); } finally { setBusy(false); }
   }
 
@@ -68,6 +70,7 @@ export default function TablesPage({ params }: { params: Promise<{ eventId: stri
       <Input value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Notes (optionnel)" aria-label="Notes de la table" />
       <Button type="submit" disabled={busy || !name.trim()}>{busy ? "Enregistrement…" : editing ? "Enregistrer" : "Créer"}</Button>
     </form>
-    <div className="divide-y divide-[var(--line)] border-y border-[var(--line)]">{tables.length === 0 && !error ? <p className="px-2 py-12 text-sm text-[var(--muted)]">Aucune table n’est encore configurée.</p> : tables.map((table) => <div key={table.id} className="flex flex-wrap items-center justify-between gap-4 px-2 py-5"><div><p className="font-semibold">{table.name}</p><p className="mt-1 text-sm text-[var(--muted)]">{table.invitationCount} invitation(s) affectée(s){table.notes ? ` · ${table.notes}` : ""}</p></div><div className="flex flex-wrap items-center gap-3"><Badge>{table.assignedGuestsCount} places affectées</Badge>{table.capacity != null && <span className="text-sm text-[var(--muted)]">capacité {table.capacity}</span>}<Button variant="secondary" size="sm" disabled={busy} onClick={() => startEdit(table)}>Modifier</Button><Button variant="ghost" size="sm" disabled={busy || table.invitationCount > 0} onClick={() => void deleteTable(table)}>Supprimer</Button></div></div>)}</div>
+    <div className="divide-y divide-[var(--line)] border-y border-[var(--line)]">{tables.length === 0 && !error ? <p className="px-2 py-12 text-sm text-[var(--muted)]">Aucune table n’est encore configurée.</p> : tables.map((table) => <div key={table.id} className="flex flex-wrap items-center justify-between gap-4 px-2 py-5"><div><p className="font-semibold">{table.name}</p><p className="mt-1 text-sm text-[var(--muted)]">{table.invitationCount} invitation(s) affectée(s){table.notes ? ` · ${table.notes}` : ""}</p></div><div className="flex flex-wrap items-center gap-3"><Badge>{table.assignedGuestsCount} places affectées</Badge>{table.capacity != null && <span className="text-sm text-[var(--muted)]">capacité {table.capacity}</span>}<Button variant="secondary" size="sm" disabled={busy} onClick={() => startEdit(table)}>Modifier</Button><Button variant="ghost" size="sm" disabled={busy || table.invitationCount > 0} onClick={() => setTableToDelete(table)}>Supprimer</Button></div></div>)}</div>
+    <ConfirmDialog open={tableToDelete !== null} title="Supprimer cette table ?" description={tableToDelete ? `La table « ${tableToDelete.name} » sera supprimée définitivement.` : "Cette action est définitive."} confirmLabel="Supprimer" busy={busy} onCancel={() => setTableToDelete(null)} onConfirm={() => { if (tableToDelete) void deleteTable(tableToDelete); }} />
   </div>;
 }

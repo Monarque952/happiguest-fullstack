@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { apiFetch, type EventMembership } from "@/lib/api";
 import { buildMembershipRequest } from "@/lib/organizer-actions";
@@ -19,6 +20,7 @@ export default function TeamPage({ params }: { params: Promise<{ eventId: string
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [memberToRevoke, setMemberToRevoke] = useState<EventMembership | null>(null);
 
   async function load(id: string) {
     setError(null);
@@ -51,13 +53,14 @@ export default function TeamPage({ params }: { params: Promise<{ eventId: string
   }
 
   async function revokeMember(member: EventMembership) {
-    if (!eventId || !window.confirm("Révoquer l’accès de ce membre à l’événement ?")) return;
+    if (!eventId) return;
     setBusy(true);
     setError(null);
     setNotice(null);
     try {
       const revoked = await apiFetch<EventMembership>(`/api/v1/events/${eventId}/memberships/${member.id}/revoke`, { method: "POST" }, { eventId, requestId: createRequestId() });
       setMembers((current) => current.map((item) => item.id === revoked.id ? revoked : item));
+      setMemberToRevoke(null);
       setNotice("L’accès du membre a été révoqué.");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Impossible de révoquer ce membre.");
@@ -88,8 +91,9 @@ export default function TeamPage({ params }: { params: Promise<{ eventId: string
     <div className="divide-y divide-[var(--line)] border-y border-[var(--line)]">
       {members.length === 0 && !error ? <p className="px-2 py-12 text-sm text-[var(--muted)]">Aucun membre n’est visible pour cet événement.</p> : members.map((member) => <div key={member.id} className="flex flex-wrap items-center justify-between gap-4 px-2 py-5">
         <div><p className="font-semibold">{member.displayName || member.username || `Utilisateur ${member.userId.slice(0, 8)}…`}</p><p className="mt-1 text-sm text-[var(--muted)]">{member.username ? `${member.username} · ` : ""}{member.role}</p></div>
-        <div className="flex items-center gap-3"><Badge className={member.status === "ACTIVE" ? "bg-green-100 text-green-800" : "bg-slate-100 text-slate-600"}>{member.status}</Badge>{member.status === "ACTIVE" && <Button variant="ghost" size="sm" disabled={busy} onClick={() => void revokeMember(member)}>Révoquer</Button>}</div>
+        <div className="flex items-center gap-3"><Badge className={member.status === "ACTIVE" ? "bg-green-100 text-green-800" : "bg-slate-100 text-slate-600"}>{member.status}</Badge>{member.status === "ACTIVE" && <Button variant="ghost" size="sm" disabled={busy} onClick={() => setMemberToRevoke(member)}>Révoquer</Button>}</div>
       </div>)}
     </div>
+    <ConfirmDialog open={memberToRevoke !== null} title="Révoquer l’accès ?" description="Ce membre ne pourra plus accéder à cet événement tant que son accès ne sera pas rétabli par l’API." confirmLabel="Révoquer" busy={busy} onCancel={() => setMemberToRevoke(null)} onConfirm={() => { if (memberToRevoke) void revokeMember(memberToRevoke); }} />
   </div>;
 }
