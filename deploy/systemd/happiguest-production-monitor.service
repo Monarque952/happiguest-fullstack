@@ -1,0 +1,9 @@
+[Unit]
+Description=HappiGuest production health monitor
+After=network-online.target docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/opt/happiguest/production/ops/production-monitor.sh /opt/happiguest/production/.env /opt/happiguest/production/compose.production.yml /opt/happiguest/production/backups
