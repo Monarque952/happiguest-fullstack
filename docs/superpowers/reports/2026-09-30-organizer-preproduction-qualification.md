@@ -23,6 +23,7 @@ Le routage public, le proxy, les contrôles non authentifiés, le backend et le 
 | Identifiants invalides | PASS | Un compte fictif retourne 401 `UNAUTHORIZED`; aucun secret n’a été utilisé ni exposé. |
 | Refresh sans session | PASS | `/organizer/api/auth/refresh` retourne 401 `Session expirée` sans cookie. |
 | Logout sans session | PASS | `/organizer/api/auth/logout` retourne 200 et efface les trois cookies scoped `hgo_*`. |
+| Smoke-test reproductible | PASS | `clients/web-organizer/scripts/production-smoke.mjs` valide le routage et les frontières anonymes; avec les variables d’environnement approuvées, il enchaîne login, current-user, memberships, lectures événementielles et logout sans journaliser les secrets. |
 | API `/health` et `/ready` | PASS | Les deux endpoints publics retournent 200 après bascule. |
 | Image backend | PASS | `happiguest-backend:qualification-0ea6cf0`, container healthy. |
 | Rollback | READY | L’image `happiguest-backend:main-5f5f803` et la configuration release précédente restent présentes. |
