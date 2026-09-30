@@ -16,11 +16,11 @@ Scope: organizer web client only.
 
 | Check | Result | Evidence |
 |---|---|---|
-| Client unit tests | PASS | Vitest: 7 files, 19 tests |
+| Client unit tests | PASS | Vitest: 7 files, 20 tests |
 | TypeScript | PASS | `npm run typecheck` |
 | Lint | PASS | `npm run lint` |
 | Production build | PASS | `npm run build`, 11 routes generated |
-| Docker image | PASS | `happiguest-organizer@sha256:9a50996731b3290047066388ddb0650481afedf9d15255dfe1a5039534cbb75c` |
+| Docker image | PASS | `happiguest-organizer@sha256:d04203c0cc547eb812be7b2f632016f4b12aa2533c1d0964d0bb344a8bec8222` |
 | Production organizer | PASS | Container healthy on dedicated stack |
 | API and PostgreSQL | PASS | Existing digests unchanged; both healthy |
 | Public login route | PASS | HTTP 200 |
