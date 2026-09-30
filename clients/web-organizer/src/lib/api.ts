@@ -75,6 +75,7 @@ export interface EventMembership {
   eventId: string;
   eventName?: string;
   organizationId: string;
+  organizationName?: string | null;
   userId: string;
   username?: string | null;
   displayName?: string | null;
