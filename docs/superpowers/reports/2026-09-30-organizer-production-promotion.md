@@ -42,18 +42,20 @@ The live public route was rechecked during this qualification:
 - HappiGuest certificate renewal dry-run for `guest.happinesskolwezi.com` and `guest-api.happinesskolwezi.com`: PASS after correcting the ACME webroot.
 - Local preproduction backup service: successful dump creation and checksum verification.
 - The VPS currently runs the qualified API image `happiguest-backend:qualification-0ea6cf0`, Organizer image `happiguest-organizer:main-5f5f803`, and PostgreSQL `postgres:16-alpine`; these are preproduction/public-qualified containers, not a dedicated `/opt/happiguest/production` stack.
+- The production target is now staged at `/opt/happiguest/production` with the digest-pinned Compose bundle, operations scripts, systemd unit files and a root-owned `0600` pending environment file. No production container or production timer was started, and the public route was not changed.
+- The staged release manifest records backend digest `sha256:5ff72814…`, Organizer digest `sha256:23b108d6…` and PostgreSQL digest `sha256:20edbde7…`; the manifest explicitly records `status=STAGED_NOT_PROMOTED`.
 
 ## Gates that remain open
 
 | Gate | Status | Evidence required before Go |
 |---|---|---|
-| Dedicated production target | OPEN | Provisioned `/opt/happiguest/production` bundle, final env, named volume and approved release target |
-| Production secrets/operators | OPEN | Final production secret rotation, root-only env, named operator access and session invalidation proof |
+| Dedicated production target | PARTIALLY_STAGED | Replace the pending env with the final off-site command, create the named volume and start the approved release target |
+| Production secrets/operators | PARTIALLY_STAGED | Secrets are generated in a root-only pending env; still require final operator inventory, access verification and session invalidation proof |
 | Off-site backup | BLOCKED_EXTERNAL | Independent destination, encrypted automated copy and restore from that copy |
 | Secondary network | BLOCKED_EXTERNAL | Independent physical/provider uplink and witnessed operator failover test |
 | Monitoring | READY_FOR_INSTALL | Install units against the real target, then capture healthy and failed alert evidence |
 | Rollback | READY_FOR_DRILL | Execute against the provisioned production candidate and capture public post-rollback smoke |
-| Image parity | READY_FOR_RELEASE | Build/publish final frontend/backend pair and record their immutable digests in the production env |
+| Image parity | STAGED_FOR_RELEASE | Qualified immutable digests are recorded in the staged manifest; final release approval and env activation remain open |
 | Certbot global timer | OPEN | HappiGuest renewal passes; unrelated expired `orient.zingatia-agence.com` still causes the global timer to report failure |
 
 The controls are prepared, but “ready to install” and “ready for drill” are not production evidence. The correct decision remains **NO-GO** until the external resources and the real production target exist and the complete drill is executed.
