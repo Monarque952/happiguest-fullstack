@@ -10,8 +10,8 @@ The repository now contains a production-specific promotion contract:
 - `deploy/compose.production.yml`: separate PostgreSQL volume, digest-pinned API/Organizer/PostgreSQL images, loopback-only candidate ports and no public database port.
 - `deploy/scripts/production-preflight.sh`: rejects insecure env files, missing/placeholder secrets, mutable images, stale or unverifiable backups and missing off-site command configuration without printing secret values.
 - `deploy/scripts/backup-production.sh`: creates mode-`0600` custom PostgreSQL dumps, checksums them and propagates off-site copy failures.
-- `deploy/scripts/promote-production.sh`: preflights, starts a candidate, checks API/Organizer health, runs the optional Organizer smoke and only then changes the Nginx route.
-- `deploy/scripts/rollback-production.sh`: restores the previous route and bundle without attempting a database downgrade.
+- `deploy/scripts/promote-production.sh`: preflights, starts a candidate, checks API/Organizer health, runs the mandatory Organizer smoke and only then changes the Nginx route.
+- `deploy/scripts/rollback-production.sh`: restores the previous route, reruns the Organizer smoke and never attempts a database downgrade.
 - `deploy/scripts/production-monitor.sh`: checks API health/readiness, Organizer availability, running Compose services and backup checksum.
 - systemd units/timers point to `/opt/happiguest/production/compose.production.yml` and the production scripts; they do not point to the deleted historical directory.
 
@@ -29,6 +29,8 @@ Relevant commits:
 - `ef14388` — immutable production Compose bundle.
 - `f895e81` — secret/image/backup preflight and production backup timer.
 - `1d188bb` — controlled promotion, rollback and monitoring.
+- `119b18b` — mandatory smoke gates and Nginx symlink-safe cutover.
+- `b047248` — free-disk threshold in production preflight.
 
 ## Current VPS evidence
 
