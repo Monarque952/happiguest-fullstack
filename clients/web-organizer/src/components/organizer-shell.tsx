@@ -8,12 +8,14 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { appPath } from "@/lib/runtime";
 import { getOrganizerAccountNavItems, getOrganizerNavItems, isOrganizerNavItemActive } from "./organizer-navigation";
+import { getOrganizerLayoutClasses } from "./organizer-layout";
 
 export function OrganizerShell({ children, eventId, eventName }: { children: React.ReactNode; eventId: string; eventName: string }) {
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const items = getOrganizerNavItems(eventId);
+  const layout = getOrganizerLayoutClasses();
 
   useEffect(() => {
     if (!open) return;
@@ -29,7 +31,7 @@ export function OrganizerShell({ children, eventId, eventName }: { children: Rea
 
   return <div className="min-h-screen bg-[var(--background)]">
     <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-white/95 backdrop-blur">
-      <div className="mx-auto flex min-h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div className={layout.headerInner}>
         <div className="flex min-w-0 items-center gap-3">
           <button className="grid size-10 shrink-0 place-items-center rounded-lg text-[var(--brand)] hover:bg-slate-100 focus-visible:bg-slate-100 md:hidden" aria-label={open ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={open} aria-controls="organizer-navigation" onClick={() => setOpen((current) => !current)}>
             {open ? <X size={20} /> : <Menu size={20} />}
@@ -45,7 +47,7 @@ export function OrganizerShell({ children, eventId, eventName }: { children: Rea
       </div>
     </header>
 
-    <div className="mx-auto flex max-w-[1440px] md:min-h-[calc(100vh-4rem)]">
+    <div className={layout.frame}>
       {open && <button className="fixed inset-0 z-20 bg-slate-950/25 md:hidden" aria-label="Fermer le menu" onClick={() => setOpen(false)} />}
       <aside id="organizer-navigation" className={cn("z-30 border-r border-[var(--line)] bg-white md:sticky md:top-16 md:flex md:h-[calc(100vh-4rem)] md:w-72 md:shrink-0 md:flex-col md:overflow-y-auto", open ? "fixed inset-y-16 left-0 flex w-[min(86vw,20rem)] flex-col shadow-xl md:static md:w-72 md:shadow-none" : "hidden md:flex")}>
         <div className="border-b border-[var(--line)] px-5 py-5">
@@ -69,7 +71,7 @@ export function OrganizerShell({ children, eventId, eventName }: { children: Rea
           <button onClick={logout} className="mt-1 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium text-[var(--muted)] hover:bg-slate-50 hover:text-[var(--foreground)]"><LogOut size={18} /> Déconnexion</button>
         </div>
       </aside>
-      <main className="min-w-0 flex-1 px-4 py-7 sm:px-6 lg:px-10"><div className="fade-in">{children}</div></main>
+      <main className={layout.content}><div className="fade-in">{children}</div></main>
     </div>
   </div>;
 }
@@ -79,6 +81,7 @@ export function OrganizerAccountShell({ children }: { children: React.ReactNode 
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const items = getOrganizerAccountNavItems();
+  const layout = getOrganizerLayoutClasses();
 
   useEffect(() => {
     if (!open) return;
@@ -94,7 +97,7 @@ export function OrganizerAccountShell({ children }: { children: React.ReactNode 
 
   return <div className="min-h-screen bg-[var(--background)]">
     <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-white/95 backdrop-blur">
-      <div className="mx-auto flex min-h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div className={layout.headerInner}>
         <div className="flex items-center gap-3">
           <button className="grid size-10 place-items-center rounded-lg text-[var(--brand)] hover:bg-slate-100 md:hidden" aria-label={open ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={open} aria-controls="organizer-account-navigation" onClick={() => setOpen((current) => !current)}>{open ? <X size={20} /> : <Menu size={20} />}</button>
           <Link href="/events" className="text-base font-bold tracking-tight text-[var(--brand-strong)]">HappiGuest</Link>
@@ -103,7 +106,7 @@ export function OrganizerAccountShell({ children }: { children: React.ReactNode 
         <div className="flex items-center gap-1 sm:gap-2"><Link href="/profile" className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-[var(--muted)] hover:bg-slate-100 hover:text-[var(--foreground)]"><UserCircle size={17} /><span className="hidden sm:inline">Mon profil</span></Link><Button variant="ghost" size="sm" onClick={logout} aria-label="Déconnexion"><LogOut size={16} /><span className="hidden sm:inline">Déconnexion</span></Button></div>
       </div>
     </header>
-    <div className="mx-auto flex max-w-[1440px] md:min-h-[calc(100vh-4rem)]">
+    <div className={layout.frame}>
       {open && <button className="fixed inset-0 z-20 bg-slate-950/25 md:hidden" aria-label="Fermer le menu" onClick={() => setOpen(false)} />}
       <aside id="organizer-account-navigation" className={cn("z-30 border-r border-[var(--line)] bg-white md:sticky md:top-16 md:flex md:h-[calc(100vh-4rem)] md:w-72 md:shrink-0 md:flex-col", open ? "fixed inset-y-16 left-0 flex w-[min(86vw,20rem)] flex-col shadow-xl md:static md:w-72 md:shadow-none" : "hidden md:flex")}>
         <div className="border-b border-[var(--line)] px-5 py-5"><p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">HappiGuest</p><p className="mt-2 font-semibold">Espace organisateur</p><p className="mt-1 text-sm leading-6 text-[var(--muted)]">Préparez et suivez vos événements depuis un espace unique.</p></div>
@@ -112,7 +115,7 @@ export function OrganizerAccountShell({ children }: { children: React.ReactNode 
         </nav>
         <div className="border-t border-[var(--line)] p-4 md:hidden"><button onClick={logout} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium text-[var(--muted)] hover:bg-slate-50 hover:text-[var(--foreground)]"><LogOut size={18} /> Déconnexion</button></div>
       </aside>
-      <main className="min-w-0 flex-1 px-4 py-7 sm:px-6 lg:px-10"><div className="fade-in">{children}</div></main>
+      <main className={layout.content}><div className="fade-in">{children}</div></main>
     </div>
   </div>;
 }
