@@ -40,6 +40,15 @@ sha256sum "$TEST_DIR/backups/production.dump" >"$TEST_DIR/backups/production.dum
 printf 'current upstream\n' >"$TEST_DIR/current.conf"
 printf 'candidate upstream\n' >"$TEST_DIR/candidate.conf"
 printf 'previous upstream\n' >"$TEST_DIR/previous.conf"
+printf 'smoke fixture\n' >"$TEST_DIR/smoke.mjs"
+ln -s current.conf "$TEST_DIR/current.link"
+if test -L "$TEST_DIR/current.link"; then
+  current_route="$TEST_DIR/current.link"
+else
+  # Windows Git Bash may materialize symlinks as regular files; Linux deployment
+  # exercises the real symlink path through readlink -f.
+  current_route="$TEST_DIR/current.conf"
+fi
 
 cat >"$TEST_DIR/bin/docker" <<'EOF'
 #!/usr/bin/env bash
@@ -89,15 +98,15 @@ expect_failure() {
 }
 
 export CURL_FAIL=1
-expect_failure bash "$PROMOTE" "$TEST_DIR/production.env" "$COMPOSE_FILE" "$TEST_DIR/backups" "$TEST_DIR/current.conf" "$TEST_DIR/candidate.conf" "$TEST_DIR/evidence" '' ''
-grep -q 'current upstream' "$TEST_DIR/current.conf"
+expect_failure bash "$PROMOTE" "$TEST_DIR/production.env" "$COMPOSE_FILE" "$TEST_DIR/backups" "$current_route" "$TEST_DIR/candidate.conf" "$TEST_DIR/evidence" "$TEST_DIR/smoke.mjs" ''
+grep -q 'current upstream' "$current_route"
 
 export CURL_FAIL=0
-bash "$PROMOTE" "$TEST_DIR/production.env" "$COMPOSE_FILE" "$TEST_DIR/backups" "$TEST_DIR/current.conf" "$TEST_DIR/candidate.conf" "$TEST_DIR/evidence" '' ''
-cmp "$TEST_DIR/current.conf" "$TEST_DIR/candidate.conf"
+bash "$PROMOTE" "$TEST_DIR/production.env" "$COMPOSE_FILE" "$TEST_DIR/backups" "$current_route" "$TEST_DIR/candidate.conf" "$TEST_DIR/evidence" "$TEST_DIR/smoke.mjs" ''
+cmp "$current_route" "$TEST_DIR/candidate.conf"
 test -s "$TEST_DIR/evidence/promotion.txt"
 
-bash "$ROLLBACK" "$TEST_DIR/production.env" "$COMPOSE_FILE" "$TEST_DIR/current.conf" "$TEST_DIR/previous.conf" "$TEST_DIR/evidence" ''
-cmp "$TEST_DIR/current.conf" "$TEST_DIR/previous.conf"
+bash "$ROLLBACK" "$TEST_DIR/production.env" "$COMPOSE_FILE" "$current_route" "$TEST_DIR/previous.conf" "$TEST_DIR/evidence" "$TEST_DIR/smoke.mjs" ''
+cmp "$current_route" "$TEST_DIR/previous.conf"
 test -s "$TEST_DIR/evidence/rollback.txt"
 echo 'production promotion tests: PASS'

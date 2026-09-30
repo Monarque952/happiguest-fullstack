@@ -82,7 +82,7 @@
 
 - [ ] Write a failing fixture test proving a candidate failure does not alter the current upstream.
 - [ ] Implement candidate startup and bounded health/readiness polling.
-- [ ] Run anonymous and, when supplied, authenticated Organizer smoke without logging credentials or QR values.
+- [ ] Run the mandatory anonymous Organizer smoke and, when supplied, the authenticated extension without logging credentials or QR values.
 - [ ] Implement atomic Nginx validation/reload and record old/new image digests.
 - [ ] Implement rollback with no automatic database downgrade.
 - [ ] Execute a controlled drill in an isolated VPS namespace or staging target, then record evidence.

@@ -30,9 +30,9 @@ Provide a reproducible, reversible promotion path for the HappiGuest Organizer w
 
 ### Promotion and rollback
 
-`deploy/scripts/promote-production.sh` accepts a release bundle and explicit previous bundle, runs preflight, starts the candidate on isolated loopback ports, waits for API readiness and frontend HTTP success, runs the Organizer anonymous smoke, and only then applies the Nginx candidate configuration. It records the source commit, image digests and timestamps in a redacted evidence file.
+`deploy/scripts/promote-production.sh` accepts a release bundle and explicit previous bundle, runs preflight, starts the candidate on isolated loopback ports, waits for API readiness and frontend HTTP success, runs the Organizer smoke as a mandatory gate, and only then applies the Nginx candidate configuration. It records the source commit, image digests and timestamps in a redacted evidence file.
 
-`deploy/scripts/rollback-production.sh` restores the previous Nginx configuration and Compose bundle, then verifies `/health`, `/ready` and the public Organizer route. Database rollback is not attempted automatically; schema changes must be backward-compatible or have a separately reviewed recovery plan.
+`deploy/scripts/rollback-production.sh` restores the previous Nginx configuration and Compose bundle, then verifies `/health`, `/ready`, the public Organizer route and the mandatory Organizer smoke. Database rollback is not attempted automatically; schema changes must be backward-compatible or have a separately reviewed recovery plan.
 
 ### Backup and monitoring
 

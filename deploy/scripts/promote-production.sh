@@ -15,6 +15,7 @@ evidence_dir=$6
 smoke_script=$7
 release_note=$8
 [[ -z "$release_note" ]] || { echo 'promotion: unexpected release note argument' >&2; exit 2; }
+[[ -n "$smoke_script" && -f "$smoke_script" ]] || { echo 'promotion: Organizer smoke script is required' >&2; exit 1; }
 
 set -a
 # shellcheck disable=SC1090
@@ -23,6 +24,10 @@ set +a
 mkdir -p "$evidence_dir"
 [[ -f "$current_config" ]] || { echo 'promotion: current Nginx config is missing' >&2; exit 1; }
 [[ -f "$candidate_config" ]] || { echo 'promotion: candidate Nginx config is missing' >&2; exit 1; }
+route_target="$current_config"
+if [[ -L "$current_config" ]]; then
+  route_target=$(readlink -f "$current_config")
+fi
 
 script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 "$script_dir/production-preflight.sh" "$env_file" "$compose_file" "$backup_dir"
@@ -47,18 +52,16 @@ organizer_url="http://127.0.0.1:${PRODUCTION_ORGANIZER_PORT}/organizer/login"
 wait_for "$api_url" || { echo 'promotion: candidate API did not become healthy' >&2; exit 1; }
 wait_for "$organizer_url" || { echo 'promotion: candidate Organizer did not become healthy' >&2; exit 1; }
 
-if [[ -n "$smoke_script" ]]; then
-  ORGANIZER_BASE_URL="http://127.0.0.1:${PRODUCTION_ORGANIZER_PORT}" node "$smoke_script"
-fi
+ORGANIZER_BASE_URL="http://127.0.0.1:${PRODUCTION_ORGANIZER_PORT}" node "$smoke_script"
 
 nginx -t -c "$candidate_config"
-cp "$current_config" "$evidence_dir/pre-cutover.nginx"
-temporary_config="$current_config.tmp.$$"
+cp "$route_target" "$evidence_dir/pre-cutover.nginx"
+temporary_config="$route_target.tmp.$$"
 cp "$candidate_config" "$temporary_config"
-mv -f "$temporary_config" "$current_config"
+mv -f "$temporary_config" "$route_target"
 if ! nginx -t; then
   cp "$evidence_dir/pre-cutover.nginx" "$temporary_config"
-  mv -f "$temporary_config" "$current_config"
+  mv -f "$temporary_config" "$route_target"
   echo 'promotion: candidate Nginx config failed validation; current route restored' >&2
   exit 1
 fi
