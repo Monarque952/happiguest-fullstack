@@ -23,6 +23,14 @@ No production promotion is authorized until the remaining external and deploymen
 - ACME renewal dry-run for the HappiGuest certificate: PASS after correcting the renewal webroot from `/var/www/acme` to the Nginx-served `/var/www/letsencrypt`.
 - Root disk headroom: 18 GB available, 82% used at audit time.
 
+## Mobile device evidence
+
+- Connected device: Google Pixel 6 Pro (`raven`), Android 17 / API 37.
+- Installed package: `com.happiguest.app`, version `1.0.0`, target SDK 36.
+- Existing authenticated session opened successfully; the dashboard displayed `Connecté` and loaded the active event context.
+- Access-control scanner opened successfully; the camera preview initialized on-device without an application crash in the captured log window.
+- This validates the current installed debug build's operator session and camera entry point. It does not qualify an Android release build: the installed package is version `1.0.0`, and the release URL/signing/immutable artifact still require a dedicated release evidence pass.
+
 ## Gates still open
 
 | Gate | Current state | Required closure evidence |
