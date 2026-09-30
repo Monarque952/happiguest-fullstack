@@ -1,7 +1,7 @@
 # Organizer production promotion — current evidence report
 
 Date: 2026-09-30  
-Decision: **NO-GO production / GO preproduction only**
+Decision: **DEPLOYED WITH RISK ACCEPTED / NO-GO OPERATIONAL COMPLETION**
 
 ## Release controls now present
 
@@ -41,21 +41,22 @@ The live public route was rechecked during this qualification:
 - `https://guest.happinesskolwezi.com/organizer/login`: HTTP 200.
 - HappiGuest certificate renewal dry-run for `guest.happinesskolwezi.com` and `guest-api.happinesskolwezi.com`: PASS after correcting the ACME webroot.
 - Local preproduction backup service: successful dump creation and checksum verification.
-- The VPS currently runs the qualified API image `happiguest-backend:qualification-0ea6cf0`, Organizer image `happiguest-organizer:main-5f5f803`, and PostgreSQL `postgres:16-alpine`; these are preproduction/public-qualified containers, not a dedicated `/opt/happiguest/production` stack.
-- The production target is now staged at `/opt/happiguest/production` with the digest-pinned Compose bundle, operations scripts, systemd unit files and a root-owned `0600` pending environment file. No production container or production timer was started, and the public route was not changed.
-- The staged release manifest records backend digest `sha256:5ff72814…`, Organizer digest `sha256:23b108d6…` and PostgreSQL digest `sha256:20edbde7…`; the manifest explicitly records `status=STAGED_NOT_PROMOTED`.
+- The VPS still retains the preproduction/public-qualified services, and now also runs the dedicated `/opt/happiguest/production` stack on loopback ports 3601/3602 with its own PostgreSQL volume.
+- The production API, Organizer and PostgreSQL containers are healthy; the public Organizer/API routes were switched atomically only after local candidate checks and Nginx validation.
+- The deployed release manifest records backend digest `sha256:5ff72814…`, Organizer digest `sha256:23b108d6…` and PostgreSQL digest `sha256:20edbde7…`, with `status=DEPLOYED_RISK_ACCEPTED`.
+- Public anonymous smoke and the manual production monitor pass. Production backup and monitor timers remain disabled; the deployment exception records that off-site backup and secondary network work were explicitly deferred.
 
 ## Gates that remain open
 
 | Gate | Status | Evidence required before Go |
 |---|---|---|
-| Dedicated production target | PARTIALLY_STAGED | Replace the pending env with the final off-site command, create the named volume and start the approved release target |
+| Dedicated production target | DEPLOYED_RISK_ACCEPTED | Keep the stack healthy and complete the deferred backup/network gates before declaring operational Go |
 | Production secrets/operators | PARTIALLY_STAGED | Secrets are generated in a root-only pending env; still require final operator inventory, access verification and session invalidation proof |
 | Off-site backup | BLOCKED_EXTERNAL | Independent destination, encrypted automated copy and restore from that copy |
 | Secondary network | BLOCKED_EXTERNAL | Independent physical/provider uplink and witnessed operator failover test |
-| Monitoring | READY_FOR_INSTALL | Install units against the real target, then capture healthy and failed alert evidence |
-| Rollback | READY_FOR_DRILL | Execute against the provisioned production candidate and capture public post-rollback smoke |
-| Image parity | STAGED_FOR_RELEASE | Qualified immutable digests are recorded in the staged manifest; final release approval and env activation remain open |
+| Monitoring | HEALTHY_MANUAL_CHECK | The production monitor passes manually; timer/alert installation remains deferred |
+| Rollback | READY_FOR_DRILL | Previous Nginx route is preserved at `/opt/happiguest/production/evidence/pre-cutover.nginx`; execute and record a public rollback drill |
+| Image parity | DEPLOYED_DIGEST_PINNED | Running containers match the recorded immutable digests; final release approval remains open |
 | Certbot global timer | OPEN | HappiGuest renewal passes; unrelated expired `orient.zingatia-agence.com` still causes the global timer to report failure |
 
-The controls are prepared, but “ready to install” and “ready for drill” are not production evidence. The correct decision remains **NO-GO** until the external resources and the real production target exist and the complete drill is executed.
+The application is publicly deployed, but the correct operational decision remains **NO-GO** until the external backup/network resources and remaining drills exist. This is a risk-accepted deployment, not a completed production-readiness sign-off.

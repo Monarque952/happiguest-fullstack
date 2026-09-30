@@ -5,11 +5,11 @@ Scope: Organizer web client, HappiGuest API, PostgreSQL, reverse proxy and opera
 
 ## Decision
 
-**NO-GO production. GO preproduction only.**
+**DEPLOYED WITH RISK ACCEPTED. NO-GO FOR FULL OPERATIONAL SIGN-OFF.**
 
-The Organizer client and the qualified backend release are operationally validated in preproduction. The VPS does not currently contain an active `/opt/happiguest/production` stack for Organizer: the public `guest.happinesskolwezi.com` route points to the existing `happiguest-organizer-main-5f5f803` container and the API is running the qualified `happiguest-backend:qualification-0ea6cf0` image in the preproduction stack.
+The Organizer client and the qualified backend release are now deployed in a dedicated `/opt/happiguest/production` stack with separate PostgreSQL storage and digest-pinned images. The public Organizer/API routes point to that stack. This deployment was explicitly made with the off-site backup and secondary-network gates deferred; it is not a full operational readiness sign-off.
 
-No production promotion is authorized until the remaining external and deployment gates below have fresh evidence.
+The application is reachable, but the remaining external and operational gates below still require fresh evidence before a full production Go decision.
 
 ## Evidence completed
 
@@ -22,6 +22,7 @@ No production promotion is authorized until the remaining external and deploymen
 - Public health/readiness and TLS certificate for `guest.happinesskolwezi.com` / `guest-api.happinesskolwezi.com`: valid and reachable.
 - ACME renewal dry-run for the HappiGuest certificate: PASS after correcting the renewal webroot from `/var/www/acme` to the Nginx-served `/var/www/letsencrypt`.
 - Root disk headroom: 18 GB available, 82% used at audit time.
+- Production deployment: API, Organizer and PostgreSQL healthy on the dedicated stack; public anonymous smoke passed after atomic Nginx cutover. Backup and monitoring timers remain disabled by explicit risk acceptance.
 
 ## Mobile device evidence
 
@@ -35,10 +36,10 @@ No production promotion is authorized until the remaining external and deploymen
 
 | Gate | Current state | Required closure evidence |
 |---|---|---|
-| Real production stack and release target | OPEN | Approved production compose/env target, release image digests, migration review, controlled deployment and rollback proof |
+| Real production stack and release target | DEPLOYED_RISK_ACCEPTED | Keep the dedicated stack healthy and complete rollback and operator sign-off |
 | Remote/off-site backup | BLOCKED_EXTERNAL | Encrypted automated copy to an independently reachable destination plus restore test from that copy |
 | Secondary network | BLOCKED_EXTERNAL | A genuinely independent Internet uplink and a tested operator procedure |
-| Monitoring | OPEN | Production-specific monitor pointed at the actual production stack, with a successful alert/health run |
+| Monitoring | HEALTHY_MANUAL_CHECK | Install the production monitor timer and capture successful and failed alert evidence |
 | TLS renewal | PASS for HappiGuest | Keep the corrected webroot; investigate the unrelated expired `orient.zingatia-agence.com` renewal so the global Certbot timer is not left failed |
 | Production secrets/operators | OPEN | Final production secret inventory, rotation record, named operators and access verification |
 
@@ -50,4 +51,4 @@ No production promotion is authorized until the remaining external and deploymen
 
 ## Next production objective
 
-Provision or identify the approved production target and external operational resources first. Then perform a controlled promotion from the qualified release, with a fresh off-site backup, rollback rehearsal, public smoke test and operator sign-off. Until those proofs exist, the correct status remains **not production-ready**.
+Complete the deferred Hostinger/off-site backup proof, install the production monitoring timer, execute the rollback rehearsal and obtain operator sign-off. Until those proofs exist, the correct status remains **deployed with risk accepted, not fully production-ready**.

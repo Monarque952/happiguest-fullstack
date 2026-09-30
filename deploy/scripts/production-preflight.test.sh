@@ -94,6 +94,8 @@ write_env "$valid_env" ''
 expect_failure 'missing offsite destination' bash "$PREFLIGHT" "$valid_env" "$COMPOSE_FILE" "$TEST_DIR/backups"
 write_env "$valid_env" OFFSITE_DESTINATION_REQUIRED
 expect_failure 'placeholder offsite destination' bash "$PREFLIGHT" "$valid_env" "$COMPOSE_FILE" "$TEST_DIR/backups"
+write_env "$valid_env" BACKUP_DEFERRED_BY_OPERATOR
+expect_failure 'deferred offsite backup' bash "$PREFLIGHT" "$valid_env" "$COMPOSE_FILE" "$TEST_DIR/backups"
 write_env "$valid_env"
 
 output=$(bash "$PREFLIGHT" "$valid_env" "$COMPOSE_FILE" "$TEST_DIR/backups")
