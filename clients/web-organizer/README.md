@@ -44,4 +44,4 @@ ORGANIZER_SMOKE_EVENT_ID='...' \
 npm run smoke
 ```
 
-Le compte et l'événement doivent être approuvés pour la préproduction. `ORGANIZER_SMOKE_EVENT_ID` active les lectures événementielles des invitations, tables et memberships ; les mutations métier restent volontairement hors de ce smoke-test et doivent être rejouées avec la fixture contrôlée décrite dans le rapport de qualification.
+Le compte et l'événement doivent être approuvés pour la préproduction. `ORGANIZER_SMOKE_EVENT_ID` active les lectures événementielles des invitations, tables et memberships. Pour un compte owner et une fixture jetable, `ORGANIZER_SMOKE_TABLE_MUTATION=true` ajoute une création puis suppression de table réversible. Les autres mutations métier restent hors de ce smoke-test et doivent être rejouées avec la fixture contrôlée décrite dans le rapport de qualification.

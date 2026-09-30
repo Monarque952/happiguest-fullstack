@@ -81,6 +81,19 @@ if (eventId) {
   requireStatus('Table read', await request(organizerPath('/api/backend/api/v1/tables'), { headers: eventHeaders }), 200);
   requireStatus('Team read', await request(organizerPath(`/api/backend/api/v1/events/${eventId}/memberships`), { headers: eventHeaders }), 200);
   console.log('Organizer authenticated event-scoped reads: PASS');
+
+  if (process.env.ORGANIZER_SMOKE_TABLE_MUTATION === 'true') {
+    const createdTable = await request(organizerPath('/api/backend/api/v1/tables'), {
+      method: 'POST',
+      headers: eventHeaders,
+      body: JSON.stringify({ name: `Codex smoke table ${crypto.randomUUID()}`, capacity: 5 }),
+    });
+    requireStatus('Table create', createdTable, 200);
+    const tableId = createdTable.body?.id;
+    if (!tableId) throw new Error('Table create did not return an id');
+    requireStatus('Table delete', await request(organizerPath(`/api/backend/api/v1/tables/${tableId}`), { method: 'DELETE', headers: eventHeaders }), 200);
+    console.log('Organizer reversible table mutation: PASS');
+  }
 } else {
   console.log('Organizer event-scoped checks: SKIPPED (set ORGANIZER_SMOKE_EVENT_ID)');
 }
