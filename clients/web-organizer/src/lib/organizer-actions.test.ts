@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildInvitationRequest, buildMembershipRequest, buildTableRequest } from "./organizer-actions";
+import { buildInvitationRequest, buildInvitationUpdateRequest, buildMembershipRequest, buildTableRequest } from "./organizer-actions";
 
 describe("organizer mutation payloads", () => {
   it("trims membership identity but preserves the selected event role", () => {
@@ -17,6 +17,20 @@ describe("organizer mutation payloads", () => {
       displayName: "Ameno",
       type: "COUPLE",
       capacity: 2,
+      guests: [{ name: "Jean" }, { name: "Marie" }],
+    });
+  });
+
+  it("preserves optional table notes for create and update", () => {
+    expect(buildTableRequest("Table A", "4", "  Près de la scène  ")).toEqual({ name: "Table A", capacity: 4, notes: "Près de la scène" });
+  });
+
+  it("builds an invitation update without sending the immutable QR value", () => {
+    expect(buildInvitationUpdateRequest({ displayName: " Ameno ", type: "GROUP", capacity: "4", guestNames: " Jean, Marie ", tableId: "table-1" })).toEqual({
+      displayName: "Ameno",
+      type: "GROUP",
+      capacity: 4,
+      tableId: "table-1",
       guests: [{ name: "Jean" }, { name: "Marie" }],
     });
   });

@@ -119,7 +119,17 @@ export interface InvitationSummary {
   capacity: number;
   admittedCount: number;
   remainingCount: number;
+  tableId?: string | null;
   tableName?: string | null;
   status: "ACTIVE" | "PARTIALLY_USED" | "USED" | "BLOCKED" | "CANCELLED";
   guests: Array<{ id: string; name: string }>;
+}
+
+export interface EventTable {
+  id: string;
+  name: string;
+  capacity?: number | null;
+  notes?: string | null;
+  invitationCount: number;
+  assignedGuestsCount: number;
 }

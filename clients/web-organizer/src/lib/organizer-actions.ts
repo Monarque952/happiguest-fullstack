@@ -6,13 +6,14 @@ export function buildMembershipRequest(userId: string, role: string) {
   return { userId: normalized, role };
 }
 
-export function buildTableRequest(name: string, capacity: string) {
+export function buildTableRequest(name: string, capacity: string, notes = "") {
   const normalizedName = name.trim();
   if (!normalizedName) throw new Error("name est obligatoire.");
-  if (!capacity.trim()) return { name: normalizedName, capacity: null };
+  const normalizedNotes = notes.trim();
+  if (!capacity.trim()) return normalizedNotes ? { name: normalizedName, capacity: null, notes: normalizedNotes } : { name: normalizedName, capacity: null };
   const parsedCapacity = Number(capacity);
   if (!Number.isInteger(parsedCapacity) || parsedCapacity < 1) throw new Error("capacity doit être supérieur ou égal à 1.");
-  return { name: normalizedName, capacity: parsedCapacity };
+  return normalizedNotes ? { name: normalizedName, capacity: parsedCapacity, notes: normalizedNotes } : { name: normalizedName, capacity: parsedCapacity };
 }
 
 export function buildInvitationRequest(input: { qrValue: string; displayName: string; type: InvitationSummary["type"]; capacity: string; guestNames: string }) {
@@ -27,6 +28,20 @@ export function buildInvitationRequest(input: { qrValue: string; displayName: st
     displayName,
     type: input.type,
     capacity,
+    guests: input.guestNames.split(",").map((name) => name.trim()).filter(Boolean).map((name) => ({ name })),
+  };
+}
+
+export function buildInvitationUpdateRequest(input: { displayName: string; type: InvitationSummary["type"]; capacity: string; guestNames: string; tableId?: string | null }) {
+  const displayName = input.displayName.trim();
+  const capacity = Number(input.capacity);
+  if (!displayName) throw new Error("displayName est obligatoire.");
+  if (!Number.isInteger(capacity) || capacity < 1) throw new Error("capacity doit être supérieur ou égal à 1.");
+  return {
+    displayName,
+    type: input.type,
+    capacity,
+    tableId: input.tableId || null,
     guests: input.guestNames.split(",").map((name) => name.trim()).filter(Boolean).map((name) => ({ name })),
   };
 }

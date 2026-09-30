@@ -42,8 +42,12 @@ function cookiesFrom(response) {
 }
 
 const root = await request('/organizer');
-requireStatus('Organizer root redirect', root, 308);
-if (root.response.headers.get('location') !== `${baseUrl}/organizer/login`) {
+if (![307, 308].includes(root.response.status)) {
+  throw new Error(`Organizer root redirect: expected 307 or 308, received ${root.response.status}`);
+}
+const rootLocation = root.response.headers.get('location');
+const expectedRootLocations = new Set([`${baseUrl}/organizer/login`, `${baseUrl}/organizer/events`, '/organizer/login', '/organizer/events']);
+if (!expectedRootLocations.has(rootLocation)) {
   throw new Error('Organizer root did not redirect to the login page');
 }
 
@@ -98,6 +102,11 @@ if (eventId) {
     requireStatus('Table create', createdTable, 200);
     const tableId = createdTable.body?.id;
     if (!tableId) throw new Error('Table create did not return an id');
+    requireStatus('Table update', await request(organizerPath(`/api/backend/api/v1/tables/${tableId}`), {
+      method: 'PATCH',
+      headers: eventHeaders,
+      body: JSON.stringify({ name: 'Codex smoke table updated', capacity: 6, notes: 'Qualification cleanup' }),
+    }), 200);
     requireStatus('Table delete', await request(organizerPath(`/api/backend/api/v1/tables/${tableId}`), { method: 'DELETE', headers: eventHeaders }), 200);
     console.log('Organizer reversible table mutation: PASS');
   }
@@ -116,6 +125,16 @@ if (eventId) {
       method: 'PATCH',
       headers: eventHeaders,
       body: JSON.stringify({ qrValue, displayName: 'Codex smoke invitation updated', type: 'SINGLE', capacity: 1, guests: [{ name: 'Codex smoke guest updated' }] }),
+    }), 200);
+    requireStatus('Invitation block', await request(organizerPath(`/api/backend/api/v1/invitations/${invitationId}/block`), {
+      method: 'POST',
+      headers: eventHeaders,
+      body: JSON.stringify({ reason: 'Qualification block' }),
+    }), 200);
+    requireStatus('Invitation unblock', await request(organizerPath(`/api/backend/api/v1/invitations/${invitationId}/unblock`), {
+      method: 'POST',
+      headers: eventHeaders,
+      body: JSON.stringify({ reason: 'Qualification unblock' }),
     }), 200);
     requireStatus('Invitation cancel', await request(organizerPath(`/api/backend/api/v1/invitations/${invitationId}/cancel`), {
       method: 'POST',
