@@ -39,7 +39,7 @@ for name in "${required[@]}"; do
   value=${!name-}
   [[ -n "$value" ]] || { echo "preflight: required configuration is missing ($name)" >&2; exit 1; }
   case "${value,,}" in
-    '<'*'>'|changeme|change-me|replace-me|default|example)
+    '<'*'>'|changeme|change-me|replace-me|default|example|offsite_destination_required|configure-after-independent-destination)
       echo "preflight: placeholder configuration is not allowed ($name)" >&2
       exit 1
       ;;
