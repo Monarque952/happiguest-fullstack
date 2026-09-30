@@ -3,6 +3,8 @@
 Date: 2026-09-20  
 Status: **NOT_PRODUCTION_READY**
 
+The current Organizer-specific promotion evidence is maintained in `docs/superpowers/reports/2026-09-30-organizer-production-promotion.md`. The decision remains unchanged: the repository now has promotion, backup, monitoring and rollback controls, but no production Go is claimed until the dedicated production target, independent off-site destination and secondary network are verified.
+
 ## Git
 
 - Baseline verified: `preprod-v1.0-rc1` -> `14dafe662cec48283907d393544e916680489ba1`.

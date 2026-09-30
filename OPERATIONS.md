@@ -32,6 +32,18 @@ Use `restart-test.sh` for a bounded API restart and confirm `/ready` before cont
 
 Never stop or recreate the existing `/opt/happiguest/staging` or `/opt/happiguest/production` services as part of this runbook. Do not use `docker system prune`, `docker volume prune`, `rm -rf`, `ufw reset`, or `iptables -F`.
 
+## Organizer production promotion controls
+
+The production promotion artifacts are under `deploy/` and are separate from the preproduction stack. Install them only on an approved production target after the external gates in `docs/superpowers/reports/2026-09-30-organizer-production-promotion.md` are closed.
+
+The required sequence is:
+
+1. Place the final env file at `/opt/happiguest/production/.env` with root ownership and mode `0600`; never copy it into Git.
+2. Run `deploy/scripts/production-preflight.sh` and require a fresh checksum-verified backup plus a configured off-site copy command.
+3. Run `deploy/scripts/promote-production.sh` with the candidate Compose and Nginx files. It must pass API readiness, Organizer routing and the optional authenticated smoke before changing the route.
+4. Install and enable the production backup and monitor timers, then capture their successful service output.
+5. Keep the previous Compose/Nginx bundle until the public rollback drill passes. Rollback never downgrades PostgreSQL automatically.
+
 ## Incident runbook
 
 API down:

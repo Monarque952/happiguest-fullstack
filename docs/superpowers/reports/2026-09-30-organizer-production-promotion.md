@@ -1,0 +1,57 @@
+# Organizer production promotion — current evidence report
+
+Date: 2026-09-30  
+Decision: **NO-GO production / GO preproduction only**
+
+## Release controls now present
+
+The repository now contains a production-specific promotion contract:
+
+- `deploy/compose.production.yml`: separate PostgreSQL volume, digest-pinned API/Organizer/PostgreSQL images, loopback-only candidate ports and no public database port.
+- `deploy/scripts/production-preflight.sh`: rejects insecure env files, missing/placeholder secrets, mutable images, stale or unverifiable backups and missing off-site command configuration without printing secret values.
+- `deploy/scripts/backup-production.sh`: creates mode-`0600` custom PostgreSQL dumps, checksums them and propagates off-site copy failures.
+- `deploy/scripts/promote-production.sh`: preflights, starts a candidate, checks API/Organizer health, runs the optional Organizer smoke and only then changes the Nginx route.
+- `deploy/scripts/rollback-production.sh`: restores the previous route and bundle without attempting a database downgrade.
+- `deploy/scripts/production-monitor.sh`: checks API health/readiness, Organizer availability, running Compose services and backup checksum.
+- systemd units/timers point to `/opt/happiguest/production/compose.production.yml` and the production scripts; they do not point to the deleted historical directory.
+
+## Repository verification
+
+- Production Compose render with a disposable env fixture: PASS.
+- Invariants: all three images require `@sha256:<64 hex>`, API and Organizer bind only to loopback candidate ports, PostgreSQL has no published port: PASS.
+- Preflight tests: missing env, insecure mode, mutable image, missing off-site command and valid fixture: PASS.
+- Promotion tests: candidate failure preserves current route, successful promotion switches route, rollback restores previous route: PASS.
+- Monitor tests: healthy and failed paths: PASS.
+- Shell syntax and systemd path checks: PASS.
+
+Relevant commits:
+
+- `ef14388` — immutable production Compose bundle.
+- `f895e81` — secret/image/backup preflight and production backup timer.
+- `1d188bb` — controlled promotion, rollback and monitoring.
+
+## Current VPS evidence
+
+The live public route was rechecked during this qualification:
+
+- `https://guest-api.happinesskolwezi.com/health`: HTTP 200, `{"status":"ok"}`.
+- `https://guest-api.happinesskolwezi.com/ready`: HTTP 200, `{"status":"ready"}`.
+- `https://guest.happinesskolwezi.com/organizer/login`: HTTP 200.
+- HappiGuest certificate renewal dry-run for `guest.happinesskolwezi.com` and `guest-api.happinesskolwezi.com`: PASS after correcting the ACME webroot.
+- Local preproduction backup service: successful dump creation and checksum verification.
+- The VPS currently runs the qualified API image `happiguest-backend:qualification-0ea6cf0`, Organizer image `happiguest-organizer:main-5f5f803`, and PostgreSQL `postgres:16-alpine`; these are preproduction/public-qualified containers, not a dedicated `/opt/happiguest/production` stack.
+
+## Gates that remain open
+
+| Gate | Status | Evidence required before Go |
+|---|---|---|
+| Dedicated production target | OPEN | Provisioned `/opt/happiguest/production` bundle, final env, named volume and approved release target |
+| Production secrets/operators | OPEN | Final production secret rotation, root-only env, named operator access and session invalidation proof |
+| Off-site backup | BLOCKED_EXTERNAL | Independent destination, encrypted automated copy and restore from that copy |
+| Secondary network | BLOCKED_EXTERNAL | Independent physical/provider uplink and witnessed operator failover test |
+| Monitoring | READY_FOR_INSTALL | Install units against the real target, then capture healthy and failed alert evidence |
+| Rollback | READY_FOR_DRILL | Execute against the provisioned production candidate and capture public post-rollback smoke |
+| Image parity | READY_FOR_RELEASE | Build/publish final frontend/backend pair and record their immutable digests in the production env |
+| Certbot global timer | OPEN | HappiGuest renewal passes; unrelated expired `orient.zingatia-agence.com` still causes the global timer to report failure |
+
+The controls are prepared, but “ready to install” and “ready for drill” are not production evidence. The correct decision remains **NO-GO** until the external resources and the real production target exist and the complete drill is executed.
