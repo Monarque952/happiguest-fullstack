@@ -22,7 +22,9 @@ La variable `HAPPIGUEST_API_BASE_URL` pointe vers l'API. Aucun secret ne doit ê
 - aucun QR complet affiché par défaut ;
 - états d'erreur et réessai explicites.
 - frontières `/403`, `404` et erreur globale récupérables, avec navigation de retour vers les événements.
+- sélection des événements regroupée par organisation lorsque plusieurs memberships sont disponibles ;
 - les invitations basculent en cartes d'action sur mobile afin de rester lisibles sans défilement horizontal.
+- confirmations de révocation/suppression et saisie des motifs intégrées au portail, avec support clavier et validation locale ;
 - gestion d'équipe, création/révocation de memberships et création/suppression de tables via les routes événementielles autorisées ;
 - création d'invitation avec QR existant fourni par l'organisateur, jamais généré par le client.
 
