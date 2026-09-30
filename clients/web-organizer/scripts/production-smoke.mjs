@@ -68,7 +68,14 @@ if (!sessionCookie.includes('hgo_access_token=') || !sessionCookie.includes('hgo
   throw new Error('Organizer login did not set the expected scoped session cookies');
 }
 
-const sessionHeaders = { Cookie: sessionCookie };
+const refreshed = await request(organizerPath('/api/auth/refresh'), { method: 'POST', headers: { Cookie: sessionCookie } });
+requireStatus('Authenticated session refresh', refreshed, 200);
+const refreshedCookie = cookiesFrom(refreshed.response);
+if (!refreshedCookie.includes('hgo_access_token=') || !refreshedCookie.includes('hgo_refresh_token=')) {
+  throw new Error('Organizer refresh did not rotate the expected scoped session cookies');
+}
+
+const sessionHeaders = { Cookie: refreshedCookie };
 const me = await request(organizerPath('/api/backend/api/v1/auth/me'), { headers: sessionHeaders });
 requireStatus('Current Organizer user', me, 200);
 const events = await request(organizerPath('/api/backend/api/v1/me/events'), { headers: sessionHeaders });
