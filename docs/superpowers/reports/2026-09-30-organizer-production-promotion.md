@@ -44,7 +44,7 @@ The live public route was rechecked during this qualification:
 - The VPS still retains the preproduction/public-qualified services, and now also runs the dedicated `/opt/happiguest/production` stack on loopback ports 3601/3602 with its own PostgreSQL volume.
 - The production API, Organizer and PostgreSQL containers are healthy; the public Organizer/API routes were switched atomically only after local candidate checks and Nginx validation.
 - The deployed release manifest records backend digest `sha256:5ff72814…`, Organizer digest `sha256:23b108d6…` and PostgreSQL digest `sha256:20edbde7…`, with `status=DEPLOYED_RISK_ACCEPTED`.
-- Public anonymous smoke and the manual production monitor pass. Production backup and monitor timers remain disabled; the deployment exception records that off-site backup and secondary network work were explicitly deferred.
+- Public anonymous smoke passes and endpoint health/readiness are healthy. The full production monitor is intentionally blocked because `/opt/happiguest/production/backups` is empty; production backup and monitor timers remain disabled. The deployment exception records that off-site backup and secondary network work were explicitly deferred.
 
 ## Gates that remain open
 
@@ -54,7 +54,7 @@ The live public route was rechecked during this qualification:
 | Production secrets/operators | PARTIALLY_STAGED | Secrets are generated in a root-only pending env; still require final operator inventory, access verification and session invalidation proof |
 | Off-site backup | BLOCKED_EXTERNAL | Independent destination, encrypted automated copy and restore from that copy |
 | Secondary network | BLOCKED_EXTERNAL | Independent physical/provider uplink and witnessed operator failover test |
-| Monitoring | HEALTHY_MANUAL_CHECK | The production monitor passes manually; timer/alert installation remains deferred |
+| Monitoring | BLOCKED_BY_BACKUP_GATE | Endpoint health/readiness pass, but the full monitor correctly refuses to pass without a production backup checksum |
 | Rollback | READY_FOR_DRILL | Previous Nginx route is preserved at `/opt/happiguest/production/evidence/pre-cutover.nginx`; execute and record a public rollback drill |
 | Image parity | DEPLOYED_DIGEST_PINNED | Running containers match the recorded immutable digests; final release approval remains open |
 | Certbot global timer | OPEN | HappiGuest renewal passes; unrelated expired `orient.zingatia-agence.com` still causes the global timer to report failure |

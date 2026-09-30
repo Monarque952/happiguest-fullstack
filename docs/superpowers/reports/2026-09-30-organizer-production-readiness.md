@@ -22,7 +22,7 @@ The application is reachable, but the remaining external and operational gates b
 - Public health/readiness and TLS certificate for `guest.happinesskolwezi.com` / `guest-api.happinesskolwezi.com`: valid and reachable.
 - ACME renewal dry-run for the HappiGuest certificate: PASS after correcting the renewal webroot from `/var/www/acme` to the Nginx-served `/var/www/letsencrypt`.
 - Root disk headroom: 18 GB available, 82% used at audit time.
-- Production deployment: API, Organizer and PostgreSQL healthy on the dedicated stack; public anonymous smoke passed after atomic Nginx cutover. Backup and monitoring timers remain disabled by explicit risk acceptance.
+- Production deployment: API, Organizer and PostgreSQL healthy on the dedicated stack; public anonymous smoke passed after atomic Nginx cutover. The full production monitor is blocked by the intentionally empty production backup directory; backup and monitoring timers remain disabled by explicit risk acceptance.
 
 ## Mobile device evidence
 
@@ -39,7 +39,7 @@ The application is reachable, but the remaining external and operational gates b
 | Real production stack and release target | DEPLOYED_RISK_ACCEPTED | Keep the dedicated stack healthy and complete rollback and operator sign-off |
 | Remote/off-site backup | BLOCKED_EXTERNAL | Encrypted automated copy to an independently reachable destination plus restore test from that copy |
 | Secondary network | BLOCKED_EXTERNAL | A genuinely independent Internet uplink and a tested operator procedure |
-| Monitoring | HEALTHY_MANUAL_CHECK | Install the production monitor timer and capture successful and failed alert evidence |
+| Monitoring | BLOCKED_BY_BACKUP_GATE | First create and checksum a production backup, then install the timer and capture successful and failed alert evidence |
 | TLS renewal | PASS for HappiGuest | Keep the corrected webroot; investigate the unrelated expired `orient.zingatia-agence.com` renewal so the global Certbot timer is not left failed |
 | Production secrets/operators | OPEN | Final production secret inventory, rotation record, named operators and access verification |
 
