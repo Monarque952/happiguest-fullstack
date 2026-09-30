@@ -25,3 +25,23 @@ La variable `HAPPIGUEST_API_BASE_URL` pointe vers l'API. Aucun secret ne doit ê
 - création d'invitation avec QR existant fourni par l'organisateur, jamais généré par le client.
 
 En production, ce client est prévu sous le chemin `https://guest.happinesskolwezi.com/organizer` afin de ne pas remplacer le back-office opérateur. Le `basePath` et les cookies `hgo_*` isolent ses routes et sa session du client principal.
+
+## Smoke-test préproduction
+
+Le smoke-test ne persiste aucun secret et ne journalise pas les réponses métier. Il vérifie d'abord le routage public et les frontières de session anonymes :
+
+```bash
+ORGANIZER_BASE_URL=https://guest.happinesskolwezi.com npm run smoke
+```
+
+Pour exécuter les contrôles authentifiés, fournir les variables uniquement dans l'environnement du terminal ou du job de qualification :
+
+```bash
+ORGANIZER_BASE_URL=https://guest.happinesskolwezi.com \
+ORGANIZER_SMOKE_USERNAME='...' \
+ORGANIZER_SMOKE_PASSWORD='...' \
+ORGANIZER_SMOKE_EVENT_ID='...' \
+npm run smoke
+```
+
+Le compte et l'événement doivent être approuvés pour la préproduction. `ORGANIZER_SMOKE_EVENT_ID` active les lectures événementielles des invitations, tables et memberships ; les mutations métier restent volontairement hors de ce smoke-test et doivent être rejouées avec la fixture contrôlée décrite dans le rapport de qualification.
