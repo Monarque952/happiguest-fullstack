@@ -101,6 +101,29 @@ if (eventId) {
     requireStatus('Table delete', await request(organizerPath(`/api/backend/api/v1/tables/${tableId}`), { method: 'DELETE', headers: eventHeaders }), 200);
     console.log('Organizer reversible table mutation: PASS');
   }
+
+  if (process.env.ORGANIZER_SMOKE_INVITATION_MUTATION === 'true') {
+    const qrValue = `codex-smoke-${crypto.randomUUID()}`;
+    const createdInvitation = await request(organizerPath('/api/backend/api/v1/invitations'), {
+      method: 'POST',
+      headers: eventHeaders,
+      body: JSON.stringify({ qrValue, displayName: 'Codex smoke invitation', type: 'SINGLE', capacity: 1, guests: [{ name: 'Codex smoke guest' }] }),
+    });
+    requireStatus('Invitation create', createdInvitation, 200);
+    const invitationId = createdInvitation.body?.id;
+    if (!invitationId) throw new Error('Invitation create did not return an id');
+    requireStatus('Invitation update', await request(organizerPath(`/api/backend/api/v1/invitations/${invitationId}`), {
+      method: 'PATCH',
+      headers: eventHeaders,
+      body: JSON.stringify({ qrValue, displayName: 'Codex smoke invitation updated', type: 'SINGLE', capacity: 1, guests: [{ name: 'Codex smoke guest updated' }] }),
+    }), 200);
+    requireStatus('Invitation cancel', await request(organizerPath(`/api/backend/api/v1/invitations/${invitationId}/cancel`), {
+      method: 'POST',
+      headers: eventHeaders,
+      body: JSON.stringify({ reason: 'Qualification cleanup' }),
+    }), 200);
+    console.log('Organizer reversible invitation mutation: PASS');
+  }
 } else {
   console.log('Organizer event-scoped checks: SKIPPED (set ORGANIZER_SMOKE_EVENT_ID)');
 }
