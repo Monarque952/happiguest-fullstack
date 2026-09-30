@@ -28,7 +28,7 @@ Le routage public, le proxy, les contrôles non authentifiés, le backend et le 
 | Session authentifiée | BLOCKED_EXTERNAL | Aucun compte/session Organizer approuvé disponible dans le contexte courant. |
 | Isolation événementielle et permissions | BLOCKED_EXTERNAL | Nécessite des memberships owner/manager/agent et un cas de refus contrôlé. |
 | Invitations, tables, équipe | BLOCKED_EXTERNAL | Nécessite une fixture préproduction isolée avec données de test approuvées. |
-| Validation frontend Node 20 fraîche | BLOCKED_ENVIRONMENT | `npm` absent sur l’hôte; `npm ci` Docker n’a pas terminé durant le contrôle borné. La baseline CI Node 20 historique est conservée. |
+| Validation frontend Node 20 fraîche | PASS | Sur le serveur préproduction, `node:20-alpine` a exécuté `npm ci`, 9 tests Vitest, typecheck, lint et `next build --webpack` avec succès; le build Docker a également produit `happiguest-organizer:qualification-5f5f803`. L’hôte Windows reste non représentatif car npm n’y est pas disponible. |
 
 ## Écart corrigé
 
@@ -40,7 +40,7 @@ Le routage public, le proxy, les contrôles non authentifiés, le backend et le 
 2. Rejouer login, restauration de session, refresh, logout et séparation des cookies.
 3. Rejouer sélection d’événement, `X-Event-ID`, refus cross-event et changements de membership.
 4. Rejouer invitations, tables et équipe sur une fixture isolée, y compris erreur et retry.
-5. Revalider la chaîne frontend dans Node 20/CI et rattacher la preuve à la release frontend.
+5. Fournir la session Organizer approuvée et la fixture événementielle pour fermer les gates authentifiés.
 6. Ne déclarer Go qu’après concordance entre la révision qualifiée et la révision frontend réellement déployée.
 
 Les valeurs de tokens, mots de passe et QR ne sont pas consignées dans ce rapport.
