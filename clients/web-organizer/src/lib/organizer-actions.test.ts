@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { buildInvitationRequest, buildInvitationUpdateRequest, buildMembershipRequest, buildTableRequest } from "./organizer-actions";
+import { buildInvitationRequest, buildInvitationUpdateRequest, buildMembershipRequest, buildTableRequest, getInvitationStatusActions } from "./organizer-actions";
 
 describe("organizer mutation payloads", () => {
+  it("exposes the same safe invitation actions for desktop and mobile views", () => {
+    expect(getInvitationStatusActions("ACTIVE")).toEqual({ canEdit: true, statusAction: "block", canCancel: true });
+    expect(getInvitationStatusActions("BLOCKED")).toEqual({ canEdit: true, statusAction: "unblock", canCancel: true });
+    expect(getInvitationStatusActions("CANCELLED")).toEqual({ canEdit: false, statusAction: null, canCancel: false });
+  });
   it("trims membership identity but preserves the selected event role", () => {
     expect(buildMembershipRequest("  user-id  ", "EVENT_MANAGER")).toEqual({ userId: "user-id", role: "EVENT_MANAGER" });
   });

@@ -1,5 +1,10 @@
 import type { InvitationSummary } from "./api";
 
+export function getInvitationStatusActions(status: InvitationSummary["status"]) {
+  if (status === "CANCELLED") return { canEdit: false, statusAction: null, canCancel: false } as const;
+  return { canEdit: true, statusAction: status === "BLOCKED" ? "unblock" : "block", canCancel: true } as const;
+}
+
 export function buildMembershipRequest(userId: string, role: string) {
   const normalized = userId.trim();
   if (!normalized) throw new Error("userId est obligatoire.");
