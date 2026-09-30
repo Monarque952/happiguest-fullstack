@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getApiBoundaryMessage } from "./ui-state";
+import { getApiBoundaryMessage, getLoginErrorMessage } from "./ui-state";
 
 describe("API boundary messages", () => {
   it("maps forbidden and missing resources to actionable messages", () => {
@@ -9,5 +9,10 @@ describe("API boundary messages", () => {
 
   it("uses a safe generic message for unknown failures", () => {
     expect(getApiBoundaryMessage("SOMETHING_ELSE")).toBe("Cette page est momentanément indisponible.");
+  });
+
+  it("keeps login failures safe when the response has no usable error payload", () => {
+    expect(getLoginErrorMessage({ error: { message: "Identifiants invalides." } })).toBe("Identifiants invalides.");
+    expect(getLoginErrorMessage(undefined)).toBe("Impossible de vous connecter.");
   });
 });
