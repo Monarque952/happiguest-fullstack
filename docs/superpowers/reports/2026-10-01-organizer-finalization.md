@@ -26,10 +26,12 @@ Scope: organizer web client only.
 | Public login route | PASS | HTTP 200 |
 | Public 403 route | PASS | HTTP 200 and browser-rendered boundary |
 | Mobile public layout | PASS | 390px viewport, body width equals scroll width |
+| Authenticated event route | PASS | Existing session reached invitations; API correctly returned `Aucun accès actif à cet événement` for the tested event |
+| Authenticated mobile shell | PASS | 390px viewport; desktop table hidden and no horizontal overflow |
 | Production monitor | PASS | `monitor: PASS` |
 
 ## Scope decisions
 
 - Android, the operator web client, API contracts, and production data were not changed.
 - Backups, off-site storage, and secondary-network operations remain outside this client finalization objective by explicit user decision.
-- The authenticated browser tab already held by the user became unavailable to CDP during the final viewport reset; no credentials were entered or recreated. Existing authenticated workflow evidence remains valid for unchanged event APIs, while the newly changed public/error/mobile surfaces have fresh evidence above.
+- No credentials were entered or recreated. The renewed user session was used read-only; no production mutation or test fixture was created.
