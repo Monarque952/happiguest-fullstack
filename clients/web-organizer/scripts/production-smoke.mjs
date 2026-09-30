@@ -1,0 +1,89 @@
+const baseUrl = (process.env.ORGANIZER_BASE_URL || 'https://guest.happinesskolwezi.com').replace(/\/+$/, '');
+const username = process.env.ORGANIZER_SMOKE_USERNAME;
+const password = process.env.ORGANIZER_SMOKE_PASSWORD;
+const eventId = process.env.ORGANIZER_SMOKE_EVENT_ID;
+
+function organizerPath(path) {
+  return `/organizer${path.startsWith('/') ? path : `/${path}`}`;
+}
+
+async function request(path, options = {}) {
+  const response = await fetch(`${baseUrl}${path}`, {
+    redirect: 'manual',
+    ...options,
+    headers: {
+      Accept: 'application/json',
+      ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+      ...(options.headers || {}),
+    },
+  });
+  const text = await response.text();
+  let body = null;
+  try {
+    body = text ? JSON.parse(text) : null;
+  } catch {
+    // Keep non-JSON responses available through status and headers only.
+  }
+  return { response, body };
+}
+
+function requireStatus(label, result, expected) {
+  if (result.response.status !== expected) {
+    const code = result.body?.error?.code || result.response.statusText;
+    throw new Error(`${label}: expected ${expected}, received ${result.response.status} ${code}`);
+  }
+}
+
+function cookiesFrom(response) {
+  const values = typeof response.headers.getSetCookie === 'function'
+    ? response.headers.getSetCookie()
+    : [response.headers.get('set-cookie')].filter(Boolean);
+  return values.map((value) => value.split(';', 1)[0]).join('; ');
+}
+
+const root = await request('/organizer');
+requireStatus('Organizer root redirect', root, 308);
+if (root.response.headers.get('location') !== `${baseUrl}/organizer/login`) {
+  throw new Error('Organizer root did not redirect to the login page');
+}
+
+requireStatus('Organizer login page', await request(organizerPath('/login')), 200);
+requireStatus('Protected events page', await request(organizerPath('/events')), 307);
+requireStatus('Refresh without session', await request(organizerPath('/api/auth/refresh'), { method: 'POST' }), 401);
+requireStatus('Logout without session', await request(organizerPath('/api/auth/logout'), { method: 'POST' }), 200);
+console.log('Organizer public routing and anonymous session boundaries: PASS');
+
+if (!username || !password) {
+  console.log('Organizer authenticated checks: SKIPPED (set ORGANIZER_SMOKE_USERNAME and ORGANIZER_SMOKE_PASSWORD)');
+  process.exit(0);
+}
+
+const login = await request(organizerPath('/api/auth/login'), {
+  method: 'POST',
+  body: JSON.stringify({ username, password }),
+});
+requireStatus('Organizer login', login, 200);
+const sessionCookie = cookiesFrom(login.response);
+if (!sessionCookie.includes('hgo_access_token=') || !sessionCookie.includes('hgo_refresh_token=')) {
+  throw new Error('Organizer login did not set the expected scoped session cookies');
+}
+
+const sessionHeaders = { Cookie: sessionCookie };
+const me = await request(organizerPath('/api/backend/api/v1/auth/me'), { headers: sessionHeaders });
+requireStatus('Current Organizer user', me, 200);
+const events = await request(organizerPath('/api/backend/api/v1/me/events'), { headers: sessionHeaders });
+requireStatus('Organizer event memberships', events, 200);
+
+if (eventId) {
+  const eventHeaders = { ...sessionHeaders, 'X-Event-ID': eventId, 'X-Request-ID': crypto.randomUUID() };
+  requireStatus('Event details', await request(organizerPath(`/api/backend/api/v1/events/${eventId}`), { headers: eventHeaders }), 200);
+  requireStatus('Invitation read', await request(organizerPath('/api/backend/api/v1/invitations?query=&page=0&size=50'), { headers: eventHeaders }), 200);
+  requireStatus('Table read', await request(organizerPath('/api/backend/api/v1/tables'), { headers: eventHeaders }), 200);
+  requireStatus('Team read', await request(organizerPath(`/api/backend/api/v1/events/${eventId}/memberships`), { headers: eventHeaders }), 200);
+  console.log('Organizer authenticated event-scoped reads: PASS');
+} else {
+  console.log('Organizer event-scoped checks: SKIPPED (set ORGANIZER_SMOKE_EVENT_ID)');
+}
+
+requireStatus('Organizer logout', await request(organizerPath('/api/auth/logout'), { method: 'POST', headers: sessionHeaders }), 200);
+console.log('Organizer login, current user, memberships and logout: PASS');
