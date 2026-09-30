@@ -21,6 +21,8 @@ Le routage public, le proxy, les contrôles non authentifiés, le backend et le 
 | Proxy backend | PASS | `/api/v1/auth/me`, `/api/v1/me/events` et `/api/v1/invitations` retournent 401 sans session; les réponses incluent un identifiant de requête. |
 | Validation du login | PASS | Un corps `{}` retourne publiquement 400 `VALIDATION_ERROR`, après déploiement du correctif `0ea6cf0`. |
 | Identifiants invalides | PASS | Un compte fictif retourne 401 `UNAUTHORIZED`; aucun secret n’a été utilisé ni exposé. |
+| Refresh sans session | PASS | `/organizer/api/auth/refresh` retourne 401 `Session expirée` sans cookie. |
+| Logout sans session | PASS | `/organizer/api/auth/logout` retourne 200 et efface les trois cookies scoped `hgo_*`. |
 | API `/health` et `/ready` | PASS | Les deux endpoints publics retournent 200 après bascule. |
 | Image backend | PASS | `happiguest-backend:qualification-0ea6cf0`, container healthy. |
 | Rollback | READY | L’image `happiguest-backend:main-5f5f803` et la configuration release précédente restent présentes. |
