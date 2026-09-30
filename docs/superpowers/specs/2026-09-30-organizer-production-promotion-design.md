@@ -42,7 +42,7 @@ Production backup and monitor systemd units reference the real production bundle
 
 The release cannot be marked production-ready until:
 
-1. `OFFSITE_BACKUP_DESTINATION` is configured to an independently reachable location and a restore from that copy succeeds.
+1. `OFFSITE_BACKUP_COMMAND` is configured to copy encrypted artifacts to an independently reachable location and a restore from that copy succeeds.
 2. A second physical or provider-independent Internet uplink is present and tested during the operator drill.
 3. Named production operators and final credentials are supplied and verified.
 

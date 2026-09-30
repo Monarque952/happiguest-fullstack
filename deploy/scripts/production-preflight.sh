@@ -33,7 +33,7 @@ required=(
   POSTGRES_DB POSTGRES_USER POSTGRES_PASSWORD RUNTIME_DATABASE_USER
   RUNTIME_DATABASE_PASSWORD MIGRATION_DATABASE_USER MIGRATION_DATABASE_PASSWORD
   JWT_SECRET JWT_ISSUER JWT_AUDIENCE ACCESS_TOKEN_TTL_MINUTES REFRESH_TOKEN_TTL_DAYS
-  LOG_LEVEL OFFSITE_BACKUP_COMMAND BACKUP_MAX_AGE_SECONDS
+  LOG_LEVEL OFFSITE_BACKUP_COMMAND BACKUP_MAX_AGE_SECONDS MIN_FREE_SPACE_KB
 )
 for name in "${required[@]}"; do
   value=${!name-}
@@ -58,6 +58,10 @@ done
 [[ ${#POSTGRES_PASSWORD} -ge 16 ]] || { echo 'preflight: PostgreSQL password is too short' >&2; exit 1; }
 [[ ${#RUNTIME_DATABASE_PASSWORD} -ge 16 ]] || { echo 'preflight: runtime database password is too short' >&2; exit 1; }
 [[ ${#MIGRATION_DATABASE_PASSWORD} -ge 16 ]] || { echo 'preflight: migration database password is too short' >&2; exit 1; }
+
+available_kb=$(df -Pk "$backup_dir" | awk 'NR == 2 { print $4 }')
+[[ "$available_kb" =~ ^[0-9]+$ ]] || { echo 'preflight: free disk space could not be measured' >&2; exit 1; }
+[[ "$available_kb" -ge "$MIN_FREE_SPACE_KB" ]] || { echo 'preflight: free disk space is below the configured threshold' >&2; exit 1; }
 
 docker compose --env-file "$env_file" -f "$compose_file" config --quiet
 
