@@ -1,0 +1,53 @@
+name: License Policy CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'clients/web/package-lock.json'
+      - 'clients/web-organizer/package-lock.json'
+      - 'scripts/check-npm-license-policy.mjs'
+      - 'scripts/check-npm-license-policy.test.mjs'
+      - '.github/workflows/license-policy-ci.yml'
+      - 'THIRD_PARTY_NOTICES.md'
+      - 'docs/legal/**'
+      - 'LICENSE'
+      - 'NOTICE'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'clients/web/package-lock.json'
+      - 'clients/web-organizer/package-lock.json'
+      - 'scripts/check-npm-license-policy.mjs'
+      - 'scripts/check-npm-license-policy.test.mjs'
+      - '.github/workflows/license-policy-ci.yml'
+      - 'THIRD_PARTY_NOTICES.md'
+      - 'docs/legal/**'
+      - 'LICENSE'
+      - 'NOTICE'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  npm-license-policy:
+    name: Validate npm dependency licenses
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v6.0.0
+        with:
+          node-version: '20'
+
+      - name: Test license classifier
+        run: node --test scripts/check-npm-license-policy.test.mjs
+
+      - name: Audit production web lockfiles
+        run: >-
+          node scripts/check-npm-license-policy.mjs
+          clients/web/package-lock.json
+          clients/web-organizer/package-lock.json
