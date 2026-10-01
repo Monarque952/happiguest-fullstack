@@ -6,6 +6,7 @@ on:
     paths:
       - 'clients/web/package-lock.json'
       - 'clients/web-organizer/package-lock.json'
+      - 'clients/typescript/package-lock.json'
       - 'scripts/check-npm-license-policy.mjs'
       - 'scripts/check-npm-license-policy.test.mjs'
       - '.github/workflows/license-policy-ci.yml'
@@ -18,6 +19,7 @@ on:
     paths:
       - 'clients/web/package-lock.json'
       - 'clients/web-organizer/package-lock.json'
+      - 'clients/typescript/package-lock.json'
       - 'scripts/check-npm-license-policy.mjs'
       - 'scripts/check-npm-license-policy.test.mjs'
       - '.github/workflows/license-policy-ci.yml'
@@ -46,8 +48,9 @@ jobs:
       - name: Test license classifier
         run: node --test scripts/check-npm-license-policy.test.mjs
 
-      - name: Audit production web lockfiles
+      - name: Audit npm lockfiles
         run: >-
           node scripts/check-npm-license-policy.mjs
           clients/web/package-lock.json
           clients/web-organizer/package-lock.json
+          clients/typescript/package-lock.json
