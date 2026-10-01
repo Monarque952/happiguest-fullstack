@@ -2,6 +2,7 @@ package com.happiguest.core.di
 
 import androidx.compose.runtime.staticCompositionLocalOf
 import android.content.Context
+import com.happiguest.core.sync.DataRefreshCoordinator
 import com.happiguest.data.local.LocalSettingsRepository
 import com.happiguest.data.remote.KeystoreSessionStore
 import com.happiguest.data.remote.RemoteAuditRepository
@@ -32,6 +33,7 @@ interface AppContainer {
     val settingsRepository: SettingsRepository
     val userRepository: RemoteUserRepository
     val connectionState: StateFlow<ConnectionState>
+    val dataRefreshCoordinator: DataRefreshCoordinator
 }
 
 class DefaultAppContainer(context: Context) : AppContainer {
@@ -72,6 +74,18 @@ class DefaultAppContainer(context: Context) : AppContainer {
 
     override val connectionState: StateFlow<ConnectionState>
         get() = httpClient.connectionState
+
+    override val dataRefreshCoordinator: DataRefreshCoordinator by lazy {
+        DataRefreshCoordinator(
+            refreshActions = listOf(
+                { statisticsRepository.getStatistics() },
+                { invitationRepository.getInvitations() },
+                { checkInRepository.getCheckIns() },
+                { tableRepository.getTables() },
+                { auditRepository.getAuditLogs() },
+            ),
+        )
+    }
 }
 
 val LocalAppContainer = staticCompositionLocalOf<AppContainer> {
