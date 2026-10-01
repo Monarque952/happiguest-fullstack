@@ -20,6 +20,17 @@ data class ApiUserDto(
 )
 
 @Serializable
+data class EventMembershipDto(
+    val id: String,
+    val eventId: String,
+    val eventName: String,
+    val organizationId: String,
+    val role: String,
+    val status: String,
+    val expiresAt: String? = null,
+)
+
+@Serializable
 data class LoginRequestDto(val username: String, val password: String, val deviceId: String? = null)
 @Serializable data class RefreshRequestDto(val refreshToken: String)
 @Serializable data class LogoutRequestDto(val refreshToken: String)

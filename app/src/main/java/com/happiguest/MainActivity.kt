@@ -12,6 +12,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import com.happiguest.core.designsystem.theme.IvoryBackground
 import com.happiguest.core.designsystem.theme.HappiGuestTheme
@@ -24,11 +25,26 @@ class MainActivity : ComponentActivity() {
         val app = application as HappiGuestApplication
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                app.container.authRepository.observeCurrentUser().collectLatest { user ->
-                    if (user != null) {
-                        app.container.dataRefreshCoordinator.runWhileActive()
+                launch {
+                    app.container.authRepository.observeCurrentUser().collectLatest { user ->
+                        if (user == null) {
+                            app.container.eventContextRepository.clear()
+                        } else {
+                            app.container.eventContextRepository.refresh()
+                        }
                     }
                 }
+                launch {
+                    combine(
+                        app.container.authRepository.observeCurrentUser(),
+                        app.container.eventContextRepository.observeSelectedEventId(),
+                    ) { user, eventId -> user != null && eventId != null }
+                        .collectLatest { ready ->
+                            if (ready) {
+                                app.container.dataRefreshCoordinator.runWhileActive()
+                            }
+                        }
+                    }
             }
         }
         setContent {
