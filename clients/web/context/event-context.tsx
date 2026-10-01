@@ -5,18 +5,24 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from 'react';
 import { apiClient } from '@/lib/api/client';
 import { authService } from '@/lib/api/auth.service';
 import { EventMembership } from '@/types/event.types';
 import { useAuth } from '@/context/auth-context';
+import {
+  getEventSelection,
+  preserveEventsAfterRefreshFailure,
+} from '@/lib/event-context-state';
 
 export interface EventContextValue {
   currentEvent: EventMembership | null;
   events: EventMembership[];
   setCurrentEventId: (eventId: string | null) => void;
   isLoadingEvents: boolean;
+  eventsError: unknown | null;
   refreshEvents: () => Promise<void>;
 }
 
@@ -28,31 +34,43 @@ export function EventProvider({ children }: { children: React.ReactNode }) {
   const [currentEventId, setCurrentEventIdState] = useState<string | null>(() => {
     return apiClient.getCurrentEventId();
   });
+  const eventsRef = useRef<EventMembership[]>([]);
+  const currentEventIdRef = useRef<string | null>(currentEventId);
   const [isLoadingEvents, setIsLoadingEvents] = useState<boolean>(false);
+  const [eventsError, setEventsError] = useState<unknown | null>(null);
 
   const refreshEvents = useCallback(async () => {
     if (!isAuthenticated) {
+      eventsRef.current = [];
       setEvents([]);
+      setEventsError(null);
       return;
     }
     setIsLoadingEvents(true);
     try {
       const myEvents = await authService.getMyEvents();
-      setEvents(myEvents || []);
-      // If currentEventId is not set, or is no longer in active events, pick first active
-      const activeEvents = (myEvents || []).filter((e) => e.status === 'ACTIVE');
-      if (activeEvents.length > 0) {
-        const stored = apiClient.getCurrentEventId();
-        const exists = activeEvents.some((e) => e.eventId === stored);
-        if (!exists) {
-          const first = activeEvents[0].eventId;
-          apiClient.setCurrentEventId(first);
-          setCurrentEventIdState(first);
-        }
+      const nextEvents = myEvents || [];
+      eventsRef.current = nextEvents;
+      setEvents(nextEvents);
+      setEventsError(null);
+      const nextEventId = getEventSelection(
+        nextEvents,
+        apiClient.getCurrentEventId()
+      );
+      if (nextEventId !== currentEventIdRef.current) {
+        apiClient.setCurrentEventId(nextEventId);
+        currentEventIdRef.current = nextEventId;
+        setCurrentEventIdState(nextEventId);
       }
-    } catch {
-      // Safe fallback if endpoint is not available or user has no memberships
-      setEvents([]);
+    } catch (error) {
+      // Preserve the last known memberships during transient failures.
+      const failureState = preserveEventsAfterRefreshFailure(
+        eventsRef.current,
+        error
+      );
+      eventsRef.current = failureState.events;
+      setEvents(failureState.events);
+      setEventsError(failureState.error);
     } finally {
       setIsLoadingEvents(false);
     }
@@ -65,7 +83,10 @@ export function EventProvider({ children }: { children: React.ReactNode }) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       void refreshEvents();
     } else {
+      eventsRef.current = [];
       setEvents([]);
+      setEventsError(null);
+      currentEventIdRef.current = null;
       setCurrentEventIdState(null);
       apiClient.setCurrentEventId(null);
     }
@@ -73,6 +94,7 @@ export function EventProvider({ children }: { children: React.ReactNode }) {
 
   const setCurrentEventId = useCallback((eventId: string | null) => {
     apiClient.setCurrentEventId(eventId);
+    currentEventIdRef.current = eventId;
     setCurrentEventIdState(eventId);
   }, []);
 
@@ -83,6 +105,7 @@ export function EventProvider({ children }: { children: React.ReactNode }) {
     events,
     setCurrentEventId,
     isLoadingEvents,
+    eventsError,
     refreshEvents,
   };
 
