@@ -41,7 +41,7 @@ accompanied it.
 
 ## Ownership assumption used for this transition
 
-The transition is based on the rights holder's statement that KIZELE MWINE Ameno is
+The transition is based on the rights holder's statement that Ameno Kizele is
 the owner of the original HappiGuest system and that no third-party developer owns
 original HappiGuest application/business code requiring consent to relicense.
 If contrary evidence is discovered (for example, externally owned code copied into
@@ -50,7 +50,7 @@ merged.
 
 No assignment of HappiGuest intellectual property to MonarQue Group S.A.S. or LTEX
 is recorded by this transition. The intended structure is personal ownership by
-KIZELE MWINE Ameno, with any exploitation or commercialization by MonarQue Group
+Ameno Kizele, with any exploitation or commercialization by MonarQue Group
 S.A.S. through LTEX governed by a separate written operating licence granted by the
 rights holder. This repository transition does not itself grant that licence.
 
