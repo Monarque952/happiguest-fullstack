@@ -211,7 +211,7 @@ fun SettingsScreen(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = "HappiGuest v1.0.0",
+                            text = "HappiGuest ${settings.appVersion}",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = CharcoalText
@@ -225,7 +225,7 @@ fun SettingsScreen(
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "Événement : Mariage Landry & Winnie (25/09/2026)",
+                            text = "Le contexte événementiel est sélectionné dans cette page.",
                             style = MaterialTheme.typography.bodySmall,
                             color = CharcoalMuted
                         )
