@@ -76,6 +76,7 @@ import com.happiguest.feature.checkin.CheckInListItem
 @Composable
 fun DashboardScreen(
     viewModel: DashboardViewModel,
+    activeEventName: String? = null,
     onNavigateToScanner: () -> Unit,
     onNavigateToInvitations: () -> Unit,
     onNavigateToTables: () -> Unit,
@@ -93,7 +94,11 @@ fun DashboardScreen(
     Scaffold(
         topBar = {
             DashboardHeader(
-                eventInfo = state.eventInfo,
+                eventInfo = state.eventInfo.copy(
+                    title = activeEventName ?: "Événement actif",
+                    dateText = "Données en temps réel",
+                    venue = "",
+                ),
                 connectionState = state.connectionState,
                 currentUser = state.currentUser,
                 onProfileClick = onNavigateToProfile,
@@ -497,7 +502,9 @@ private fun DashboardHeader(
                         color = DeepOliveDark
                     )
                     Text(
-                        text = "${eventInfo.dateText} • ${eventInfo.venue}",
+                        text = listOf(eventInfo.dateText, eventInfo.venue)
+                            .filter(String::isNotBlank)
+                            .joinToString(" • "),
                         style = MaterialTheme.typography.bodyMedium,
                         color = CharcoalSubtext
                     )

@@ -1,6 +1,7 @@
 package com.happiguest.navigation
 
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -8,6 +9,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -19,8 +21,12 @@ import androidx.navigation.navArgument
 import com.happiguest.HappiGuestApplication
 import com.happiguest.core.designsystem.theme.IvoryBackground
 import com.happiguest.core.designsystem.component.LoadingState
+import com.happiguest.core.designsystem.component.ActiveEventBanner
+import com.happiguest.core.designsystem.component.NoActiveEventState
 import com.happiguest.core.di.AppViewModelFactory
 import com.happiguest.domain.model.UserRole
+import com.happiguest.domain.model.EventMembership
+import com.happiguest.domain.model.MembershipStatus
 import com.happiguest.feature.audit.AuditLogScreen
 import com.happiguest.feature.audit.AuditViewModel
 import com.happiguest.feature.auth.AuthViewModel
@@ -88,6 +94,9 @@ fun AppNavHost(
     val scannerState by scannerViewModel.uiState.collectAsStateWithLifecycle()
     val currentUser = authState.currentUser
     val userRole = currentUser?.role
+    val memberships by container.eventContextRepository.observeMemberships().collectAsStateWithLifecycle(initialValue = emptyList())
+    val selectedEventId by container.eventContextRepository.observeSelectedEventId().collectAsStateWithLifecycle(initialValue = null)
+    val activeEvent = memberships.firstOrNull { it.eventId == selectedEventId && it.status == MembershipStatus.ACTIVE }
 
     val mustChangePassword = currentUser?.mustChangePassword == true
     val routeAllowed = isRouteAllowed(currentRoute, userRole, mustChangePassword)
@@ -142,18 +151,35 @@ fun AppNavHost(
         containerColor = IvoryBackground,
         contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
         modifier = modifier
-    ) { innerPadding ->
-        NavHost(
-            navController = navController,
-            startDestination = if (authState.sessionState is com.happiguest.feature.auth.SessionState.Authenticated) {
-                Screen.Dashboard.route
-            } else {
-                Screen.Login.route
-            },
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
+        ) { innerPadding ->
+        val needsEventContext = currentUser != null && currentRoute.isOperationalRoute()
+        if (needsEventContext && activeEvent == null) {
+            NoActiveEventState(
+                onOpenSettings = { navController.navigate(Screen.Settings.route) },
+                modifier = Modifier.padding(innerPadding),
+            )
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+            ) {
+                if (needsEventContext && activeEvent != null) {
+                    ActiveEventBanner(
+                        eventName = activeEvent.eventName,
+                        role = activeEvent.role,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    )
+                }
+                NavHost(
+                    navController = navController,
+                    startDestination = if (authState.sessionState is com.happiguest.feature.auth.SessionState.Authenticated) {
+                        Screen.Dashboard.route
+                    } else {
+                        Screen.Login.route
+                    },
+                    modifier = Modifier.weight(1f),
+                ) {
             // AUTH / LOGIN
             composable(Screen.Login.route) {
                 LoginScreen(
@@ -229,6 +255,7 @@ fun AppNavHost(
             composable(Screen.Dashboard.route) {
                 DashboardScreen(
                     viewModel = dashboardViewModel,
+                    activeEventName = activeEvent?.eventName,
                     onNavigateToScanner = {
                         scannerViewModel.resetForNextScan()
                         navController.navigate(Screen.Scanner.route)
@@ -556,6 +583,23 @@ fun AppNavHost(
                     StatisticsScreen(viewModel = dashboardViewModel, onBackClick = { navController.popBackStack() })
                 }
             }
+                }
+            }
         }
     }
+}
+
+private fun String?.isOperationalRoute(): Boolean {
+    val route = this ?: return false
+    return route == Screen.Dashboard.route ||
+        route == Screen.Scanner.route ||
+        route.startsWith("scanner/") ||
+        route == Screen.Invitations.route ||
+        route.startsWith("invitation/") ||
+        route == Screen.Tables.route ||
+        route.startsWith("table/") ||
+        route == Screen.Audit.route ||
+        route == Screen.CheckInList.route ||
+        route.startsWith("checkin/") ||
+        route == Screen.Statistics.route
 }
