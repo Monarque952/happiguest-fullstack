@@ -23,7 +23,12 @@ const REVIEW = [
 
 export function classifyLicense(raw) {
   const license = String(raw ?? '').trim();
-  if (!license) return { status: 'unknown', license: '(missing)' };
+  if (!license) {
+    return { status: 'blocked', license: '(missing licence metadata)' };
+  }
+  if (/^UNLICENSED$/i.test(license) || /^SEE LICENSE IN /i.test(license)) {
+    return { status: 'blocked', license };
+  }
   if (BLOCKED.some((pattern) => pattern.test(license))) {
     return { status: 'blocked', license };
   }
@@ -54,7 +59,6 @@ function main(argv) {
 
   let blockedCount = 0;
   let reviewCount = 0;
-  let unknownCount = 0;
 
   for (const input of argv) {
     const fullPath = path.resolve(input);
@@ -69,14 +73,11 @@ function main(argv) {
       } else if (finding.status === 'review') {
         reviewCount += 1;
         console.warn(`REVIEW  ${finding.name}@${finding.version}: ${finding.license}`);
-      } else if (finding.status === 'unknown') {
-        unknownCount += 1;
-        console.warn(`UNKNOWN ${finding.name}@${finding.version}: no license metadata in lockfile`);
       }
     }
   }
 
-  console.log(`\nSummary: blocked=${blockedCount}, review=${reviewCount}, unknown=${unknownCount}`);
+  console.log(`\nSummary: blocked=${blockedCount}, review=${reviewCount}`);
   return blockedCount > 0 ? 1 : 0;
 }
 
