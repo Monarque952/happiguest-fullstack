@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { LIVE_REFRESH_INTERVAL_MS, shouldRetryQuery } from './query-defaults';
 
 export function QueryProvider({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
@@ -9,20 +10,12 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
       new QueryClient({
         defaultOptions: {
           queries: {
-            retry: (failureCount, error: any) => {
-              // Never retry on 401, 403, 404, or 409
-              if (
-                error?.status === 401 ||
-                error?.status === 403 ||
-                error?.status === 404 ||
-                error?.status === 409
-              ) {
-                return false;
-              }
-              return failureCount < 2;
-            },
-            refetchOnWindowFocus: false,
-            staleTime: 15000,
+            retry: shouldRetryQuery,
+            refetchInterval: LIVE_REFRESH_INTERVAL_MS,
+            refetchIntervalInBackground: false,
+            refetchOnWindowFocus: true,
+            refetchOnReconnect: true,
+            staleTime: LIVE_REFRESH_INTERVAL_MS,
           },
         },
       })

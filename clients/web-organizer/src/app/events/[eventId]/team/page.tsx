@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { apiFetch, type EventMembership } from "@/lib/api";
 import { buildMembershipRequest } from "@/lib/organizer-actions";
 import { createRequestId } from "@/lib/utils";
+import { useVisibleRefresh } from "@/lib/use-visible-refresh";
 
 const roles = ["EVENT_MANAGER", "SUPERVISOR", "CHECKIN_AGENT", "VENDOR"];
 
@@ -22,14 +23,14 @@ export default function TeamPage({ params }: { params: Promise<{ eventId: string
   const [busy, setBusy] = useState(false);
   const [memberToRevoke, setMemberToRevoke] = useState<EventMembership | null>(null);
 
-  async function load(id: string) {
+  const load = useCallback(async (id: string) => {
     setError(null);
     try {
       setMembers(await apiFetch<EventMembership[]>(`/api/v1/events/${id}/memberships`, {}, { eventId: id, requestId: createRequestId() }));
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "L’équipe est indisponible.");
     }
-  }
+  }, []);
 
   async function addMember() {
     if (!eventId || !userId.trim()) return;
@@ -70,8 +71,9 @@ export default function TeamPage({ params }: { params: Promise<{ eventId: string
   }
 
   useEffect(() => {
-    void params.then(({ eventId: id }) => { setEventId(id); void load(id); });
+    void params.then(({ eventId: id }) => { setEventId(id); });
   }, [params]);
+  useVisibleRefresh(() => eventId ? load(eventId) : undefined, { enabled: Boolean(eventId) });
 
   return <div>
     <div className="mb-8">

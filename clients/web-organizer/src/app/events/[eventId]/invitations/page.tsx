@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { apiFetch, type EventTable, type InvitationSummary, type Page } from "@/lib/api";
 import { createRequestId } from "@/lib/utils";
 import { buildInvitationRequest, buildInvitationUpdateRequest, getInvitationStatusActions } from "@/lib/organizer-actions";
+import { useVisibleRefresh } from "@/lib/use-visible-refresh";
 
 type StatusAction = "block" | "unblock" | "cancel";
 
@@ -31,7 +32,7 @@ export default function InvitationsPage({ params }: { params: Promise<{ eventId:
   const [tableId, setTableId] = useState("");
   const [pendingStatus, setPendingStatus] = useState<{ item: InvitationSummary; action: StatusAction } | null>(null);
 
-  const load = useCallback(async (id: string, search = query) => {
+  const load = useCallback(async (id: string, search: string) => {
     setLoading(true);
     setError(null);
     try {
@@ -46,9 +47,10 @@ export default function InvitationsPage({ params }: { params: Promise<{ eventId:
     } finally {
       setLoading(false);
     }
-  }, [query]);
+  }, []);
 
-  useEffect(() => { void params.then(({ eventId: id }) => { setEventId(id); void load(id, ""); }); }, [params, load]);
+  useEffect(() => { void params.then(({ eventId: id }) => { setEventId(id); }); }, [params]);
+  useVisibleRefresh(() => eventId ? load(eventId, query) : undefined, { enabled: Boolean(eventId) });
 
   function resetEditor() {
     setEditing(undefined);
@@ -104,8 +106,8 @@ export default function InvitationsPage({ params }: { params: Promise<{ eventId:
 
   const isEditing = Boolean(editing);
   return <div>
-    <div className="mb-8 flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--accent)]">Préparation</p><h1 className="mt-3 text-3xl font-semibold tracking-tight">Invitations</h1><p className="mt-2 text-sm text-[var(--muted)]">Retrouvez les invités et l’état de chaque invitation.</p></div>{eventId && <Button variant="ghost" size="sm" onClick={() => void load(eventId)}><RefreshCw size={15} /> Actualiser</Button>}</div>
-    {error && <Alert tone="danger" className="mb-6"><div className="flex flex-wrap items-center justify-between gap-3"><span>{error}</span>{eventId && <Button variant="secondary" size="sm" onClick={() => void load(eventId)}>Réessayer</Button>}</div></Alert>}
+    <div className="mb-8 flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--accent)]">Préparation</p><h1 className="mt-3 text-3xl font-semibold tracking-tight">Invitations</h1><p className="mt-2 text-sm text-[var(--muted)]">Retrouvez les invités et l’état de chaque invitation.</p></div>{eventId && <Button variant="ghost" size="sm" onClick={() => void load(eventId, query)}><RefreshCw size={15} /> Actualiser</Button>}</div>
+    {error && <Alert tone="danger" className="mb-6"><div className="flex flex-wrap items-center justify-between gap-3"><span>{error}</span>{eventId && <Button variant="secondary" size="sm" onClick={() => void load(eventId, query)}>Réessayer</Button>}</div></Alert>}
     {notice && <Alert tone="success" className="mb-6">{notice}</Alert>}
     <form className="mb-7 grid gap-3 border-y border-[var(--line)] py-5 md:grid-cols-2" onSubmit={(event) => { event.preventDefault(); void (isEditing ? updateInvitation() : createInvitation()); }}>
       <div className="md:col-span-2 flex items-center justify-between"><h2 className="font-semibold">{isEditing ? "Modifier l’invitation" : "Créer une invitation"}</h2>{isEditing && <Button type="button" variant="ghost" size="sm" onClick={resetEditor}>Annuler</Button>}</div>
@@ -116,7 +118,7 @@ export default function InvitationsPage({ params }: { params: Promise<{ eventId:
       <label className="text-sm font-semibold">Table associée<select className="mt-2 h-10 w-full rounded-md border border-[var(--line)] bg-white px-3 text-sm font-normal" value={tableId} onChange={(event) => setTableId(event.target.value)} aria-label="Table associée"><option value="">Aucune table</option>{tables.map((table) => <option key={table.id} value={table.id}>{table.name}{table.capacity ? ` · ${table.capacity} places` : ""}</option>)}</select></label>
       <div className="flex items-end"><Button type="submit" disabled={busy || !displayName.trim() || (!isEditing && !qrValue.trim())}>{busy ? "Enregistrement…" : isEditing ? "Enregistrer" : "Créer"}</Button></div>
     </form>
-    <form className="mb-7 flex w-full gap-2" onSubmit={(event) => { event.preventDefault(); if (eventId) void load(eventId); }}><Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Rechercher une invitation, un invité ou une table" aria-label="Rechercher" /><Button type="submit" variant="secondary"><Search size={16} /> Rechercher</Button></form>
+    <form className="mb-7 flex w-full gap-2" onSubmit={(event) => { event.preventDefault(); if (eventId) void load(eventId, query); }}><Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Rechercher une invitation, un invité ou une table" aria-label="Rechercher" /><Button type="submit" variant="secondary"><Search size={16} /> Rechercher</Button></form>
     {!loading && data && data.items.length > 0 && <div className="mb-6 space-y-3 md:hidden">{data.items.map((item) => { const actions = getInvitationStatusActions(item.status); return <article key={`mobile-${item.id}`} className="space-y-4 border-y border-[var(--line)] px-1 py-5"><div className="flex items-start justify-between gap-3"><div><h2 className="font-semibold">{item.displayName}</h2><p className="mt-1 text-xs text-[var(--muted)]">{item.type} · {item.guests.length} invité(s)</p></div><Badge>{item.status}</Badge></div><dl className="grid grid-cols-2 gap-3 text-sm"><div><dt className="text-xs text-[var(--muted)]">Invités</dt><dd className="mt-1">{item.guests.map((guest) => guest.name).join(", ") || "—"}</dd></div><div><dt className="text-xs text-[var(--muted)]">Table</dt><dd className="mt-1 text-[var(--muted)]">{item.tableName ?? "Non attribuée"}</dd></div><div><dt className="text-xs text-[var(--muted)]">Entrées</dt><dd className="mt-1">{item.admittedCount}/{item.capacity}</dd></div></dl><div className="flex flex-wrap gap-2"><Button type="button" variant="secondary" size="sm" disabled={busy || !actions.canEdit} onClick={() => startEdit(item)}>Modifier</Button>{actions.statusAction === "unblock" ? <Button type="button" variant="secondary" size="sm" disabled={busy} onClick={() => setPendingStatus({ item, action: "unblock" })}>Débloquer</Button> : actions.canCancel && <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => setPendingStatus({ item, action: "block" })}>Bloquer</Button>}{actions.canCancel && <Button type="button" variant="danger" size="sm" disabled={busy} onClick={() => setPendingStatus({ item, action: "cancel" })}>Annuler</Button>}</div></article>; })}</div>}    {loading && !data ? <p className="text-sm text-[var(--muted)]">Chargement…</p> : data?.items.length === 0 ? <div className="border-y border-[var(--line)] py-12 text-center text-sm text-[var(--muted)]">Aucune invitation ne correspond à votre recherche.</div> : <div className="hidden overflow-x-auto border-y md:block border-[var(--line)]"><table className="w-full min-w-[920px] text-left text-sm"><thead><tr className="border-b border-[var(--line)] text-xs uppercase tracking-wide text-[var(--muted)]"><th className="px-2 py-4 font-semibold">Invitation</th><th className="px-2 py-4 font-semibold">Invités</th><th className="px-2 py-4 font-semibold">Table</th><th className="px-2 py-4 font-semibold">État</th><th className="px-2 py-4 font-semibold">Entrées</th><th className="px-2 py-4 font-semibold">Actions</th></tr></thead><tbody>{data?.items.map((item) => <tr key={item.id} className="border-b border-[var(--line)] last:border-0"><td className="px-2 py-4 font-semibold">{item.displayName}<div className="mt-1 text-xs font-normal text-[var(--muted)]">{item.type}</div></td><td className="px-2 py-4">{item.guests.map((guest) => guest.name).join(", ") || "—"}</td><td className="px-2 py-4 text-[var(--muted)]">{item.tableName ?? "Non attribuée"}</td><td className="px-2 py-4"><Badge>{item.status}</Badge></td><td className="px-2 py-4">{item.admittedCount}/{item.capacity}</td><td className="px-2 py-4"><div className="flex flex-wrap gap-2"><Button type="button" variant="secondary" size="sm" disabled={busy || !getInvitationStatusActions(item.status).canEdit} onClick={() => startEdit(item)}>Modifier</Button>{getInvitationStatusActions(item.status).statusAction === "unblock" ? <Button type="button" variant="secondary" size="sm" disabled={busy} onClick={() => setPendingStatus({ item, action: "unblock" })}>Débloquer</Button> : getInvitationStatusActions(item.status).canCancel && <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => setPendingStatus({ item, action: "block" })}>Bloquer</Button>}{getInvitationStatusActions(item.status).canCancel && <Button type="button" variant="danger" size="sm" disabled={busy} onClick={() => setPendingStatus({ item, action: "cancel" })}>Annuler</Button>}</div></td></tr>)}</tbody></table></div>}
     <ReasonDialog key={pendingStatus ? `${pendingStatus.item.id}-${pendingStatus.action}` : "closed"} open={pendingStatus !== null} title={pendingStatus?.action === "cancel" ? "Annuler l’invitation ?" : "Modifier l’état de l’invitation ?"} description="Un motif est requis et sera transmis au journal d’audit." busy={busy} onCancel={() => setPendingStatus(null)} onConfirm={(reason) => { if (pendingStatus) void changeStatus(pendingStatus.item, pendingStatus.action, reason); }} />
   </div>;
