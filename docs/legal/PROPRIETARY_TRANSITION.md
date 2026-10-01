@@ -50,8 +50,9 @@ merged.
 
 No assignment of HappiGuest intellectual property to MonarQue Group S.A.S. or LTEX
 is recorded by this transition. The intended structure is personal ownership by
-KIZELE MWINE Ameno, with MonarQue Group S.A.S. authorized separately to exploit and
-commercialize HappiGuest through LTEX under a written operating licence.
+KIZELE MWINE Ameno, with any exploitation or commercialization by MonarQue Group
+S.A.S. through LTEX governed by a separate written operating licence granted by the
+rights holder. This repository transition does not itself grant that licence.
 
 ## Commercial operating model
 
@@ -60,11 +61,12 @@ client applications. They do not receive HappiGuest source code or intellectual
 property. Any future sale/assignment of the system, including source code and IP,
 requires a separate written transfer executed by the lawful rights holder.
 
-The commercial operating licence granted to MonarQue Group S.A.S. is a separate
-contractual instrument from the repository software licence. It should define the
-scope, exclusivity or non-exclusivity, territory, duration, sublicensing rights,
-commercialization rights, termination, and treatment of future versions without
-transferring copyright unless a later written assignment expressly provides for it.
+The contemplated commercial operating licence for MonarQue Group S.A.S. is a
+separate contractual instrument from the repository software licence. It should
+define the scope, exclusivity or non-exclusivity, territory, duration, sublicensing
+rights, commercialization rights, termination, and treatment of future versions
+without transferring copyright unless a later written assignment expressly
+provides for it.
 
 ## Third-party compliance
 
