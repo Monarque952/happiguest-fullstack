@@ -204,7 +204,6 @@ fun AppNavHost(
                         null
                     },
                     onChangePassword = { navController.navigate(Screen.ChangePassword.route) },
-                    eventContextRepository = container.eventContextRepository,
                 )
             }
 
@@ -220,8 +219,8 @@ fun AppNavHost(
 
             // SETTINGS
             composable(Screen.Settings.route) {
-                SettingsScreen(
-                    viewModel = settingsViewModel,
+                    SettingsScreen(
+                        viewModel = settingsViewModel,
                     onBackClick = { navController.popBackStack() }
                 )
             }

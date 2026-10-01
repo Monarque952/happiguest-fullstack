@@ -3,6 +3,7 @@ package com.happiguest.feature.settings
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.FlashOn
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
@@ -44,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.happiguest.core.designsystem.component.AppTopBar
 import com.happiguest.core.designsystem.component.ConnectionIndicator
@@ -61,6 +64,8 @@ import com.happiguest.core.designsystem.theme.StatusActiveGreen
 import com.happiguest.core.designsystem.theme.StatusActiveGreenBg
 import com.happiguest.core.designsystem.theme.StatusActiveGreenBorder
 import com.happiguest.core.designsystem.theme.StatusBlockedRed
+import com.happiguest.domain.model.EventMembership
+import com.happiguest.domain.model.MembershipStatus
 
 @Composable
 fun SettingsScreen(
@@ -117,6 +122,17 @@ fun SettingsScreen(
                         }
                     }
                 }
+            }
+
+            item {
+                EventContextSettingsSection(
+                    memberships = uiState.eventMemberships,
+                    selectedEventId = uiState.selectedEventId,
+                    isLoading = uiState.eventLoading,
+                    error = uiState.eventError,
+                    onSelect = viewModel::selectEvent,
+                    onRetry = viewModel::refreshEvents,
+                )
             }
 
             // Hardware & Scanning Preferences
@@ -216,6 +232,86 @@ fun SettingsScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun EventContextSettingsSection(
+    memberships: List<EventMembership>,
+    selectedEventId: String?,
+    isLoading: Boolean,
+    error: String?,
+    onSelect: (String) -> Unit,
+    onRetry: () -> Unit,
+) {
+    FlatContainer {
+        Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.Event, contentDescription = null, tint = DeepOlive, modifier = Modifier.size(22.dp))
+                Spacer(modifier = Modifier.width(8.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Événement actif", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = CharcoalText)
+                    Text("Les données opérationnelles suivent cet événement.", style = MaterialTheme.typography.bodySmall, color = CharcoalMuted)
+                }
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+            if (isLoading && memberships.isEmpty()) {
+                Text("Chargement de vos événements…", style = MaterialTheme.typography.bodyMedium, color = CharcoalMuted)
+            } else if (memberships.isEmpty() && error == null) {
+                Text("Aucun événement actif n’est associé à votre compte.", style = MaterialTheme.typography.bodyMedium, color = CharcoalMuted)
+            } else {
+                memberships.filter { it.status == MembershipStatus.ACTIVE }.forEach { membership ->
+                    EventSettingRow(
+                        membership = membership,
+                        selected = membership.eventId == selectedEventId,
+                        enabled = !isLoading,
+                        onClick = { onSelect(membership.eventId) },
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                }
+            }
+            error?.let {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(it, style = MaterialTheme.typography.bodySmall, color = StatusBlockedRed)
+                Spacer(modifier = Modifier.height(8.dp))
+                SecondaryButton(text = "Réessayer", onClick = onRetry, icon = Icons.Default.Refresh)
+            }
+        }
+    }
+}
+
+@Composable
+private fun EventSettingRow(
+    membership: EventMembership,
+    selected: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .background(if (selected) StatusActiveGreenBg else IvorySurface)
+            .border(
+                BorderStroke(1.dp, if (selected) StatusActiveGreenBorder else BorderSubtle),
+                RoundedCornerShape(10.dp),
+            )
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 10.dp)
+            .testTag("event_setting_${membership.eventId}"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = if (selected) Icons.Default.Check else Icons.Default.Event,
+            contentDescription = if (selected) "Événement sélectionné" else "Sélectionner l’événement",
+            tint = if (selected) StatusActiveGreen else DeepOlive,
+            modifier = Modifier.size(20.dp),
+        )
+        Spacer(modifier = Modifier.width(10.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(membership.eventName, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = CharcoalText)
+            Text("Rôle : ${membership.role}", style = MaterialTheme.typography.bodySmall, color = CharcoalMuted)
         }
     }
 }
