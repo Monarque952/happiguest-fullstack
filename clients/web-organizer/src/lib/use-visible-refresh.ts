@@ -14,7 +14,9 @@ export function useVisibleRefresh(
   { enabled = true, intervalMs = DEFAULT_VISIBLE_REFRESH_INTERVAL_MS }: VisibleRefreshOptions = {},
 ) {
   const refreshRef = useRef(refresh);
-  refreshRef.current = refresh;
+  useEffect(() => {
+    refreshRef.current = refresh;
+  }, [refresh]);
 
   useEffect(() => {
     if (!enabled) return;
