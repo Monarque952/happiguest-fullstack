@@ -62,6 +62,37 @@ Some of these entries are development/build-time or optional transitive packages
 and may not be present in a final runtime artifact. Their actual inclusion must be
 checked from the release artifact/SBOM rather than inferred solely from a lockfile.
 
+### Copied source component: shadcn/ui
+
+The Organizer client configuration and UI source include/adapt components from
+**shadcn/ui**, which is licensed under the MIT License. The following upstream
+notice is preserved because MIT requires the copyright and permission notice to be
+included in copies or substantial portions of the software:
+
+MIT License
+
+Copyright (c) 2023 shadcn
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in the
+Software without restriction, including without limitation the rights to use,
+copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the
+Software, and to permit persons to whom the Software is furnished to do so, subject
+to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN
+AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+This MIT notice applies to the shadcn/ui-derived material only. It does not license
+original HappiGuest code under MIT.
+
 ## Container/runtime images
 
 HappiGuest build/deployment definitions reference or can reference images such as:
@@ -83,6 +114,11 @@ bundle to a third party, generate and retain a release-specific SBOM/license rep
 Weak-copyleft components are allowed only when their obligations are documented and
 met. Strong-copyleft or source-available dependencies may not be introduced without
 explicit legal/technical review under `docs/legal/OPEN_SOURCE_POLICY.md`.
+
+For browser-delivered JavaScript, APKs, or other client artifacts that contain
+third-party code, the applicable third-party notices must be shipped or made
+reasonably accessible with the distributed artifact; keeping notices only inside a
+private source repository is not the release-compliance mechanism.
 
 ## Historical licensing
 
