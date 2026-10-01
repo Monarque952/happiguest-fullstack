@@ -44,10 +44,23 @@ The Web Admin and Organizer clients use packages including Next.js, React,
 TanStack Query, React Hook Form, Zod, Lucide, Tailwind-related tooling, and other
 npm dependencies listed in their lockfiles.
 
-The npm lockfiles also contain optional native `sharp`/`libvips` packages.
-`sharp` is permissively licensed, while packaged `libvips` artifacts can carry
-LGPL terms. If a production image actually includes such an LGPL artifact, retain
-its notices and satisfy its distribution obligations.
+The current npm lockfiles contain weak/file-level copyleft packages that require
+release-specific review rather than relicensing HappiGuest as a whole:
+
+- optional native `sharp`/`libvips` packages include **LGPL-3.0-or-later**
+  components. `sharp` itself is permissively licensed, while packaged `libvips`
+  artifacts can carry LGPL terms. If a production image actually includes such an
+  artifact, retain its notices and satisfy the applicable LGPL distribution
+  obligations;
+- `axe-core` and `lightningcss` (including platform-specific/transitive variants)
+  are present in the current npm dependency graph under **MPL-2.0**. MPL is
+  file-level copyleft: HappiGuest's separate proprietary files can remain closed,
+  while any MPL-covered files actually distributed must retain the rights and
+  source-availability/noticing obligations required by MPL-2.0.
+
+Some of these entries are development/build-time or optional transitive packages
+and may not be present in a final runtime artifact. Their actual inclusion must be
+checked from the release artifact/SBOM rather than inferred solely from a lockfile.
 
 ## Container/runtime images
 
