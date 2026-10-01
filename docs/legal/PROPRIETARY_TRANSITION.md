@@ -41,12 +41,17 @@ accompanied it.
 
 ## Ownership assumption used for this transition
 
-The transition is based on the rights holder's statement that the original
-HappiGuest system was created under his control and that no third-party developer
-owns original HappiGuest application/business code requiring consent to relicense.
+The transition is based on the rights holder's statement that KIZELE MWINE Ameno is
+the owner of the original HappiGuest system and that no third-party developer owns
+original HappiGuest application/business code requiring consent to relicense.
 If contrary evidence is discovered (for example, externally owned code copied into
 the repository), that component must be isolated and reviewed before this branch is
 merged.
+
+No assignment of HappiGuest intellectual property to MonarQue Group S.A.S. or LTEX
+is recorded by this transition. The intended structure is personal ownership by
+KIZELE MWINE Ameno, with MonarQue Group S.A.S. authorized separately to exploit and
+commercialize HappiGuest through LTEX under a written operating licence.
 
 ## Commercial operating model
 
@@ -54,6 +59,12 @@ Ordinary customers receive access to the service and, where applicable, compiled
 client applications. They do not receive HappiGuest source code or intellectual
 property. Any future sale/assignment of the system, including source code and IP,
 requires a separate written transfer executed by the lawful rights holder.
+
+The commercial operating licence granted to MonarQue Group S.A.S. is a separate
+contractual instrument from the repository software licence. It should define the
+scope, exclusivity or non-exclusivity, territory, duration, sublicensing rights,
+commercialization rights, termination, and treatment of future versions without
+transferring copyright unless a later written assignment expressly provides for it.
 
 ## Third-party compliance
 
@@ -76,8 +87,11 @@ Before merging this transition into `main`:
 3. branch diff must contain no application/runtime behavior change;
 4. existing project CI must remain green;
 5. any newly discovered third-party code with unclear ownership/licensing must be
-   resolved or excluded.
+   resolved or excluded;
+6. current-facing documentation must contain no contradictory statement that the
+   current proprietary HappiGuest code is distributed under AGPL or that network
+   users are entitled to HappiGuest proprietary source code.
 
 This document is an engineering/compliance record and is not a substitute for
-jurisdiction-specific legal advice where a transaction, dispute, acquisition, or
-source-code assignment requires counsel.
+jurisdiction-specific legal advice where a transaction, dispute, acquisition,
+operating licence, or source-code assignment requires counsel.
