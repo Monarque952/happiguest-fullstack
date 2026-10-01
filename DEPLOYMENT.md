@@ -2,6 +2,10 @@
 
 This runbook deploys the Kotlin/Ktor API and a dedicated PostgreSQL instance to `/srv/happiguest`. It does not replace the existing `/opt/happiguest/staging` or `/opt/happiguest/production` stacks.
 
+## Production promotion bundle
+
+The production promotion contract is defined separately in `deploy/compose.production.yml` and `deploy/production.env.example`. It is intentionally not a command to run against the preproduction stack: it uses a distinct PostgreSQL volume, immutable image references and candidate loopback ports (`PRODUCTION_API_PORT` and `PRODUCTION_ORGANIZER_PORT`) so the release can be health-checked before the Nginx cutover. The actual production env file must be created outside Git with mode `0600`; see the production promotion design and plan under `docs/superpowers/` before provisioning it.
+
 ## Phase 4 security boundary
 
 - Flyway uses `MIGRATION_DATABASE_USER` / `MIGRATION_DATABASE_PASSWORD`.

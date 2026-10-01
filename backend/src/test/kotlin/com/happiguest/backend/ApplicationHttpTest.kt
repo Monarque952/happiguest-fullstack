@@ -91,6 +91,14 @@ class ApplicationHttpTest {
 
             application { module(config, database) }
 
+            val malformedLogin =
+                client.post("/api/v1/auth/login") {
+                    contentType(ContentType.Application.Json)
+                    setBody("{}")
+                }
+            assertEquals(HttpStatusCode.BadRequest, malformedLogin.status)
+            assertTrue(malformedLogin.bodyAsText().contains("VALIDATION_ERROR"))
+
             val agentDashboard =
                 client.get("/api/v1/statistics/dashboard") {
                     bearer(agentToken)
