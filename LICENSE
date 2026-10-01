@@ -30,11 +30,14 @@ not grant access to or rights in the HappiGuest source code.
 3. Authorized use
 
 Authorized customers and users may use HappiGuest only within the scope of the
-commercial agreement, subscription, employment/contractor authorization, or other
-written permission under which access was provided.
+commercial agreement, subscription, terms of service, access credential, employment
+or contractor authorization, or other permission issued by the copyright holder or
+an authorized licensee/operator under which access was provided.
 
-No right to the source code or intellectual property is transferred by ordinary use
-of the service or software.
+Such authorization is a limited right to use the applicable service or compiled
+software. It does not grant any right to receive, inspect, possess, copy, publish,
+disclose, license, or otherwise exploit HappiGuest source code or intellectual
+property.
 
 4. Source code and confidential materials
 
@@ -44,18 +47,23 @@ the copyright holder or a lawful successor/assignee.
 
 5. Restrictions
 
-Except to the extent that applicable law expressly requires otherwise, an
-unauthorized recipient may not:
+Except to the extent that applicable law expressly requires otherwise, and subject
+to the separate rights applicable to third-party components under their own
+licenses, an unauthorized recipient may not:
 
 - redistribute or publish the HappiGuest Proprietary Materials;
 - remove or alter proprietary notices;
 - disclose non-public source code or technical materials;
 - sublicense or transfer rights not expressly granted in writing;
+- reverse engineer, decompile, disassemble, decode, or otherwise attempt to derive
+  the HappiGuest proprietary source code, internal implementation, or non-public
+  technical materials from a compiled or runtime artifact;
 - use the proprietary source code to create or operate an unauthorized competing
   or derivative product.
 
 Nothing in this section is intended to restrict rights that cannot lawfully be
-excluded or limited under applicable law.
+excluded or limited under applicable law, or rights independently granted by a
+third-party component's license.
 
 6. Third-party components
 
