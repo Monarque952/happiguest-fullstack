@@ -22,8 +22,11 @@ require review before a new dependency is introduced or an existing dependency i
 materially changed. They may be compatible with proprietary HappiGuest releases,
 but release packaging must preserve their specific obligations.
 
-Known examples in the current dependency graph include `argon2-jvm` and optional
-`libvips` artifacts brought through the web toolchain.
+Known examples in the current dependency graph include `argon2-jvm`, optional
+`libvips` artifacts brought through the web toolchain, and MPL-2.0 packages such as
+`axe-core` and `lightningcss`/platform-specific variants. A lockfile entry does not
+prove that a package is present in the final runtime artifact; artifact/SBOM review
+remains the release-level source of truth.
 
 ### Blocked pending explicit approval
 
@@ -50,12 +53,15 @@ intended integration/distribution model have been reviewed and documented.
 ## Distribution model
 
 HappiGuest should preferably be operated as a hosted service controlled by LTEX /
-MonarQue Group, with compiled mobile/web clients delivered only as needed. Source
-code is not part of ordinary customer delivery.
+MonarQue Group under the separate exploitation licence granted by the rights holder,
+with compiled mobile/web clients delivered only as needed. Source code is not part
+of ordinary customer delivery.
 
 If binaries, APKs, containers, installers, or server packages are delivered to a
 third party, a release-specific SBOM and third-party-notice bundle must be retained
-with that release.
+with that release. Proprietary terms must not be used to restrict rights that a
+recipient independently receives in third-party components under their own
+licenses.
 
 ## Source-code transfer
 
