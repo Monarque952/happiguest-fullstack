@@ -24,6 +24,13 @@ test('does not misclassify LGPL as GPL', () => {
   assert.equal(classifyLicense('LGPL-3.0-or-later').status, 'review');
 });
 
+test('blocks missing or explicitly unlicensed dependency metadata pending review', () => {
+  assert.equal(classifyLicense(undefined).status, 'blocked');
+  assert.equal(classifyLicense('').status, 'blocked');
+  assert.equal(classifyLicense('UNLICENSED').status, 'blocked');
+  assert.equal(classifyLicense('SEE LICENSE IN LICENSE').status, 'blocked');
+});
+
 test('audits npm lockfile package metadata', () => {
   const findings = auditLockfile({
     packages: {
