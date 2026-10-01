@@ -1,0 +1,79 @@
+# HappiGuest — Third-Party Notices
+
+This file records material third-party components known to be used by HappiGuest.
+It is a compliance aid, not a replacement for the exact license texts shipped by
+those projects or for the machine-readable dependency manifests/lockfiles of a
+specific HappiGuest release.
+
+## Licensing principle
+
+The HappiGuest proprietary license applies only to original HappiGuest materials.
+Every third-party component remains governed by its own license. Inclusion of a
+third-party component does not, by itself, grant rights in HappiGuest source code.
+
+## Backend / JVM
+
+Known direct dependencies include Kotlin, Ktor, kotlinx.serialization, JetBrains
+Exposed, HikariCP, PostgreSQL JDBC, Flyway Community, java-jwt, Logback, JUnit,
+Testcontainers, and `argon2-jvm`.
+
+### Components requiring explicit compliance review
+
+- **argon2-jvm 2.12** — LGPL-3.0. HappiGuest may remain proprietary while using
+  this library, but any distribution of a combined binary/runtime package must
+  preserve the rights and notices required by the LGPL. Do not remove or obscure
+  the component's license information.
+- **Logback** — distributed under its upstream dual-license terms. Use only in a
+  manner permitted by the applicable upstream option and preserve notices where
+  required.
+
+## Android
+
+Known direct dependencies include AndroidX/Jetpack Compose, CameraX, Kotlin
+coroutines, Ktor Android client components, and Google ML Kit Barcode Scanning.
+
+- AndroidX/Compose/CameraX components are generally distributed under permissive
+  Android/Apache licensing; release-specific notices must still be generated from
+  resolved artifacts.
+- Google ML Kit Barcode Scanning is governed by Google's applicable SDK/ML Kit
+  terms in addition to ordinary application privacy/data-disclosure obligations.
+
+## Web clients
+
+The Web Admin and Organizer clients use packages including Next.js, React,
+TanStack Query, React Hook Form, Zod, Lucide, Tailwind-related tooling, and other
+npm dependencies listed in their lockfiles.
+
+The npm lockfiles also contain optional native `sharp`/`libvips` packages.
+`sharp` is permissively licensed, while packaged `libvips` artifacts can carry
+LGPL terms. If a production image actually includes such an LGPL artifact, retain
+its notices and satisfy its distribution obligations.
+
+## Container/runtime images
+
+HappiGuest build/deployment definitions reference or can reference images such as:
+
+- `node:20-alpine`;
+- `gradle:9.3.1-jdk21`;
+- `eclipse-temurin:21-jre`;
+- `postgres:16-alpine`.
+
+A container image is an aggregate of many packages. If HappiGuest distributes an
+image to a third party rather than merely running it as a hosted service, the
+release process must preserve the license/notices/source-offer obligations of the
+packages actually present in that image.
+
+## Release rule
+
+Before transferring an APK, server binary, Docker/OCI image, installer, or source
+bundle to a third party, generate and retain a release-specific SBOM/license report.
+Weak-copyleft components are allowed only when their obligations are documented and
+met. Strong-copyleft or source-available dependencies may not be introduced without
+explicit legal/technical review under `docs/legal/OPEN_SOURCE_POLICY.md`.
+
+## Historical licensing
+
+Earlier HappiGuest copies, if any, that were validly distributed under a prior
+license remain governed by the license that accompanied those copies. This file
+applies to current/future proprietary releases and does not attempt to withdraw
+historical grants.
