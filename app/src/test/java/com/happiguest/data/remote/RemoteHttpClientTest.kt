@@ -152,6 +152,28 @@ class RemoteHttpClientTest {
     }
 
     @Test
+    fun `unauthorized request without a session notifies the auth repository`() = runTest {
+        var invalidated = false
+        val client = RemoteHttpClient(
+            sessionStore = MemorySessionStore(),
+            baseUrl = "https://example.test/",
+            httpClient = HttpClient(MockEngine {
+                respond(
+                    content = """{"error":{"code":"UNAUTHORIZED","message":"missing session"}}""",
+                    status = HttpStatusCode.Unauthorized,
+                    headers = Headers.build { append("Content-Type", ContentType.Application.Json.toString()) },
+                )
+            }) { install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) } },
+        )
+        client.setSessionInvalidationListener { invalidated = true }
+
+        runCatching { client.get<Unit>("api/v1/invitations") }
+
+        assertEquals(true, invalidated)
+        assertEquals(ConnectionState.AUTHENTICATION_REQUIRED, client.connectionState.value)
+    }
+
+    @Test
     fun `transport failures mark the server as unavailable`() = runTest {
         val client = RemoteHttpClient(
             sessionStore = MemorySessionStore(),
