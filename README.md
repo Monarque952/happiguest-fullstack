@@ -61,6 +61,8 @@ En développement, renseignez `HAPPIGUEST_BACKEND_URL` dans `.env.local` et lais
 
 Le code original HappiGuest des versions propriétaires est un **logiciel propriétaire**. Il est régi par [`LICENSE`](LICENSE). Le code source, les composants métier, la logique applicative, le backend, les clients Web et les autres matériaux originaux HappiGuest ne sont pas publiés sous une licence open source par défaut.
 
+Les droits sur le code original HappiGuest restent détenus par **KIZELE MWINE Ameno**. MonarQue Group S.A.S. est autorisée séparément à exploiter et commercialiser HappiGuest à travers LTEX ; cette licence d'exploitation ne constitue pas une cession de la propriété intellectuelle ou du code source.
+
 Les dépendances et composants tiers conservent leurs propres licences. Ils ne sont pas relicenciés par la licence propriétaire HappiGuest. Les principales obligations connues et la politique de dépendances sont documentées dans [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) et [`docs/legal/OPEN_SOURCE_POLICY.md`](docs/legal/OPEN_SOURCE_POLICY.md).
 
 Les versions historiques qui auraient été validement distribuées sous une licence antérieure restent soumises à la licence qui accompagnait ces copies ; la transition propriétaire ne prétend pas révoquer rétroactivement des droits déjà accordés.
