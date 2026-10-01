@@ -20,7 +20,14 @@ interface AppHeaderProps {
 
 export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
   const { user, logout } = useAuth();
-  const { currentEvent, events, setCurrentEventId } = useEvent();
+  const {
+    currentEvent,
+    events,
+    eventsError,
+    isLoadingEvents,
+    refreshEvents,
+    setCurrentEventId,
+  } = useEvent();
   const router = useRouter();
 
   const handleLogout = async () => {
@@ -85,6 +92,19 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
             <Calendar className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
             <span>Événement par défaut</span>
           </div>
+        )}
+
+        {Boolean(eventsError) && (
+          <button
+            type="button"
+            onClick={() => void refreshEvents()}
+            disabled={isLoadingEvents}
+            className="hidden items-center gap-2 border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs text-amber-900 hover:bg-amber-100 disabled:opacity-60 sm:flex"
+            title="Les données affichées sont les dernières données connues"
+          >
+            <span aria-hidden="true">!</span>
+            <span>{isLoadingEvents ? 'Actualisation…' : 'Réessayer les événements'}</span>
+          </button>
         )}
 
         {/* User info */}

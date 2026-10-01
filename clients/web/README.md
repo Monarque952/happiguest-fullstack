@@ -56,7 +56,7 @@ cp .env.local.example .env.local
 Contenu de configuration :
 ```env
 # URL backend utilisée par le proxy serveur Next.js
-HAPPIGUEST_BACKEND_URL=https://happiguest.happinesskolwezi.com
+HAPPIGUEST_BACKEND_URL=https://guest-api.happinesskolwezi.com
 ```
 
 ---
@@ -100,7 +100,7 @@ Le build utilise `output: standalone`; le serveur généré est donc démarré a
 Le smoke test ne stocke aucun secret. Il vérifie toujours la santé, la disponibilité PostgreSQL et l'OpenAPI. Pour vérifier également login, `me`, rotation du refresh token et logout, fournissez les identifiants uniquement dans l'environnement du processus :
 
 ```bash
-HAPPIGUEST_BACKEND_URL=https://happiguest.happinesskolwezi.com \
+HAPPIGUEST_BACKEND_URL=https://guest-api.happinesskolwezi.com \
 HAPPI_SMOKE_USERNAME='<identifiant de test>' \
 HAPPI_SMOKE_PASSWORD='<mot de passe de test>' \
 npm run smoke:production
@@ -198,5 +198,5 @@ Par défaut, le navigateur utilise le proxy Next.js same-origin. Configurez uniq
 Exemple Docker :
 ```bash
 docker build -t happiguest-web .
-docker run -p 3000:3000 -e HAPPIGUEST_BACKEND_URL=https://happiguest.happinesskolwezi.com happiguest-web
+docker run -p 3000:3000 -e HAPPIGUEST_BACKEND_URL=https://guest-api.happinesskolwezi.com happiguest-web
 ```
