@@ -4,9 +4,10 @@ HappiGuest est une application Android native de gestion et de contrôle d’inv
 
 ```text
 HappiGuest
-├── app/       Android Compose connecté à l'API (Phase 2 terminée)
-├── backend/   API Kotlin/Ktor + PostgreSQL
-└── clients/web/ Portail Web d'administration et de contrôle d'accès
+├── app/                  Android Compose connecté à l'API
+├── backend/              API Kotlin/Ktor + PostgreSQL
+├── clients/web/          Portail Web d'administration et de contrôle d'accès
+└── clients/web-organizer Portail Web organisateur
 ```
 
 HappiGuest utilise des QR codes existants, déjà imprimés sur les invitations. Il ne génère jamais de QR. `qrValue` est opaque, unique, immuable et sensible à la casse.
@@ -43,7 +44,7 @@ Le contrat machine-readable est [OpenAPI](backend/src/main/resources/openapi/hap
 
 Les clients doivent propager `X-Request-ID`, `X-Event-ID` lorsque le contexte événementiel est requis et `Idempotency-Key` pour les mutations rejouables. Les réponses de liste restent des tableaux compatibles Android et exposent leur pagination via `X-Page`, `X-Page-Size` et `X-Has-Next`.
 
-Le premier client Web officiel se trouve dans `clients/web/`. Il utilise Next.js, TypeScript, TanStack Query et le contrat OpenAPI du backend :
+Le client Web d'administration se trouve dans `clients/web/`. Il utilise Next.js, TypeScript, TanStack Query et le contrat OpenAPI du backend :
 
 ```powershell
 cd clients/web
@@ -56,15 +57,17 @@ npm run build
 
 En développement, renseignez `HAPPIGUEST_BACKEND_URL` dans `.env.local` et laissez `NEXT_PUBLIC_API_BASE_URL` vide afin d'utiliser le proxy same-origin Next.js. Le client Web ne doit jamais recevoir de secret backend ni de fichier `.env.local` versionné.
 
-La branche de développement actuelle ajoute la fondation API-first multi-événement. `main` reste la version stable/production ; cette évolution doit être relue et validée par les CI avant intégration.
+## Licence et propriété intellectuelle
 
-## Licence
+Le code original HappiGuest des versions propriétaires est un **logiciel propriétaire**. Il est régi par [`LICENSE`](LICENSE). Le code source, les composants métier, la logique applicative, le backend, les clients Web et les autres matériaux originaux HappiGuest ne sont pas publiés sous une licence open source par défaut.
 
-Le code original de HappiGuest est distribué sous licence **GNU Affero General Public License v3.0 ou ultérieure**. Le texte complet se trouve dans [`LICENSE`](LICENSE), avec les informations complémentaires dans [`NOTICE`](NOTICE).
+Les droits sur le code original HappiGuest restent détenus par **KIZELE MWINE Ameno**. Toute exploitation ou commercialisation par MonarQue Group S.A.S., à travers LTEX, doit être régie par une licence d'exploitation écrite distincte accordée par le titulaire des droits ; le présent dépôt ne constitue pas cette licence et n'opère aucune cession de propriété intellectuelle ou de code source.
 
-La licence couvre le code original Android et backend de ce dépôt. Les dépendances tierces conservent leurs propres licences et notices. La marque et le logo HappiGuest ne sont pas concédés par la licence logicielle.
+Les dépendances et composants tiers conservent leurs propres licences. Ils ne sont pas relicenciés par la licence propriétaire HappiGuest. Les principales obligations connues et la politique de dépendances sont documentées dans [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) et [`docs/legal/OPEN_SOURCE_POLICY.md`](docs/legal/OPEN_SOURCE_POLICY.md).
 
-Le code source correspondant à la version déployée est disponible dans ce dépôt. Toute version modifiée du backend qui reste accessible à des utilisateurs via le réseau doit leur proposer l'accès au code source correspondant, conformément à l'article 13 de l'AGPL v3.
+Les versions historiques qui auraient été validement distribuées sous une licence antérieure restent soumises à la licence qui accompagnait ces copies ; la transition propriétaire ne prétend pas révoquer rétroactivement des droits déjà accordés.
+
+La marque, le logo et l'identité HappiGuest restent réservés et ne sont pas concédés par les licences des composants tiers.
 
 ## Phase 4 readiness status
 

@@ -80,4 +80,6 @@ uniquement dans l’environnement local non versionné. Démarrer auparavant la 
 
 ## Licence et code source
 
-Le code original du backend est sous GNU AGPL v3.0 ou ultérieure. Voir `../LICENSE` et `../NOTICE`. Une version modifiée exécutée comme service réseau doit proposer aux utilisateurs distants le code source correspondant à cette version. Les secrets, les données PostgreSQL et les fichiers `.env` ne font pas partie du code source publié et ne doivent jamais être commités.
+Le code original du backend HappiGuest est propriétaire et est régi par la licence racine `../LICENSE`. Il n'est pas publié sous une licence open source et l'accès au service réseau ne confère aucun droit d'accès au code source HappiGuest.
+
+Les dépendances tierces du backend restent soumises à leurs propres licences et obligations. Voir `../THIRD_PARTY_NOTICES.md` et `../docs/legal/OPEN_SOURCE_POLICY.md`. Les secrets, données PostgreSQL et fichiers `.env` restent confidentiels et ne doivent jamais être commités.

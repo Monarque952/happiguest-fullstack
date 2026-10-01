@@ -1,14 +1,29 @@
 HappiGuest
-Copyright (C) 2026 HappiGuest contributors.
+Copyright © 2026 KIZELE MWINE Ameno and any lawful successor or assignee.
+All rights reserved.
 
-Original HappiGuest source code in this repository is licensed under the
-GNU Affero General Public License, version 3 or any later version. See
-LICENSE for the complete license text.
+The original HappiGuest code in current proprietary releases is governed by the
+HappiGuest Proprietary Software License in LICENSE.
 
-Third-party dependencies are not relicensed by this notice. Their original
-license terms and notices continue to apply. The HappiGuest name, logo, and
-other branding are not granted as trademark rights by the AGPL.
+HappiGuest remains owned by KIZELE MWINE Ameno. Any exploitation or
+commercialization of HappiGuest by MonarQue Group S.A.S., through LTEX, is to be
+governed by a separate written operating licence granted by the rights holder. This
+notice does not itself grant that operating licence and does not assign or transfer
+ownership of the HappiGuest source code, copyright, or other intellectual-property
+rights.
 
-The corresponding source for the deployed HappiGuest version is maintained
-in this repository:
-https://github.com/jupi-z/happiguest-fullstack
+Ordinary access to the hosted service, mobile application, web applications, API,
+compiled artifacts, or demonstrations does not grant access to or ownership of
+HappiGuest source code or intellectual property.
+
+Third-party dependencies are not relicensed by the HappiGuest proprietary license.
+Their original license terms, notices, attribution requirements, and other
+obligations continue to apply. See THIRD_PARTY_NOTICES.md and the dependency
+manifests/lockfiles for the relevant version.
+
+Historical copies that were validly distributed under an earlier license remain
+subject to the license that accompanied those copies; this notice does not attempt
+to revoke previously granted rights.
+
+The HappiGuest name, logo, visual identity, and other branding are not licensed for
+third-party use by the software license.
