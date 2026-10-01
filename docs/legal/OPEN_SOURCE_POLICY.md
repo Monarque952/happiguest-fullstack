@@ -39,10 +39,13 @@ explicit legal and architectural review:
 - Commons Clause restrictions;
 - non-commercial-only licenses;
 - licenses that prohibit commercial SaaS use, resale, or ordinary proprietary
-  distribution required by the product model.
+  distribution required by the product model;
+- dependencies with missing licence metadata, `UNLICENSED` metadata, or a package
+  manifest that merely refers to an unreviewed external licence file.
 
 A blocked classification is a review gate, not a claim that every possible use of
-the license is unlawful.
+the license is unlawful. A dependency can be approved after its actual licence and
+intended integration/distribution model have been reviewed and documented.
 
 ## Distribution model
 
@@ -65,6 +68,8 @@ source-code license authorized by the lawful rights holder.
 The repository license-policy workflow audits npm lockfiles. It:
 
 - fails on detected blocked license classes;
+- fails closed when a dependency has missing, `UNLICENSED`, or unresolved licence
+  metadata;
 - reports weak-copyleft license classes for human review;
 - does not treat LGPL as GPL;
 - does not replace artifact-level release compliance checks.
