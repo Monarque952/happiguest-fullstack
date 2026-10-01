@@ -33,6 +33,12 @@ class RemoteHttpClient(
     private var sessionInvalidationListener: (() -> Unit)? = null
     private val _connectionState = MutableStateFlow<ConnectionState>(ConnectionState.SERVER_UNAVAILABLE)
     val connectionState: StateFlow<ConnectionState> = _connectionState.asStateFlow()
+    private val _eventContext = MutableStateFlow<String?>(null)
+    val eventContext: StateFlow<String?> = _eventContext.asStateFlow()
+
+    fun setEventContext(eventId: String?) {
+        _eventContext.value = eventId
+    }
 
     fun setSessionInvalidationListener(listener: () -> Unit) {
         sessionInvalidationListener = listener
@@ -126,7 +132,7 @@ class RemoteHttpClient(
                     takeFrom(baseUrlFor(path))
                     query.forEach { (key, value) -> parameters.append(key, value) }
                 }
-                configureHeaders(skipAuth, idempotencyKey, requestId)
+                configureHeaders(skipAuth, idempotencyKey, requestId, path)
                 if (body != null) {
                     contentType(ContentType.Application.Json)
                     setBody(body)
@@ -222,13 +228,22 @@ class RemoteHttpClient(
         skipAuth: Boolean,
         idempotencyKey: String?,
         requestId: String,
+        path: String,
     ) {
         header("X-Request-ID", requestId)
         if (!skipAuth) {
             sessionStore.loadSession()?.accessToken?.let { header(HttpHeaders.Authorization, "Bearer $it") }
         }
         idempotencyKey?.let { header("Idempotency-Key", it) }
+        if (!skipAuth && path.isEventScoped()) {
+            _eventContext.value?.let { header("X-Event-ID", it) }
+        }
     }
+
+    private fun String.isEventScoped(): Boolean =
+        startsWith("api/v1/") &&
+            !startsWith("api/v1/auth/") &&
+            this != "api/v1/me/events"
 
     private fun baseUrlFor(path: String): String = baseUrl.trimEnd('/') + "/" + path.trimStart('/')
 

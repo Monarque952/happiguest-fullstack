@@ -10,12 +10,14 @@ import com.happiguest.data.remote.RemoteAuthRepository
 import com.happiguest.data.remote.RemoteCheckInRepository
 import com.happiguest.data.remote.RemoteHttpClient
 import com.happiguest.data.remote.RemoteInvitationRepository
+import com.happiguest.data.remote.RemoteEventContextRepository
 import com.happiguest.data.remote.RemoteStatisticsRepository
 import com.happiguest.data.remote.RemoteTableRepository
 import com.happiguest.data.remote.RemoteUserRepository
 import com.happiguest.domain.repository.AuditRepository
 import com.happiguest.domain.repository.AuthRepository
 import com.happiguest.domain.repository.CheckInRepository
+import com.happiguest.domain.repository.EventContextRepository
 import com.happiguest.domain.repository.InvitationRepository
 import com.happiguest.domain.repository.SettingsRepository
 import com.happiguest.domain.repository.StatisticsRepository
@@ -31,6 +33,7 @@ interface AppContainer {
     val auditRepository: AuditRepository
     val statisticsRepository: StatisticsRepository
     val settingsRepository: SettingsRepository
+    val eventContextRepository: EventContextRepository
     val userRepository: RemoteUserRepository
     val connectionState: StateFlow<ConnectionState>
     val dataRefreshCoordinator: DataRefreshCoordinator
@@ -65,7 +68,11 @@ class DefaultAppContainer(context: Context) : AppContainer {
     }
 
     override val settingsRepository: SettingsRepository by lazy {
-        LocalSettingsRepository()
+        LocalSettingsRepository(context)
+    }
+
+    override val eventContextRepository: EventContextRepository by lazy {
+        RemoteEventContextRepository(httpClient, settingsRepository)
     }
 
     override val userRepository: RemoteUserRepository by lazy {

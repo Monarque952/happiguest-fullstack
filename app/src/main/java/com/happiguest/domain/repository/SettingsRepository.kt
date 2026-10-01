@@ -9,4 +9,6 @@ interface SettingsRepository {
     suspend fun updateVibration(enabled: Boolean)
     suspend fun updateSound(enabled: Boolean)
     suspend fun updateAutoReturnToScanner(enabled: Boolean)
+    suspend fun getSelectedEventId(): String? = null
+    suspend fun setSelectedEventId(eventId: String?) = Unit
 }

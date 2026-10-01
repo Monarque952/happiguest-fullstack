@@ -203,7 +203,8 @@ fun AppNavHost(
                     } else {
                         null
                     },
-                    onChangePassword = { navController.navigate(Screen.ChangePassword.route) }
+                    onChangePassword = { navController.navigate(Screen.ChangePassword.route) },
+                    eventContextRepository = container.eventContextRepository,
                 )
             }
 

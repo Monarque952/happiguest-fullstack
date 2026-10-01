@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { apiFetch, type EventTable } from "@/lib/api";
 import { createRequestId } from "@/lib/utils";
 import { buildTableRequest } from "@/lib/organizer-actions";
+import { useVisibleRefresh } from "@/lib/use-visible-refresh";
 
 export default function TablesPage({ params }: { params: Promise<{ eventId: string }> }) {
   const [eventId, setEventId] = useState<string>();
@@ -22,11 +23,11 @@ export default function TablesPage({ params }: { params: Promise<{ eventId: stri
   const [busy, setBusy] = useState(false);
   const [tableToDelete, setTableToDelete] = useState<EventTable | null>(null);
 
-  async function load(id: string) {
+  const load = useCallback(async (id: string) => {
     setError(null);
     try { setTables(await apiFetch<EventTable[]>("/api/v1/tables", {}, { eventId: id, requestId: createRequestId() })); }
     catch (caught) { setError(caught instanceof Error ? caught.message : "Les tables sont indisponibles."); }
-  }
+  }, []);
 
   function resetEditor() { setEditing(undefined); setName(""); setCapacity(""); setNotes(""); }
 
@@ -57,7 +58,8 @@ export default function TablesPage({ params }: { params: Promise<{ eventId: stri
     catch (caught) { setError(caught instanceof Error ? caught.message : "Impossible de supprimer la table."); } finally { setBusy(false); }
   }
 
-  useEffect(() => { void params.then(({ eventId: id }) => { setEventId(id); void load(id); }); }, [params]);
+  useEffect(() => { void params.then(({ eventId: id }) => { setEventId(id); }); }, [params]);
+  useVisibleRefresh(() => eventId ? load(eventId) : undefined, { enabled: Boolean(eventId) });
 
   return <div>
     <div className="mb-8"><p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--accent)]">Organisation</p><h1 className="mt-3 text-3xl font-semibold tracking-tight">Tables</h1><p className="mt-2 text-sm text-[var(--muted)]">Suivez les affectations sans perdre la capacité prévue.</p></div>

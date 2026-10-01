@@ -24,6 +24,42 @@ import org.junit.Test
 
 class RemoteHttpClientTest {
     @Test
+    fun `event scoped requests carry the selected event context`() = runTest {
+        var receivedEventId: String? = null
+        val client = RemoteHttpClient(
+            sessionStore = MemorySessionStore(),
+            baseUrl = "https://example.test/",
+            httpClient = HttpClient(MockEngine { request ->
+                receivedEventId = request.headers["X-Event-ID"]
+                respond(content = "[]", status = HttpStatusCode.OK)
+            }) { install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) } },
+        )
+
+        client.setEventContext("event-42")
+        client.get<Unit>("api/v1/invitations")
+
+        assertEquals("event-42", receivedEventId)
+    }
+
+    @Test
+    fun `event discovery does not carry a stale event context`() = runTest {
+        var receivedEventId: String? = "sentinel"
+        val client = RemoteHttpClient(
+            sessionStore = MemorySessionStore(),
+            baseUrl = "https://example.test/",
+            httpClient = HttpClient(MockEngine { request ->
+                receivedEventId = request.headers["X-Event-ID"]
+                respond(content = "[]", status = HttpStatusCode.OK)
+            }) { install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) } },
+        )
+
+        client.setEventContext("event-42")
+        client.get<Unit>("api/v1/me/events")
+
+        assertEquals(null, receivedEventId)
+    }
+
+    @Test
     fun `post carries idempotency and request headers`() = runTest {
         var receivedIdempotencyKey: String? = null
         var receivedRequestId: String? = null
