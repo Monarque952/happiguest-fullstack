@@ -1,0 +1,48 @@
+package com.happiguest.core.sync
+
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.supervisorScope
+
+typealias RefreshAction = suspend () -> Result<*>
+
+/**
+ * Keeps the in-memory read models synchronized while the application is in the foreground.
+ * Each action owns its error handling so one unavailable endpoint cannot block the others.
+ */
+class DataRefreshCoordinator(
+    private val refreshActions: List<RefreshAction>,
+    private val intervalMillis: Long = DEFAULT_INTERVAL_MILLIS,
+) {
+    init {
+        require(intervalMillis > 0) { "The refresh interval must be positive." }
+    }
+
+    suspend fun refreshOnce() {
+        supervisorScope {
+            refreshActions.map { action ->
+                launch {
+                    runCatching { action() }
+                        .onFailure { error ->
+                            if (error is CancellationException) throw error
+                        }
+                }
+            }.joinAll()
+        }
+    }
+
+    suspend fun runWhileActive() {
+        while (currentCoroutineContext().isActive) {
+            refreshOnce()
+            delay(intervalMillis)
+        }
+    }
+
+    private companion object {
+        const val DEFAULT_INTERVAL_MILLIS = 15_000L
+    }
+}
