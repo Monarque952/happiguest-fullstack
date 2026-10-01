@@ -92,6 +92,10 @@ class RemoteInvitationRepository(private val client: RemoteHttpClient) : Invitat
     override suspend fun resetDemoData(): Result<Unit> =
         Result.failure(UnsupportedOperationException("Les données de démonstration sont désactivées."))
 
+    override suspend fun clearCachedData() {
+        invitations.value = emptyList()
+    }
+
     private fun replace(invitation: Invitation) {
         invitations.value = invitations.value.filterNot { it.id == invitation.id } + invitation
     }

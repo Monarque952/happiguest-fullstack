@@ -45,4 +45,5 @@ interface CheckInRepository {
         statusFilter: CheckInStatus? = null
     ): Result<List<CheckIn>>
     suspend fun resetDemoData(): Result<Unit> = Result.success(Unit)
+    suspend fun clearCachedData() {}
 }

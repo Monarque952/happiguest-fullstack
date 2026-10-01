@@ -84,6 +84,13 @@ class DefaultAppContainer(context: Context) : AppContainer {
 
     override val dataRefreshCoordinator: DataRefreshCoordinator by lazy {
         DataRefreshCoordinator(
+            clearActions = listOf(
+                { statisticsRepository.clearCachedData() },
+                { invitationRepository.clearCachedData() },
+                { checkInRepository.clearCachedData() },
+                { tableRepository.clearCachedData() },
+                { auditRepository.clearCachedData() },
+            ),
             refreshActions = listOf(
                 { statisticsRepository.getStatistics() },
                 { invitationRepository.getInvitations() },
