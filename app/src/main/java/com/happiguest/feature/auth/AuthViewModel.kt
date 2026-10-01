@@ -34,6 +34,31 @@ class AuthViewModel(
 
     init {
         restoreSession()
+        observeSessionChanges()
+    }
+
+    private fun observeSessionChanges() {
+        viewModelScope.launch {
+            authRepository.observeCurrentUser().collect { user ->
+                if (_uiState.value.sessionState is SessionState.Loading) return@collect
+                _uiState.update {
+                    if (user == null) {
+                        it.copy(
+                            currentUser = null,
+                            sessionState = SessionState.Unauthenticated,
+                        )
+                    } else if (it.currentUser?.id != user.id) {
+                        it.copy(
+                            currentUser = user,
+                            sessionState = SessionState.Authenticated(user),
+                            errorMessage = null,
+                        )
+                    } else {
+                        it
+                    }
+                }
+            }
+        }
     }
 
     private fun restoreSession() {
