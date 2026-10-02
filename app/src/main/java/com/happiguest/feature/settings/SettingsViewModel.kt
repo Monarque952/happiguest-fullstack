@@ -7,6 +7,9 @@ import com.happiguest.domain.model.AppSettings
 import com.happiguest.domain.model.ConnectionState
 import com.happiguest.domain.repository.AuthRepository
 import com.happiguest.domain.repository.SettingsRepository
+import com.happiguest.domain.repository.EventContextRepository
+import com.happiguest.domain.model.EventMembership
+import com.happiguest.domain.model.MembershipStatus
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,13 +26,18 @@ data class SettingsUiState(
     val connectionState: ConnectionState = ConnectionState.SERVER_UNAVAILABLE,
     val isLoading: Boolean = false,
     val isResetting: Boolean = false,
-    val message: String? = null
+    val message: String? = null,
+    val eventMemberships: List<EventMembership> = emptyList(),
+    val selectedEventId: String? = null,
+    val eventLoading: Boolean = false,
+    val eventError: String? = null,
 )
 
 class SettingsViewModel(
     private val settingsRepository: SettingsRepository,
     private val authRepository: AuthRepository,
-    private val connectionState: Flow<ConnectionState>
+    private val connectionState: Flow<ConnectionState>,
+    private val eventContextRepository: EventContextRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SettingsUiState())
@@ -37,7 +45,54 @@ class SettingsViewModel(
 
     init {
         loadSettings()
+        observeEventContext()
+        refreshEvents()
     }
+
+    private fun observeEventContext() {
+        viewModelScope.launch {
+            combine(
+                eventContextRepository.observeMemberships(),
+                eventContextRepository.observeSelectedEventId(),
+            ) { memberships, selectedId -> memberships to selectedId }
+                .collect { (memberships, selectedId) ->
+                    _uiState.update { it.copy(eventMemberships = memberships, selectedEventId = selectedId) }
+                }
+        }
+    }
+
+    fun refreshEvents() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(eventLoading = true, eventError = null) }
+            eventContextRepository.refresh()
+                .onFailure { error ->
+                    _uiState.update {
+                        it.copy(eventLoading = false, eventError = error.message ?: "Impossible de charger vos événements.")
+                    }
+                }
+                .onSuccess {
+                    _uiState.update { it.copy(eventLoading = false, eventError = null) }
+                }
+        }
+    }
+
+    fun selectEvent(eventId: String) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(eventLoading = true, eventError = null, message = null) }
+            eventContextRepository.selectEvent(eventId)
+                .onFailure { error ->
+                    _uiState.update {
+                        it.copy(eventLoading = false, eventError = error.message ?: "Impossible de sélectionner cet événement.")
+                    }
+                }
+                .onSuccess {
+                    _uiState.update { it.copy(eventLoading = false, message = "Événement actif mis à jour.") }
+                }
+        }
+    }
+
+    val activeMemberships: List<EventMembership>
+        get() = _uiState.value.eventMemberships.filter { it.status == MembershipStatus.ACTIVE }
 
     private fun loadSettings() {
         viewModelScope.launch {
@@ -76,13 +131,15 @@ class SettingsViewModel(
             settingsRepository: SettingsRepository,
             authRepository: AuthRepository,
             connectionState: Flow<ConnectionState>
+            , eventContextRepository: EventContextRepository
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
                 return SettingsViewModel(
                     settingsRepository,
                     authRepository,
-                    connectionState
+                    connectionState,
+                    eventContextRepository,
                 ) as T
             }
         }

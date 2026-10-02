@@ -100,7 +100,8 @@ class AppViewModelFactory(
                 SettingsViewModel(
                     settingsRepository = container.settingsRepository,
                     authRepository = container.authRepository,
-                    connectionState = container.connectionState
+                    connectionState = container.connectionState,
+                    eventContextRepository = container.eventContextRepository,
                 ) as T
             }
             modelClass.isAssignableFrom(UserManagementViewModel::class.java) -> {

@@ -55,6 +55,10 @@ class RemoteAuditRepository(private val client: RemoteHttpClient) : AuditReposit
     override suspend fun resetDemoData(): Result<Unit> =
         Result.failure(UnsupportedOperationException("Les données de démonstration sont désactivées."))
 
+    override suspend fun clearCachedData() {
+        logs.value = emptyList()
+    }
+
     private fun AuditDto.toDomain(): AuditLog = AuditLog(
         id = id,
         timestamp = createdAt.toEpochMillis(),
@@ -90,6 +94,10 @@ class RemoteStatisticsRepository(private val client: RemoteHttpClient) : Statist
 
     override suspend fun getStatistics(): Result<Statistics> = runCatching {
         client.get<DashboardDto>("api/v1/statistics/dashboard").toDomain().also { stats.value = it }
+    }
+
+    override suspend fun clearCachedData() {
+        stats.value = Statistics()
     }
 
     private fun DashboardDto.toDomain(): Statistics = Statistics(

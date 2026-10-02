@@ -38,6 +38,10 @@ class RemoteTableRepository(private val client: RemoteHttpClient) : TableReposit
     override suspend fun resetDemoData(): Result<Unit> =
         Result.failure(UnsupportedOperationException("Les données de démonstration sont désactivées."))
 
+    override suspend fun clearCachedData() {
+        tables.value = emptyList()
+    }
+
     private fun replace(table: EventTable) {
         tables.value = tables.value.filterNot { it.id == table.id } + table
     }

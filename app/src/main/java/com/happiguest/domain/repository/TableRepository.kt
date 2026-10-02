@@ -12,4 +12,5 @@ interface TableRepository {
     suspend fun deleteTable(id: String): Result<Unit>
     suspend fun updateTableCounts(tableId: String, invitationsCount: Int, assignedGuestsCount: Int): Result<EventTable>
     suspend fun resetDemoData(): Result<Unit> = Result.success(Unit)
+    suspend fun clearCachedData() {}
 }

@@ -46,4 +46,17 @@ class DataRefreshCoordinatorTest {
         assertEquals(2, refreshCount.get())
         job.cancel()
     }
+
+    @Test
+    fun `clears operational caches before the first refresh`() = runTest {
+        val order = mutableListOf<String>()
+        val coordinator = DataRefreshCoordinator(
+            clearActions = listOf<suspend () -> Unit> { order += "clear" },
+            refreshActions = listOf<suspend () -> Result<*>> { order += "refresh"; Result.success(Unit) },
+        )
+
+        coordinator.refreshForContext()
+
+        assertEquals(listOf("clear", "refresh"), order)
+    }
 }

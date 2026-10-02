@@ -20,4 +20,5 @@ interface AuditRepository {
         actionFilter: AuditAction? = null
     ): Result<List<AuditLog>>
     suspend fun resetDemoData(): Result<Unit> = Result.success(Unit)
+    suspend fun clearCachedData() {}
 }

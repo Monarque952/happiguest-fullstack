@@ -134,6 +134,10 @@ class RemoteCheckInRepository(
     override suspend fun resetDemoData(): Result<Unit> =
         Result.failure(UnsupportedOperationException("Les données de démonstration sont désactivées."))
 
+    override suspend fun clearCachedData() {
+        checkIns.value = emptyList()
+    }
+
     private fun CheckInHistoryDto.toDomain(): CheckIn = CheckIn(
         id = id,
         invitationId = invitationId,

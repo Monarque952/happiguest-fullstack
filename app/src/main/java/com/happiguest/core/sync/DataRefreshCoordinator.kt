@@ -15,6 +15,7 @@ typealias RefreshAction = suspend () -> Result<*>
  * Each action owns its error handling so one unavailable endpoint cannot block the others.
  */
 class DataRefreshCoordinator(
+    private val clearActions: List<suspend () -> Unit> = emptyList(),
     private val refreshActions: List<RefreshAction>,
     private val intervalMillis: Long = DEFAULT_INTERVAL_MILLIS,
 ) {
@@ -35,7 +36,13 @@ class DataRefreshCoordinator(
         }
     }
 
+    suspend fun refreshForContext() {
+        clearActions.forEach { action -> action() }
+        refreshOnce()
+    }
+
     suspend fun runWhileActive() {
+        clearActions.forEach { action -> action() }
         while (currentCoroutineContext().isActive) {
             refreshOnce()
             delay(intervalMillis)

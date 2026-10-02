@@ -22,4 +22,5 @@ interface InvitationRepository {
     suspend fun recordAdmission(invitationId: String, count: Int): Result<Invitation>
     suspend fun reverseAdmission(invitationId: String, count: Int): Result<Invitation>
     suspend fun resetDemoData(): Result<Unit> = Result.success(Unit)
+    suspend fun clearCachedData() {}
 }
