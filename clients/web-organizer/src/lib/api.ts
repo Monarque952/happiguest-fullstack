@@ -134,3 +134,27 @@ export interface EventTable {
   invitationCount: number;
   assignedGuestsCount: number;
 }
+
+export interface PublicGuestLinkResponse {
+  accessId: string;
+  url: string;
+}
+
+export interface PublicEventSettingsView {
+  eventId: string;
+  publicTitle?: string | null;
+  publicDescription?: string | null;
+  venue?: string | null;
+  practicalInformation?: string | null;
+  rsvpDeadline?: string | null;
+  dietaryPreferencesEnabled: boolean;
+  accessibilityPreferencesEnabled: boolean;
+}
+
+export interface PublicRsvpSummary {
+  invitationsTotal: number;
+  pending: number;
+  accepted: number;
+  declined: number;
+  confirmedGuests: number;
+}

@@ -21,6 +21,7 @@ data class AppConfig(
     val bootstrapAdminDisplayName: String?,
     val legacyEventId: String?,
     val legacyEventBootstrapConfirm: Boolean,
+    val guestWebOrigin: String,
 ) {
     companion object {
         fun fromEnvironment(env: Map<String, String> = System.getenv()): AppConfig {
@@ -68,6 +69,7 @@ data class AppConfig(
                 bootstrapAdminDisplayName = env["BOOTSTRAP_ADMIN_DISPLAY_NAME"],
                 legacyEventId = env["LEGACY_EVENT_ID"],
                 legacyEventBootstrapConfirm = env["LEGACY_EVENT_BOOTSTRAP_CONFIRM"]?.toBooleanStrictOrNull() ?: false,
+                guestWebOrigin = env["GUEST_WEB_ORIGIN"] ?: "https://invite.happinesskolwezi.com",
             )
         }
 

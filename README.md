@@ -10,6 +10,7 @@ HappiGuest
 ├── backend/              API Kotlin/Ktor + PostgreSQL
 ├── clients/web/          Portail Web administration & contrôle d'accès
 ├── clients/web-organizer Portail Web organisateur
+├── clients/web-guest     Portail public invité / PWA RSVP
 ├── clients/typescript/   Client API TypeScript de référence
 └── clients/kotlin/       Client API Kotlin/JVM de référence
 ```

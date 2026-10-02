@@ -10,6 +10,7 @@ mkdir -p "$TEST_DIR/bin" "$TEST_DIR/backups"
 cat >"$TEST_DIR/production.env" <<EOF
 PRODUCTION_API_PORT=3601
 PRODUCTION_ORGANIZER_PORT=3602
+PRODUCTION_GUEST_WEB_PORT=3603
 EOF
 printf 'fixture dump\n' >"$TEST_DIR/backups/production.dump"
 sha256sum "$TEST_DIR/backups/production.dump" >"$TEST_DIR/backups/production.dump.sha256"

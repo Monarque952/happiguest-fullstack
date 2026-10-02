@@ -29,6 +29,16 @@ class ApiContractSnapshotTest {
             "PASSWORD_CHANGE_REQUIRED",
             "DATABASE_UNAVAILABLE",
             "assignedGuestsCount",
+            "/api/v1/public/invitation-links/resolve:",
+            "/api/v1/public/invitations/{accessId}/rsvp:",
+            "PublicInvitationView",
+            "PublicRsvpRequest",
+            "INVITATION_LINK_NOT_FOUND",
+            "/api/v1/events/{eventId}/public-settings:",
+            "/api/v1/events/{eventId}/rsvp-summary:",
+            "/api/v1/events/{eventId}/invitations/{invitationId}/guest-link:",
+            "PublicGuestLinkResponse",
+            "PublicRsvpSummary",
         ).forEach { requiredFragment ->
             assertTrue(openApi.contains(requiredFragment), "OpenAPI is missing $requiredFragment")
         }

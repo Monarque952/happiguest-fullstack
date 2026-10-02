@@ -4,7 +4,19 @@ This runbook deploys the Kotlin/Ktor API and a dedicated PostgreSQL instance to 
 
 ## Production promotion bundle
 
-The production promotion contract is defined separately in `deploy/compose.production.yml` and `deploy/production.env.example`. It is intentionally not a command to run against the preproduction stack: it uses a distinct PostgreSQL volume, immutable image references and candidate loopback ports (`PRODUCTION_API_PORT` and `PRODUCTION_ORGANIZER_PORT`) so the release can be health-checked before the Nginx cutover. The actual production env file must be created outside Git with mode `0600`; see the production promotion design and plan under `docs/superpowers/` before provisioning it.
+The production promotion contract is defined separately in `deploy/compose.production.yml` and `deploy/production.env.example`. It is intentionally not a command to run against the preproduction stack: it uses a distinct PostgreSQL volume, immutable image references and candidate loopback ports (`PRODUCTION_API_PORT`, `PRODUCTION_ORGANIZER_PORT` and `PRODUCTION_GUEST_WEB_PORT`) so the release can be health-checked before the Nginx cutover. The actual production env file must be created outside Git with mode `0600`; see the production promotion design and plan under `docs/superpowers/` before provisioning it.
+
+## Guest Web / PWA
+
+The public invitation client is a separate service at `https://invite.happinesskolwezi.com`. It has no shared authentication cookies with Organizer and proxies only the public RSVP API through its own Next.js server route. Configure `PRODUCTION_GUEST_WEB_IMAGE`, `PRODUCTION_GUEST_WEB_PORT` and `GUEST_WEB_ORIGIN` in the root-owned production environment file. Install `deploy/nginx/happiguest-invite.https.conf` in the reverse proxy, provision the dedicated TLS certificate, then run `nginx -t` before reloading.
+
+The Guest Web shell is checked independently with:
+
+```text
+GUEST_BASE_URL=https://invite.happinesskolwezi.com node clients/web-guest/scripts/production-smoke.mjs
+```
+
+The smoke check validates the shell, manifest and service worker only. A real RSVP smoke test must use an organizer-created disposable invitation link and must never put that token in logs or committed files.
 
 ## Phase 4 security boundary
 
