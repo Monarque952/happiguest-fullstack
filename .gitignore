@@ -22,6 +22,9 @@ clients/typescript/dist/
 clients/web-guest/node_modules/
 clients/web-guest/.next/
 clients/web-guest/tsconfig.tsbuildinfo
+clients/web-marketing/node_modules/
+clients/web-marketing/.next/
+clients/web-marketing/tsconfig.tsbuildinfo
 clients/kotlin/.gradle/
 clients/kotlin/build/
 debug.keystore
