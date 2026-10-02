@@ -22,6 +22,7 @@ export function GuestRsvpFlow({ token }: { token: string }) {
   const [loading, setLoading] = useState(true);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [submitKey, setSubmitKey] = useState<string | null>(null);
 
   const resolve = useCallback(async () => {
     setLoading(true); setError(null);
@@ -43,7 +44,9 @@ export function GuestRsvpFlow({ token }: { token: string }) {
     if (!invitation || !attendance) return;
     setPending(true); setError(null);
     try {
-      await guestFetch<PublicRsvpResponse>(`/api/v1/public/invitations/${invitation.accessId}/rsvp`, { method: "PUT", headers: { "Idempotency-Key": requestId() }, body: JSON.stringify({ status: attendance, confirmedGuestIds: attendance === "ACCEPTED" ? selectedGuests : [], preferences }) }, token);
+      const key = submitKey ?? requestId();
+      setSubmitKey(key);
+      await guestFetch<PublicRsvpResponse>(`/api/v1/public/invitations/${invitation.accessId}/rsvp`, { method: "PUT", headers: { "Idempotency-Key": key }, body: JSON.stringify({ status: attendance, confirmedGuestIds: attendance === "ACCEPTED" ? selectedGuests : [], preferences }) }, token);
       setStep("success");
     } catch (caught) { setError(caught instanceof Error ? caught.message : "Votre réponse n’a pas pu être enregistrée."); } finally { setPending(false); }
   }
@@ -60,6 +63,6 @@ export function GuestRsvpFlow({ token }: { token: string }) {
     {step === "choice" && <div className="flow"><h2>Serez-vous présent(e) ?</h2><p className="muted">Votre réponse peut être modifiée avant la date limite.</p><div className="choice-grid"><button className={`choice ${attendance === "ACCEPTED" ? "selected" : ""}`} onClick={() => { setAttendance("ACCEPTED"); setStep("guests"); }}><span>✓</span><strong>Je serai présent(e)</strong><small>Confirmer les personnes présentes</small></button><button className={`choice ${attendance === "DECLINED" ? "selected" : ""}`} onClick={() => { setAttendance("DECLINED"); setStep("review"); }}><span>×</span><strong>Je ne pourrai pas venir</strong><small>Nous vous remercions de nous prévenir</small></button></div></div>}
     {step === "guests" && <div className="flow"><h2>Qui sera présent ?</h2><p className="muted">Sélectionnez uniquement les personnes inscrites sur cette invitation.</p><div className="guest-list">{invitation.guests.map((guest) => <label key={guest.id} className="guest-row"><input type="checkbox" checked={selectedGuests.includes(guest.id)} onChange={(event) => setSelectedGuests((current) => event.target.checked ? [...current, guest.id] : current.filter((id) => id !== guest.id))} aria-label={guest.name} /><span>{guest.name}</span></label>)}</div><div className="actions"><button className="button secondary" onClick={() => setStep("choice")}>Retour</button><button className="button" disabled={selectedGuests.length === 0} onClick={() => setStep("review")}>Vérifier ma réponse</button></div></div>}
     {step === "review" && <div className="flow"><h2>Vérifiez votre réponse</h2><div className="review"><span className="fact-label">Réponse</span><strong>{attendance === "ACCEPTED" ? "Présent(e)" : "Absent(e)"}</strong>{attendance === "ACCEPTED" && <><span className="fact-label">Personnes confirmées</span><strong>{selectedNames.join(", ")}</strong></>}{invitation.event.dietaryPreferencesEnabled && attendance === "ACCEPTED" && <label className="field"><span>Préférences alimentaires</span><input value={preferences.dietary ?? ""} onChange={(event) => setPreferences({ ...preferences, dietary: event.target.value })} placeholder="Facultatif" /></label>}{invitation.event.accessibilityPreferencesEnabled && attendance === "ACCEPTED" && <label className="field"><span>Besoins d’accessibilité</span><input value={preferences.accessibility ?? ""} onChange={(event) => setPreferences({ ...preferences, accessibility: event.target.value })} placeholder="Facultatif" /></label>}</div><div className="actions"><button className="button secondary" onClick={() => setStep(attendance === "ACCEPTED" ? "guests" : "choice")}>Modifier</button><button className="button" disabled={pending} onClick={() => void submit()}>{pending ? "Enregistrement…" : "Confirmer ma réponse"}</button></div></div>}
-    {step === "success" && <div className="success"><div className="success-icon">✓</div><h2>Votre réponse est enregistrée</h2><p>Merci. Vous pouvez encore la modifier tant que la date limite RSVP n’est pas dépassée.</p><button className="button secondary" onClick={() => setStep("choice")}>Modifier ma réponse</button></div>}
+    {step === "success" && <div className="success"><div className="success-icon">✓</div><h2>Votre réponse est enregistrée</h2><p>Merci. Vous pouvez encore la modifier tant que la date limite RSVP n’est pas dépassée.</p><button className="button secondary" onClick={() => { setSubmitKey(null); setStep("choice"); }}>Modifier ma réponse</button></div>}
   </section><p className="footer-note">Un problème avec votre invitation ? Contactez l’organisateur de l’événement.</p></main>;
 }

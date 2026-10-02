@@ -5,6 +5,9 @@ const apiBaseUrl = () =>
 
 async function proxy(request: Request, context: { params: Promise<{ path: string[] }> }) {
   const { path } = await context.params;
+  if (path[0] !== "api" || path[1] !== "v1" || path[2] !== "public") {
+    return NextResponse.json({ error: { code: "NOT_FOUND", message: "Route introuvable." } }, { status: 404 });
+  }
   const source = new URL(request.url);
   const base = apiBaseUrl();
   if (!base) {
@@ -15,8 +18,11 @@ async function proxy(request: Request, context: { params: Promise<{ path: string
   }
 
   const target = `${base}/${path.join("/")}${source.search}`;
-  const headers = new Headers(request.headers);
-  headers.delete("host");
+  const headers = new Headers();
+  for (const name of ["accept", "content-type", "authorization", "idempotency-key", "x-request-id"]) {
+    const value = request.headers.get(name);
+    if (value) headers.set(name, value);
+  }
 
   try {
     const upstream = await fetch(target, {

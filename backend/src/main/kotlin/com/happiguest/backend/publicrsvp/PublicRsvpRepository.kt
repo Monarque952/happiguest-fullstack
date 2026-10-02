@@ -35,6 +35,51 @@ data class PublicInvitationRecord(
 private val json = Json { ignoreUnknownKeys = true }
 
 class PublicRsvpRepository {
+    fun allowResolve(
+        connection: Connection,
+        key: String,
+        maxRequests: Int = 30,
+        windowSeconds: Long = 60,
+    ): Boolean {
+        val now = java.time.Instant.now()
+        connection.prepareStatement("INSERT INTO public_rsvp_rate_limits(rate_key, window_started_at, request_count) VALUES (?, ?, 0) ON CONFLICT (rate_key) DO NOTHING").use {
+            it.setString(1, key)
+            it.setTimestamp(2, java.sql.Timestamp.from(now))
+            it.executeUpdate()
+        }
+        return connection.prepareStatement("SELECT window_started_at, request_count FROM public_rsvp_rate_limits WHERE rate_key = ? FOR UPDATE").use { statement ->
+            statement.setString(1, key)
+            statement.executeQuery().use { rows ->
+                if (!rows.next()) return@use false
+                val startedAt = rows.getTimestamp(1).toInstant()
+                val count = rows.getInt(2)
+                if (now.epochSecond - startedAt.epochSecond >= windowSeconds) {
+                    updateResolveRate(connection, key, now, 1)
+                    true
+                } else if (count >= maxRequests) {
+                    false
+                } else {
+                    updateResolveRate(connection, key, startedAt, count + 1)
+                    true
+                }
+            }
+        }
+    }
+
+    private fun updateResolveRate(
+        connection: Connection,
+        key: String,
+        startedAt: java.time.Instant,
+        count: Int,
+    ) {
+        connection.prepareStatement("UPDATE public_rsvp_rate_limits SET window_started_at = ?, request_count = ?, updated_at = CURRENT_TIMESTAMP WHERE rate_key = ?").use {
+            it.setTimestamp(1, java.sql.Timestamp.from(startedAt))
+            it.setInt(2, count)
+            it.setString(3, key)
+            it.executeUpdate()
+        }
+    }
+
     fun readSettings(
         connection: Connection,
         eventId: UUID,
@@ -340,6 +385,17 @@ class PublicRsvpRepository {
                 if (!rows.next()) null else IdempotencyRecord(rows.getString(1), rows.getInt(2), rows.getString(3))
             }
         }
+
+    fun lockIdempotency(
+        connection: Connection,
+        accessId: UUID,
+        key: String,
+    ) {
+        connection.prepareStatement("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))").use {
+            it.setString(1, "$accessId:$key")
+            it.executeQuery().use { rows -> rows.next() }
+        }
+    }
 
     fun saveIdempotency(
         connection: Connection,

@@ -15,7 +15,20 @@ import io.ktor.server.routing.route
 fun Route.publicRsvpRoutes(service: PublicRsvpService) {
     route("/api/v1/public") {
         post("/invitation-links/resolve") {
-            call.respond(service.resolve(call.receive<ResolveInvitationLinkRequest>().token, call.requestId()))
+            val clientKey =
+                call.request
+                    .header("X-Forwarded-For")
+                    ?.substringBefore(",")
+                    ?.trim()
+                    .orEmpty()
+                    .ifBlank { "unknown" }
+            call.respond(
+                service.resolve(
+                    call.receive<ResolveInvitationLinkRequest>().token,
+                    call.requestId(),
+                    "public-resolve:$clientKey",
+                ),
+            )
         }
         get("/invitations/{accessId}/rsvp") {
             call.respond(service.read(parseUuidOrThrow(call.parameters["accessId"], "accessId"), call.bearerToken()))

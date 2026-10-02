@@ -64,12 +64,18 @@ class PublicRsvpService(
     fun resolve(
         rawToken: String,
         requestId: String,
+        rateKey: String = "unknown",
     ): PublicInvitationView =
-        database.transaction {
-            val access = repository.accessByToken(this, rawToken) ?: throw notFound()
-            val record = available(repository.loadInvitation(this, access.accessId))
-            repository.markUsed(this, access.accessId)
-            record.toView()
+        run {
+            if (!database.transaction { repository.allowResolve(this, rateKey) }) {
+                throw ApiException(429, ErrorCode.RATE_LIMITED, "Trop de demandes. Réessayez plus tard.")
+            }
+            database.transaction {
+                val access = repository.accessByToken(this, rawToken) ?: throw notFound()
+                val record = available(repository.loadInvitation(this, access.accessId))
+                repository.markUsed(this, access.accessId)
+                record.toView()
+            }
         }
 
     fun read(
@@ -94,11 +100,12 @@ class PublicRsvpService(
         val requestHash = sha256(requestJson)
         return database.transaction {
             val access = requireAccess(this, accessId, rawToken)
+            repository.lockIdempotency(this, accessId, key)
             repository.findIdempotency(this, accessId, key)?.let { previous ->
                 if (previous.requestHash != requestHash) throw ApiException(409, ErrorCode.IDEMPOTENCY_CONFLICT, "Cette clé a déjà été utilisée avec une autre réponse.")
                 return@transaction Json.decodeFromString(PublicRsvpResponse.serializer(), previous.responseBody)
             }
-            val record = available(repository.lockInvitation(this, access.invitationId))
+            val record = available(repository.lockInvitation(this, access.invitationId), enforceDeadline = false)
             validateRsvp(record, body)
             val version = repository.saveRsvp(this, record.invitationId, body.status, encodeGuestIds(body.confirmedGuestIds), encodePreferences(body.preferences), body.expectedVersion)
             if (version < 0) throw ApiException(409, ErrorCode.CONFLICT, "La réponse a été modifiée entre-temps. Rechargez la page.")
@@ -120,10 +127,17 @@ class PublicRsvpService(
         return access
     }
 
-    private fun available(record: PublicInvitationRecord?): PublicInvitationRecord {
+    private fun available(
+        record: PublicInvitationRecord?,
+        enforceDeadline: Boolean = true,
+    ): PublicInvitationRecord {
         if (record == null) throw notFound()
         if (record.eventStatus != "ACTIVE" || record.invitationStatus in setOf("BLOCKED", "CANCELLED")) {
             throw ApiException(404, ErrorCode.INVITATION_LINK_NOT_FOUND, "Invitation introuvable.")
+        }
+        val deadline = record.event.rsvpDeadline?.let { runCatching { OffsetDateTime.parse(it).toInstant() }.getOrNull() }
+        if (enforceDeadline && deadline != null && deadline.isBefore(java.time.Instant.now())) {
+            throw ApiException(409, ErrorCode.RSVP_DEADLINE_PASSED, "La date limite de réponse est dépassée.")
         }
         return record
     }
@@ -138,6 +152,7 @@ class PublicRsvpService(
             throw ApiException(400, ErrorCode.INVALID_RSVP, "Les invités sélectionnés sont invalides.")
         }
         if (body.status == "ACCEPTED" && body.confirmedGuestIds.isEmpty()) throw ApiException(400, ErrorCode.INVALID_RSVP, "Sélectionnez au moins un invité présent.")
+        if (body.status == "DECLINED" && body.confirmedGuestIds.isNotEmpty()) throw ApiException(400, ErrorCode.INVALID_RSVP, "Une réponse négative ne peut pas confirmer d’invité.")
         if (body.confirmedGuestIds.size > record.capacity) throw ApiException(409, ErrorCode.CAPACITY_EXCEEDED, "La capacité de l’invitation est dépassée.")
         if (!record.event.dietaryPreferencesEnabled && body.preferences.containsKey("dietary")) throw ApiException(400, ErrorCode.INVALID_RSVP, "Cette préférence n’est pas disponible.")
         if (!record.event.accessibilityPreferencesEnabled && body.preferences.containsKey("accessibility")) throw ApiException(400, ErrorCode.INVALID_RSVP, "Cette préférence n’est pas disponible.")

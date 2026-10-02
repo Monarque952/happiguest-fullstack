@@ -14,6 +14,7 @@ export function GuestLinkControls({ eventId, invitationId }: { eventId: string; 
   const [error, setError] = useState<string | null>(null);
 
   async function generate() {
+    if (link && !window.confirm("Faire tourner ce lien invalidera immédiatement l’ancien lien. Continuer ?")) return;
     setBusy(true); setError(null); setNotice(null);
     try {
       const next = await apiFetch<PublicGuestLinkResponse>(`/api/v1/events/${eventId}/invitations/${invitationId}/guest-link`, { method: "POST" }, { eventId, requestId: createRequestId() });
@@ -22,6 +23,7 @@ export function GuestLinkControls({ eventId, invitationId }: { eventId: string; 
   }
 
   async function revoke() {
+    if (!window.confirm("Révoquer ce lien empêchera l’accès de l’invité. Continuer ?")) return;
     setBusy(true); setError(null); setNotice(null);
     try {
       await apiFetch<void>(`/api/v1/events/${eventId}/invitations/${invitationId}/guest-link/revoke`, { method: "POST" }, { eventId, requestId: createRequestId() });
