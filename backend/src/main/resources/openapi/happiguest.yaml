@@ -314,6 +314,33 @@ paths:
       parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ResetPasswordRequest' } } } }
       responses: { '200': { description: Password reset and sessions revoked } }
+  /api/v1/public/invitation-links/resolve:
+    post:
+      summary: Resolve a public invitation link
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ResolveInvitationLinkRequest' } } } }
+      responses:
+        '200': { description: Guest-safe invitation projection, content: { application/json: { schema: { $ref: '#/components/schemas/PublicInvitationView' } } } }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/v1/public/invitations/{accessId}/rsvp:
+    parameters: [{ name: accessId, in: path, required: true, schema: { type: string, format: uuid } }]
+    get:
+      summary: Read the RSVP bound to an invitation access token
+      security: [{ guestToken: [] }]
+      responses:
+        '200': { description: Current RSVP, content: { application/json: { schema: { $ref: '#/components/schemas/PublicRsvpResponse' } } } }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+    put:
+      summary: Replace the RSVP bound to an invitation access token
+      security: [{ guestToken: [] }]
+      parameters: [{ name: Idempotency-Key, in: header, required: true, schema: { type: string, maxLength: 200 } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/PublicRsvpRequest' } } } }
+      responses:
+        '200': { description: Saved RSVP, content: { application/json: { schema: { $ref: '#/components/schemas/PublicRsvpResponse' } } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
 components:
   parameters:
     XRequestId:
@@ -330,6 +357,7 @@ components:
       schema: { type: string, format: uuid }
   securitySchemes:
     bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+    guestToken: { type: http, scheme: bearer, bearerFormat: invitation-token, description: Raw token is held in memory by the Guest Web and must match accessId. }
   headers:
     XPage:
       description: Zero-based page index returned by the server.
@@ -389,6 +417,30 @@ components:
       type: object
       required: [qrValue]
       properties: { qrValue: { type: string, description: Opaque case-sensitive existing QR credential } }
+    ResolveInvitationLinkRequest:
+      type: object
+      required: [token]
+      properties: { token: { type: string, minLength: 32, description: Opaque invitation access token; never persisted or logged in raw form } }
+    PublicGuest:
+      type: object
+      required: [id, name]
+      properties: { id: { type: string, format: uuid }, name: { type: string } }
+    PublicEventView:
+      type: object
+      required: [name, dietaryPreferencesEnabled, accessibilityPreferencesEnabled]
+      properties: { name: { type: string }, title: { type: string, nullable: true }, description: { type: string, nullable: true }, startsAt: { type: string, format: date-time, nullable: true }, endsAt: { type: string, format: date-time, nullable: true }, venue: { type: string, nullable: true }, practicalInformation: { type: string, nullable: true }, rsvpDeadline: { type: string, format: date-time, nullable: true }, dietaryPreferencesEnabled: { type: boolean }, accessibilityPreferencesEnabled: { type: boolean } }
+    PublicInvitationView:
+      type: object
+      required: [accessId, event, displayName, capacity, guests, status, confirmedGuestIds, preferences]
+      properties: { accessId: { type: string, format: uuid }, event: { $ref: '#/components/schemas/PublicEventView' }, displayName: { type: string }, capacity: { type: integer, minimum: 1 }, guests: { type: array, items: { $ref: '#/components/schemas/PublicGuest' } }, status: { type: string, enum: [PENDING, ACCEPTED, DECLINED] }, confirmedGuestIds: { type: array, items: { type: string, format: uuid } }, preferences: { type: object, additionalProperties: { type: string } } }
+    PublicRsvpRequest:
+      type: object
+      required: [status]
+      properties: { status: { type: string, enum: [ACCEPTED, DECLINED] }, confirmedGuestIds: { type: array, items: { type: string, format: uuid } }, preferences: { type: object, additionalProperties: { type: string } }, expectedVersion: { type: integer, minimum: 0, nullable: true } }
+    PublicRsvpResponse:
+      type: object
+      required: [accessId, status, confirmedGuestIds, preferences, version]
+      properties: { accessId: { type: string, format: uuid }, status: { type: string, enum: [PENDING, ACCEPTED, DECLINED] }, confirmedGuestIds: { type: array, items: { type: string, format: uuid } }, preferences: { type: object, additionalProperties: { type: string } }, version: { type: integer, minimum: 0 } }
     Invitation:
       type: object
       required: [id, displayName, type, capacity, admittedCount, remainingCount, status, guests]
@@ -454,7 +506,7 @@ components:
     Error:
       type: object
       required: [error]
-      properties: { error: { type: object, required: [code, message, requestId], properties: { code: { type: string, enum: [VALIDATION_ERROR, UNAUTHORIZED, FORBIDDEN, NOT_FOUND, CONFLICT, UNKNOWN_INVITATION, ALREADY_USED, CAPACITY_EXCEEDED, BLOCKED, CANCELLED, IDEMPOTENCY_CONFLICT, INVALID_CREDENTIALS, ACCOUNT_DISABLED, RATE_LIMITED, INTERNAL_ERROR, DATABASE_UNAVAILABLE, PASSWORD_CHANGE_REQUIRED, EVENT_CONTEXT_REQUIRED] }, message: { type: string }, requestId: { type: string }, details: { type: object, additionalProperties: { type: string } } } } }
+      properties: { error: { type: object, required: [code, message, requestId], properties: { code: { type: string, enum: [VALIDATION_ERROR, UNAUTHORIZED, FORBIDDEN, NOT_FOUND, CONFLICT, UNKNOWN_INVITATION, ALREADY_USED, CAPACITY_EXCEEDED, BLOCKED, CANCELLED, IDEMPOTENCY_CONFLICT, INVALID_CREDENTIALS, ACCOUNT_DISABLED, RATE_LIMITED, INTERNAL_ERROR, DATABASE_UNAVAILABLE, PASSWORD_CHANGE_REQUIRED, EVENT_CONTEXT_REQUIRED, INVITATION_LINK_NOT_FOUND, IDEMPOTENCY_KEY_REQUIRED, ACCESS_MISMATCH, INVALID_RSVP, RSVP_DEADLINE_PASSED, INVITATION_NOT_AVAILABLE] }, message: { type: string }, requestId: { type: string }, details: { type: object, additionalProperties: { type: string } } } } }
     Audit:
       type: object
       required: [id, action, metadata, requestId, createdAt]

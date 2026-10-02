@@ -35,96 +35,111 @@ data class PublicInvitationRecord(
 private val json = Json { ignoreUnknownKeys = true }
 
 class PublicRsvpRepository {
-    fun accessByToken(connection: Connection, rawToken: String): InvitationAccessRecord? =
-        connection.prepareStatement(
-            """
-            SELECT a.access_id, a.invitation_id, i.event_id, a.token_hash
-            FROM invitation_access_tokens a
-            JOIN invitations i ON i.id = a.invitation_id
-            WHERE a.token_hash = ? AND a.revoked_at IS NULL
-            """.trimIndent(),
-        ).use { statement ->
-            statement.setString(1, InvitationAccessToken.hash(rawToken))
-            statement.executeQuery().use { rows ->
-                if (!rows.next()) null else accessRecord(rows)
+    fun accessByToken(
+        connection: Connection,
+        rawToken: String,
+    ): InvitationAccessRecord? =
+        connection
+            .prepareStatement(
+                """
+                SELECT a.access_id, a.invitation_id, i.event_id, a.token_hash
+                FROM invitation_access_tokens a
+                JOIN invitations i ON i.id = a.invitation_id
+                WHERE a.token_hash = ? AND a.revoked_at IS NULL
+                """.trimIndent(),
+            ).use { statement ->
+                statement.setString(1, InvitationAccessToken.hash(rawToken))
+                statement.executeQuery().use { rows ->
+                    if (!rows.next()) null else accessRecord(rows)
+                }
             }
-        }
 
-    fun accessById(connection: Connection, accessId: UUID): InvitationAccessRecord? =
-        connection.prepareStatement(
-            """
-            SELECT a.access_id, a.invitation_id, i.event_id, a.token_hash
-            FROM invitation_access_tokens a
-            JOIN invitations i ON i.id = a.invitation_id
-            WHERE a.access_id = ? AND a.revoked_at IS NULL
-            """.trimIndent(),
-        ).use { statement ->
-            statement.setObject(1, accessId)
-            statement.executeQuery().use { rows ->
-                if (!rows.next()) null else accessRecord(rows)
+    fun accessById(
+        connection: Connection,
+        accessId: UUID,
+    ): InvitationAccessRecord? =
+        connection
+            .prepareStatement(
+                """
+                SELECT a.access_id, a.invitation_id, i.event_id, a.token_hash
+                FROM invitation_access_tokens a
+                JOIN invitations i ON i.id = a.invitation_id
+                WHERE a.access_id = ? AND a.revoked_at IS NULL
+                """.trimIndent(),
+            ).use { statement ->
+                statement.setObject(1, accessId)
+                statement.executeQuery().use { rows ->
+                    if (!rows.next()) null else accessRecord(rows)
+                }
             }
-        }
 
-    fun markUsed(connection: Connection, accessId: UUID) {
+    fun markUsed(
+        connection: Connection,
+        accessId: UUID,
+    ) {
         connection.prepareStatement("UPDATE invitation_access_tokens SET last_used_at = CURRENT_TIMESTAMP WHERE access_id = ?").use {
             it.setObject(1, accessId)
             it.executeUpdate()
         }
     }
 
-    fun loadInvitation(connection: Connection, accessId: UUID): PublicInvitationRecord? {
+    fun loadInvitation(
+        connection: Connection,
+        accessId: UUID,
+    ): PublicInvitationRecord? {
         val record =
-            connection.prepareStatement(
-                """
-                SELECT a.access_id, i.id, i.event_id, e.status, i.status,
-                       e.name, e.starts_at, e.ends_at,
-                       s.public_title, s.public_description, s.venue, s.practical_information,
-                       s.rsvp_deadline, COALESCE(s.dietary_preferences_enabled, FALSE),
-                       COALESCE(s.accessibility_preferences_enabled, FALSE),
-                       i.display_name, i.capacity,
-                       COALESCE(r.status, 'PENDING'), COALESCE(r.confirmed_guest_ids, '[]'::jsonb),
-                       COALESCE(r.preferences, '{}'::jsonb), COALESCE(r.version, 0)
-                FROM invitation_access_tokens a
-                JOIN invitations i ON i.id = a.invitation_id
-                JOIN events e ON e.id = i.event_id
-                LEFT JOIN event_public_settings s ON s.event_id = e.id
-                LEFT JOIN invitation_rsvp r ON r.invitation_id = i.id
-                WHERE a.access_id = ? AND a.revoked_at IS NULL
-                """.trimIndent(),
-            ).use { statement ->
-                statement.setObject(1, accessId)
-                statement.executeQuery().use { rows ->
-                    if (!rows.next()) return null
-                    val event =
-                        PublicEventView(
-                            name = rows.getString(6),
-                            title = rows.getString(9),
-                            description = rows.getString(10),
-                            startsAt = rows.getObject(7, OffsetDateTime::class.java)?.toString(),
-                            endsAt = rows.getObject(8, OffsetDateTime::class.java)?.toString(),
-                            venue = rows.getString(11),
-                            practicalInformation = rows.getString(12),
-                            rsvpDeadline = rows.getObject(13, OffsetDateTime::class.java)?.toString(),
-                            dietaryPreferencesEnabled = rows.getBoolean(14),
-                            accessibilityPreferencesEnabled = rows.getBoolean(15),
+            connection
+                .prepareStatement(
+                    """
+                    SELECT a.access_id, i.id, i.event_id, e.status, i.status,
+                           e.name, e.starts_at, e.ends_at,
+                           s.public_title, s.public_description, s.venue, s.practical_information,
+                           s.rsvp_deadline, COALESCE(s.dietary_preferences_enabled, FALSE),
+                           COALESCE(s.accessibility_preferences_enabled, FALSE),
+                           i.display_name, i.capacity,
+                           COALESCE(r.status, 'PENDING'), COALESCE(r.confirmed_guest_ids, '[]'::jsonb),
+                           COALESCE(r.preferences, '{}'::jsonb), COALESCE(r.version, 0)
+                    FROM invitation_access_tokens a
+                    JOIN invitations i ON i.id = a.invitation_id
+                    JOIN events e ON e.id = i.event_id
+                    LEFT JOIN event_public_settings s ON s.event_id = e.id
+                    LEFT JOIN invitation_rsvp r ON r.invitation_id = i.id
+                    WHERE a.access_id = ? AND a.revoked_at IS NULL
+                    """.trimIndent(),
+                ).use { statement ->
+                    statement.setObject(1, accessId)
+                    statement.executeQuery().use { rows ->
+                        if (!rows.next()) return null
+                        val event =
+                            PublicEventView(
+                                name = rows.getString(6),
+                                title = rows.getString(9),
+                                description = rows.getString(10),
+                                startsAt = rows.getObject(7, OffsetDateTime::class.java)?.toString(),
+                                endsAt = rows.getObject(8, OffsetDateTime::class.java)?.toString(),
+                                venue = rows.getString(11),
+                                practicalInformation = rows.getString(12),
+                                rsvpDeadline = rows.getObject(13, OffsetDateTime::class.java)?.toString(),
+                                dietaryPreferencesEnabled = rows.getBoolean(14),
+                                accessibilityPreferencesEnabled = rows.getBoolean(15),
+                            )
+                        PublicInvitationRecord(
+                            accessId = rows.getObject(1, UUID::class.java),
+                            invitationId = rows.getObject(2, UUID::class.java),
+                            eventId = rows.getObject(3, UUID::class.java),
+                            eventStatus = rows.getString(4),
+                            invitationStatus = rows.getString(5),
+                            event = event,
+                            displayName = rows.getString(16),
+                            capacity = rows.getInt(17),
+                            guests = emptyList(),
+                            rsvpStatus = rows.getString(18),
+                            confirmedGuestIds = decodeList(rows.getString(19)),
+                            preferences = decodeMap(rows.getString(20)),
+                            version = rows.getInt(21),
                         )
-                    PublicInvitationRecord(
-                        accessId = rows.getObject(1, UUID::class.java),
-                        invitationId = rows.getObject(2, UUID::class.java),
-                        eventId = rows.getObject(3, UUID::class.java),
-                        eventStatus = rows.getString(4),
-                        invitationStatus = rows.getString(5),
-                        event = event,
-                        displayName = rows.getString(16),
-                        capacity = rows.getInt(17),
-                        guests = emptyList(),
-                        rsvpStatus = rows.getString(18),
-                        confirmedGuestIds = decodeList(rows.getString(19)),
-                        preferences = decodeMap(rows.getString(20)),
-                        version = rows.getInt(21),
-                    )
+                    }
                 }
-            }
         val guests =
             connection.prepareStatement("SELECT id, name FROM guests WHERE invitation_id = ? ORDER BY created_at, id").use { statement ->
                 statement.setObject(1, record.invitationId)
@@ -137,7 +152,10 @@ class PublicRsvpRepository {
         return record.copy(guests = guests)
     }
 
-    fun createAccess(connection: Connection, invitationId: UUID): GeneratedInvitationAccessTokenWithId {
+    fun createAccess(
+        connection: Connection,
+        invitationId: UUID,
+    ): GeneratedInvitationAccessTokenWithId {
         connection.prepareStatement("UPDATE invitation_access_tokens SET revoked_at = CURRENT_TIMESTAMP WHERE invitation_id = ? AND revoked_at IS NULL").use {
             it.setObject(1, invitationId)
             it.executeUpdate()
@@ -153,13 +171,19 @@ class PublicRsvpRepository {
         return GeneratedInvitationAccessTokenWithId(accessId, generated.raw)
     }
 
-    fun revokeAccess(connection: Connection, invitationId: UUID): Boolean =
+    fun revokeAccess(
+        connection: Connection,
+        invitationId: UUID,
+    ): Boolean =
         connection.prepareStatement("UPDATE invitation_access_tokens SET revoked_at = CURRENT_TIMESTAMP WHERE invitation_id = ? AND revoked_at IS NULL").use {
             it.setObject(1, invitationId)
             it.executeUpdate() > 0
         }
 
-    fun lockInvitation(connection: Connection, invitationId: UUID): PublicInvitationRecord? {
+    fun lockInvitation(
+        connection: Connection,
+        invitationId: UUID,
+    ): PublicInvitationRecord? {
         connection.prepareStatement("SELECT id FROM invitations WHERE id = ? FOR UPDATE").use {
             it.setObject(1, invitationId)
             it.executeQuery().use { rows -> if (!rows.next()) return null }
@@ -167,13 +191,17 @@ class PublicRsvpRepository {
         return accessByInvitation(connection, invitationId)?.let { loadInvitation(connection, it.accessId) }
     }
 
-    fun accessByInvitation(connection: Connection, invitationId: UUID): InvitationAccessRecord? =
-        connection.prepareStatement(
-            "SELECT a.access_id, a.invitation_id, i.event_id, a.token_hash FROM invitation_access_tokens a JOIN invitations i ON i.id = a.invitation_id WHERE a.invitation_id = ? AND a.revoked_at IS NULL",
-        ).use { statement ->
-            statement.setObject(1, invitationId)
-            statement.executeQuery().use { rows -> if (!rows.next()) null else accessRecord(rows) }
-        }
+    fun accessByInvitation(
+        connection: Connection,
+        invitationId: UUID,
+    ): InvitationAccessRecord? =
+        connection
+            .prepareStatement(
+                "SELECT a.access_id, a.invitation_id, i.event_id, a.token_hash FROM invitation_access_tokens a JOIN invitations i ON i.id = a.invitation_id WHERE a.invitation_id = ? AND a.revoked_at IS NULL",
+            ).use { statement ->
+                statement.setObject(1, invitationId)
+                statement.executeQuery().use { rows -> if (!rows.next()) null else accessRecord(rows) }
+            }
 
     fun saveRsvp(
         connection: Connection,
@@ -190,28 +218,33 @@ class PublicRsvpRepository {
             }
         if (expectedVersion != null && currentVersion >= 0 && expectedVersion != currentVersion) return -1
         val nextVersion = if (currentVersion < 0) 0 else currentVersion + 1
-        connection.prepareStatement(
-            """
-            INSERT INTO invitation_rsvp(invitation_id, status, confirmed_guest_ids, preferences, version)
-            VALUES (?, ?, ?::jsonb, ?::jsonb, ?)
-            ON CONFLICT (invitation_id) DO UPDATE SET status = EXCLUDED.status,
-                confirmed_guest_ids = EXCLUDED.confirmed_guest_ids,
-                preferences = EXCLUDED.preferences,
-                version = EXCLUDED.version,
-                updated_at = CURRENT_TIMESTAMP
-            """.trimIndent(),
-        ).use {
-            it.setObject(1, invitationId)
-            it.setString(2, status)
-            it.setString(3, guestIdsJson)
-            it.setString(4, preferencesJson)
-            it.setInt(5, nextVersion)
-            it.executeUpdate()
-        }
+        connection
+            .prepareStatement(
+                """
+                INSERT INTO invitation_rsvp(invitation_id, status, confirmed_guest_ids, preferences, version)
+                VALUES (?, ?, ?::jsonb, ?::jsonb, ?)
+                ON CONFLICT (invitation_id) DO UPDATE SET status = EXCLUDED.status,
+                    confirmed_guest_ids = EXCLUDED.confirmed_guest_ids,
+                    preferences = EXCLUDED.preferences,
+                    version = EXCLUDED.version,
+                    updated_at = CURRENT_TIMESTAMP
+                """.trimIndent(),
+            ).use {
+                it.setObject(1, invitationId)
+                it.setString(2, status)
+                it.setString(3, guestIdsJson)
+                it.setString(4, preferencesJson)
+                it.setInt(5, nextVersion)
+                it.executeUpdate()
+            }
         return nextVersion
     }
 
-    fun findIdempotency(connection: Connection, accessId: UUID, key: String): IdempotencyRecord? =
+    fun findIdempotency(
+        connection: Connection,
+        accessId: UUID,
+        key: String,
+    ): IdempotencyRecord? =
         connection.prepareStatement("SELECT request_hash, response_status, response_body::text FROM public_rsvp_idempotency_keys WHERE access_id = ? AND idempotency_key = ? AND expires_at > CURRENT_TIMESTAMP").use {
             it.setObject(1, accessId)
             it.setString(2, key)
@@ -220,15 +253,25 @@ class PublicRsvpRepository {
             }
         }
 
-    fun saveIdempotency(connection: Connection, accessId: UUID, key: String, requestHash: String, status: Int, responseBody: String) {
-        connection.prepareStatement("INSERT INTO public_rsvp_idempotency_keys(access_id, idempotency_key, request_hash, response_status, response_body, expires_at) VALUES (?, ?, ?, ?, ?::jsonb, CURRENT_TIMESTAMP + INTERVAL '24 hours')").use {
-            it.setObject(1, accessId)
-            it.setString(2, key)
-            it.setString(3, requestHash)
-            it.setInt(4, status)
-            it.setString(5, responseBody)
-            it.executeUpdate()
-        }
+    fun saveIdempotency(
+        connection: Connection,
+        accessId: UUID,
+        key: String,
+        requestHash: String,
+        status: Int,
+        responseBody: String,
+    ) {
+        connection
+            .prepareStatement(
+                "INSERT INTO public_rsvp_idempotency_keys(access_id, idempotency_key, request_hash, response_status, response_body, expires_at) VALUES (?, ?, ?, ?, ?::jsonb, CURRENT_TIMESTAMP + INTERVAL '24 hours')",
+            ).use {
+                it.setObject(1, accessId)
+                it.setString(2, key)
+                it.setString(3, requestHash)
+                it.setInt(4, status)
+                it.setString(5, responseBody)
+                it.executeUpdate()
+            }
     }
 
     private fun accessRecord(rows: ResultSet) =

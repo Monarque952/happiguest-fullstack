@@ -25,7 +25,10 @@ object InvitationAccessToken {
             .digest(raw.toByteArray(Charsets.UTF_8))
             .joinToString("") { byte -> "%02x".format(byte) }
 
-    fun matches(raw: String, expectedHash: String): Boolean {
+    fun matches(
+        raw: String,
+        expectedHash: String,
+    ): Boolean {
         val actual = hash(raw).toByteArray(Charsets.US_ASCII)
         val expected = expectedHash.lowercase().toByteArray(Charsets.US_ASCII)
         return MessageDigest.isEqual(actual, expected)
