@@ -35,7 +35,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,9 +45,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.happiguest.core.designsystem.component.AppTopBar
 import com.happiguest.core.designsystem.component.DangerButton
 import com.happiguest.core.designsystem.component.FlatContainer
-import com.happiguest.core.designsystem.component.PrimaryButton
 import com.happiguest.core.designsystem.component.SecondaryButton
-import com.happiguest.core.designsystem.theme.BorderSubtle
 import com.happiguest.core.designsystem.theme.CharcoalMuted
 import com.happiguest.core.designsystem.theme.CharcoalText
 import com.happiguest.core.designsystem.theme.DeepOlive
