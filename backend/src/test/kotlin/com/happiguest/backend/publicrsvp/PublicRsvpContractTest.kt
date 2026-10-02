@@ -1,10 +1,10 @@
 package com.happiguest.backend.publicrsvp
 
+import com.happiguest.backend.auth.AuthenticatedUser
+import com.happiguest.backend.auth.JwtService
 import com.happiguest.backend.config.AppConfig
 import com.happiguest.backend.database.DatabaseFactory
 import com.happiguest.backend.module
-import com.happiguest.backend.auth.AuthenticatedUser
-import com.happiguest.backend.auth.JwtService
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.patch
@@ -252,7 +252,7 @@ class PublicRsvpContractTest {
             database.transaction {
                 prepareStatement("INSERT INTO users(id, username, display_name, password_hash, role) VALUES (?, ?, 'Admin test', 'hash', 'ADMIN')").use {
                     it.setObject(1, adminId)
-                    it.setString(2, "admin-${adminId}")
+                    it.setString(2, "admin-$adminId")
                     it.executeUpdate()
                 }
                 prepareStatement("INSERT INTO event_memberships(id, event_id, user_id, role, status) VALUES (?, ?, ?, 'PLATFORM_ADMIN', 'ACTIVE')").use {
