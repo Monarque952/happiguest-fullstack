@@ -4,7 +4,7 @@ Date : 2026-10-02
 
 ## Décision
 
-La V1 fonctionnelle est qualifiée sur son périmètre produit : API, Android existant, Organizer Web et Guest Web/PWA sont intégrés, testés et déployés. La clôture officielle de release reste conditionnée par la production d’un artefact Android release signé, l’intégration de cette branche dans `main` et la validation CI correspondante.
+La V1 fonctionnelle est qualifiée sur son périmètre produit : API, Android, Organizer Web et Guest Web/PWA sont intégrés, testés et déployés. La clôture de release est actée par l’artefact Android signé `1.1.0`, puis par la révision corrective `1.1.1` qui intègre le nettoyage d’état après invalidation de session.
 
 ## Preuves exécutées
 
@@ -12,6 +12,8 @@ La V1 fonctionnelle est qualifiée sur son périmètre produit : API, Android ex
 |---|---|---|
 | Backend | `backend\\gradlew.bat test ktlintCheck` | PASS |
 | Android | `gradlew.bat test` | PASS |
+| Android release | GitHub Actions `Android Release Validation` | PASS — APK signée `1.1.0`, Pixel 6 Pro installé et lancé |
+| Android session invalidation | PR #47, CI Android | PASS — `main` intègre le correctif, CI verte |
 | Organizer Web | tests Vitest | PASS — 12 fichiers / 28 tests |
 | Organizer Web | typecheck, lint, build | PASS |
 | Guest Web | tests Vitest | PASS |
@@ -28,12 +30,14 @@ La V1 fonctionnelle est qualifiée sur son périmètre produit : API, Android ex
 - Correctif healthcheck : `6147190 fix: make guest web healthcheck reliable`
 - Branche de travail : `monarque/guest-web-foundation`, rebasée sur le dernier `origin/main`
 
-## Points encore ouverts
+## Clôture V1
 
-1. Le build Android release signé ne peut pas être produit dans ce workspace : `my-upload-key.jks`, `STORE_PASSWORD` et `KEY_PASSWORD` ne sont pas présents. Le workflow GitHub Actions est prêt à utiliser les secrets `HAPPIGUEST_RELEASE_KEYSTORE_B64`, `HAPPIGUEST_RELEASE_STORE_PASSWORD` et `HAPPIGUEST_RELEASE_KEY_PASSWORD`.
-2. Le parcours E2E production exécuté utilise une fixture temporaire isolée en base. Un test manuel reste recommandé avec un événement actif et un lien généré par Organizer.
-3. La branche doit être fusionnée dans `main`, puis la CI doit être verte avant création du tag V1.
-4. Les sauvegardes externalisées, la restauration et la supervision restent un chantier d’exploitation séparé, explicitement différé vers Hostinger.
+1. La release Android signée `fullstack-v1.5.1-android-api-fix` a été publiée et testée sur le Pixel 6 Pro.
+2. La correction de session Android a été fusionnée dans `main` par la PR #47 ; sa CI est verte.
+3. Le parcours E2E Guest Web/RSVP a été exécuté avec une fixture temporaire isolée, puis nettoyé sans résidu.
+4. La version Android corrective `1.1.1` est préparée pour la release finale V1.
+
+Les sauvegardes externalisées, la restauration depuis Hostinger et la supervision d’exploitation restent explicitement hors de cet objectif, conformément à la décision opérateur.
 
 ## Hors périmètre V1
 
