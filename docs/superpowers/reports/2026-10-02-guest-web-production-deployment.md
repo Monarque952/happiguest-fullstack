@@ -2,6 +2,8 @@
 
 Date : 2026-10-02
 
+> Rapport initial de déploiement. L’image Guest Web a ensuite été reconstruite avec le correctif healthcheck du commit `6147190`; l’état courant et la qualification E2E sont documentés dans `2026-10-02-v1-closure-status.md`.
+
 ## Release activée
 
 La release `e990100` a été construite sur le serveur, vérifiée, puis activée dans la stack `happiguest-production` avec des images locales référencées par digest :
