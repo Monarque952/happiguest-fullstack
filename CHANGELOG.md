@@ -1,5 +1,13 @@
 # Journal des versions
 
+## Prochaine release — Guest Web RSVP
+
+- Ajout du portail public invité/PWA sur `invite.happinesskolwezi.com`.
+- Ajout des liens invités opaques, rotation/révocation, RSVP idempotent et résumé Organizer.
+- Ajout du parcours français responsive : présence, personnes confirmées, préférences, récapitulatif et modification.
+- Ajout du service Guest Web séparé, du proxy API serveur, du manifest PWA et du service worker sans cache des mutations.
+- Ajout de la configuration Compose/Nginx et des smoke-tests dédiés.
+
 ## 1.1.0 — 2026-10-02
 
 - Ajout d’une sélection d’événement unique dans les paramètres Android.
