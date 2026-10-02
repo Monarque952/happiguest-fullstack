@@ -43,6 +43,7 @@ services:
       BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
       BOOTSTRAP_ADMIN_DISPLAY_NAME: ${BOOTSTRAP_ADMIN_DISPLAY_NAME:-}
       LOG_LEVEL: ${LOG_LEVEL:?LOG_LEVEL is required}
+      GUEST_WEB_ORIGIN: ${GUEST_WEB_ORIGIN:?GUEST_WEB_ORIGIN is required}
     ports:
       - "127.0.0.1:${PRODUCTION_API_PORT:?PRODUCTION_API_PORT is required}:8080"
     healthcheck:
@@ -70,6 +71,29 @@ services:
       - "127.0.0.1:${PRODUCTION_ORGANIZER_PORT:?PRODUCTION_ORGANIZER_PORT is required}:3000"
     healthcheck:
       test: ["CMD-SHELL", "wget --quiet --output-document=/dev/null http://127.0.0.1:3000/organizer/login"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "5"
+
+  guest-web:
+    image: ${PRODUCTION_GUEST_WEB_IMAGE:?PRODUCTION_GUEST_WEB_IMAGE is required}
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      HAPPIGUEST_API_BASE_URL: ${HAPPIGUEST_API_BASE_URL:?HAPPIGUEST_API_BASE_URL is required}
+    ports:
+      - "127.0.0.1:${PRODUCTION_GUEST_WEB_PORT:?PRODUCTION_GUEST_WEB_PORT is required}:3000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget --quiet --output-document=/dev/null http://127.0.0.1:3000/"]
       interval: 10s
       timeout: 5s
       retries: 12
