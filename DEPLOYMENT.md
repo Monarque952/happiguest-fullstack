@@ -29,7 +29,7 @@ The smoke check validates the shell, manifest and service worker only. A real RS
 
 ## Fixed boundaries
 
-- Public API hostname: `https://happiguest.happinesskolwezi.com`.
+- Public API hostname: `https://guest-api.happinesskolwezi.com`.
 - API container is published only on `127.0.0.1:3501`.
 - PostgreSQL has no host port and is reachable only on the Compose network.
 - Secrets live in `/srv/happiguest/.env`, mode `0600`, and never in Git.

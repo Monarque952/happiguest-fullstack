@@ -17,8 +17,8 @@ class ApiConfigTest {
     @Test
     fun `release keeps an https api url normalized`() {
         assertEquals(
-            "https://happiguest.happinesskolwezi.com/",
-            ApiConfig.validateBaseUrl("https://happiguest.happinesskolwezi.com", isDebug = false),
+            "https://guest-api.happinesskolwezi.com/",
+            ApiConfig.validateBaseUrl("https://guest-api.happinesskolwezi.com", isDebug = false),
         )
     }
 }

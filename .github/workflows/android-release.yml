@@ -41,7 +41,7 @@ jobs:
           KEYSTORE_PATH: ${{ runner.temp }}/happiguest-release.jks
           STORE_PASSWORD: ${{ secrets.HAPPIGUEST_RELEASE_STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.HAPPIGUEST_RELEASE_KEY_PASSWORD }}
-        run: ./gradlew clean test lintDebug assembleRelease -PHAPPIGUEST_API_BASE_URL=https://happiguest.happinesskolwezi.com/
+        run: ./gradlew clean test lintDebug assembleRelease -PHAPPIGUEST_API_BASE_URL=https://guest-api.happinesskolwezi.com/
 
       - name: Verify release signature
         shell: bash
