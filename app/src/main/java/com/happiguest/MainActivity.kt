@@ -38,9 +38,9 @@ class MainActivity : ComponentActivity() {
                     combine(
                         app.container.authRepository.observeCurrentUser(),
                         app.container.eventContextRepository.observeSelectedEventId(),
-                    ) { user, eventId -> user != null && eventId != null }
-                        .collectLatest { ready ->
-                            if (ready) {
+                    ) { user, eventId -> if (user != null) eventId else null }
+                        .collectLatest { eventId ->
+                            if (eventId != null) {
                                 app.container.dataRefreshCoordinator.runWhileActive()
                             }
                         }
