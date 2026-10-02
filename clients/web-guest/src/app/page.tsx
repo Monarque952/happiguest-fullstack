@@ -1,0 +1,1 @@
+export default function GuestLandingPage() { return <main className="shell"><div className="card center"><span className="eyebrow">HAPPIGUEST</span><h1>Votre invitation</h1><p>Ouvrez le lien reçu pour accéder à votre invitation et répondre au RSVP.</p></div></main>; }
