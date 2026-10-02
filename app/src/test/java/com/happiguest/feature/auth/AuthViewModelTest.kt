@@ -46,6 +46,24 @@ class AuthViewModelTest {
         Dispatchers.resetMain()
     }
 
+    @Test
+    fun remoteSessionInvalidationClearsAuthenticatedState() = runTest {
+        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+        val repository = ControlledAuthRepository()
+        val viewModel = AuthViewModel(repository)
+
+        repository.restored.complete(user)
+        advanceUntilIdle()
+        repository.publishUser(user)
+        advanceUntilIdle()
+        repository.invalidateSession()
+        advanceUntilIdle()
+
+        assertEquals(SessionState.Unauthenticated, viewModel.uiState.value.sessionState)
+        assertEquals(null, viewModel.uiState.value.currentUser)
+        Dispatchers.resetMain()
+    }
+
     private class ControlledAuthRepository : AuthRepository {
         val restored = CompletableDeferred<User?>()
         private val current = MutableStateFlow<User?>(null)
@@ -57,5 +75,13 @@ class AuthViewModelTest {
         override suspend fun changePassword(currentPassword: String, newPassword: String): Result<User> =
             Result.success(User("u-1", "admin.landry", "Admin", UserRole.ADMIN))
         override suspend fun switchRoleForDemo(user: User): Result<Unit> { current.value = user; return Result.success(Unit) }
+
+        fun publishUser(user: User) {
+            current.value = user
+        }
+
+        fun invalidateSession() {
+            current.value = null
+        }
     }
 }

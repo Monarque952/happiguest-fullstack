@@ -105,6 +105,9 @@ class RemoteHttpClient(
         if (response.status.value !in 200..299) {
             val error = response.toApiException()
             updateConnectionStateFor(error)
+            if (!skipAuth && isDefinitiveAuthenticationCode(error.code)) {
+                notifySessionInvalidated()
+            }
             throw error
         }
         markConnected()
@@ -177,6 +180,14 @@ class RemoteHttpClient(
     internal fun markServerUnavailable() {
         _connectionState.value = ConnectionState.SERVER_UNAVAILABLE
     }
+
+    @PublishedApi
+    internal fun notifySessionInvalidated() {
+        sessionInvalidationListener?.invoke()
+    }
+
+    @PublishedApi
+    internal fun isDefinitiveAuthenticationCode(code: String): Boolean = code in definitiveAuthenticationCodes
 
     private suspend fun refresh(failedAccessToken: String?): Boolean = refreshMutex.withLock {
         val current = sessionStore.loadSession() ?: return false
