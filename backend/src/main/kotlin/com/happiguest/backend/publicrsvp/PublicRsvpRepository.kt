@@ -35,6 +35,94 @@ data class PublicInvitationRecord(
 private val json = Json { ignoreUnknownKeys = true }
 
 class PublicRsvpRepository {
+    fun readSettings(
+        connection: Connection,
+        eventId: UUID,
+    ): PublicEventSettingsView? =
+        connection
+            .prepareStatement(
+                "SELECT event_id, public_title, public_description, venue, practical_information, rsvp_deadline, dietary_preferences_enabled, accessibility_preferences_enabled FROM event_public_settings WHERE event_id = ?",
+            ).use { statement ->
+                statement.setObject(1, eventId)
+                statement.executeQuery().use { rows ->
+                    if (!rows.next()) null else settings(rows)
+                }
+            }
+
+    fun upsertSettings(
+        connection: Connection,
+        eventId: UUID,
+        body: PublicEventSettingsRequest,
+    ): PublicEventSettingsView {
+        connection
+            .prepareStatement(
+                """
+                INSERT INTO event_public_settings(event_id, public_title, public_description, venue, practical_information, rsvp_deadline, dietary_preferences_enabled, accessibility_preferences_enabled)
+                VALUES (?, ?, ?, ?, ?, ?::timestamptz, ?, ?)
+                ON CONFLICT (event_id) DO UPDATE SET public_title = EXCLUDED.public_title,
+                    public_description = EXCLUDED.public_description, venue = EXCLUDED.venue,
+                    practical_information = EXCLUDED.practical_information, rsvp_deadline = EXCLUDED.rsvp_deadline,
+                    dietary_preferences_enabled = EXCLUDED.dietary_preferences_enabled,
+                    accessibility_preferences_enabled = EXCLUDED.accessibility_preferences_enabled,
+                    updated_at = CURRENT_TIMESTAMP
+                """.trimIndent(),
+            ).use {
+                it.setObject(1, eventId)
+                it.setString(2, body.publicTitle)
+                it.setString(3, body.publicDescription)
+                it.setString(4, body.venue)
+                it.setString(5, body.practicalInformation)
+                it.setString(6, body.rsvpDeadline)
+                it.setBoolean(7, body.dietaryPreferencesEnabled)
+                it.setBoolean(8, body.accessibilityPreferencesEnabled)
+                it.executeUpdate()
+            }
+        return readSettings(connection, eventId)!!
+    }
+
+    fun invitationBelongsToEvent(
+        connection: Connection,
+        invitationId: UUID,
+        eventId: UUID,
+    ): Boolean =
+        connection.prepareStatement("SELECT 1 FROM invitations WHERE id = ? AND event_id = ?").use {
+            it.setObject(1, invitationId)
+            it.setObject(2, eventId)
+            it.executeQuery().use { rows -> rows.next() }
+        }
+
+    fun invitationIsAvailable(
+        connection: Connection,
+        invitationId: UUID,
+        eventId: UUID,
+    ): Boolean =
+        connection.prepareStatement("SELECT status FROM invitations WHERE id = ? AND event_id = ?").use {
+            it.setObject(1, invitationId)
+            it.setObject(2, eventId)
+            it.executeQuery().use { rows -> rows.next() && rows.getString(1) !in setOf("BLOCKED", "CANCELLED") }
+        }
+
+    fun rsvpSummary(
+        connection: Connection,
+        eventId: UUID,
+    ): PublicRsvpSummary =
+        connection
+            .prepareStatement(
+                """
+                SELECT COUNT(i.id), COUNT(*) FILTER (WHERE COALESCE(r.status, 'PENDING') = 'PENDING'),
+                       COUNT(*) FILTER (WHERE r.status = 'ACCEPTED'), COUNT(*) FILTER (WHERE r.status = 'DECLINED'),
+                       COALESCE(SUM(CASE WHEN r.status = 'ACCEPTED' THEN jsonb_array_length(r.confirmed_guest_ids) ELSE 0 END), 0)
+                FROM invitations i LEFT JOIN invitation_rsvp r ON r.invitation_id = i.id
+                WHERE i.event_id = ?
+                """.trimIndent(),
+            ).use { statement ->
+                statement.setObject(1, eventId)
+                statement.executeQuery().use { rows ->
+                    rows.next()
+                    PublicRsvpSummary(rows.getInt(1), rows.getInt(2), rows.getInt(3), rows.getInt(4), rows.getInt(5))
+                }
+            }
+
     fun accessByToken(
         connection: Connection,
         rawToken: String,
@@ -280,6 +368,18 @@ class PublicRsvpRepository {
             rows.getObject(2, UUID::class.java),
             rows.getObject(3, UUID::class.java),
             rows.getString(4),
+        )
+
+    private fun settings(rows: ResultSet) =
+        PublicEventSettingsView(
+            eventId = rows.getObject(1, UUID::class.java).toString(),
+            publicTitle = rows.getString(2),
+            publicDescription = rows.getString(3),
+            venue = rows.getString(4),
+            practicalInformation = rows.getString(5),
+            rsvpDeadline = rows.getObject(6, OffsetDateTime::class.java)?.toString(),
+            dietaryPreferencesEnabled = rows.getBoolean(7),
+            accessibilityPreferencesEnabled = rows.getBoolean(8),
         )
 
     private fun decodeList(value: String): List<String> = runCatching { json.decodeFromString(ListSerializer(String.serializer()), value) }.getOrDefault(emptyList())

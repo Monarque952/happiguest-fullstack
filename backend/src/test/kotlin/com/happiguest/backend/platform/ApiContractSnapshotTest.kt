@@ -34,6 +34,11 @@ class ApiContractSnapshotTest {
             "PublicInvitationView",
             "PublicRsvpRequest",
             "INVITATION_LINK_NOT_FOUND",
+            "/api/v1/events/{eventId}/public-settings:",
+            "/api/v1/events/{eventId}/rsvp-summary:",
+            "/api/v1/events/{eventId}/invitations/{invitationId}/guest-link:",
+            "PublicGuestLinkResponse",
+            "PublicRsvpSummary",
         ).forEach { requiredFragment ->
             assertTrue(openApi.contains(requiredFragment), "OpenAPI is missing $requiredFragment")
         }

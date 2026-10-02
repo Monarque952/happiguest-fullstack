@@ -7,13 +7,60 @@ import com.happiguest.backend.database.DatabaseFactory
 import kotlinx.serialization.json.Json
 import java.security.MessageDigest
 import java.time.OffsetDateTime
-import java.time.ZoneOffset
 import java.util.UUID
 
 class PublicRsvpService(
     private val database: DatabaseFactory,
     private val repository: PublicRsvpRepository = PublicRsvpRepository(),
+    private val guestWebOrigin: String = "https://invite.happinesskolwezi.com",
 ) {
+    fun getSettings(eventId: UUID): PublicEventSettingsView =
+        database.transaction {
+            repository.readSettings(this, eventId) ?: PublicEventSettingsView(eventId.toString())
+        }
+
+    fun updateSettings(
+        eventId: UUID,
+        body: PublicEventSettingsRequest,
+        actor: UUID,
+        requestId: String,
+    ): PublicEventSettingsView {
+        validateSettings(body)
+        return database.transaction {
+            val result = repository.upsertSettings(this, eventId, body)
+            writeAudit(actor, "PUBLIC_EVENT_SETTINGS_UPDATED", "EVENT", eventId, requestId = requestId)
+            result
+        }
+    }
+
+    fun createGuestLink(
+        eventId: UUID,
+        invitationId: UUID,
+        actor: UUID,
+        requestId: String,
+    ): PublicGuestLinkResponse =
+        database.transaction {
+            if (!repository.invitationIsAvailable(this, invitationId, eventId)) throw ApiException(404, ErrorCode.NOT_FOUND, "Invitation introuvable.")
+            val access = repository.createAccess(this, invitationId)
+            writeAudit(actor, "GUEST_LINK_CREATED", "INVITATION", invitationId, requestId = requestId)
+            PublicGuestLinkResponse(access.accessId.toString(), "${guestWebOrigin.trimEnd('/')}/i/${access.rawToken}")
+        }
+
+    fun revokeGuestLink(
+        eventId: UUID,
+        invitationId: UUID,
+        actor: UUID,
+        requestId: String,
+    ) {
+        database.transaction {
+            if (!repository.invitationBelongsToEvent(this, invitationId, eventId)) throw ApiException(404, ErrorCode.NOT_FOUND, "Invitation introuvable.")
+            repository.revokeAccess(this, invitationId)
+            writeAudit(actor, "GUEST_LINK_REVOKED", "INVITATION", invitationId, requestId = requestId)
+        }
+    }
+
+    fun summary(eventId: UUID): PublicRsvpSummary = database.transaction { repository.rsvpSummary(this, eventId) }
+
     fun resolve(
         rawToken: String,
         requestId: String,
@@ -103,6 +150,11 @@ class PublicRsvpService(
     private fun PublicInvitationRecord.toRsvpResponse() = PublicRsvpResponse(accessId.toString(), rsvpStatus, confirmedGuestIds, preferences, version)
 
     private fun notFound() = ApiException(404, ErrorCode.INVITATION_LINK_NOT_FOUND, "Invitation introuvable.")
+
+    private fun validateSettings(body: PublicEventSettingsRequest) {
+        if (body.publicTitle.orEmpty().length > 200 || body.venue.orEmpty().length > 240) throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Les informations publiques sont trop longues.")
+        body.rsvpDeadline?.let { runCatching { OffsetDateTime.parse(it) }.getOrElse { throw ApiException(400, ErrorCode.VALIDATION_ERROR, "La date limite RSVP est invalide.") } }
+    }
 
     private fun sha256(value: String): String = MessageDigest.getInstance("SHA-256").digest(value.toByteArray()).joinToString("") { "%02x".format(it) }
 }

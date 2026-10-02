@@ -25,6 +25,7 @@ import com.happiguest.backend.organizations.JdbcOrganizationService
 import com.happiguest.backend.organizations.organizationRoutes
 import com.happiguest.backend.platform.LegacyEventBootstrap
 import com.happiguest.backend.publicrsvp.PublicRsvpService
+import com.happiguest.backend.publicrsvp.organizerPublicRsvpRoutes
 import com.happiguest.backend.publicrsvp.publicRsvpRoutes
 import com.happiguest.backend.statistics.StatisticsService
 import com.happiguest.backend.statistics.statisticsRoutes
@@ -79,7 +80,7 @@ fun Application.module(
     val membershipService = JdbcMembershipService(database)
     val organizationService = JdbcOrganizationService(database)
     val eventService = JdbcEventService(database)
-    val publicRsvpService = PublicRsvpService(database)
+    val publicRsvpService = PublicRsvpService(database, guestWebOrigin = config.guestWebOrigin)
     val legacyEventId = config.legacyEventId?.let { parseUuidOrThrow(it, "LEGACY_EVENT_ID") }
 
     install(ContentNegotiation) {
@@ -158,6 +159,7 @@ fun Application.module(
 
     routing {
         publicRsvpRoutes(publicRsvpService)
+        organizerPublicRsvpRoutes(publicRsvpService, database)
         authRoutes(authService, database)
         tableRoutes(tableService, database, legacyEventId)
         invitationRoutes(invitationService, database, legacyEventId)

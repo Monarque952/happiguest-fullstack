@@ -3,8 +3,11 @@ package com.happiguest.backend.publicrsvp
 import com.happiguest.backend.config.AppConfig
 import com.happiguest.backend.database.DatabaseFactory
 import com.happiguest.backend.module
+import com.happiguest.backend.auth.AuthenticatedUser
+import com.happiguest.backend.auth.JwtService
 import io.ktor.client.request.get
 import io.ktor.client.request.header
+import io.ktor.client.request.patch
 import io.ktor.client.request.post
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
@@ -236,6 +239,52 @@ class PublicRsvpContractTest {
             val conflict = submit("{\"status\":\"DECLINED\"}")
             assertEquals(HttpStatusCode.Conflict, conflict.status)
             assertTrue(conflict.bodyAsText().contains("IDEMPOTENCY_CONFLICT"))
+        }
+
+    @Test
+    fun `organizer can configure public settings rotate a guest link and read RSVP summary`() =
+        testApplication {
+            val config = config()
+            val database = DatabaseFactory(config)
+            database.connect()
+            val seed = seed(database)
+            val adminId = UUID.randomUUID()
+            database.transaction {
+                prepareStatement("INSERT INTO users(id, username, display_name, password_hash, role) VALUES (?, ?, 'Admin test', 'hash', 'ADMIN')").use {
+                    it.setObject(1, adminId)
+                    it.setString(2, "admin-${adminId}")
+                    it.executeUpdate()
+                }
+                prepareStatement("INSERT INTO event_memberships(id, event_id, user_id, role, status) VALUES (?, ?, ?, 'PLATFORM_ADMIN', 'ACTIVE')").use {
+                    it.setObject(1, UUID.randomUUID())
+                    it.setObject(2, seed.eventId)
+                    it.setObject(3, adminId)
+                    it.executeUpdate()
+                }
+            }
+            val adminToken = JwtService(config).createAccessToken(AuthenticatedUser(adminId.toString(), "admin", "ADMIN")).first
+            application { module(config, database) }
+            val settings =
+                client.patch("/api/v1/events/${seed.eventId}/public-settings") {
+                    header(HttpHeaders.Authorization, "Bearer $adminToken")
+                    contentType(ContentType.Application.Json)
+                    setBody("{\"publicTitle\":\"Notre événement\",\"venue\":\"Kolwezi\"}")
+                }
+            assertEquals(HttpStatusCode.OK, settings.status)
+            assertTrue(settings.bodyAsText().contains("Notre événement"))
+            val link =
+                client.post("/api/v1/events/${seed.eventId}/invitations/${seed.invitationId}/guest-link") {
+                    header(HttpHeaders.Authorization, "Bearer $adminToken")
+                }
+            assertEquals(HttpStatusCode.OK, link.status)
+            assertTrue(link.bodyAsText().contains("https://invite.happinesskolwezi.com/i/"))
+            assertTrue(!link.bodyAsText().contains(seed.qrValue))
+            val summary =
+                client.get("/api/v1/events/${seed.eventId}/rsvp-summary") {
+                    header(HttpHeaders.Authorization, "Bearer $adminToken")
+                }
+            assertEquals(HttpStatusCode.OK, summary.status)
+            assertTrue(summary.bodyAsText().contains("invitationsTotal"))
         }
 
     private fun config() =

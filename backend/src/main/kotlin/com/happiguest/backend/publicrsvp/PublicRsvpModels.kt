@@ -66,3 +66,30 @@ data class PublicEventSettingsRequest(
     val dietaryPreferencesEnabled: Boolean = false,
     val accessibilityPreferencesEnabled: Boolean = false,
 )
+
+@Serializable
+data class PublicEventSettingsView(
+    val eventId: String,
+    val publicTitle: String? = null,
+    val publicDescription: String? = null,
+    val venue: String? = null,
+    val practicalInformation: String? = null,
+    val rsvpDeadline: String? = null,
+    val dietaryPreferencesEnabled: Boolean = false,
+    val accessibilityPreferencesEnabled: Boolean = false,
+)
+
+@Serializable
+data class PublicGuestLinkResponse(
+    val accessId: String,
+    val url: String,
+)
+
+@Serializable
+data class PublicRsvpSummary(
+    val invitationsTotal: Int,
+    val pending: Int,
+    val accepted: Int,
+    val declined: Int,
+    val confirmedGuests: Int,
+)
