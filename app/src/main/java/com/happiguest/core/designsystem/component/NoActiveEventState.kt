@@ -2,8 +2,12 @@ package com.happiguest.core.designsystem.component
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material3.Icon
@@ -36,18 +40,24 @@ fun NoActiveEventState(
             contentDescription = "Aucun événement sélectionné",
             tint = DeepOlive,
         )
+        Spacer(modifier = Modifier.height(20.dp))
         Text(
             text = "Sélectionnez un événement pour commencer",
             style = MaterialTheme.typography.titleMedium,
             color = DeepOlive,
             textAlign = TextAlign.Center,
         )
+        Spacer(modifier = Modifier.height(12.dp))
         Text(
             text = "Les invitations, entrées et statistiques seront affichées pour l’événement choisi.",
+            modifier = Modifier
+                .fillMaxWidth()
+                .widthIn(max = 560.dp),
             style = MaterialTheme.typography.bodyMedium,
             color = CharcoalMuted,
             textAlign = TextAlign.Center,
         )
+        Spacer(modifier = Modifier.height(28.dp))
         PrimaryButton(
             text = "Ouvrir les paramètres",
             onClick = onOpenSettings,
