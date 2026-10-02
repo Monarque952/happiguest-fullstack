@@ -317,6 +317,7 @@ paths:
   /api/v1/public/invitation-links/resolve:
     post:
       summary: Resolve a public invitation link
+      security: []
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ResolveInvitationLinkRequest' } } } }
       responses:
         '200': { description: Guest-safe invitation projection, content: { application/json: { schema: { $ref: '#/components/schemas/PublicInvitationView' } } } }
