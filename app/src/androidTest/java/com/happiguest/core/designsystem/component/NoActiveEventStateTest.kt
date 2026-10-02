@@ -4,8 +4,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
 import com.happiguest.core.designsystem.theme.HappiGuestTheme
 import org.junit.Assert.assertEquals
@@ -33,7 +35,40 @@ class NoActiveEventStateTest {
             .boundsInRoot
             .height
 
-        val verticalPadding = with(composeRule.density) { 72.dp.toPx() }
-        assertEquals(rootHeight, stateHeight + verticalPadding, 0.5f)
+        assertEquals(rootHeight, stateHeight, 0.5f)
+    }
+
+    @Test
+    fun stateUsesBreathableSpacingBetweenMessageElements() {
+        composeRule.setContent {
+            HappiGuestTheme {
+                Box(modifier = Modifier.size(width = 360.dp, height = 640.dp)) {
+                    NoActiveEventState(onOpenSettings = {})
+                }
+            }
+        }
+
+        val icon = composeRule
+            .onNodeWithContentDescription("Aucun événement sélectionné")
+            .fetchSemanticsNode()
+            .boundsInRoot
+        val title = composeRule
+            .onNodeWithText("Sélectionnez un événement pour commencer")
+            .fetchSemanticsNode()
+            .boundsInRoot
+        val description = composeRule
+            .onNodeWithText("Les invitations, entrées et statistiques seront affichées pour l’événement choisi.")
+            .fetchSemanticsNode()
+            .boundsInRoot
+        val button = composeRule
+            .onNodeWithTag("open_event_settings_button")
+            .fetchSemanticsNode()
+            .boundsInRoot
+
+        with(composeRule.density) {
+            assertEquals(20.dp.toPx(), title.top - icon.bottom, 0.5f)
+            assertEquals(12.dp.toPx(), description.top - title.bottom, 0.5f)
+            assertEquals(28.dp.toPx(), button.top - description.bottom, 0.5f)
+        }
     }
 }
