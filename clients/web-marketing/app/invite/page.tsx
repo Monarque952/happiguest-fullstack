@@ -2,11 +2,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ExternalLink, CheckCircle2 } from 'lucide-react';
 import { portals } from '@/lib/portals';
+import { createPageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Expérience Invité | HappiGuest',
-  description: 'Découvrez comment vos invités reçoivent leur invitation, confirment leur présence et consultent les informations pratiques.',
-};
+export const metadata: Metadata = createPageMetadata({
+  title: 'Invitation et RSVP en ligne | HappiGuest',
+  description: 'Découvrez l’espace invité HappiGuest : lien personnalisé, informations publiées par l’organisateur et réponse RSVP en ligne.',
+  path: '/invite',
+});
 
 export default function InvitePage() {
   return (

@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { siteConfig } from '@/lib/portals';
+import { createPageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Politique de Confidentialité | HappiGuest',
+export const metadata: Metadata = createPageMetadata({
+  title: 'Politique de confidentialité | HappiGuest',
   description: 'Informations relatives au traitement et à la protection des données des organisateurs et des invités sur HappiGuest.',
-};
+  path: '/confidentialite',
+});
 
 export default function ConfidentialitePage() {
   return (

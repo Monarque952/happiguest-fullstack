@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { siteConfig } from '@/lib/portals';
+import { createPageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Conditions d\'Utilisation | HappiGuest',
+export const metadata: Metadata = createPageMetadata({
+  title: 'Conditions d\'utilisation | HappiGuest',
   description: 'Conditions générales d\'utilisation des portails organisateur, accueil terrain et invité de HappiGuest.',
-};
+  path: '/conditions',
+});
 
 export default function ConditionsPage() {
   return (

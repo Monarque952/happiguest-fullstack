@@ -2,11 +2,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ExternalLink, CheckCircle2 } from 'lucide-react';
 import { portals } from '@/lib/portals';
+import { createPageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Catalogue des Fonctionnalités | HappiGuest',
-  description: 'Découvrez l\'ensemble des fonctionnalités de l\'écosystème HappiGuest : Préparer, Inviter, Accueillir et Suivre vos événements.',
-};
+export const metadata: Metadata = createPageMetadata({
+  title: 'Fonctionnalités de gestion événementielle | HappiGuest',
+  description: 'Découvrez les fonctionnalités HappiGuest pour préparer un événement, gérer les invitations, suivre les RSVP et organiser l’accueil terrain.',
+  path: '/fonctionnalites',
+});
 
 export default function FonctionnalitesPage() {
   const sections = [

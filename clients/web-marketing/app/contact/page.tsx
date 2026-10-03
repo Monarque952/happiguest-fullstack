@@ -2,11 +2,13 @@ import type { Metadata } from 'next';
 import { DemoFormSection } from '@/components/DemoFormSection';
 import { ExternalLink, Globe, MapPin } from 'lucide-react';
 import { portals, siteConfig } from '@/lib/portals';
+import { createPageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Contact & Démonstration | HappiGuest',
-  description: 'Prenez contact avec l\'équipe HappiGuest pour organiser votre prochain événement à Kolwezi ou demander une démonstration.',
-};
+export const metadata: Metadata = createPageMetadata({
+  title: 'Contact et démonstration | HappiGuest à Kolwezi',
+  description: 'Contactez HappiGuest à Kolwezi pour organiser un événement, préparer vos invitations ou demander une démonstration de la solution.',
+  path: '/contact',
+});
 
 export default function ContactPage() {
   return (
@@ -40,7 +42,7 @@ export default function ContactPage() {
                 Support & Contact direct
               </span>
               <p className="text-gray-800 font-medium">{siteConfig.contactEmail}</p>
-              <p className="text-gray-500">{siteConfig.contactPhone}</p>
+              <a href={`tel:${siteConfig.contactPhoneHref}`} className="text-gray-500 hover:text-gray-900">{siteConfig.contactPhone}</a>
             </div>
           </div>
         </div>

@@ -17,6 +17,7 @@ export const siteConfig = {
   tagline: "De l'invitation à l'accueil, gardez le même fil.",
   description: "HappiGuest relie l'organisation, les réponses des invités et l'accueil terrain autour d'un même événement.",
   contactEmail: "contact@happinesskolwezi.com",
-  contactPhone: "+243 999 000 000",
+  contactPhone: "+243 840 855 547",
+  contactPhoneHref: "+243840855547",
   location: "Kolwezi, Lualaba, RDC",
 };

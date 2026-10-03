@@ -82,7 +82,7 @@ export function DemoFormSection({ standalone = false }: DemoFormSectionProps) {
             </div>
             <div className="flex items-center gap-3">
               <Phone className="w-4 h-4 shrink-0" style={{ color: currentTheme.hex }} />
-              <span>{siteConfig.contactPhone}</span>
+              <a href={`tel:${siteConfig.contactPhoneHref}`} className="hover:text-gray-900">{siteConfig.contactPhone}</a>
             </div>
             <div className="text-xs text-gray-500 pt-2 font-mono">
               {siteConfig.location}

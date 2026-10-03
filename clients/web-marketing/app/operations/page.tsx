@@ -2,11 +2,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ExternalLink, CheckCircle2, ArrowRight } from 'lucide-react';
 import { portals } from '@/lib/portals';
+import { createPageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Accueil & Opérations Terrain | HappiGuest',
-  description: 'Retrouvez les invités et enregistrez les arrivées depuis le portail des équipes d\'accueil HappiGuest.',
-};
+export const metadata: Metadata = createPageMetadata({
+  title: 'Accueil et contrôle des entrées | HappiGuest',
+  description: 'Retrouvez les invités et enregistrez les arrivées depuis le portail des équipes d’accueil HappiGuest à Kolwezi.',
+  path: '/operations',
+});
 
 export default function OperationsPage() {
   return (

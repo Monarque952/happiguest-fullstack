@@ -2,11 +2,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, CheckCircle2, ExternalLink } from 'lucide-react';
 import { portals } from '@/lib/portals';
+import { createPageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'La Solution HappiGuest | Un écosystème unifié pour vos événements',
-  description: 'Découvrez comment HappiGuest relie l\'organisateur, l\'équipe d\'accueil sur le terrain et l\'invité autour d\'un même événement.',
-};
+export const metadata: Metadata = createPageMetadata({
+  title: 'Solution événementielle connectée | HappiGuest',
+  description: 'Découvrez comment HappiGuest relie organisateur, invités et équipe d’accueil autour des mêmes informations événementielles.',
+  path: '/solution',
+});
 
 export default function SolutionPage() {
   return (

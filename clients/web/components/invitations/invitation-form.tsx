@@ -342,7 +342,7 @@ export function InvitationForm({
               type="tel"
               disabled={isSubmitting || isLoading}
               {...register('phone')}
-              placeholder="ex: +243 999 000 000"
+              placeholder="ex: +243 840 855 547"
               className="mt-1.5 block w-full border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:border-slate-900 focus:outline-none"
             />
           </div>

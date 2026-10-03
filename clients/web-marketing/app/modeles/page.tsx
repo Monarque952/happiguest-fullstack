@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ExternalLink, CheckCircle2 } from 'lucide-react';
+import { createPageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Modèles & Cas d\'Usage Événementiels | HappiGuest',
-  description: 'Découvrez comment HappiGuest s\'adapte à vos mariages, événements d\'entreprise, cérémonies officielles et réceptions à Kolwezi.',
-};
+export const metadata: Metadata = createPageMetadata({
+  title: 'Cas d’usage événementiels à Kolwezi | HappiGuest',
+  description: 'Découvrez comment HappiGuest s’adapte aux mariages, événements d’entreprise, cérémonies officielles et réceptions à Kolwezi.',
+  path: '/modeles',
+});
 
 export default function ModelesPage() {
   const cases = [

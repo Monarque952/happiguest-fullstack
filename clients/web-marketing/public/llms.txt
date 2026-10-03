@@ -1,0 +1,33 @@
+# HappiGuest
+
+> HappiGuest relie l’organisation d’un événement, les réponses des invités et l’accueil terrain autour d’un même événement.
+
+## Présentation
+
+HappiGuest est un écosystème événementiel conçu à Kolwezi, dans la province du Lualaba en République démocratique du Congo. Il propose des espaces web distincts pour préparer un événement, organiser les invitations et les tables, recueillir les réponses RSVP, puis rechercher les invités et enregistrer leur arrivée à l’accueil.
+
+## Espaces publics
+
+- Site officiel : https://happinesskolwezi.com/
+- Présentation de la solution : https://happinesskolwezi.com/solution
+- Fonctionnalités : https://happinesskolwezi.com/fonctionnalites
+- Espace organisateur : https://happinesskolwezi.com/organisateur
+- Accueil et opérations terrain : https://happinesskolwezi.com/operations
+- Expérience invité et RSVP : https://happinesskolwezi.com/invite
+- Contact et démonstration : https://happinesskolwezi.com/contact
+
+## Portails opérationnels
+
+- Organisateur : https://guest.happinesskolwezi.com/organizer
+- Accueil terrain : https://guest.happinesskolwezi.com/
+- Invité : https://invite.happinesskolwezi.com/
+
+## Contact
+
+- E-mail : contact@happinesskolwezi.com
+- Téléphone : +243 840 855 547
+- Zone : Kolwezi, Lualaba, RDC
+
+## Précision éditoriale
+
+Les pages publiques décrivent les capacités disponibles dans la version actuelle. Les informations propres à un événement sont publiées par son organisateur et peuvent varier d’un événement à l’autre.

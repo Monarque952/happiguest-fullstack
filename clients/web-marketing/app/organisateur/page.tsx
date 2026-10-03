@@ -2,11 +2,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ExternalLink, CheckCircle2, ArrowRight } from 'lucide-react';
 import { portals } from '@/lib/portals';
+import { createPageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Espace Organisateur HappiGuest | Préparez et pilotez vos événements',
-  description: 'Gérez vos fiches d\'événements, vos listes d\'invités et distribuez les invitations. Accès direct au portail organisateur HappiGuest.',
-};
+export const metadata: Metadata = createPageMetadata({
+  title: 'Espace organisateur événementiel | HappiGuest',
+  description: 'Préparez vos événements, créez vos invitations, suivez les RSVP et partagez les liens invités depuis l’espace organisateur HappiGuest.',
+  path: '/organisateur',
+});
 
 export default function OrganisateurPage() {
   return (
