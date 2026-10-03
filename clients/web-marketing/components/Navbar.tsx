@@ -35,14 +35,9 @@ export function Navbar() {
             >
               <span className="w-3.5 h-3.5 rounded-full bg-white animate-pulse" />
             </span>
-            <div className="flex flex-col">
-              <span className="text-2xl font-extrabold tracking-tight text-gray-900 font-display">
-                HappiGuest
-              </span>
-              <span className="text-[10px] text-gray-400 font-medium -mt-1 tracking-wider uppercase font-mono">
-                happinesskolwezi.com
-              </span>
-            </div>
+            <span className="text-2xl font-extrabold tracking-tight text-gray-900 font-display">
+              HappiGuest
+            </span>
           </Link>
 
           {/* Nav Links (Desktop) */}
