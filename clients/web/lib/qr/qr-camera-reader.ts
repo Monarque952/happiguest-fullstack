@@ -33,6 +33,11 @@ function createCameraError(code: QrCameraErrorCode): Error & {
 }
 
 export function mapQrCameraError(error: unknown): QrCameraErrorCode {
+  const message = error instanceof Error ? error.message.toLowerCase() : '';
+  if (message.includes('not supported') || message.includes('navigator is not present')) {
+    return 'not-supported';
+  }
+
   if (typeof error === 'object' && error !== null && 'name' in error) {
     const name = String((error as { name?: unknown }).name);
     if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {

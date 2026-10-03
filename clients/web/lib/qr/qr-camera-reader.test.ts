@@ -41,6 +41,12 @@ describe('qr camera reader', () => {
     );
   });
 
+  it('identifie un navigateur sans énumération des périphériques', () => {
+    expect(mapQrCameraError(new Error("Can't enumerate devices, method not supported."))).toBe(
+      'not-supported'
+    );
+  });
+
   it('émet une seule fois la valeur QR exacte détectée', async () => {
     const onDetected = vi.fn();
     const stop = vi.fn();
