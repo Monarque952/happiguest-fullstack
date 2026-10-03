@@ -1,0 +1,15 @@
+import type { Metadata } from "next";
+import { Container, PageHero, ProductPreview, SectionTitle, StepList, CheckList, PrimaryLink, SecondaryLink } from "@/components/PublicUI";
+
+export const metadata: Metadata = { title: "Accueil et opérations | HappiGuest", description: "Retrouvez et accueillez vos invités avec l'espace terrain HappiGuest." };
+
+export default function OperationsPage() {
+  return <main>
+    <PageHero eyebrow="Accueil & opérations" tone="green" title="Le jour J, l&apos;information utile doit être à portée de main." description="L&apos;espace terrain aide les équipes d&apos;accueil à retrouver un invité, vérifier son statut et enregistrer son arrivée sans parcours compliqué." aside={<ProductPreview mode="operations" />}>
+      <PrimaryLink href="https://guest.happinesskolwezi.com" external className="bg-emerald-600 shadow-emerald-600/20 hover:bg-emerald-700">Ouvrir l&apos;espace accueil</PrimaryLink><SecondaryLink href="/solution">Voir la solution</SecondaryLink>
+    </PageHero>
+    <section className="py-16 sm:py-24"><Container><SectionTitle eyebrow="Sur le terrain" title="Une séquence courte pour accueillir avec confiance." /><div className="mt-10"><StepList steps={[{ number: "01", title: "Rechercher", text: "Retrouvez rapidement un nom dans la liste de l'événement." }, { number: "02", title: "Vérifier", text: "Consultez les informations et le statut de l'invitation." }, { number: "03", title: "Valider", text: "Enregistrez l'arrivée pour garder une liste de présence à jour." }]} /></div></Container></section>
+    <section className="border-y border-slate-100 bg-slate-50 py-16 sm:py-24"><Container className="grid gap-10 lg:grid-cols-[.9fr_1.1fr] lg:items-center"><SectionTitle eyebrow="Pour les équipes" title="Pensé pour les moments où chaque seconde compte." description="L&apos;interface reste centrée sur l&apos;action d&apos;accueil, avec des libellés directs et une lecture adaptée au mobile." /><div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8"><CheckList items={["Une recherche orientée nom et invitation", "Un statut lisible avant la validation", "Une confirmation d'arrivée explicite", "Un usage possible sur smartphone ou tablette"]} /></div></Container></section>
+    <section className="py-16 sm:py-24"><Container className="rounded-3xl bg-emerald-950 px-6 py-10 text-white sm:px-12 sm:py-14"><p className="text-xs font-bold uppercase tracking-[.16em] text-emerald-300">Accueil</p><h2 className="mt-4 max-w-2xl text-3xl font-black tracking-tight sm:text-4xl">Une équipe alignée sur la même liste.</h2><p className="mt-4 max-w-xl text-sm leading-7 text-emerald-100/75">L&apos;accueil travaille à partir des informations préparées pour l&apos;événement, au même endroit que le reste du parcours.</p><div className="mt-8 flex flex-wrap gap-3"><PrimaryLink href="https://guest.happinesskolwezi.com" external className="bg-emerald-500 shadow-emerald-500/20 hover:bg-emerald-400">Accéder à l&apos;accueil</PrimaryLink><SecondaryLink href="/contact">Nous contacter</SecondaryLink></div></Container></section>
+  </main>;
+}
