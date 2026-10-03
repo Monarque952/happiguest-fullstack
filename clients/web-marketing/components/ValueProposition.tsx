@@ -120,7 +120,7 @@ export function ValueProposition() {
               </h3>
 
               <p className="text-sm text-gray-600 leading-relaxed">
-                Mettez entre les mains de vos hôtesses et agents à l&apos;entrée un portail rapide sur smartphone ou tablette pour pointer les arrivées en un instant.
+                Mettez entre les mains de vos hôtesses et agents à l&apos;entrée un portail clair sur smartphone ou tablette pour rechercher un invité et enregistrer son arrivée.
               </p>
 
               <div className="space-y-2 text-xs text-gray-600 pt-2">

@@ -5,10 +5,10 @@ export const portals = {
 };
 
 export const siteAssets = {
-  heroAtmosphere: "/src/assets/images/hero_event_atmosphere_1790987678356.jpg",
-  checkinTablet: "/src/assets/images/showcase_checkin_tablet_1790987690345.jpg",
-  guestInvitation: "/src/assets/images/showcase_guest_invitation_1790987701269.jpg",
-  organizerCockpit: "/src/assets/images/showcase_organizer_cockpit_1790987711812.jpg",
+  heroAtmosphere: "/images/hero_event_atmosphere_1790987678356.jpg",
+  checkinTablet: "/images/showcase_checkin_tablet_1790987690345.jpg",
+  guestInvitation: "/images/showcase_guest_invitation_1790987701269.jpg",
+  organizerCockpit: "/images/showcase_organizer_cockpit_1790987711812.jpg",
 };
 
 export const siteConfig = {
