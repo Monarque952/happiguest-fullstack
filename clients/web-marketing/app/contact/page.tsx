@@ -5,8 +5,8 @@ import { portals, siteConfig } from '@/lib/portals';
 import { createPageMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = createPageMetadata({
-  title: 'Contact et démonstration | HappiGuest à Kolwezi',
-  description: 'Contactez HappiGuest à Kolwezi pour organiser un événement, préparer vos invitations ou demander une démonstration de la solution.',
+  title: 'Contact et démonstration | HappiGuest',
+  description: 'Contactez HappiGuest pour découvrir la plateforme de gestion et d’orchestration événementielle ou demander une démonstration.',
   path: '/contact',
 });
 

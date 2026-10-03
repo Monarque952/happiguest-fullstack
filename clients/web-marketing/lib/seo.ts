@@ -75,13 +75,13 @@ export const siteJsonLd = {
     {
       '@type': 'Service',
       '@id': `${siteConfig.domain}/#service`,
-      name: 'Plateforme de gestion d’invitations et d’accueil événementiel',
+      name: 'Plateforme technologique de gestion et d’orchestration événementielle',
       provider: { '@id': `${siteConfig.domain}/#organization` },
       areaServed: {
         '@type': 'Place',
         name: 'Kolwezi et République démocratique du Congo',
       },
-      serviceType: 'Organisation d’événements, RSVP et accueil terrain',
+      serviceType: 'Gestion et orchestration technologique d’événements',
     },
   ],
 };

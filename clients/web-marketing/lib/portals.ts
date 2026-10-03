@@ -14,8 +14,8 @@ export const siteAssets = {
 export const siteConfig = {
   name: "HappiGuest",
   domain: "https://happinesskolwezi.com",
-  tagline: "De l'invitation à l'accueil, gardez le même fil.",
-  description: "HappiGuest relie l'organisation, les réponses des invités et l'accueil terrain autour d'un même événement.",
+  tagline: "L'écosystème qui relie chaque étape de votre événement.",
+  description: "HappiGuest est un écosystème technologique de gestion événementielle. Sa version actuelle relie la gestion des invités, les invitations numériques, les RSVP et les opérations d'accueil et de contrôle d'accès autour d'un même événement.",
   contactEmail: "contact@happinesskolwezi.com",
   contactPhone: "+243 840 855 547",
   contactPhoneHref: "+243840855547",

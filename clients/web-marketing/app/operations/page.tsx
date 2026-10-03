@@ -6,7 +6,7 @@ import { createPageMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = createPageMetadata({
   title: 'Accueil et contrôle des entrées | HappiGuest',
-  description: 'Retrouvez les invités et enregistrez les arrivées depuis le portail des équipes d’accueil HappiGuest à Kolwezi.',
+  description: 'Retrouvez les invités et enregistrez les arrivées depuis le portail des équipes d’accueil HappiGuest.',
   path: '/operations',
 });
 

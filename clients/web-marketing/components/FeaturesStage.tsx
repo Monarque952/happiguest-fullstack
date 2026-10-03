@@ -67,7 +67,7 @@ export function FeaturesStage() {
       stageLabel: 'Suivre',
       title: 'Lecture des réponses et arrivées',
       desc: 'Retrouvez les informations utiles au suivi de l\'événement depuis les espaces prévus pour chaque rôle.',
-      detail: 'Une même organisation, trois usages complémentaires.',
+      detail: 'Une même organisation, des usages complémentaires.',
       icon: Sparkles,
     },
   ];
@@ -87,11 +87,11 @@ export function FeaturesStage() {
           </div>
 
           <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#171725] tracking-tight leading-tight">
-            Quatre étapes claires pour organiser votre accueil.
+            Les étapes disponibles aujourd’hui pour piloter votre événement.
           </h2>
 
           <p className="text-sm sm:text-base text-[#55566b] leading-relaxed">
-            Les fonctions essentielles pour préparer l&apos;événement, inviter les bonnes personnes et guider l&apos;accueil le jour J.
+            Les fonctions actuelles pour préparer les invités, recueillir les réponses et guider l’accueil le jour J.
           </p>
 
           <div className="pt-1">

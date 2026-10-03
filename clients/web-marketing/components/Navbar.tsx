@@ -77,7 +77,7 @@ export function Navbar() {
               {activeDropdown === 'solution' && (
                 <div className="absolute left-0 top-full z-50 w-[min(20rem,calc(100vw-2rem))] p-3 bg-white rounded-2xl shadow-xl border border-gray-100 animate-in fade-in zoom-in-95 duration-150">
                   <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 px-3 py-1.5">
-                    L&apos;écosystème en 3 volets
+                    Les espaces disponibles aujourd’hui
                   </div>
                   <div className="space-y-1">
                     <Link

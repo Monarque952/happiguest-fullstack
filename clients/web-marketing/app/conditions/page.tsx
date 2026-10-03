@@ -34,7 +34,7 @@ export default function ConditionsPage() {
           <section className="space-y-2">
             <h2 className="text-lg font-bold text-gray-900">1. Objet du service</h2>
             <p>
-              HappiGuest est une solution logicielle d&apos;organisation d&apos;événements conçue pour relier trois espaces d&apos;interaction :
+              HappiGuest est une solution logicielle de gestion événementielle. Sa version actuelle relie plusieurs espaces d&apos;interaction autour d&apos;un même événement :
             </p>
             <ul className="list-disc list-inside space-y-1 pl-2 text-gray-700">
               <li>L&apos;Espace Organisateur : réservé aux organisateurs mandatés pour préparer les événements et gérer les convives.</li>

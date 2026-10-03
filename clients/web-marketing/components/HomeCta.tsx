@@ -22,10 +22,10 @@ export function HomeCta() {
               PRÊT À CONNECTER VOTRE ÉVÉNEMENT ?
             </span>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-tight">
-              Préparez un accueil plus lisible pour votre équipe.
+          Reliez chaque étape de votre événement.
             </h2>
             <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
-              Que vous prépariez un gala d&apos;entreprise, une réception privée ou un événement protocolaire à Kolwezi, HappiGuest vous aide à garder le fil entre l&apos;invitation, les réponses et l&apos;accueil.
+          Que vous prépariez un gala d’entreprise, une réception privée ou un événement protocolaire, HappiGuest vous aide à relier la préparation, les réponses des invités et l’accueil autour du même événement.
             </p>
           </div>
 

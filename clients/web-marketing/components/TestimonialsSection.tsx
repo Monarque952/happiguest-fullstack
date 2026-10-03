@@ -16,7 +16,7 @@ export function TestimonialsSection() {
           </div>
 
           <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-gray-900 tracking-tight leading-tight">
-            Pourquoi les trois acteurs de votre événement y gagnent.
+            Pourquoi chaque rôle y gagne.
           </h2>
 
           <p className="text-sm sm:text-base text-gray-600 leading-relaxed">

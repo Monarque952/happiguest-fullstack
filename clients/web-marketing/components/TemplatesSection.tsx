@@ -57,7 +57,7 @@ export function TemplatesSection() {
       id: 'communaute',
       category: 'Communauté & Associations',
       title: 'Rencontres Associatives & Communautaires',
-      subtitle: 'Rassemblements de membres, assemblées générales et célébrations associatives à Kolwezi.',
+      subtitle: 'Rassemblements de membres, assemblées générales et célébrations associatives.',
       description: 'Rassemblements périodiques, célébrations associatives ou assemblées où l\'accueil est opéré par des bénévoles.',
       points: [
         'Parcours simple à expliquer à l\'équipe d\'accueil',
@@ -83,7 +83,7 @@ export function TemplatesSection() {
           </div>
 
           <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#171725] tracking-tight leading-tight">
-            Des parcours adaptables à chaque réception.
+            Une expérience adaptée à différents formats d’événements.
           </h2>
 
           <p className="text-sm sm:text-base text-[#55566b] leading-relaxed">

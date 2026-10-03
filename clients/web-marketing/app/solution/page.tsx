@@ -6,7 +6,7 @@ import { createPageMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = createPageMetadata({
   title: 'Solution événementielle connectée | HappiGuest',
-  description: 'Découvrez comment HappiGuest relie organisateur, invités et équipe d’accueil autour des mêmes informations événementielles.',
+  description: 'Découvrez comment HappiGuest relie chaque étape d’un événement et les rôles de l’organisateur, de l’invité et de l’équipe d’accueil autour des mêmes informations.',
   path: '/solution',
 });
 
@@ -24,7 +24,7 @@ export default function SolutionPage() {
           </div>
 
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 tracking-tight leading-tight">
-            Un même fil, de l&apos;invitation au passage de porte.
+            Un même écosystème pour chaque étape de votre événement.
           </h1>
 
           <p className="text-base sm:text-lg text-gray-600 leading-relaxed">
@@ -54,7 +54,7 @@ export default function SolutionPage() {
         <div className="space-y-8">
           <div className="border-b border-gray-200 pb-4">
             <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900">
-              Les trois espaces au cœur de la solution
+              Les espaces disponibles aujourd’hui
             </h2>
             <p className="text-xs sm:text-sm text-gray-500 mt-1">
               Chaque espace a un rôle précis, conçu pour l&apos;utilisateur final sans complexité superflue.
@@ -204,7 +204,7 @@ export default function SolutionPage() {
           <div className="pt-4 flex flex-wrap items-center gap-6 text-xs text-slate-300 border-t border-slate-800">
             <span className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-              0 décalage entre les portes
+              Une information partagée entre les espaces
             </span>
             <span className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-400" />
@@ -212,7 +212,7 @@ export default function SolutionPage() {
             </span>
             <span className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-              Adapté aux réceptions de 50 à 2 000+ invités
+              Des parcours adaptés aux différents formats d’événements
             </span>
           </div>
         </div>

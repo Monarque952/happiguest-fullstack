@@ -6,7 +6,7 @@ import { createPageMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = createPageMetadata({
   title: 'Fonctionnalités de gestion événementielle | HappiGuest',
-  description: 'Découvrez les fonctionnalités HappiGuest pour préparer un événement, gérer les invitations, suivre les RSVP et organiser l’accueil terrain.',
+  description: 'Découvrez les fonctionnalités actuellement disponibles dans HappiGuest pour préparer les invités, recueillir les RSVP, organiser l’accueil et suivre les arrivées.',
   path: '/fonctionnalites',
 });
 
@@ -115,11 +115,11 @@ export default function FonctionnalitesPage() {
           </div>
 
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 tracking-tight leading-tight">
-            Toutes les fonctionnalités pensées pour la réalité du terrain.
+            Les fonctionnalités disponibles aujourd’hui pour mieux piloter votre événement.
           </h1>
 
           <p className="text-base sm:text-lg text-gray-600 leading-relaxed max-w-2xl">
-            HappiGuest réunit dans un même écosystème les fonctionnalités nécessaires à chaque étape d&apos;une réception réussie à Kolwezi.
+            La version actuelle de HappiGuest réunit les outils nécessaires pour préparer les invités, recueillir leurs réponses, organiser l’accueil et suivre les entrées.
           </p>
         </div>
 

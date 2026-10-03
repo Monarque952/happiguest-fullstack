@@ -23,10 +23,10 @@ export function ValueProposition() {
             ARCHITECTURE TERRAIN
           </div>
           <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-gray-900 tracking-tight leading-tight">
-            Trois espaces connectés pour éliminer les zones d&apos;ombre entre la liste et la porte.
+            Des espaces connectés autour d’un même événement.
           </h2>
           <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
-            Plutôt qu&apos;une accumulation d&apos;outils isolés, HappiGuest relie la préparation, la réponse des invités et l&apos;accueil terrain autour d&apos;un même événement.
+            HappiGuest relie aujourd’hui l’organisateur, les invités et les équipes d’accueil dans un même environnement, afin que chacun dispose des informations utiles au bon moment.
           </p>
         </div>
 

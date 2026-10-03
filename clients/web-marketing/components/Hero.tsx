@@ -64,12 +64,12 @@ export function Hero() {
 
             {/* Main Headline */}
             <h1 className="max-w-3xl text-4xl sm:text-5xl 2xl:text-[56px] font-extrabold text-gray-900 tracking-tight leading-[1.08]">
-              De l&apos;invitation à l&apos;accueil, gardez votre événement connecté.
+              L&apos;écosystème qui relie chaque étape de votre événement.
             </h1>
 
             {/* Description */}
             <p className="text-base sm:text-lg text-gray-600 leading-relaxed max-w-xl">
-              Une même base d&apos;information accompagne la préparation, la réponse des invités et l&apos;accueil sur le terrain. Chaque rôle dispose de son propre espace, avec les informations utiles au bon moment.
+              Gérez vos invités, envoyez leurs accès numériques, recueillez les confirmations de présence, préparez l’accueil et suivez les entrées depuis un même environnement.
             </p>
 
             {/* Primary Action Row */}

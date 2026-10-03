@@ -4,8 +4,8 @@ import { ExternalLink, CheckCircle2 } from 'lucide-react';
 import { createPageMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = createPageMetadata({
-  title: 'Cas d’usage événementiels à Kolwezi | HappiGuest',
-  description: 'Découvrez comment HappiGuest s’adapte aux mariages, événements d’entreprise, cérémonies officielles et réceptions à Kolwezi.',
+  title: 'Cas d’usage événementiels | HappiGuest',
+  description: 'Découvrez comment HappiGuest s’adapte à différents formats d’événements, des réceptions privées aux rencontres professionnelles, officielles et communautaires.',
   path: '/modeles',
 });
 
@@ -78,11 +78,11 @@ export default function ModelesPage() {
           </div>
 
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 tracking-tight leading-tight">
-            Adapté aux réalités de chaque type de réception.
+            Une même plateforme, adaptée à différents formats d’événements.
           </h1>
 
           <p className="text-base sm:text-lg text-gray-600 leading-relaxed max-w-2xl">
-            Du mariage intime au grand gala à Kolwezi, HappiGuest vous aide à adapter la préparation et l&apos;accueil au format de votre événement.
+            Du mariage intime au grand gala institutionnel, HappiGuest aide à adapter la préparation, l’expérience invité et l’accueil au format de votre événement.
           </p>
         </div>
 

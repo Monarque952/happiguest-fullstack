@@ -23,8 +23,8 @@ const outfit = Outfit({
 
 export const metadata: Metadata = {
   ...createPageMetadata({
-    title: 'HappiGuest | Gestion d’invitations et accueil événementiel',
-    description: 'HappiGuest relie l’organisation, les réponses RSVP et l’accueil terrain autour d’un même événement à Kolwezi et en RDC.',
+    title: 'HappiGuest | Écosystème de gestion événementielle',
+    description: 'HappiGuest est une plateforme technologique de gestion événementielle qui relie aujourd’hui invités, invitations, RSVP, accueil et contrôle d’accès dans un même écosystème.',
     path: '/',
   }),
   metadataBase: new URL(siteConfig.domain),
