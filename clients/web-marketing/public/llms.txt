@@ -6,7 +6,7 @@
 
 HappiGuest est un écosystème technologique de gestion événementielle, conçu en RDC pour répondre aux réalités du terrain. Sa version actuelle centralise la gestion des invités, les invitations numériques, les RSVP, la préparation de l’accueil et le contrôle des entrées autour d’un même événement.
 
-Les pages publiques décrivent la version actuelle de la plateforme. Elles ne présentent pas de marketplace, de réservation de lieux, de paiement, de gestion de prestataires ou d’organisation complète d’événements comme des fonctionnalités disponibles.
+Les pages publiques décrivent exclusivement les capacités actuellement disponibles dans HappiGuest.
 
 ## Espaces publics
 

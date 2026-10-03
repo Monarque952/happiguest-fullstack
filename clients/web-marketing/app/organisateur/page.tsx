@@ -45,7 +45,7 @@ export default function OrganisateurPage() {
               href="/solution"
               className="text-xs sm:text-sm font-semibold text-gray-600 hover:text-gray-900"
             >
-              Comprendre les 3 espaces →
+              Comprendre les espaces connectés →
             </Link>
           </div>
         </div>

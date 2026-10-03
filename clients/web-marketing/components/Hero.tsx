@@ -59,7 +59,7 @@ export function Hero() {
               />
               <span className="text-gray-900 font-medium tracking-tight">Écosystème Événementiel Connecté</span>
               <span aria-hidden="true">·</span>
-              <span className="font-mono text-gray-400">Kolwezi & RDC</span>
+              <span className="font-mono text-gray-400">Conçu en RDC</span>
             </div>
 
             {/* Main Headline */}
@@ -69,7 +69,7 @@ export function Hero() {
 
             {/* Description */}
             <p className="text-base sm:text-lg text-gray-600 leading-relaxed max-w-xl">
-              Gérez vos invités, envoyez leurs accès numériques, recueillez les confirmations de présence, préparez l’accueil et suivez les entrées depuis un même environnement.
+              Gérez vos invités, préparez leurs invitations numériques, recueillez les confirmations de présence, organisez l’accueil et suivez les entrées depuis un même environnement.
             </p>
 
             {/* Primary Action Row */}
@@ -97,7 +97,7 @@ export function Hero() {
             {/* Clean Portals Ribbon */}
             <div className="pt-4 border-t border-gray-100">
               <div className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2.5">
-                Les 3 espaces du parcours HappiGuest
+                Les espaces disponibles aujourd’hui
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <a

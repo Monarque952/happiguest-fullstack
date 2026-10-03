@@ -79,7 +79,7 @@ export default function SolutionPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm text-gray-700">
                   <div className="p-4 rounded-xl bg-slate-50 border border-gray-100 space-y-1">
                     <strong className="block text-gray-900 font-semibold">Centralisation des paramètres</strong>
-                    <span className="text-gray-600">Date, horaires, lieu de réception à Kolwezi et consignes.</span>
+                    <span className="text-gray-600">Date, horaires, lieu de l’événement et consignes.</span>
                   </div>
                   <div className="p-4 rounded-xl bg-slate-50 border border-gray-100 space-y-1">
                     <strong className="block text-gray-900 font-semibold">Segmentation des listes</strong>
