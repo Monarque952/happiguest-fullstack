@@ -17,7 +17,7 @@ export function LoginShell({ eyebrow, title, description, children }: LoginShell
       data-testid="login-shell"
       className="grid min-h-[100dvh] w-full overflow-hidden bg-[var(--hg-surface)] text-[var(--hg-ink)] lg:grid-cols-2"
     >
-      <section className="relative isolate flex min-h-[290px] flex-col justify-between overflow-hidden bg-[var(--hg-ink)] px-6 py-8 text-white sm:px-10 sm:py-10 lg:min-h-[100dvh] lg:px-12 lg:py-14 xl:px-20">
+      <section data-testid="login-brand-region" className="relative isolate hidden min-h-[290px] flex-col justify-between overflow-hidden bg-[var(--hg-ink)] px-6 py-8 text-white sm:px-10 sm:py-10 lg:flex lg:min-h-[100dvh] lg:px-12 lg:py-14 xl:px-20">
         <div className="pointer-events-none absolute -right-24 -top-24 -z-10 size-72 rounded-full bg-[var(--hg-violet)]/20 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-32 -left-20 -z-10 size-80 rounded-full border border-white/10" />
 
@@ -50,7 +50,7 @@ export function LoginShell({ eyebrow, title, description, children }: LoginShell
 
       <section
         data-testid="login-form-region"
-        className="flex min-h-[calc(100dvh-290px)] items-center bg-[var(--hg-surface)] px-6 py-12 sm:px-10 lg:min-h-[100dvh] lg:px-16 xl:px-24"
+        className="flex min-h-[100dvh] items-center bg-[var(--hg-surface)] px-5 py-10 sm:px-8 sm:py-12 lg:px-16 xl:px-24"
       >
         <div className="w-full max-w-lg">{children}</div>
       </section>

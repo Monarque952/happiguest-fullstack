@@ -100,6 +100,9 @@ describe('connexion espace organisateur', () => {
     });
     expect(screen.getByTestId('login-shell').className).toContain('min-h-[100dvh]');
     expect(screen.getByTestId('login-shell').className).toContain('lg:grid-cols-2');
+    expect(screen.getByTestId('login-brand-region').className).toContain('hidden');
+    expect(screen.getByTestId('login-brand-region').className).toContain('lg:flex');
+    expect(screen.getByTestId('login-form-region').className).toContain('min-h-[100dvh]');
     expect(screen.getByTestId('login-form-region').className).not.toContain('shadow-lg');
 
     resolveFetch(new Response(null, { status: 204 }));

@@ -81,6 +81,9 @@ describe('LoginForm opérations', () => {
     const shell = screen.getByTestId('login-shell');
     expect(shell).toHaveClass('min-h-[100dvh]');
     expect(shell).toHaveClass('lg:grid-cols-2');
+    expect(screen.getByTestId('login-brand-region')).toHaveClass('hidden');
+    expect(screen.getByTestId('login-brand-region')).toHaveClass('lg:flex');
+    expect(screen.getByTestId('login-form-region')).toHaveClass('min-h-[100dvh]');
     expect(screen.getByTestId('login-form-region')).not.toHaveClass('shadow-lg');
   });
 });
