@@ -1,23 +1,16 @@
 @import "tailwindcss";
+@import "../../../../brand/happiguest-web-tokens.css";
 
 :root {
-  --background: #fbfaf8;
-  --foreground: #172033;
-  --muted: #667085;
-  --line: #e5e7eb;
-  --brand: #314e89;
-  --brand-strong: #223665;
-  --accent: #b97959;
-  --success: #277a5b;
-  --danger: #b33b4d;
-  --hg-ink: #10182d;
-  --hg-surface: #fbfaf8;
-  --hg-muted: #667085;
-  --hg-line: #e5e7eb;
-  --hg-violet: #5a45fe;
-  --hg-violet-dark: #4631e6;
-  --hg-violet-soft: #b7adff;
-  --hg-success: #277a5b;
+  --background: var(--hg-surface);
+  --foreground: var(--hg-ink-soft);
+  --muted: var(--hg-muted);
+  --line: var(--hg-line);
+  --brand: var(--hg-brand);
+  --brand-strong: var(--hg-brand-strong);
+  --accent: var(--hg-accent);
+  --success: var(--hg-success);
+  --danger: var(--hg-danger);
 }
 
 * { box-sizing: border-box; }

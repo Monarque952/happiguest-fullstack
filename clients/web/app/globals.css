@@ -1,15 +1,11 @@
 @import "tailwindcss";
+@import "../../../brand/happiguest-web-tokens.css";
 
 :root {
   color-scheme: light;
-  --hg-ink: #10182d;
-  --hg-surface: #fbfaf8;
-  --hg-muted: #667085;
-  --hg-line: #e5e7eb;
-  --hg-violet: #5a45fe;
-  --hg-violet-dark: #4631e6;
+  --hg-violet: var(--hg-brand);
+  --hg-violet-dark: var(--hg-brand-strong);
   --hg-violet-soft: #b7adff;
-  --hg-success: #277a5b;
 }
 
 html {
