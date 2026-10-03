@@ -20,6 +20,9 @@ describe("GuestRsvpFlow", () => {
     const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(new Response(JSON.stringify(invitation), { status: 200, headers: { "Content-Type": "application/json" } })).mockResolvedValueOnce(new Response(JSON.stringify({ accessId: "access-1", status: "ACCEPTED", confirmedGuestIds: ["guest-1"], preferences: {}, version: 0 }), { status: 200, headers: { "Content-Type": "application/json" } }));
     render(<GuestRsvpFlow token="opaque-token" />);
     await waitFor(() => expect(screen.getByText("Célébration")).not.toBeNull());
+    expect(screen.getByTestId("guest-rsvp-shell").className).toContain("min-h-[100dvh]");
+    expect(screen.getByTestId("guest-brand")).not.toBeNull();
+    expect(screen.getByTestId("guest-brand-mark")).not.toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /Je serai présent\(e\)/ }));
     fireEvent.click(screen.getByRole("checkbox", { name: "Invité test" }));
     fireEvent.click(screen.getByRole("button", { name: "Vérifier ma réponse" }));

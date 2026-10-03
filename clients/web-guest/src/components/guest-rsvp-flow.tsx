@@ -14,6 +14,13 @@ function dateLabel(value?: string | null) {
 
 function requestId() { return globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`; }
 
+function GuestBrand() {
+  return <div className="brand" data-testid="guest-brand">
+    <Image data-testid="guest-brand-mark" className="brand-mark" src="/happiguest-mark.svg" alt="HappiGuest" width={40} height={40} />
+    <div><span>HappiGuest</span><small>Votre invitation</small></div>
+  </div>;
+}
+
 export function GuestRsvpFlow({ token }: { token: string }) {
   const [invitation, setInvitation] = useState<PublicInvitationView>();
   const [attendance, setAttendance] = useState<Attendance>();
@@ -52,11 +59,11 @@ export function GuestRsvpFlow({ token }: { token: string }) {
     } catch (caught) { setError(caught instanceof Error ? caught.message : "Votre réponse n’a pas pu être enregistrée."); } finally { setPending(false); }
   }
 
-  if (loading) return <main className="shell"><div className="card center"><div className="spinner" aria-hidden="true" /><p>Ouverture de votre invitation…</p></div></main>;
-  if (error && !invitation) return <main className="shell"><div className="card center"><span className="eyebrow">HAPPIGUEST</span><h1>Invitation indisponible</h1><p>{error}</p><button className="button secondary" onClick={() => void resolve()}>Réessayer</button></div></main>;
+  if (loading) return <main data-testid="guest-rsvp-shell" className="shell min-h-[100dvh]"><GuestBrand /><div className="card center"><div className="spinner" aria-hidden="true" /><p>Ouverture de votre invitation…</p></div></main>;
+  if (error && !invitation) return <main data-testid="guest-rsvp-shell" className="shell min-h-[100dvh]"><GuestBrand /><div className="card center"><span className="eyebrow">Invitation HappiGuest</span><h1>Invitation indisponible</h1><p>{error}</p><button className="button secondary" onClick={() => void resolve()}>Réessayer</button></div></main>;
   if (!invitation) return null;
 
-  return <main className="shell"><div className="brand"><Image className="brand-mark" src="/happiguest-mark.svg" alt="" width={30} height={30} /><span>HappiGuest</span></div><section className="card">
+  return <main data-testid="guest-rsvp-shell" className="shell min-h-[100dvh]"><GuestBrand /><section className="card">
     <span className="eyebrow">Votre invitation</span><h1>{invitation.event.title || invitation.event.name}</h1><p className="lead">Bonjour {invitation.displayName}, nous serions heureux de vous compter parmi nous.</p>
     <div className="event-facts">{dateLabel(invitation.event.startsAt) && <div><span className="fact-label">Quand</span><strong>{dateLabel(invitation.event.startsAt)}</strong></div>}{invitation.event.venue && <div><span className="fact-label">Où</span><strong>{invitation.event.venue}</strong></div>}{invitation.event.rsvpDeadline && <div><span className="fact-label">Réponse souhaitée avant</span><strong>{dateLabel(invitation.event.rsvpDeadline)}</strong></div>}</div>
     {invitation.event.description && <p className="description">{invitation.event.description}</p>}
