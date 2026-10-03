@@ -52,7 +52,25 @@ if (!login?.accessToken || !login?.refreshToken) {
 }
 
 const authHeaders = { Authorization: `Bearer ${login.accessToken}` };
-await request('/api/v1/auth/me', { headers: authHeaders });
+const currentUser = await request('/api/v1/auth/me', { headers: authHeaders });
+const memberships = await request('/api/v1/me/events', { headers: authHeaders });
+
+if (!currentUser?.role || !Array.isArray(memberships)) {
+  throw new Error('Authenticated profile/event response has an unexpected shape');
+}
+
+const activeEvent = memberships.find((membership) => membership.status === 'ACTIVE');
+const eventHeaders = activeEvent
+  ? { ...authHeaders, 'X-Event-ID': activeEvent.eventId }
+  : authHeaders;
+
+await request('/api/v1/statistics/dashboard', { headers: eventHeaders });
+await request('/api/v1/invitations?page=0&size=1', { headers: eventHeaders });
+await request('/api/v1/check-ins?page=0&size=1', { headers: eventHeaders });
+
+if (currentUser.role === 'SUPERVISOR' || currentUser.role === 'ADMIN') {
+  await request('/api/v1/audit?page=0&size=1', { headers: eventHeaders });
+}
 
 const refreshed = await request('/api/v1/auth/refresh', {
   method: 'POST',
@@ -69,4 +87,10 @@ await request('/api/v1/auth/logout', {
   body: JSON.stringify({ refreshToken: refreshed.refreshToken }),
 });
 
-console.log('Authenticated login, me, refresh rotation and logout: PASS');
+console.log(
+  `Authenticated profile, event context, dashboard, invitations, check-ins${
+    currentUser.role === 'SUPERVISOR' || currentUser.role === 'ADMIN'
+      ? ', audit'
+      : ''
+  }, refresh rotation and logout: PASS`
+);

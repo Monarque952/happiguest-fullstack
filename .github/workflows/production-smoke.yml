@@ -1,0 +1,37 @@
+name: Production Authenticated Smoke
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  authenticated-smoke:
+    name: Verify production authenticated journeys
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: clients/web
+    env:
+      HAPPIGUEST_BACKEND_URL: https://guest-api.happinesskolwezi.com
+      HAPPI_SMOKE_USERNAME: ${{ secrets.HAPPI_SMOKE_USERNAME }}
+      HAPPI_SMOKE_PASSWORD: ${{ secrets.HAPPI_SMOKE_PASSWORD }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6.0.0
+        with:
+          node-version: '22'
+
+      - name: Require smoke credentials
+        shell: bash
+        run: |
+          test -n "$HAPPI_SMOKE_USERNAME"
+          test -n "$HAPPI_SMOKE_PASSWORD"
+
+      - name: Run authenticated production smoke
+        run: node scripts/production-smoke.mjs
