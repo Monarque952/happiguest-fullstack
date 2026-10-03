@@ -1,9 +1,9 @@
 package com.happiguest.backend.events
 
+import com.happiguest.backend.audit.writeAudit
 import com.happiguest.backend.common.ApiException
 import com.happiguest.backend.common.CurrentUser
 import com.happiguest.backend.common.ErrorCode
-import com.happiguest.backend.audit.writeAudit
 import com.happiguest.backend.database.DatabaseFactory
 import java.time.Instant
 import java.util.UUID
@@ -202,10 +202,11 @@ class JdbcEventService(
             }
 
     private fun java.sql.Connection.ensureEventOrganizationActive(eventId: UUID) {
-        val organizationId = prepareStatement("SELECT organization_id FROM events WHERE id = ?").use { statement ->
-            statement.setObject(1, eventId)
-            statement.executeQuery().use { rows -> if (rows.next()) rows.getObject(1, UUID::class.java) else null }
-        } ?: throw ApiException(404, ErrorCode.NOT_FOUND, "Événement introuvable.")
+        val organizationId =
+            prepareStatement("SELECT organization_id FROM events WHERE id = ?").use { statement ->
+                statement.setObject(1, eventId)
+                statement.executeQuery().use { rows -> if (rows.next()) rows.getObject(1, UUID::class.java) else null }
+            } ?: throw ApiException(404, ErrorCode.NOT_FOUND, "Événement introuvable.")
         ensureOrganizationActive(organizationId)
     }
 
@@ -219,7 +220,10 @@ class JdbcEventService(
         }
     }
 
-    private fun parseInstant(value: String?, field: String): Instant? =
+    private fun parseInstant(
+        value: String?,
+        field: String,
+    ): Instant? =
         value?.takeIf { it.isNotBlank() }?.let {
             runCatching { Instant.parse(it) }.getOrElse { throw ApiException(400, ErrorCode.VALIDATION_ERROR, "$field doit être une date ISO-8601 UTC valide.") }
         }

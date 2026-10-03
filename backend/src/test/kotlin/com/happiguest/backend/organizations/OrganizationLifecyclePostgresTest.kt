@@ -64,14 +64,15 @@ class OrganizationLifecyclePostgresTest {
         }
     }
 
-    private fun database(): DatabaseFactory = DatabaseFactory(
-        AppConfig.fromEnvironment(
-            mapOf(
-                "DATABASE_URL" to postgres.jdbcUrl,
-                "DATABASE_USER" to postgres.username,
-                "DATABASE_PASSWORD" to postgres.password,
-                "JWT_SECRET" to "12345678901234567890123456789012",
+    private fun database(): DatabaseFactory =
+        DatabaseFactory(
+            AppConfig.fromEnvironment(
+                mapOf(
+                    "DATABASE_URL" to postgres.jdbcUrl,
+                    "DATABASE_USER" to postgres.username,
+                    "DATABASE_PASSWORD" to postgres.password,
+                    "JWT_SECRET" to "12345678901234567890123456789012",
+                ),
             ),
-        ),
-    )
+        )
 }

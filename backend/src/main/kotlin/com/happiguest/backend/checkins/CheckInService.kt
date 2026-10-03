@@ -27,7 +27,8 @@ class CheckInService(
             val safeSize = size.coerceIn(1, 100)
             val filters = mutableListOf("(CAST(? AS UUID) IS NULL OR r.event_id = CAST(? AS UUID))")
             if (role == Role.AGENT) filters += "r.agent_user_id = ?"
-            val sql = """
+            val sql =
+                """
                 SELECT r.id, r.invitation_id, r.event_id, r.qr_fingerprint, r.reason,
                        r.agent_user_id, u.display_name AS agent_name, r.device_id, r.created_at
                 FROM access_refusals r
@@ -35,7 +36,7 @@ class CheckInService(
                 WHERE ${filters.joinToString(" AND ")}
                 ORDER BY r.created_at DESC, r.id DESC
                 LIMIT ? OFFSET ?
-            """.trimIndent()
+                """.trimIndent()
             prepareStatement(sql).use { statement ->
                 var index = 1
                 statement.setObject(index++, eventId)

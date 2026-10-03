@@ -45,7 +45,10 @@ class UserReadPostgresTest {
             database.transaction {
                 prepareStatement("SELECT COUNT(*) FROM refresh_tokens WHERE user_id = ? AND revoked_at IS NULL").use {
                     it.setObject(1, userId)
-                    it.executeQuery().use { rows -> rows.next(); assertEquals(0, rows.getInt(1)) }
+                    it.executeQuery().use { rows ->
+                        rows.next()
+                        assertEquals(0, rows.getInt(1))
+                    }
                 }
             }
             assertFailsWith<ApiException> { service.get(UUID.randomUUID()) }
@@ -54,14 +57,15 @@ class UserReadPostgresTest {
         }
     }
 
-    private fun database(): DatabaseFactory = DatabaseFactory(
-        AppConfig.fromEnvironment(
-            mapOf(
-                "DATABASE_URL" to postgres.jdbcUrl,
-                "DATABASE_USER" to postgres.username,
-                "DATABASE_PASSWORD" to postgres.password,
-                "JWT_SECRET" to "12345678901234567890123456789012",
+    private fun database(): DatabaseFactory =
+        DatabaseFactory(
+            AppConfig.fromEnvironment(
+                mapOf(
+                    "DATABASE_URL" to postgres.jdbcUrl,
+                    "DATABASE_USER" to postgres.username,
+                    "DATABASE_PASSWORD" to postgres.password,
+                    "JWT_SECRET" to "12345678901234567890123456789012",
+                ),
             ),
-        ),
-    )
+        )
 }

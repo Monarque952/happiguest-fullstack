@@ -1,10 +1,10 @@
 package com.happiguest.backend.organizations
 
+import com.happiguest.backend.audit.writeAudit
 import com.happiguest.backend.common.ApiException
 import com.happiguest.backend.common.CurrentUser
 import com.happiguest.backend.common.ErrorCode
 import com.happiguest.backend.database.DatabaseFactory
-import com.happiguest.backend.audit.writeAudit
 import java.sql.Connection
 import java.util.UUID
 
@@ -111,7 +111,12 @@ class JdbcOrganizationService(
             statement.executeQuery().use { rows -> if (!rows.next()) null else rows.toOrganization() }
         }
 
-    private fun changeArchiveState(id: UUID, actor: CurrentUser, requestId: String, archived: Boolean): OrganizationDto =
+    private fun changeArchiveState(
+        id: UUID,
+        actor: CurrentUser,
+        requestId: String,
+        archived: Boolean,
+    ): OrganizationDto =
         database.transaction {
             requireAdmin(actor)
             val current = lock(id) ?: throw ApiException(404, ErrorCode.NOT_FOUND, "Organisation introuvable.")
@@ -131,7 +136,10 @@ class JdbcOrganizationService(
         if (actor.role.name != "ADMIN") throw ApiException(403, ErrorCode.FORBIDDEN, "Seul un administrateur peut gérer les organisations.")
     }
 
-    private fun validate(name: String, slug: String) {
+    private fun validate(
+        name: String,
+        slug: String,
+    ) {
         if (name.trim().isBlank() || name.trim().length > 200 || slug.trim().isBlank() || slug.trim().length > 120 || !slug.trim().matches(Regex("[a-z0-9]+(?:-[a-z0-9]+)*"))) {
             throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Nom ou slug d'organisation invalide.")
         }

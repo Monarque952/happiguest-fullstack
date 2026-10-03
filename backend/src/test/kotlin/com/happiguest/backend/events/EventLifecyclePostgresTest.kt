@@ -78,18 +78,22 @@ class EventLifecyclePostgresTest {
         }
     }
 
-    private fun database(): DatabaseFactory = DatabaseFactory(
-        AppConfig.fromEnvironment(
-            mapOf(
-                "DATABASE_URL" to postgres.jdbcUrl,
-                "DATABASE_USER" to postgres.username,
-                "DATABASE_PASSWORD" to postgres.password,
-                "JWT_SECRET" to "12345678901234567890123456789012",
+    private fun database(): DatabaseFactory =
+        DatabaseFactory(
+            AppConfig.fromEnvironment(
+                mapOf(
+                    "DATABASE_URL" to postgres.jdbcUrl,
+                    "DATABASE_USER" to postgres.username,
+                    "DATABASE_PASSWORD" to postgres.password,
+                    "JWT_SECRET" to "12345678901234567890123456789012",
+                ),
             ),
-        ),
-    )
+        )
 
-    private fun java.sql.Connection.insertUser(id: UUID, role: String) {
+    private fun java.sql.Connection.insertUser(
+        id: UUID,
+        role: String,
+    ) {
         prepareStatement("INSERT INTO users(id, username, display_name, password_hash, role) VALUES (?, ?, 'Lifecycle User', 'hash', ?)").use {
             it.setObject(1, id)
             it.setString(2, "event-$id")
@@ -98,7 +102,10 @@ class EventLifecyclePostgresTest {
         }
     }
 
-    private fun java.sql.Connection.insertOrganization(id: UUID, archived: Boolean = false) {
+    private fun java.sql.Connection.insertOrganization(
+        id: UUID,
+        archived: Boolean = false,
+    ) {
         prepareStatement("INSERT INTO organizations(id, name, slug, status, archived_at) VALUES (?, 'Lifecycle Org', ?, ?, ?)").use {
             it.setObject(1, id)
             it.setString(2, "event-org-$id")

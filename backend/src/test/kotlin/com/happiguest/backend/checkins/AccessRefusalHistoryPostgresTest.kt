@@ -44,16 +44,17 @@ class AccessRefusalHistoryPostgresTest {
         }
     }
 
-    private fun database(): DatabaseFactory = DatabaseFactory(
-        AppConfig.fromEnvironment(
-            mapOf(
-                "DATABASE_URL" to postgres.jdbcUrl,
-                "DATABASE_USER" to postgres.username,
-                "DATABASE_PASSWORD" to postgres.password,
-                "JWT_SECRET" to "12345678901234567890123456789012",
+    private fun database(): DatabaseFactory =
+        DatabaseFactory(
+            AppConfig.fromEnvironment(
+                mapOf(
+                    "DATABASE_URL" to postgres.jdbcUrl,
+                    "DATABASE_USER" to postgres.username,
+                    "DATABASE_PASSWORD" to postgres.password,
+                    "JWT_SECRET" to "12345678901234567890123456789012",
+                ),
             ),
-        ),
-    )
+        )
 
     private fun java.sql.Connection.insertUser(id: UUID) {
         prepareStatement("INSERT INTO users(id, username, display_name, password_hash, role) VALUES (?, ?, 'Refusal Agent', 'hash', 'AGENT')").use {
@@ -71,7 +72,10 @@ class AccessRefusalHistoryPostgresTest {
         }
     }
 
-    private fun java.sql.Connection.insertEvent(id: UUID, organizationId: UUID) {
+    private fun java.sql.Connection.insertEvent(
+        id: UUID,
+        organizationId: UUID,
+    ) {
         prepareStatement("INSERT INTO events(id, organization_id, name, status) VALUES (?, ?, ?, 'ACTIVE')").use {
             it.setObject(1, id)
             it.setObject(2, organizationId)
@@ -80,7 +84,11 @@ class AccessRefusalHistoryPostgresTest {
         }
     }
 
-    private fun java.sql.Connection.insertRefusal(agentId: UUID, eventId: UUID, qrValue: String) {
+    private fun java.sql.Connection.insertRefusal(
+        agentId: UUID,
+        eventId: UUID,
+        qrValue: String,
+    ) {
         val fingerprint = MessageDigest.getInstance("SHA-256").digest(qrValue.toByteArray()).joinToString("") { "%02x".format(it) }
         prepareStatement("INSERT INTO access_refusals(id, reason, agent_user_id, qr_fingerprint, event_id) VALUES (?, 'Unknown QR', ?, ?, ?)").use {
             it.setObject(1, UUID.randomUUID())

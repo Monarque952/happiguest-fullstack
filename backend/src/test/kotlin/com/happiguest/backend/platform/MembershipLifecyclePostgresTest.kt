@@ -83,21 +83,24 @@ class MembershipLifecyclePostgresTest {
         }
     }
 
-    private fun UUID.asMembershipId() = this
     private fun com.happiguest.backend.memberships.EventMembership.idAsUuid() = UUID.fromString(id)
 
-    private fun database(): DatabaseFactory = DatabaseFactory(
-        AppConfig.fromEnvironment(
-            mapOf(
-                "DATABASE_URL" to postgres.jdbcUrl,
-                "DATABASE_USER" to postgres.username,
-                "DATABASE_PASSWORD" to postgres.password,
-                "JWT_SECRET" to "12345678901234567890123456789012",
+    private fun database(): DatabaseFactory =
+        DatabaseFactory(
+            AppConfig.fromEnvironment(
+                mapOf(
+                    "DATABASE_URL" to postgres.jdbcUrl,
+                    "DATABASE_USER" to postgres.username,
+                    "DATABASE_PASSWORD" to postgres.password,
+                    "JWT_SECRET" to "12345678901234567890123456789012",
+                ),
             ),
-        ),
-    )
+        )
 
-    private fun java.sql.Connection.insertUser(id: UUID, username: String) {
+    private fun java.sql.Connection.insertUser(
+        id: UUID,
+        username: String,
+    ) {
         prepareStatement("INSERT INTO users(id, username, display_name, password_hash, role) VALUES (?, ?, ?, 'hash', 'AGENT')").use {
             it.setObject(1, id)
             it.setString(2, username)
@@ -114,7 +117,10 @@ class MembershipLifecyclePostgresTest {
         }
     }
 
-    private fun java.sql.Connection.insertEvent(id: UUID, organizationId: UUID) {
+    private fun java.sql.Connection.insertEvent(
+        id: UUID,
+        organizationId: UUID,
+    ) {
         prepareStatement("INSERT INTO events(id, organization_id, name, status) VALUES (?, ?, ?, 'ACTIVE')").use {
             it.setObject(1, id)
             it.setObject(2, organizationId)
@@ -123,7 +129,13 @@ class MembershipLifecyclePostgresTest {
         }
     }
 
-    private fun java.sql.Connection.insertMembership(id: UUID, eventId: UUID, userId: UUID, role: String, revoked: Boolean = false) {
+    private fun java.sql.Connection.insertMembership(
+        id: UUID,
+        eventId: UUID,
+        userId: UUID,
+        role: String,
+        revoked: Boolean = false,
+    ) {
         prepareStatement("INSERT INTO event_memberships(id, event_id, user_id, role, status, revoked_at) VALUES (?, ?, ?, ?, ?, ?)").use {
             it.setObject(1, id)
             it.setObject(2, eventId)

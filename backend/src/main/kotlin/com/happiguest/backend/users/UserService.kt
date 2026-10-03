@@ -11,8 +11,7 @@ class UserService(
     private val database: DatabaseFactory,
     private val hasher: PasswordHasher = PasswordHasher(),
 ) {
-    fun get(id: UUID): UserDto =
-        database.transaction { get(id) ?: throw ApiException(404, ErrorCode.NOT_FOUND, "Utilisateur introuvable.") }
+    fun get(id: UUID): UserDto = database.transaction { get(id) ?: throw ApiException(404, ErrorCode.NOT_FOUND, "Utilisateur introuvable.") }
 
     fun list(): List<UserDto> =
         database.transaction {
