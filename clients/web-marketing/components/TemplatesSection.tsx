@@ -30,7 +30,7 @@ export function TemplatesSection() {
       subtitle: 'Réunions de cadres, lancements internes et soirées professionnelles avec émargement rapide.',
       description: 'Pour les assemblées, journées d\'études ou soirées de partenaires où la ponctualité et la rigueur sont indispensables.',
       points: [
-        'Émargement rapide de centaines de participants sans attente',
+        'Organisation de l’accueil pour un grand nombre de participants',
         'Identification des départements ou délégations invitées',
         'Lecture des réponses avant la rencontre',
         'Liste d\'accueil consultable par l\'équipe terrain',

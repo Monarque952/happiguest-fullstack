@@ -238,7 +238,7 @@ export function BrandSpotlight() {
                   <div className="p-3 bg-white border border-gray-200 rounded-xl flex items-center justify-between">
                     <div>
                       <div className="font-bold text-gray-900">M. Fabrice Mukendi</div>
-                      <div className="text-[11px] text-gray-500">Invité d&apos;Honneur · Table 2</div>
+                      <div className="text-[11px] text-gray-500">Invité d&apos;Honneur · Invitation nominative</div>
                     </div>
                     <span className="text-[11px] font-medium text-gray-500 bg-gray-100 px-2 py-0.5 rounded">
                       En attente
@@ -256,7 +256,7 @@ export function BrandSpotlight() {
                 </div>
                 <div className="p-4 bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-xl space-y-3">
                   <div className="flex justify-between text-[11px] text-indigo-300 font-mono">
-                    <span>PASS PERSONNEL</span>
+                    <span>INVITATION NOMINATIVE</span>
                     <span>HG-2026-884</span>
                   </div>
                   <div>
@@ -264,8 +264,8 @@ export function BrandSpotlight() {
                     <div className="text-xs text-indigo-200">Monsieur & Madame Kanyinda</div>
                   </div>
                   <div className="pt-2 border-t border-white/10 flex items-center justify-between text-xs">
-                    <span className="text-emerald-400 font-medium">✓ Présence Confirmée</span>
-                    <span className="text-indigo-200">Table Rubis · Rang A</span>
+                    <span className="text-emerald-400 font-medium">✓ Réponse confirmée</span>
+                    <span className="text-indigo-200">Informations de l&apos;événement</span>
                   </div>
                 </div>
               </div>

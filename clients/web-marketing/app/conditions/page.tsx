@@ -44,7 +44,7 @@ export default function ConditionsPage() {
           <section className="space-y-2">
             <h2 className="text-lg font-bold text-gray-900">2. Responsabilité de l&apos;organisateur</h2>
             <p>
-              L&apos;organisateur est seul responsable de l&apos;exactitude des listes d&apos;invités importées et de la licéité des coordonnées utilisées pour transmettre les liens d&apos;invitation. L&apos;organisateur s&apos;engage à n&apos;importer que des personnes ayant vocation à être conviées à l&apos;événement concerné.
+              L&apos;organisateur est seul responsable de l&apos;exactitude des invitations et des coordonnées utilisées pour transmettre les liens invités. Il s&apos;engage à ne renseigner que les personnes ayant vocation à être conviées à l&apos;événement concerné.
             </p>
           </section>
 
@@ -58,7 +58,7 @@ export default function ConditionsPage() {
           <section className="space-y-2">
             <h2 className="text-lg font-bold text-gray-900">4. Disponibilité des services</h2>
             <p>
-              HappiGuest met en œuvre tous les moyens raisonnables pour assurer la disponibilité continue de ses portails. Les organisateurs sont encouragés à synchroniser leurs listes avant le début de l&apos;événement.
+              HappiGuest met en œuvre tous les moyens raisonnables pour maintenir ses portails accessibles. Les organisateurs doivent vérifier les informations de leur événement et leurs invitations avant le début de l&apos;événement.
             </p>
           </section>
         </div>

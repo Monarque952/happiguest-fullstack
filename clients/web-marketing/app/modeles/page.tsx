@@ -28,7 +28,7 @@ export default function ModelesPage() {
       category: 'Corporate & Affaires',
       description: 'Pour les assemblées générales, journées d\'études, soirées de partenaires miniers ou lancements où la ponctualité et la rigueur sont indispensables.',
       points: [
-        'Émargement rapide de centaines de participants sans attente',
+        'Organisation de l’accueil pour un grand nombre de participants',
         'Identification des départements ou délégations invitées',
         'Lecture des réponses avant le début de la rencontre',
         'Liste d\'accueil consultable par l\'équipe terrain',
@@ -43,7 +43,7 @@ export default function ModelesPage() {
       points: [
         'Repérage des catégories et informations utiles',
         'Orientation fluide vers les salons et tables réservées',
-        'Coordination sans friction avec le protocole et la sécurité',
+        'Repères partagés avec les équipes de protocole et d’accueil',
         'Vérification de l\'invitation avant l\'accueil',
       ],
       location: 'Kolwezi · Salons d\'Honneur & résidences',

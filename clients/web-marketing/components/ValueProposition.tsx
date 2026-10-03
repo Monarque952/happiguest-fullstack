@@ -171,7 +171,7 @@ export function ValueProposition() {
               <div className="relative aspect-16/10 w-full overflow-hidden rounded-lg bg-gray-100">
                 <Image
                   src={siteAssets.guestInvitation}
-                  alt="Invitation Mobile et Pass Invité HappiGuest"
+                  alt="Invitation mobile et réponse RSVP HappiGuest"
                   fill
                   className="object-cover"
                   referrerPolicy="no-referrer"
@@ -183,7 +183,7 @@ export function ValueProposition() {
               </h3>
 
               <p className="text-sm text-gray-600 leading-relaxed">
-                Vos convives reçoivent leur lien d&apos;invitation, consultent le programme, confirment leur présence en un clic et accèdent à leur pass.
+                Vos convives reçoivent leur lien d&apos;invitation, consultent les informations publiées pour l&apos;événement et enregistrent leur réponse RSVP.
               </p>
 
               <div className="space-y-2 text-xs text-gray-600 pt-2">
@@ -193,7 +193,7 @@ export function ValueProposition() {
                 </div>
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span>Horaires, lieu précis et table attribuée</span>
+                  <span>Informations publiques de l&apos;événement</span>
                 </div>
               </div>
             </div>

@@ -21,11 +21,11 @@ export default function FonctionnalitesPage() {
       items: [
         {
           title: 'Fiche d\'événement centralisée',
-          desc: 'Date, horaires d\'accueil, adresse de la salle à Kolwezi, instructions vestimentaires et consignes d\'accès.',
+          desc: 'Titre public, lieu, date limite RSVP et options utiles au parcours invité.',
         },
         {
           title: 'Gestion des listes de convives',
-          desc: 'Saisie, importation et structuration de la liste d\'invités par catégories (VIP, Protocole, Partenaires).',
+          desc: 'Création d\'invitations individuelles ou de groupe, avec personnes concernées et affectation éventuelle d\'une table.',
         },
         {
           title: 'Préparation des accès nominatifs',
@@ -52,7 +52,7 @@ export default function FonctionnalitesPage() {
         },
         {
           title: 'Détails pratiques à portée de main',
-          desc: 'Localisation de la salle à Kolwezi, horaires d\'ouverture des portes et programme consultables à tout moment.',
+          desc: 'Les informations publiées par l\'organisateur sont consultables en ligne depuis le lien reçu.',
         },
       ],
     },
@@ -86,7 +86,7 @@ export default function FonctionnalitesPage() {
       title: 'Suivre & Analyser',
       desc: 'Retrouvez les réponses reçues et les informations utiles pour préparer l\'accueil.',
       portalLink: portals.organizer,
-      portalLabel: 'Consulter les Statistiques',
+      portalLabel: 'Ouvrir le suivi de l’événement',
       items: [
         {
           title: 'Lecture des réponses reçues',

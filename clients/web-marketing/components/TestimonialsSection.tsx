@@ -79,7 +79,7 @@ export function TestimonialsSection() {
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span>Zéro doute sur le statut de confirmation</span>
+                  <span>Statut de confirmation lisible</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />

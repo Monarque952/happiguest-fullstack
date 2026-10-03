@@ -155,7 +155,7 @@ export function Hero() {
                     <span className="w-3 h-3 rounded-full bg-amber-500/80 inline-block" />
                     <span className="w-3 h-3 rounded-full bg-emerald-500/80 inline-block" />
                   </div>
-                  <span className="text-xs font-mono text-slate-400 pl-2">happiguest-live-sync</span>
+                  <span className="text-xs font-mono text-slate-400 pl-2">happiguest-interactive-demo</span>
                 </div>
 
                 {/* Segmented Control for 3 Views */}

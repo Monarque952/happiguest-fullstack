@@ -63,7 +63,7 @@ export default function OperationsPage() {
                 Recherche par nom
               </h3>
               <p className="text-sm text-gray-600 leading-relaxed">
-                Tapez les premières lettres du nom d&apos;un invité pour afficher sa fiche, son statut de confirmation et sa table attribuée en une fraction de seconde.
+                Tapez les premières lettres du nom d&apos;un invité pour afficher sa fiche, son statut de confirmation et les informations disponibles pour l&apos;accueil.
               </p>
             </div>
 

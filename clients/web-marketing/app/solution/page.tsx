@@ -5,7 +5,7 @@ import { portals } from '@/lib/portals';
 
 export const metadata: Metadata = {
   title: 'La Solution HappiGuest | Un écosystème unifié pour vos événements',
-  description: 'Découvrez comment HappiGuest relie l\'organisateur, l\'équipe d\'accueil sur le terrain et l\'invité pour une continuité totale.',
+  description: 'Découvrez comment HappiGuest relie l\'organisateur, l\'équipe d\'accueil sur le terrain et l\'invité autour d\'un même événement.',
 };
 
 export default function SolutionPage() {
@@ -22,7 +22,7 @@ export default function SolutionPage() {
           </div>
 
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 tracking-tight leading-tight">
-            Une chaîne continue de l&apos;invitation au passage de porte.
+            Un même fil, de l&apos;invitation au passage de porte.
           </h1>
 
           <p className="text-base sm:text-lg text-gray-600 leading-relaxed">
@@ -70,7 +70,7 @@ export default function SolutionPage() {
                   organisateur.happinesskolwezi.com
                 </p>
                 <p className="text-xs sm:text-sm text-gray-600 pt-2">
-                  L&apos;interface de préparation et de pilotage où vous configurez l&apos;événement, importez vos listes et suivez les RSVP en continu.
+                  L&apos;interface de préparation et de pilotage où vous organisez les invitations, les tables et le suivi RSVP de l&apos;événement.
                 </p>
               </div>
               <div className="lg:col-span-8 space-y-4">
@@ -84,8 +84,8 @@ export default function SolutionPage() {
                     <span className="text-gray-600">Catégories VIP, Partenaires, Famille et attribution des tables.</span>
                   </div>
                   <div className="p-4 rounded-xl bg-slate-50 border border-gray-100 space-y-1">
-                    <strong className="block text-gray-900 font-semibold">Génération des invitations</strong>
-                    <span className="text-gray-600">Liens nominatifs à transmettre à chaque invité.</span>
+                    <strong className="block text-gray-900 font-semibold">Liens invités nominatifs</strong>
+                    <span className="text-gray-600">Un lien à transmettre pour chaque invitation créée.</span>
                   </div>
                   <div className="p-4 rounded-xl bg-slate-50 border border-gray-100 space-y-1">
                     <strong className="block text-gray-900 font-semibold">Lecture des réponses reçues</strong>
@@ -110,7 +110,7 @@ export default function SolutionPage() {
                   guest.happinesskolwezi.com
                 </p>
                 <p className="text-xs sm:text-sm text-gray-600 pt-2">
-                  Le portail terrain dédié à vos équipes d&apos;accueil, hôtesses et agents pour valider les entrées en quelques secondes.
+                  Le portail terrain dédié à vos équipes d&apos;accueil, hôtesses et agents pour rechercher un invité et enregistrer son arrivée.
                 </p>
               </div>
               <div className="lg:col-span-8 space-y-4">
@@ -125,7 +125,7 @@ export default function SolutionPage() {
                   </div>
                   <div className="p-4 rounded-xl bg-white border border-gray-200/80 space-y-1">
                     <strong className="block text-gray-900 font-semibold">Validation de l&apos;arrivée</strong>
-                    <span className="text-gray-600">Aucun invité ne peut être émargé deux fois même sur plusieurs accès.</span>
+                    <span className="text-gray-600">La capacité autorisée est contrôlée avant chaque enregistrement d&apos;arrivée.</span>
                   </div>
                   <div className="p-4 rounded-xl bg-white border border-gray-200/80 space-y-1">
                     <strong className="block text-gray-900 font-semibold">Zéro installation préalable</strong>
@@ -160,16 +160,16 @@ export default function SolutionPage() {
                     <span className="text-gray-600">Mise en page soignée, sobre et personnalisée au nom du convive.</span>
                   </div>
                   <div className="p-4 rounded-xl bg-slate-50 border border-gray-100 space-y-1">
-                    <strong className="block text-gray-900 font-semibold">Confirmation RSVP en un clic</strong>
-                    <span className="text-gray-600">L&apos;invité indique simplement s&apos;il sera présent.</span>
+                    <strong className="block text-gray-900 font-semibold">Confirmation RSVP guidée</strong>
+                    <span className="text-gray-600">L&apos;invité indique sa réponse et confirme les personnes présentes lorsque nécessaire.</span>
                   </div>
                   <div className="p-4 rounded-xl bg-slate-50 border border-gray-100 space-y-1">
-                    <strong className="block text-gray-900 font-semibold">Détails d&apos;accès & localisation</strong>
-                    <span className="text-gray-600">Adresse de la salle, horaires et informations vestimentaires.</span>
+                    <strong className="block text-gray-900 font-semibold">Informations publiées</strong>
+                    <span className="text-gray-600">Le lieu et les informations configurées par l&apos;organisateur sont visibles depuis le lien invité.</span>
                   </div>
                   <div className="p-4 rounded-xl bg-slate-50 border border-gray-100 space-y-1">
-                    <strong className="block text-gray-900 font-semibold">Attribution de table & rang</strong>
-                    <span className="text-gray-600">Permet à l&apos;invité de connaître son placement dès son arrivée.</span>
+                    <strong className="block text-gray-900 font-semibold">Réponse pour une invitation individuelle ou de groupe</strong>
+                    <span className="text-gray-600">Le parcours permet de confirmer les personnes concernées par l&apos;invitation.</span>
                   </div>
                 </div>
                 <div className="flex items-center gap-4 pt-2">

@@ -34,11 +34,21 @@ export function DemoFormSection({ standalone = false }: DemoFormSectionProps) {
     }
     setErrorMsg('');
     setIsLoading(true);
+    const subject = encodeURIComponent(`Demande de démonstration HappiGuest — ${formData.firstName} ${formData.lastName}`);
+    const body = encodeURIComponent([
+      `Prénom : ${formData.firstName}`,
+      `Nom : ${formData.lastName}`,
+      `Organisation : ${formData.organization || 'Non renseignée'}`,
+      `Téléphone / WhatsApp : ${formData.phone}`,
+      `E-mail : ${formData.email}`,
+      `Type d’événement : ${formData.eventType}`,
+      `Nombre d’invités estimé : ${formData.estimatedGuests}`,
+      `Précisions : ${formData.message || 'Aucune'}`,
+    ].join('\n'));
 
-    setTimeout(() => {
-      setIsLoading(false);
-      setSubmitted(true);
-    }, 400);
+    window.location.href = `mailto:${siteConfig.contactEmail}?subject=${subject}&body=${body}`;
+    setIsLoading(false);
+    setSubmitted(true);
   };
 
   const formBody = (
@@ -114,9 +124,9 @@ export function DemoFormSection({ standalone = false }: DemoFormSectionProps) {
               <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center">
                 <CheckCircle2 className="w-6 h-6" />
               </div>
-              <h3 className="text-2xl font-bold text-gray-900">Demande bien reçue !</h3>
+              <h3 className="text-2xl font-bold text-gray-900">Votre demande est prête à être envoyée</h3>
               <p className="text-sm text-gray-600 leading-relaxed max-w-md">
-                Merci {formData.firstName}. Notre équipe prendra contact avec vous rapidement pour planifier votre démonstration d&apos;accueil.
+                Merci {formData.firstName}. Votre messagerie a été ouverte avec un message prérempli. Vérifiez les informations puis envoyez-le à {siteConfig.contactEmail}. Si rien ne s&apos;ouvre, utilisez directement cette adresse.
               </p>
               <button
                 onClick={() => {

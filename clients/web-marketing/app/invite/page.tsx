@@ -22,11 +22,11 @@ export default function InvitePage() {
           </div>
 
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 tracking-tight leading-tight">
-            Une invitation valorisante, une réponse en un clic.
+            Une invitation claire, une réponse guidée.
           </h1>
 
           <p className="text-base sm:text-lg text-gray-600 leading-relaxed max-w-2xl">
-            Pour vos convives, l&apos;expérience HappiGuest est synonyme d&apos;élégance et de simplicité. Aucun mot de passe à mémoriser, aucune création de compte : un lien personnalisé suffit pour accéder à tous les détails de la réception.
+            Pour vos convives, l&apos;expérience HappiGuest reste simple et accessible. Aucun mot de passe ni création de compte ne sont nécessaires : un lien personnalisé suffit pour consulter les informations publiées et répondre au RSVP.
           </p>
 
           <div className="flex flex-wrap items-center gap-4 pt-2">
@@ -83,7 +83,7 @@ export default function InvitePage() {
                 Informations pratiques & accueil
               </h3>
               <p className="text-sm text-gray-600 leading-relaxed">
-                L&apos;invité retrouve l&apos;adresse de la salle, les horaires d&apos;accueil, le dress code et son éventuelle table attribuée pour un accueil sans hésitation le jour J.
+                L&apos;invité consulte les informations publiées pour l&apos;événement et confirme les personnes présentes depuis son téléphone.
               </p>
             </div>
           </div>
@@ -103,7 +103,7 @@ export default function InvitePage() {
 
             <div className="py-4 grid grid-cols-1 md:grid-cols-12 gap-4 items-baseline">
               <span className="md:col-span-4 font-bold text-gray-900">Informations pratiques</span>
-              <p className="md:col-span-8 text-gray-600">Si un changement d&apos;horaire ou une consigne est ajustée par l&apos;organisateur, l&apos;invité dispose toujours de la version à jour.</p>
+              <p className="md:col-span-8 text-gray-600">Les informations sont rechargées depuis le service lorsque l&apos;invité ouvre ou actualise son lien en ligne.</p>
             </div>
 
             <div className="py-4 grid grid-cols-1 md:grid-cols-12 gap-4 items-baseline">

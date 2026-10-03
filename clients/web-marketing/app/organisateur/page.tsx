@@ -60,20 +60,20 @@ export default function OrganisateurPage() {
             <div className="space-y-4 pt-4 border-t border-gray-200">
               <div className="text-3xl font-bold text-[#5a45fe] font-mono">01</div>
               <h3 className="text-lg font-bold text-gray-900">
-                Paramétrez votre événement
+                Préparez les informations publiques
               </h3>
               <p className="text-sm text-gray-600 leading-relaxed">
-                Indiquez le nom officiel, le lieu précis à Kolwezi, la date, l&apos;horaire de début et les instructions particulières (dress code, accès parking, protocole).
+                Renseignez le titre public, le lieu, la date limite de réponse et les options utiles au parcours RSVP.
               </p>
             </div>
 
             <div className="space-y-4 pt-4 border-t border-gray-200">
               <div className="text-3xl font-bold text-[#5a45fe] font-mono">02</div>
               <h3 className="text-lg font-bold text-gray-900">
-                Importez et classez vos invités
+                Créez et classez vos invitations
               </h3>
               <p className="text-sm text-gray-600 leading-relaxed">
-                Structurez votre liste par catégories (VIP, Famille, Partenaires d&apos;affaires, Corps diplomatique) et attribuez si nécessaire une table ou un rang nominatif.
+                Créez des invitations individuelles ou de groupe, renseignez les personnes concernées et attribuez si nécessaire une table.
               </p>
             </div>
 
@@ -102,8 +102,8 @@ export default function OrganisateurPage() {
             </div>
 
             <div className="py-4 grid grid-cols-1 md:grid-cols-12 gap-4 items-baseline">
-              <span className="md:col-span-4 font-bold text-gray-900">Génération des invitations nominatives</span>
-              <p className="md:col-span-8 text-gray-600">Créez des accès individuels pour chaque invité sans obliger vos convives à retenir un mot de passe.</p>
+                <span className="md:col-span-4 font-bold text-gray-900">Liens invités nominatifs</span>
+                <p className="md:col-span-8 text-gray-600">Associez un lien invité à chaque invitation et transmettez-le sans demander de création de compte.</p>
             </div>
 
             <div className="py-4 grid grid-cols-1 md:grid-cols-12 gap-4 items-baseline">
