@@ -28,7 +28,7 @@ export function Footer() {
               </span>
             </div>
             <p className="text-xs text-gray-500 max-w-md">
-              {siteConfig.tagline} Reliez l&apos;organisateur, les équipes d&apos;accueil terrain et les invités en temps réel.
+              {siteConfig.tagline} Un même événement, des espaces adaptés à chaque rôle.
             </p>
           </div>
 

@@ -10,8 +10,8 @@ export function BrandSpotlight() {
 
   const spaces = [
     { id: 'organizer', label: '01. Espace Organisateur', role: 'Préparer & Piloter' },
-    { id: 'operations', label: '02. Espace Opérations', role: 'Accueillir & Émarger' },
-    { id: 'guest', label: '03. Espace Invité', role: 'Répondre & Accéder' },
+    { id: 'operations', label: '02. Espace Opérations', role: 'Rechercher & Accueillir' },
+    { id: 'guest', label: '03. Espace Invité', role: 'Consulter & Répondre' },
   ];
 
   return (
@@ -49,19 +49,19 @@ export function BrandSpotlight() {
 
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-gray-900 tracking-tight leading-snug">
               {activeSpace === 'organizer' && 'Gérez vos invités et préparez votre événement avec méthode.'}
-              {activeSpace === 'operations' && 'Donnez à votre équipe d\'accueil les outils pour être irréprochable.'}
-              {activeSpace === 'guest' && 'Offrez à vos invités une invitation soignée et une confirmation en un clic.'}
+              {activeSpace === 'operations' && 'Donnez à votre équipe d\'accueil une information claire au moment du passage.'}
+              {activeSpace === 'guest' && 'Offrez à vos invités une invitation claire et une réponse simple.'}
             </h2>
 
             <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
               {activeSpace === 'organizer' && (
-                'Configurez les informations essentielles de votre réception : date, lieu, horaires, consignes vestimentaires et tables d\'honneur. Importez votre liste de convives et suivez les réponses RSVP en temps réel sans ressaisie manuelle.'
+                'Configurez les informations essentielles de votre réception, associez votre liste d\'invités et consultez les réponses reçues depuis l\'espace organisateur.'
               )}
               {activeSpace === 'operations' && (
-                'Fini la recherche fastidieuse sur des listes papier froissées à l\'entrée. Vos équipes d\'accueil disposent d\'un portail mobile ultra-rapide pour valider les entrées en un instant. Si plusieurs portes sont ouvertes, les entrées se synchronisent en direct.'
+                'L\'équipe d\'accueil dispose d\'un portail mobile pour rechercher un invité, vérifier son statut et enregistrer son arrivée dans la liste de l\'événement.'
               )}
               {activeSpace === 'guest' && (
-                'Vos invités accèdent à une page épurée et élégante sur leur smartphone. Ils y retrouvent toutes les informations de l\'événement, confirment leur présence en un clic et consultent les détails de localisation en temps réel.'
+                'Vos invités ouvrent leur lien personnel sur smartphone, retrouvent les informations de l\'événement et indiquent simplement s\'ils seront présents.'
               )}
             </p>
 
@@ -79,7 +79,7 @@ export function BrandSpotlight() {
                   </div>
                   <div className="flex items-center gap-3 text-xs sm:text-sm text-gray-700">
                     <CheckCircle2 className="w-4 h-4 text-[#5a45fe] shrink-0" />
-                    <span>Tableau de bord de suivi des confirmations en direct</span>
+                    <span>Suivi des réponses reçues dans l&apos;espace organisateur</span>
                   </div>
                 </>
               )}
@@ -88,7 +88,7 @@ export function BrandSpotlight() {
                 <>
                   <div className="flex items-center gap-3 text-xs sm:text-sm text-gray-700">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <span>Recherche instantanée par nom ou numéro d&apos;invitation</span>
+                    <span>Recherche par nom ou référence d&apos;invitation</span>
                   </div>
                   <div className="flex items-center gap-3 text-xs sm:text-sm text-gray-700">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
@@ -96,7 +96,7 @@ export function BrandSpotlight() {
                   </div>
                   <div className="flex items-center gap-3 text-xs sm:text-sm text-gray-700">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <span>Zéro doublon même avec 4 hôtesses sur 4 portes d&apos;accès</span>
+                    <span>Validation explicite de chaque arrivée enregistrée</span>
                   </div>
                 </>
               )}
@@ -105,7 +105,7 @@ export function BrandSpotlight() {
                 <>
                   <div className="flex items-center gap-3 text-xs sm:text-sm text-gray-700">
                     <CheckCircle2 className="w-4 h-4 text-indigo-600 shrink-0" />
-                    <span>Consultation immédiate sur smartphone sans créer de compte</span>
+                    <span>Consultation depuis un smartphone avec le lien reçu</span>
                   </div>
                   <div className="flex items-center gap-3 text-xs sm:text-sm text-gray-700">
                     <CheckCircle2 className="w-4 h-4 text-indigo-600 shrink-0" />
@@ -213,7 +213,7 @@ export function BrandSpotlight() {
             {activeSpace === 'operations' && (
               <div className="space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b border-gray-100 text-xs">
-                  <span className="font-bold text-gray-900">ACCUEIL TERRAIN · POINTAGE EN DIRECT</span>
+                  <span className="font-bold text-gray-900">ACCUEIL TERRAIN · LISTE DE PRÉSENCE</span>
                   <span className="text-emerald-600 font-mono">guest.happinesskolwezi.com</span>
                 </div>
                 <div className="space-y-2.5 text-xs">

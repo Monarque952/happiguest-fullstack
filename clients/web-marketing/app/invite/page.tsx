@@ -70,10 +70,10 @@ export default function InvitePage() {
             <div className="space-y-4 pt-4 border-t border-gray-200">
               <div className="text-3xl font-bold text-indigo-600 font-mono">02</div>
               <h3 className="text-lg font-bold text-gray-900">
-                Confirmation RSVP instantanée
+                Confirmation RSVP simple
               </h3>
               <p className="text-sm text-gray-600 leading-relaxed">
-                En un clic, il indique &ldquo;Je serai présent&rdquo; ou &ldquo;Je ne pourrai pas venir&rdquo;. La confirmation s&apos;enregistre immédiatement sans formulaire complexe.
+                Il indique &ldquo;Je serai présent&rdquo; ou &ldquo;Je ne pourrai pas venir&rdquo; depuis son invitation, sans formulaire complexe.
               </p>
             </div>
 
@@ -97,12 +97,12 @@ export default function InvitePage() {
 
           <div className="divide-y divide-gray-200 text-sm">
             <div className="py-4 grid grid-cols-1 md:grid-cols-12 gap-4 items-baseline">
-              <span className="md:col-span-4 font-bold text-gray-900">Accès immédiat sans compte</span>
-              <p className="md:col-span-8 text-gray-600">Aucun mot de passe ni téléchargement d&apos;application requis. Tout fonctionne directement dans le navigateur mobile.</p>
+              <span className="md:col-span-4 font-bold text-gray-900">Accès depuis le lien reçu</span>
+              <p className="md:col-span-8 text-gray-600">L&apos;invité ouvre le lien transmis par l&apos;organisateur depuis le navigateur de son téléphone.</p>
             </div>
 
             <div className="py-4 grid grid-cols-1 md:grid-cols-12 gap-4 items-baseline">
-              <span className="md:col-span-4 font-bold text-gray-900">Mise à jour en temps réel</span>
+              <span className="md:col-span-4 font-bold text-gray-900">Informations pratiques</span>
               <p className="md:col-span-8 text-gray-600">Si un changement d&apos;horaire ou une consigne est ajustée par l&apos;organisateur, l&apos;invité dispose toujours de la version à jour.</p>
             </div>
 
@@ -116,7 +116,7 @@ export default function InvitePage() {
         {/* Direct Action */}
         <div className="pt-8 border-t border-gray-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <div className="text-base font-bold text-gray-900">Découvrir le portail invité en direct</div>
+            <div className="text-base font-bold text-gray-900">Découvrir le portail invité</div>
             <div className="text-xs text-gray-500">Testez l&apos;interface participant sur mobile.</div>
           </div>
           <a

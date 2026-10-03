@@ -26,7 +26,7 @@ export default function SolutionPage() {
           </h1>
 
           <p className="text-base sm:text-lg text-gray-600 leading-relaxed">
-            Les dysfonctionnements d&apos;accueil lors d&apos;un événement ne viennent pas d&apos;un manque de bonne volonté, mais de la déconnexion entre les listes de l&apos;organisateur et la réalité du terrain. HappiGuest synchronise ces mondes en un flux unique et instantané.
+            Les difficultés d&apos;accueil viennent souvent d&apos;informations dispersées entre la préparation, les invités et le terrain. HappiGuest rassemble ces usages autour d&apos;un même événement, avec un espace adapté à chaque rôle.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -85,10 +85,10 @@ export default function SolutionPage() {
                   </div>
                   <div className="p-4 rounded-xl bg-slate-50 border border-gray-100 space-y-1">
                     <strong className="block text-gray-900 font-semibold">Génération des invitations</strong>
-                    <span className="text-gray-600">Liens nominatifs directs sans mot de passe à transmettre.</span>
+                    <span className="text-gray-600">Liens nominatifs à transmettre à chaque invité.</span>
                   </div>
                   <div className="p-4 rounded-xl bg-slate-50 border border-gray-100 space-y-1">
-                    <strong className="block text-gray-900 font-semibold">Jauge de présence en direct</strong>
+                    <strong className="block text-gray-900 font-semibold">Lecture des réponses reçues</strong>
                     <span className="text-gray-600">Suivi des émargements à l&apos;entrée sans interrompre les équipes.</span>
                   </div>
                 </div>
@@ -117,14 +117,14 @@ export default function SolutionPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm text-gray-700">
                   <div className="p-4 rounded-xl bg-white border border-gray-200/80 space-y-1">
                     <strong className="block text-gray-900 font-semibold">Recherche ultra-rapide</strong>
-                    <span className="text-gray-600">Tapez les premières lettres du nom pour retrouver immédiatement l&apos;invité.</span>
+                    <span className="text-gray-600">Recherchez un invité par son nom ou sa référence.</span>
                   </div>
                   <div className="p-4 rounded-xl bg-white border border-gray-200/80 space-y-1">
                     <strong className="block text-gray-900 font-semibold">Pointage en un geste</strong>
                     <span className="text-gray-600">Bouton de validation d&apos;entrée large et sans risque d&apos;erreur.</span>
                   </div>
                   <div className="p-4 rounded-xl bg-white border border-gray-200/80 space-y-1">
-                    <strong className="block text-gray-900 font-semibold">Synchronisation multi-portes</strong>
+                    <strong className="block text-gray-900 font-semibold">Validation de l&apos;arrivée</strong>
                     <span className="text-gray-600">Aucun invité ne peut être émargé deux fois même sur plusieurs accès.</span>
                   </div>
                   <div className="p-4 rounded-xl bg-white border border-gray-200/80 space-y-1">
@@ -161,7 +161,7 @@ export default function SolutionPage() {
                   </div>
                   <div className="p-4 rounded-xl bg-slate-50 border border-gray-100 space-y-1">
                     <strong className="block text-gray-900 font-semibold">Confirmation RSVP en un clic</strong>
-                    <span className="text-gray-600">L&apos;invité confirme ou décline instantanément sans formulaire lourd.</span>
+                    <span className="text-gray-600">L&apos;invité indique simplement s&apos;il sera présent.</span>
                   </div>
                   <div className="p-4 rounded-xl bg-slate-50 border border-gray-100 space-y-1">
                     <strong className="block text-gray-900 font-semibold">Détails d&apos;accès & localisation</strong>
@@ -188,15 +188,15 @@ export default function SolutionPage() {
         <div className="p-8 sm:p-12 rounded-2xl bg-slate-900 text-white space-y-6">
           <div className="flex items-center gap-2 text-xs font-mono text-emerald-400">
             <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-pulse" />
-            <span>SYNCHRONISATION PERMANENTE</span>
+            <span>UN MÊME FIL D&apos;INFORMATION</span>
           </div>
 
           <h3 className="text-2xl sm:text-3xl font-extrabold text-white">
-            Une mise à jour en direct sans jamais perdre le fil
+            Une organisation lisible pour chaque étape
           </h3>
 
           <p className="text-sm sm:text-base text-slate-300 max-w-3xl leading-relaxed">
-            Dès qu&apos;un invité clique sur son invitation pour confirmer sa venue, son statut passe en vert sur le tableau de bord de l&apos;organisateur et sur le terminal de l&apos;équipe d&apos;accueil. Lorsqu&apos;il franchit la porte, son entrée est émargée en direct, évitant tout doublon ou malentendu.
+            L&apos;organisateur prépare l&apos;événement et suit les réponses. L&apos;invité consulte son lien personnel et indique sa présence. Le jour J, l&apos;équipe d&apos;accueil retrouve la personne dans la liste et enregistre son arrivée.
           </p>
 
           <div className="pt-4 flex flex-wrap items-center gap-6 text-xs text-slate-300 border-t border-slate-800">

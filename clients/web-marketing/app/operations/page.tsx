@@ -5,7 +5,7 @@ import { portals } from '@/lib/portals';
 
 export const metadata: Metadata = {
   title: 'Accueil & Opérations Terrain | HappiGuest',
-  description: 'Contrôlez les accès et validez l\'émargement en temps réel sur le terrain. Accédez au portail des équipes d\'accueil HappiGuest.',
+  description: 'Retrouvez les invités et enregistrez les arrivées depuis le portail des équipes d\'accueil HappiGuest.',
 };
 
 export default function OperationsPage() {
@@ -26,7 +26,7 @@ export default function OperationsPage() {
           </h1>
 
           <p className="text-base sm:text-lg text-gray-600 leading-relaxed max-w-2xl">
-            Sur le terrain, chaque convive doit être reconnu immédiatement. Le portail d&apos;accueil HappiGuest donne aux hôtesses, protocoles et coordinateurs l&apos;information exacte en quelques secondes.
+            Sur le terrain, l&apos;équipe doit pouvoir retrouver rapidement la bonne personne. Le portail d&apos;accueil HappiGuest donne aux hôtesses, protocoles et coordinateurs une liste claire à consulter.
           </p>
 
           <div className="flex flex-wrap items-center gap-4 pt-2">
@@ -60,7 +60,7 @@ export default function OperationsPage() {
             <div className="space-y-4 pt-4 border-t border-gray-200">
               <div className="text-3xl font-bold text-emerald-600 font-mono">01</div>
               <h3 className="text-lg font-bold text-gray-900">
-                Recherche instantanée
+                Recherche par nom
               </h3>
               <p className="text-sm text-gray-600 leading-relaxed">
                 Tapez les premières lettres du nom d&apos;un invité pour afficher sa fiche, son statut de confirmation et sa table attribuée en une fraction de seconde.
@@ -73,17 +73,17 @@ export default function OperationsPage() {
                 Validation d&apos;entrée en un geste
               </h3>
               <p className="text-sm text-gray-600 leading-relaxed">
-                Un clic suffit pour pointer l&apos;entrée d&apos;un convive. Le statut passe en &ldquo;Présent sur site&rdquo; immédiatement pour toute l&apos;équipe et pour l&apos;organisateur.
+                Un geste suffit pour enregistrer l&apos;entrée d&apos;un invité. Le statut est mis à jour dans la liste de l&apos;événement.
               </p>
             </div>
 
             <div className="space-y-4 pt-4 border-t border-gray-200">
               <div className="text-3xl font-bold text-emerald-600 font-mono">03</div>
               <h3 className="text-lg font-bold text-gray-900">
-                Zéro doublon entre portes
+                Une validation explicite
               </h3>
               <p className="text-sm text-gray-600 leading-relaxed">
-                Si votre réception comporte plusieurs entrées simultanées, le pointage est instantanément synchronisé : aucun invité ne peut être émargé deux fois.
+                Chaque arrivée est confirmée par l&apos;équipe avant d&apos;être enregistrée, afin de limiter les erreurs de saisie à l&apos;entrée.
               </p>
             </div>
           </div>
@@ -103,12 +103,12 @@ export default function OperationsPage() {
 
             <div className="py-4 grid grid-cols-1 md:grid-cols-12 gap-4 items-baseline">
               <span className="md:col-span-4 font-bold text-gray-900">Boutons larges et lisibilité forte</span>
-              <p className="md:col-span-8 text-gray-600">Conçu pour un usage actif sous tout éclairage, évitant les erreurs de manipulation dans les moments de forte affluence.</p>
+              <p className="md:col-span-8 text-gray-600">Une interface centrée sur la recherche et l&apos;enregistrement, adaptée à l&apos;usage sur smartphone ou tablette.</p>
             </div>
 
             <div className="py-4 grid grid-cols-1 md:grid-cols-12 gap-4 items-baseline">
               <span className="md:col-span-4 font-bold text-gray-900">Coordination continue avec l&apos;organisateur</span>
-              <p className="md:col-span-8 text-gray-600">L&apos;organisateur voit la jauge progresser depuis son propre tableau de bord sans avoir à déranger l&apos;équipe d&apos;accueil.</p>
+              <p className="md:col-span-8 text-gray-600">L&apos;équipe travaille à partir de la liste préparée pour l&apos;événement et peut enregistrer les arrivées au fil de l&apos;accueil.</p>
             </div>
           </div>
         </div>

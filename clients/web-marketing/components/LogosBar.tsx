@@ -10,7 +10,7 @@ export function LogosBar() {
           <div className="flex items-center gap-2.5 text-xs text-gray-500">
             <span className="font-bold text-[#5a45fe] tracking-wider uppercase">CONTINUITÉ OPÉRATIONNELLE</span>
             <span aria-hidden="true" className="text-gray-300">·</span>
-            <span className="hidden sm:inline text-gray-700 font-medium">Trois espaces synchronisés pour un événement sans rupture</span>
+            <span className="hidden sm:inline text-gray-700 font-medium">Trois espaces pour garder le même fil</span>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-5 sm:gap-8 text-xs font-semibold text-gray-700">
@@ -38,7 +38,7 @@ export function LogosBar() {
           </div>
 
           <div className="text-xs text-gray-500 font-medium hidden lg:block font-mono">
-            Synchronisation continue · Web app universelle
+            Un parcours web accessible sur mobile
           </div>
 
         </div>

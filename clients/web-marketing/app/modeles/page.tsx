@@ -16,9 +16,9 @@ export default function ModelesPage() {
       description: 'L\'un des contextes les plus sensibles : préserver l\'intimité de la fête, éviter les convives non prévus et offrir un accueil chaleureux et valorisant à chaque famille.',
       points: [
         'Gestion des accompagnants (+1 et membres de famille)',
-        'Accès direct avec indication de la table attribuée',
-        'Contrôle d\'accès courtois mais rigoureux à l\'entrée',
-        'Zéro liste papier raturée sur les tables d\'accueil',
+        'Informations pratiques disponibles depuis l\'invitation',
+        'Accueil organisé à partir de la liste préparée',
+        'Moins de dépendance aux listes papier',
       ],
       location: 'Kolwezi · Salles de banquet & réceptions',
     },
@@ -30,8 +30,8 @@ export default function ModelesPage() {
       points: [
         'Émargement rapide de centaines de participants sans attente',
         'Identification des départements ou délégations invitées',
-        'Jauge exacte des présences pour lancer la plénière',
-        'Rapport complet des arrivées disponible dès la clôture',
+        'Lecture des réponses avant le début de la rencontre',
+        'Liste d\'accueil consultable par l\'équipe terrain',
       ],
       location: 'Kolwezi · Centres de conférences & hôtels',
     },
@@ -41,10 +41,10 @@ export default function ModelesPage() {
       category: 'Protocole & Prestige',
       description: 'Pour les réceptions protocolaires accueillant des personnalités officielles, diplomatiques ou du secteur minier du Lualaba.',
       points: [
-        'Reconnaissance immédiate des personnalités de rang VIP',
+        'Repérage des catégories et informations utiles',
         'Orientation fluide vers les salons et tables réservées',
         'Coordination sans friction avec le protocole et la sécurité',
-        'Zéro ambiguïté sur la validité de l\'invitation',
+        'Vérification de l\'invitation avant l\'accueil',
       ],
       location: 'Kolwezi · Salons d\'Honneur & résidences',
     },
@@ -54,7 +54,7 @@ export default function ModelesPage() {
       category: 'Collectifs & Membres',
       description: 'Rassemblements périodiques, célébrations associatives ou assemblées où l\'accueil est opéré par des bénévoles ou des équipes tournantes.',
       points: [
-        'Prise en main immédiate par l\'équipe d\'accueil sans formation longue',
+        'Parcours simple à expliquer à l\'équipe d\'accueil',
         'Fonctionne sur les smartphones personnels sans application à installer',
         'Vérification facile des inscrits et des présences',
         'Historique des présences conservé pour la gouvernance',
@@ -80,7 +80,7 @@ export default function ModelesPage() {
           </h1>
 
           <p className="text-base sm:text-lg text-gray-600 leading-relaxed max-w-2xl">
-            Du mariage intime au grand gala minier à Kolwezi, HappiGuest garantit un accueil sans accroc adapté au niveau d&apos;exigence de votre événement.
+            Du mariage intime au grand gala à Kolwezi, HappiGuest vous aide à adapter la préparation et l&apos;accueil au format de votre événement.
           </p>
         </div>
 

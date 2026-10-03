@@ -26,7 +26,7 @@ export function ValueProposition() {
             Trois espaces connectés pour éliminer les zones d&apos;ombre entre la liste et la porte.
           </h2>
           <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
-            Plutôt qu&apos;une accumulation d&apos;outils isolés, HappiGuest synchronise en direct la préparation, l&apos;accueil terrain et la confirmation invité.
+            Plutôt qu&apos;une accumulation d&apos;outils isolés, HappiGuest relie la préparation, la réponse des invités et l&apos;accueil terrain autour d&apos;un même événement.
           </p>
         </div>
 
@@ -61,17 +61,17 @@ export function ValueProposition() {
               </h3>
 
               <p className="text-sm text-gray-600 leading-relaxed">
-                Centralisez les détails de l&apos;événement, importez vos listes de convives par catégorie et suivez en direct l&apos;évolution de votre jauge de salle.
+                Centralisez les détails de l&apos;événement, organisez votre liste d&apos;invités par catégorie et consultez les réponses reçues.
               </p>
 
               <div className="space-y-2 text-xs text-gray-600 pt-2">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span>Invitations nominatives sans mot de passe</span>
+                  <span>Invitations nominatives à transmettre</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span>Suivi de jauge et rapport d&apos;émargement</span>
+                  <span>Suivi des réponses et de l&apos;accueil</span>
                 </div>
               </div>
             </div>
@@ -130,7 +130,7 @@ export function ValueProposition() {
                 </div>
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span>Zéro doublon même avec plusieurs portes simultanées</span>
+                  <span>Une validation explicite des arrivées</span>
                 </div>
               </div>
             </div>
@@ -189,7 +189,7 @@ export function ValueProposition() {
               <div className="space-y-2 text-xs text-gray-600 pt-2">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span>Confirmation RSVP immédiate</span>
+                  <span>Réponse RSVP simple à enregistrer</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />

@@ -16,9 +16,9 @@ export function TemplatesSection() {
       description: 'L\'un des contextes les plus sensibles : préserver l\'intimité de la fête, éviter les convives non prévus et offrir un accueil chaleureux et valorisant à chaque famille.',
       points: [
         'Gestion des accompagnants (+1 et membres de famille)',
-        'Accès direct avec indication de la table attribuée',
-        'Contrôle d\'accès courtois mais rigoureux à l\'entrée',
-        'Zéro feuille de papier froissée à la porte',
+        'Informations pratiques disponibles depuis l\'invitation',
+        'Accueil organisé à partir de la liste préparée',
+        'Moins de dépendance aux listes papier',
       ],
       location: 'Kolwezi · Salle de réception privée',
       gradient: 'from-rose-600 via-pink-600 to-purple-700',
@@ -32,8 +32,8 @@ export function TemplatesSection() {
       points: [
         'Émargement rapide de centaines de participants sans attente',
         'Identification des départements ou délégations invitées',
-        'Jauge exacte des présences pour lancer la plénière',
-        'Rapport complet des arrivées disponible dès la clôture',
+        'Lecture des réponses avant la rencontre',
+        'Liste d\'accueil consultable par l\'équipe terrain',
       ],
       location: 'Centre de conférences · Kolwezi',
       gradient: 'from-[#3b2d88] via-[#5a45fe] to-indigo-600',
@@ -45,10 +45,10 @@ export function TemplatesSection() {
       subtitle: 'Accueil protocolaire, tables réservées, invités d\'honneur et validation rigoureuse des entrées.',
       description: 'Pour les réceptions protocolaires accueillant des personnalités officielles, diplomatiques ou du secteur minier.',
       points: [
-        'Reconnaissance immédiate des personnalités de rang VIP',
+        'Repérage des catégories et informations utiles',
         'Orientation vers les salons et tables réservées',
         'Coordination fluide avec le protocole et la sécurité',
-        'Zéro ambiguïté sur la validité de l\'invitation',
+        'Vérification de l\'invitation avant l\'accueil',
       ],
       location: 'Salon d\'Honneur · Kolwezi',
       gradient: 'from-amber-600 via-amber-700 to-stone-800',
@@ -60,7 +60,7 @@ export function TemplatesSection() {
       subtitle: 'Rassemblements de membres, assemblées générales et célébrations associatives à Kolwezi.',
       description: 'Rassemblements périodiques, célébrations associatives ou assemblées où l\'accueil est opéré par des bénévoles.',
       points: [
-        'Prise en main immédiate par l\'équipe d\'accueil sans formation',
+        'Parcours simple à expliquer à l\'équipe d\'accueil',
         'Fonctionne sur les smartphones personnels des bénévoles',
         'Vérification facile des membres en règle',
         'Visibilité globale sur la mobilisation du jour',
@@ -83,7 +83,7 @@ export function TemplatesSection() {
           </div>
 
           <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#171725] tracking-tight leading-tight">
-            Des configurations éprouvées pour chaque réception.
+            Des parcours adaptables à chaque réception.
           </h2>
 
           <p className="text-sm sm:text-base text-[#55566b] leading-relaxed">

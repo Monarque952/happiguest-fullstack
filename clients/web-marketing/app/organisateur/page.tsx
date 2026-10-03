@@ -22,11 +22,11 @@ export default function OrganisateurPage() {
           </div>
 
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 tracking-tight leading-tight">
-            Tout commence par une préparation claire et sans stress.
+            Tout commence par une préparation claire et partagée.
           </h1>
 
           <p className="text-base sm:text-lg text-gray-600 leading-relaxed max-w-2xl">
-            L&apos;Espace Organisateur HappiGuest est votre tableau de bord de référence pour configurer vos événements, ordonner vos listes de convives et suivre l&apos;évolution des confirmations en temps réel.
+            L&apos;Espace Organisateur HappiGuest vous aide à renseigner l&apos;événement, organiser la liste d&apos;invités et suivre les réponses reçues avant l&apos;accueil.
           </p>
 
           <div className="flex flex-wrap items-center gap-4 pt-2">
@@ -83,7 +83,7 @@ export default function OrganisateurPage() {
                 Suivez les confirmations & pilotez
               </h3>
               <p className="text-sm text-gray-600 leading-relaxed">
-                Transmettez les liens individuels. À chaque réponse, votre tableau de bord s&apos;ajuste immédiatement. Le jour J, observez les arrivées en direct.
+                Transmettez les liens individuels et consultez les réponses enregistrées. Le jour J, l&apos;équipe d&apos;accueil retrouve la même liste pour enregistrer les arrivées.
               </p>
             </div>
           </div>
@@ -112,8 +112,8 @@ export default function OrganisateurPage() {
             </div>
 
             <div className="py-4 grid grid-cols-1 md:grid-cols-12 gap-4 items-baseline">
-              <span className="md:col-span-4 font-bold text-gray-900">Suivi de jauge & statistiques</span>
-              <p className="md:col-span-8 text-gray-600">Visualisez en direct le taux de confirmation RSVP et le nombre exact de personnes présentes dans la salle.</p>
+              <span className="md:col-span-4 font-bold text-gray-900">Suivi des réponses</span>
+              <p className="md:col-span-8 text-gray-600">Consultez les réponses RSVP reçues et préparez l&apos;accueil à partir de la liste de l&apos;événement.</p>
             </div>
           </div>
         </div>

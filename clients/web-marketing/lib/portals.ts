@@ -14,8 +14,8 @@ export const siteAssets = {
 export const siteConfig = {
   name: "HappiGuest",
   domain: "https://happinesskolwezi.com",
-  tagline: "De l'invitation à l'accueil, gardez votre événement connecté.",
-  description: "HappiGuest est l'écosystème événementiel qui relie en temps réel les organisateurs, les équipes d'accueil sur le terrain et les invités.",
+  tagline: "De l'invitation à l'accueil, gardez le même fil.",
+  description: "HappiGuest relie l'organisation, les réponses des invités et l'accueil terrain autour d'un même événement.",
   contactEmail: "contact@happinesskolwezi.com",
   contactPhone: "+243 999 000 000",
   location: "Kolwezi, Lualaba, RDC",

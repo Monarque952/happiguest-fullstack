@@ -15,7 +15,7 @@ export default function FonctionnalitesPage() {
       num: '01',
       role: 'Espace Organisateur',
       title: 'Préparer l\'événement',
-      desc: 'Toutes les capacités nécessaires pour configurer la réception et ordonner les convives avant le jour J.',
+      desc: 'Les fonctions utiles pour préparer l\'événement et organiser la liste d\'invités avant le jour J.',
       portalLink: portals.organizer,
       portalLabel: 'Ouvrir l\'Espace Organisateur',
       items: [
@@ -29,7 +29,7 @@ export default function FonctionnalitesPage() {
         },
         {
           title: 'Préparation des accès nominatifs',
-          desc: 'Génération automatique des liens individuels associés à chaque invité pour une transmission sans mot de passe.',
+          desc: 'Création de liens individuels associés à chaque invité pour une transmission simple.',
         },
       ],
     },
@@ -38,7 +38,7 @@ export default function FonctionnalitesPage() {
       num: '02',
       role: 'Expérience Invité',
       title: 'Inviter & Récolter les RSVP',
-      desc: 'Offrez une expérience fluide à vos invités sans friction ni création de compte obligatoire.',
+      desc: 'Donnez à vos invités une invitation claire, accessible depuis leur téléphone.',
       portalLink: portals.guest,
       portalLabel: 'Tester le Portail Invité',
       items: [
@@ -48,7 +48,7 @@ export default function FonctionnalitesPage() {
         },
         {
           title: 'Confirmation de présence directe',
-          desc: 'L\'invité indique s\'il sera présent ou empêché en un seul clic. La réponse s\'enregistre immédiatement.',
+          desc: 'L\'invité indique s\'il sera présent ou empêché depuis son invitation.',
         },
         {
           title: 'Détails pratiques à portée de main',
@@ -66,35 +66,35 @@ export default function FonctionnalitesPage() {
       portalLabel: 'Accéder au Portail Accueil',
       items: [
         {
-          title: 'Recherche instantanée à la porte',
-          desc: 'Saisie des premières lettres du nom pour retrouver la fiche de l\'invité en une fraction de seconde.',
+          title: 'Recherche d\'un invité à la porte',
+          desc: 'Saisie du nom ou de la référence pour retrouver la fiche de l\'invité dans la liste.',
         },
         {
-          title: 'Pointage de l\'émargement en direct',
-          desc: 'Validation d\'un geste qui passe le convive en statut &ldquo;Présent sur site&rdquo; pour toute l\'équipe.',
+          title: 'Enregistrement de l\'arrivée',
+          desc: 'Validation d\'un geste qui enregistre l\'arrivée de l\'invité dans la liste de l\'événement.',
         },
         {
-          title: 'Synchronisation multi-portes sans doublon',
-          desc: 'Gestion fluide de plusieurs hôtesses et accès simultanés sans risque de double pointage.',
+          title: 'Une liste commune pour l\'accueil',
+          desc: 'L\'équipe travaille à partir de la liste préparée pour l\'événement et confirme chaque arrivée.',
         },
       ],
     },
     {
       id: 'suivre',
       num: '04',
-      role: 'Pilotage & Rapport',
+      role: 'Suivi de l\'événement',
       title: 'Suivre & Analyser',
-      desc: 'Gardez la maîtrise de la fréquentation en temps réel et disposez d\'un bilan clair.',
+      desc: 'Retrouvez les réponses reçues et les informations utiles pour préparer l\'accueil.',
       portalLink: portals.organizer,
       portalLabel: 'Consulter les Statistiques',
       items: [
         {
-          title: 'Jauge de présence en direct',
-          desc: 'Visualisation de l\'affluence et du pourcentage de remplissage de la salle au cours de la réception.',
+          title: 'Lecture des réponses reçues',
+          desc: 'Consultez les statuts de réponse pour organiser les prochaines étapes de l\'événement.',
         },
         {
-          title: 'Bilan d\'émargement après clôture',
-          desc: 'Export et consultation claire des présents, excusés et non-venus pour les débriefings d\'organisation.',
+          title: 'Suivi de l\'accueil',
+          desc: 'Retrouvez les arrivées enregistrées par l\'équipe afin de garder une liste à jour.',
         },
       ],
     },

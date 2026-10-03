@@ -121,7 +121,7 @@ export function Navbar() {
                       </div>
                       <div>
                         <div className="text-sm font-semibold text-gray-900">Espace Organisateur</div>
-                        <div className="text-xs text-gray-500">Fiches événement, listes d&apos;invités et jauge</div>
+                        <div className="text-xs text-gray-500">Fiche événement, invités et réponses</div>
                       </div>
                     </Link>
 
@@ -135,7 +135,7 @@ export function Navbar() {
                       </div>
                       <div>
                         <div className="text-sm font-semibold text-gray-900">Accueil & Opérations</div>
-                        <div className="text-xs text-gray-500">Pointage mobile terrain et zéro doublon</div>
+                        <div className="text-xs text-gray-500">Recherche et validation des arrivées</div>
                       </div>
                     </Link>
 

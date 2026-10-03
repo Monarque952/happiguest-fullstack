@@ -21,11 +21,11 @@ const outfit = Outfit({
 
 export const metadata: Metadata = {
   title: 'HappiGuest | De l\'invitation à l\'accueil, gardez votre événement connecté',
-  description: 'HappiGuest est l\'écosystème événementiel qui relie l\'organisateur, les équipes d\'accueil terrain et les invités en temps réel. Plateforme officielle.',
+  description: 'HappiGuest relie l\'organisation, les réponses des invités et l\'accueil terrain autour d\'un même événement.',
   metadataBase: new URL('https://happinesskolwezi.com'),
   openGraph: {
     title: 'HappiGuest | Écosystème événementiel connecté',
-    description: 'De l\'invitation à l\'accueil, HappiGuest garde votre événement connecté. Reliez organisateur, équipes d\'accueil et invités.',
+    description: 'De l\'invitation à l\'accueil, HappiGuest garde le même fil entre organisateur, invités et équipe terrain.',
     url: 'https://happinesskolwezi.com',
     siteName: 'HappiGuest',
     locale: 'fr_FR',
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'HappiGuest | De l\'invitation à l\'accueil',
-    description: 'De l\'invitation à l\'accueil, HappiGuest garde votre événement connecté.',
+    description: 'De l\'invitation à l\'accueil, HappiGuest garde le même fil.',
   },
 };
 

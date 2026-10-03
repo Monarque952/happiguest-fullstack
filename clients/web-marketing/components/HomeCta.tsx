@@ -22,10 +22,10 @@ export function HomeCta() {
               PRÊT À CONNECTER VOTRE ÉVÉNEMENT ?
             </span>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-tight">
-              Passez à un accueil fluide, professionnel et sans stress.
+              Préparez un accueil plus lisible pour votre équipe.
             </h2>
             <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
-              Que vous prépariez un gala d&apos;entreprise, une réception privée ou un événement protocolaire à Kolwezi, HappiGuest vous garantit un contrôle total de l&apos;invitation à la porte.
+              Que vous prépariez un gala d&apos;entreprise, une réception privée ou un événement protocolaire à Kolwezi, HappiGuest vous aide à garder le fil entre l&apos;invitation, les réponses et l&apos;accueil.
             </p>
           </div>
 
@@ -52,7 +52,7 @@ export function HomeCta() {
           <div className="flex flex-wrap items-center gap-6 text-xs text-slate-400 pt-4 border-t border-slate-800">
             <span className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-              Opérationnel immédiatement
+              Un parcours pensé pour le jour J
             </span>
             <span className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-400" />
@@ -60,7 +60,7 @@ export function HomeCta() {
             </span>
             <span className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-              Support disponible à Kolwezi
+              Un écosystème adapté au terrain
             </span>
           </div>
 

@@ -69,7 +69,7 @@ export function Hero() {
 
             {/* Description */}
             <p className="text-base sm:text-lg text-gray-600 leading-relaxed max-w-xl">
-              Fini le décalage entre la liste de l&apos;organisateur et la réalité à l&apos;entrée. HappiGuest synchronise en direct l&apos;organisateur qui planifie, l&apos;équipe terrain qui accueille et l&apos;invité qui confirme sa présence.
+              Une même base d&apos;information accompagne la préparation, la réponse des invités et l&apos;accueil sur le terrain. Chaque rôle dispose de son propre espace, avec les informations utiles au bon moment.
             </p>
 
             {/* Primary Action Row */}
@@ -97,7 +97,7 @@ export function Hero() {
             {/* Clean Portals Ribbon */}
             <div className="pt-4 border-t border-gray-100">
               <div className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2.5">
-                Les 3 portails interconnectés en direct
+                Les 3 espaces du parcours HappiGuest
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <a
@@ -123,7 +123,7 @@ export function Hero() {
                     <span>2. Opérations</span>
                     <ExternalLink className="w-3 h-3 text-gray-400" />
                   </div>
-                  <div className="text-[11px] text-gray-500 mt-0.5">Pointage aux portes</div>
+                  <div className="text-[11px] text-gray-500 mt-0.5">Recherche et accueil</div>
                 </a>
 
                 <a
@@ -136,7 +136,7 @@ export function Hero() {
                     <span>3. Invité</span>
                     <ExternalLink className="w-3 h-3 text-gray-400" />
                   </div>
-                  <div className="text-[11px] text-gray-500 mt-0.5">RSVP & pass d&apos;accès</div>
+                  <div className="text-[11px] text-gray-500 mt-0.5">Invitation et réponse</div>
                 </a>
               </div>
             </div>
@@ -270,7 +270,7 @@ export function Hero() {
                     <div className="p-4 rounded-xl bg-slate-800/90 border border-slate-700 flex items-center justify-between">
                       <div>
                         <div className="text-xs font-semibold text-white">Émarger un invité à la porte</div>
-                        <div className="text-[11px] text-slate-400">Mise à jour instantanée sans doublon</div>
+                        <div className="text-[11px] text-slate-400">Enregistrer une arrivée dans la liste</div>
                       </div>
                       <button
                         onClick={handleManualCheckIn}
@@ -294,7 +294,7 @@ export function Hero() {
                         >
                           TABLEAU DE BORD ORGANISATEUR
                         </span>
-                        <span className="text-xs font-bold text-slate-300">JAUGE SALLE : {Math.round((checkedInCount / 150) * 100)}%</span>
+                      <span className="text-xs font-bold text-slate-300">VUE D&apos;EXEMPLE : PRÉSENCES</span>
                       </div>
 
                       {/* Gauge Bar */}

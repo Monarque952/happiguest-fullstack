@@ -30,7 +30,7 @@ export function FeaturesStage() {
       stage: 'preparer',
       stageLabel: 'Préparer',
       title: 'Gestion & segmentation des listes',
-      desc: 'Organisez vos convives par groupes, catégories ou tables pour une organisation claire et sans doublon.',
+      desc: 'Organisez vos invités par groupes, catégories ou tables pour préparer une liste claire.',
       detail: 'Catégorisation VIP, famille, partenaires ou délégations.',
       icon: Users,
     },
@@ -39,7 +39,7 @@ export function FeaturesStage() {
       stage: 'inviter',
       stageLabel: 'Inviter',
       title: 'Invitations numériques nominatives',
-      desc: 'Chaque invité accède à son espace personnel via un lien direct, sans mot de passe fastidieux à retenir.',
+      desc: 'Chaque invité reçoit un lien personnel pour consulter les informations de son événement.',
       detail: 'Lien unique transmissible par message ou e-mail.',
       icon: Mail,
     },
@@ -47,8 +47,8 @@ export function FeaturesStage() {
       id: 'f4',
       stage: 'inviter',
       stageLabel: 'Inviter',
-      title: 'Confirmation RSVP immédiate',
-      desc: 'Réponse en un clic : présence confirmée ou refusée, avec prise en compte instantanée pour l\'organisateur.',
+      title: 'Réponse RSVP claire',
+      desc: 'L\'invité indique s\'il sera présent ou empêché, et sa réponse devient disponible dans l\'espace organisateur.',
       detail: 'Consultation des détails de l\'événement sur mobile.',
       icon: CheckCircle2,
     },
@@ -56,8 +56,8 @@ export function FeaturesStage() {
       id: 'f5',
       stage: 'accueillir',
       stageLabel: 'Accueillir',
-      title: 'Portail d\'émargement terrain',
-      desc: 'Interface optimisée pour l\'équipe à l\'entrée : recherche instantanée par nom et validation du passage.',
+      title: 'Portail d\'accueil terrain',
+      desc: 'Interface dédiée à l\'équipe à l\'entrée : recherche d\'un invité, vérification et enregistrement de l\'arrivée.',
       detail: 'Conçu pour une utilisation sur smartphone ou tablette.',
       icon: QrCode,
     },
@@ -65,9 +65,9 @@ export function FeaturesStage() {
       id: 'f6',
       stage: 'suivre',
       stageLabel: 'Suivre',
-      title: 'Jauge des présences en temps réel',
-      desc: 'Suivez le taux d\'arrivée des convives au fil de la soirée sans avoir à appeler continuellement l\'accueil.',
-      detail: 'Données synchronisées en direct sur les 3 espaces.',
+      title: 'Lecture des réponses et arrivées',
+      desc: 'Retrouvez les informations utiles au suivi de l\'événement depuis les espaces prévus pour chaque rôle.',
+      detail: 'Une même organisation, trois usages complémentaires.',
       icon: Sparkles,
     },
   ];
@@ -87,11 +87,11 @@ export function FeaturesStage() {
           </div>
 
           <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#171725] tracking-tight leading-tight">
-            Quatre étapes claires pour un événement maîtrisé.
+            Quatre étapes claires pour organiser votre accueil.
           </h2>
 
           <p className="text-sm sm:text-base text-[#55566b] leading-relaxed">
-            Une suite fonctionnelle cohérente, débarrassée du superflu, qui accompagne votre événement de sa préparation initiale jusqu&apos;à la dernière entrée à la réception.
+            Les fonctions essentielles pour préparer l&apos;événement, inviter les bonnes personnes et guider l&apos;accueil le jour J.
           </p>
 
           <div className="pt-1">

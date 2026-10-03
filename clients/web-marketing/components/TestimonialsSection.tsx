@@ -36,7 +36,7 @@ export function TestimonialsSection() {
               </div>
               <h3 className="text-xl font-bold text-gray-900">L&apos;Organisateur</h3>
               <p className="text-sm text-gray-600 leading-relaxed">
-                Fini les tableaux éparpillés et les relances manuelles par message. Vous centralisez vos listes, suivez les confirmations en temps réel et préparez les arrivées en toute confiance.
+                Remplacez les listes dispersées par un espace de préparation clair. Vous retrouvez les invités, les réponses reçues et les informations utiles au même endroit.
               </p>
               <ul className="text-xs text-gray-700 space-y-2 pt-2 border-t border-gray-200/70">
                 <li className="flex items-center gap-2">
@@ -45,7 +45,7 @@ export function TestimonialsSection() {
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span>Visibilité continue sur les réponses en direct</span>
+                  <span>Une lecture claire des réponses reçues</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
@@ -70,7 +70,7 @@ export function TestimonialsSection() {
               </div>
               <h3 className="text-xl font-bold text-gray-900">L&apos;Équipe Accueil & Opérations</h3>
               <p className="text-sm text-gray-600 leading-relaxed">
-                À l&apos;entrée, chaque seconde compte. Les hôtesses et hôtes disposent d&apos;une interface mobile claire pour retrouver un invité en un instant et valider son accès sans stress.
+                À l&apos;entrée, chaque seconde compte. Les équipes disposent d&apos;une interface mobile claire pour retrouver un invité et enregistrer son arrivée.
               </p>
               <ul className="text-xs text-gray-700 space-y-2 pt-2 border-t border-gray-200/70">
                 <li className="flex items-center gap-2">
@@ -104,7 +104,7 @@ export function TestimonialsSection() {
               </div>
               <h3 className="text-xl font-bold text-gray-900">L&apos;Invité</h3>
               <p className="text-sm text-gray-600 leading-relaxed">
-                Une invitation soignée donne le ton de l&apos;événement. L&apos;invité consulte tous les détails essentiels, confirme sa venue en un geste et est reconnu immédiatement à son arrivée.
+                Une invitation claire donne le ton de l&apos;événement. L&apos;invité consulte les détails essentiels, indique sa réponse et présente les informations reçues à l&apos;accueil.
               </p>
               <ul className="text-xs text-gray-700 space-y-2 pt-2 border-t border-gray-200/70">
                 <li className="flex items-center gap-2">
