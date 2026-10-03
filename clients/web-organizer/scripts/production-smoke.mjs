@@ -1,7 +1,7 @@
 const baseUrl = (process.env.ORGANIZER_BASE_URL || 'https://guest.happinesskolwezi.com').replace(/\/+$/, '');
 const username = process.env.ORGANIZER_SMOKE_USERNAME;
 const password = process.env.ORGANIZER_SMOKE_PASSWORD;
-const eventId = process.env.ORGANIZER_SMOKE_EVENT_ID;
+let eventId = process.env.ORGANIZER_SMOKE_EVENT_ID;
 
 function organizerPath(path) {
   return `/organizer${path.startsWith('/') ? path : `/${path}`}`;
@@ -84,6 +84,11 @@ const me = await request(organizerPath('/api/backend/api/v1/auth/me'), { headers
 requireStatus('Current Organizer user', me, 200);
 const events = await request(organizerPath('/api/backend/api/v1/me/events'), { headers: sessionHeaders });
 requireStatus('Organizer event memberships', events, 200);
+
+if (!eventId) {
+  const memberships = Array.isArray(events.body) ? events.body : events.body?.data;
+  eventId = memberships?.find((membership) => membership.status === 'ACTIVE')?.eventId;
+}
 
 if (eventId) {
   const eventHeaders = { ...sessionHeaders, 'X-Event-ID': eventId, 'X-Request-ID': crypto.randomUUID() };

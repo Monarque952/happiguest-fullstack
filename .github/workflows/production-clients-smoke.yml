@@ -1,0 +1,52 @@
+name: Production Client Smoke
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  public-portals:
+    name: Verify public client boundaries
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6.0.0
+        with:
+          node-version: '22'
+
+      - name: Guest PWA smoke
+        working-directory: clients/web-guest
+        run: npm run smoke:production
+
+      - name: Organizer anonymous smoke
+        working-directory: clients/web-organizer
+        run: npm run smoke
+
+  authenticated-organizer:
+    name: Verify authenticated Organizer journeys
+    if: ${{ secrets.ORGANIZER_SMOKE_USERNAME != '' && secrets.ORGANIZER_SMOKE_PASSWORD != '' }}
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: clients/web-organizer
+    env:
+      ORGANIZER_BASE_URL: https://guest.happinesskolwezi.com
+      ORGANIZER_SMOKE_USERNAME: ${{ secrets.ORGANIZER_SMOKE_USERNAME }}
+      ORGANIZER_SMOKE_PASSWORD: ${{ secrets.ORGANIZER_SMOKE_PASSWORD }}
+      ORGANIZER_SMOKE_EVENT_ID: ${{ secrets.ORGANIZER_SMOKE_EVENT_ID }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6.0.0
+        with:
+          node-version: '22'
+
+      - name: Authenticated Organizer smoke
+        run: node scripts/production-smoke.mjs
