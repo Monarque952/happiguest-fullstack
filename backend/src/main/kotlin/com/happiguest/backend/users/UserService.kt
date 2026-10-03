@@ -11,6 +11,8 @@ class UserService(
     private val database: DatabaseFactory,
     private val hasher: PasswordHasher = PasswordHasher(),
 ) {
+    fun get(id: UUID): UserDto = database.transaction { get(id) ?: throw ApiException(404, ErrorCode.NOT_FOUND, "Utilisateur introuvable.") }
+
     fun list(): List<UserDto> =
         database.transaction {
             val users = mutableListOf<UserDto>()
@@ -84,6 +86,12 @@ class UserService(
                 it.setBoolean(1, active)
                 it.setObject(2, id)
                 it.executeUpdate()
+            }
+            if (!active) {
+                prepareStatement("UPDATE refresh_tokens SET revoked_at = CURRENT_TIMESTAMP WHERE user_id = ? AND revoked_at IS NULL").use {
+                    it.setObject(1, id)
+                    it.executeUpdate()
+                }
             }
             writeAudit(actor, if (active) "USER_ENABLED" else "USER_DISABLED", "USER", id, requestId = requestId)
             get(id)!!

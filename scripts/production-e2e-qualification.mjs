@@ -108,6 +108,12 @@ async function runQualification() {
   fixture.organizationId = organization?.id;
   assert(fixture.organizationId, 'temporary organization creation did not return an id');
 
+  await request(apiBaseUrl, `/api/v1/organizations/${fixture.organizationId}`, {
+    method: 'PATCH', bearer: fixture.accessToken,
+    body: { name: organization.name, slug: organization.slug },
+    expected: 200, label: 'organization lifecycle update',
+  });
+
   const event = unwrap((await request(apiBaseUrl, `/api/v1/organizations/${fixture.organizationId}/events`, {
     method: 'POST',
     bearer: fixture.accessToken,
@@ -117,6 +123,12 @@ async function runQualification() {
   })).body);
   fixture.eventId = event?.id;
   assert(fixture.eventId, 'temporary event creation did not return an id');
+
+  await request(apiBaseUrl, `/api/v1/events/${fixture.eventId}`, {
+    method: 'PATCH', bearer: fixture.accessToken,
+    body: { name: event.name, startsAt: event.startsAt, endsAt: event.endsAt },
+    expected: 200, label: 'event lifecycle update',
+  });
 
   // Newly created events start as DRAFT; the public RSVP contract only exposes ACTIVE events.
   await request(apiBaseUrl, `/api/v1/events/${fixture.eventId}/archive`, {
@@ -251,6 +263,11 @@ async function cleanup() {
       method: 'POST', bearer: fixture.accessToken, expected: 200, label: 'event archive',
     }));
   }
+  if (fixture.organizationId && fixture.accessToken) {
+    await safe('organization archive', () => request(apiBaseUrl, `/api/v1/organizations/${fixture.organizationId}/archive`, {
+      method: 'POST', bearer: fixture.accessToken, expected: 200, label: 'organization archive',
+    }));
+  }
   if (fixture.accessToken) {
     await safe('API logout', () => request(apiBaseUrl, '/api/v1/auth/logout', {
       method: 'POST', bearer: fixture.accessToken, body: { refreshToken: fixture.refreshToken }, expected: 204, label: 'API logout',
@@ -258,7 +275,7 @@ async function cleanup() {
   }
   if (errors.length) throw new Error(`Cleanup incomplete: ${errors.join('; ')}`);
   console.log('Production end-to-end cleanup: PASS (link revoked, invitation canceled, table deleted, event archived)');
-  console.log('Temporary organization retained: the current API exposes no organization-delete endpoint.');
+  console.log('Temporary organization archived: V1.1 preserves its audit trail and exposes no physical organization deletion.');
 }
 
 let failure = null;

@@ -15,6 +15,13 @@ interface EventService {
         actor: CurrentUser,
     ): EventDto
 
+    fun update(
+        id: UUID,
+        input: UpdateEventRequest,
+        actor: CurrentUser,
+        requestId: String,
+    ): EventDto
+
     fun listForOrganization(
         organizationId: UUID,
         actor: CurrentUser,

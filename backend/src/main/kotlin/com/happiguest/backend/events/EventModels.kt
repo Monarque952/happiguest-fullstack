@@ -25,3 +25,10 @@ data class CreateEventRequest(
     val startsAt: String? = null,
     val endsAt: String? = null,
 )
+
+@Serializable
+data class UpdateEventRequest(
+    val name: String,
+    val startsAt: String? = null,
+    val endsAt: String? = null,
+)

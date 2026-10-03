@@ -2,12 +2,14 @@ package com.happiguest.backend.memberships
 
 import com.happiguest.backend.common.currentUser
 import com.happiguest.backend.common.parseUuidOrThrow
+import com.happiguest.backend.common.requestId
 import com.happiguest.backend.database.DatabaseFactory
 import io.ktor.server.auth.authenticate
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
+import io.ktor.server.routing.patch
 import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 
@@ -47,6 +49,27 @@ fun Route.membershipRoutes(
                     parseUuidOrThrow(call.parameters["eventId"], "eventId"),
                     parseUuidOrThrow(call.parameters["membershipId"], "membershipId"),
                     call.currentUser(database),
+                ),
+            )
+        }
+        patch("/{membershipId}") {
+            call.respond(
+                service.update(
+                    parseUuidOrThrow(call.parameters["eventId"], "eventId"),
+                    parseUuidOrThrow(call.parameters["membershipId"], "membershipId"),
+                    call.receive(),
+                    call.currentUser(database),
+                    call.requestId(),
+                ),
+            )
+        }
+        post("/{membershipId}/restore") {
+            call.respond(
+                service.restore(
+                    parseUuidOrThrow(call.parameters["eventId"], "eventId"),
+                    parseUuidOrThrow(call.parameters["membershipId"], "membershipId"),
+                    call.currentUser(database),
+                    call.requestId(),
                 ),
             )
         }

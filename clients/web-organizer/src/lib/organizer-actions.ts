@@ -1,5 +1,7 @@
 import type { InvitationSummary } from "./api";
 
+const MEMBERSHIP_ROLES = ["EVENT_MANAGER", "SUPERVISOR", "CHECKIN_AGENT", "VENDOR"] as const;
+
 export function getInvitationStatusActions(status: InvitationSummary["status"]) {
   if (status === "CANCELLED") return { canEdit: false, statusAction: null, canCancel: false } as const;
   return { canEdit: true, statusAction: status === "BLOCKED" ? "unblock" : "block", canCancel: true } as const;
@@ -9,6 +11,18 @@ export function buildMembershipRequest(userId: string, role: string) {
   const normalized = userId.trim();
   if (!normalized) throw new Error("userId est obligatoire.");
   return { userId: normalized, role };
+}
+
+export function buildMembershipUpdateRequest(role: string, expiresAt: string) {
+  const normalizedRole = role.trim().toUpperCase();
+  if (!MEMBERSHIP_ROLES.includes(normalizedRole as typeof MEMBERSHIP_ROLES[number])) throw new Error("role est obligatoire.");
+  return { role: normalizedRole, expiresAt: expiresAt.trim() || null };
+}
+
+export function buildEventUpdateRequest(input: { name: string; startsAt: string; endsAt: string }) {
+  const name = input.name.trim();
+  if (!name) throw new Error("name est obligatoire.");
+  return { name, startsAt: input.startsAt.trim() || null, endsAt: input.endsAt.trim() || null };
 }
 
 export function buildTableRequest(name: string, capacity: string, notes = "") {

@@ -93,6 +93,17 @@ export interface EventDetails {
   endsAt?: string | null;
 }
 
+export interface UpdateEventRequest {
+  name: string;
+  startsAt?: string | null;
+  endsAt?: string | null;
+}
+
+export interface UpdateMembershipRequest {
+  role: string;
+  expiresAt?: string | null;
+}
+
 export interface DashboardStatistics {
   invitationsTotal: number;
   peopleExpected: number;

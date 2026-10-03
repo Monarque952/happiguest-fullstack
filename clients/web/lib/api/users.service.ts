@@ -7,6 +7,13 @@ import {
 } from '@/types/auth.types';
 
 export const usersService = {
+  async getUser(id: string): Promise<User> {
+    const res = await apiClient.request<User>(`/users/${id}`, {
+      method: 'GET',
+    });
+    return res.data;
+  },
+
   async getUsers(): Promise<User[]> {
     const res = await apiClient.request<User[]>('/users', {
       method: 'GET',

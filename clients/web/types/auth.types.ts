@@ -7,6 +7,8 @@ export interface User {
   role: UserRole;
   active: boolean;
   mustChangePassword: boolean;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export type PublicUser = User;

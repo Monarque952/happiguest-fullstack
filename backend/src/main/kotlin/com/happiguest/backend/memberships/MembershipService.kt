@@ -30,6 +30,21 @@ interface MembershipService {
         actor: CurrentUser,
     ): EventMembership
 
+    fun update(
+        eventId: UUID,
+        membershipId: UUID,
+        body: UpdateEventMembershipRequest,
+        actor: CurrentUser,
+        requestId: String,
+    ): EventMembership
+
+    fun restore(
+        eventId: UUID,
+        membershipId: UUID,
+        actor: CurrentUser,
+        requestId: String,
+    ): EventMembership
+
     fun requirePermission(
         membership: EventMembership,
         permission: EventPermission,

@@ -64,7 +64,9 @@ Les admissions verrouillent l’invitation avec `SELECT ... FOR UPDATE`, vérifi
 
 Le backend possède une fondation multi-organisation/multi-événement : `organizations`, `events` et `event_memberships` sont créées par Flyway. Les memberships actives sont vérifiées depuis PostgreSQL et les accès à un autre événement sont refusés côté serveur. `GET /api/v1/me/events`, la création d'organisation, la création d'événement et l'archivage sont documentés dans OpenAPI.
 
-L'administration événementielle permet également à un administrateur de plateforme, administrateur d'organisation ou propriétaire d'événement de lister, créer et révoquer les memberships via `/api/v1/events/{eventId}/memberships`. Une révocation conserve l'historique mais retire immédiatement l'accès opérationnel.
+L'administration événementielle permet également à un administrateur de plateforme, administrateur d'organisation ou propriétaire d'événement de lister, créer, modifier, révoquer et restaurer les memberships via `/api/v1/events/{eventId}/memberships`. Une révocation conserve l'historique mais retire immédiatement l'accès opérationnel; la restauration réutilise la même ligne et ne crée pas de doublon.
+
+Les organisations et événements disposent désormais d'un cycle de vie explicite: `GET/PATCH /api/v1/organizations`, `POST /api/v1/organizations/{id}/archive|restore` et `PATCH /api/v1/events/{eventId}`. Les utilisateurs sont désactivés plutôt que supprimés, les refus d'accès sont consultables via `GET /api/v1/access-refusals` avec empreinte QR uniquement, et aucune de ces opérations ne supprime physiquement l'historique d'audit.
 
 Pour rattacher explicitement l'ancien jeu de données à un événement, configurer `LEGACY_EVENT_ID` vers un événement existant puis activer ponctuellement `LEGACY_EVENT_BOOTSTRAP_CONFIRM=true`. Sans cette confirmation, les lignes historiques non contextualisées restent intactes et le démarrage est refusé plutôt que de les attribuer silencieusement.
 
