@@ -63,6 +63,12 @@ paths:
         '200': { description: Event memberships, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/EventMembershipSummary' } } } } }
         '401': { $ref: '#/components/responses/Error' }
   /api/v1/organizations:
+    get:
+      security: [{ bearerAuth: [] }]
+      description: Platform ADMIN only. Returns active and archived organizations.
+      responses:
+        '200': { description: Organizations, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Organization' } } } } }
+        '403': { $ref: '#/components/responses/Error' }
     post:
       security: [{ bearerAuth: [] }]
       description: Platform ADMIN only.
@@ -78,6 +84,24 @@ paths:
         '200': { description: Organization, content: { application/json: { schema: { $ref: '#/components/schemas/Organization' } } } }
         '400': { $ref: '#/components/responses/Error' }
         '403': { $ref: '#/components/responses/Error' }
+    patch:
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: organizationId, in: path, required: true, schema: { type: string, format: uuid } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/UpdateOrganizationRequest' } } } }
+      responses:
+        '200': { description: Updated organization, content: { application/json: { schema: { $ref: '#/components/schemas/Organization' } } } }
+        '403': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /api/v1/organizations/{organizationId}/archive:
+    post:
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: organizationId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Archived organization, content: { application/json: { schema: { $ref: '#/components/schemas/Organization' } } } }, '403': { $ref: '#/components/responses/Error' } }
+  /api/v1/organizations/{organizationId}/restore:
+    post:
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: organizationId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Restored organization, content: { application/json: { schema: { $ref: '#/components/schemas/Organization' } } } }, '403': { $ref: '#/components/responses/Error' } }
   /api/v1/organizations/{organizationId}/events:
     get:
       security: [{ bearerAuth: [] }]
@@ -101,6 +125,11 @@ paths:
       responses:
         '200': { description: Event, content: { application/json: { schema: { $ref: '#/components/schemas/Event' } } } }
         '403': { $ref: '#/components/responses/Error' }
+    patch:
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: eventId, in: path, required: true, schema: { type: string, format: uuid } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/UpdateEventRequest' } } } }
+      responses: { '200': { description: Updated event, content: { application/json: { schema: { $ref: '#/components/schemas/Event' } } } }, '403': { $ref: '#/components/responses/Error' } , '409': { $ref: '#/components/responses/Error' } }
   /api/v1/events/{eventId}/archive:
     post:
       security: [{ bearerAuth: [] }]
@@ -141,6 +170,21 @@ paths:
       responses:
         '200': { description: Revoked membership, content: { application/json: { schema: { $ref: '#/components/schemas/EventMembership' } } } }
         '409': { $ref: '#/components/responses/Error' }
+  /api/v1/events/{eventId}/memberships/{membershipId}:
+    patch:
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: eventId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: membershipId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/UpdateEventMembershipRequest' } } } }
+      responses: { '200': { description: Updated membership, content: { application/json: { schema: { $ref: '#/components/schemas/EventMembership' } } } }, '403': { $ref: '#/components/responses/Error' }, '409': { $ref: '#/components/responses/Error' } }
+  /api/v1/events/{eventId}/memberships/{membershipId}/restore:
+    post:
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: eventId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: membershipId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses: { '200': { description: Restored membership, content: { application/json: { schema: { $ref: '#/components/schemas/EventMembership' } } } }, '403': { $ref: '#/components/responses/Error' }, '409': { $ref: '#/components/responses/Error' } }
   /api/v1/invitations/resolve:
     post:
       security: [{ bearerAuth: [] }]
@@ -255,6 +299,20 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ReverseRequest' } } } }
       responses: { '200': { description: SUPERVISOR or ADMIN; original row retained }, '409': { $ref: '#/components/responses/Error' } }
   /api/v1/access-refusals:
+    get:
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/XEventId' }
+        - { name: page, in: query, schema: { type: integer, minimum: 0 } }
+        - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+      responses:
+        '200':
+          description: Access refusal history. QR values are never returned.
+          headers:
+            X-Page: { $ref: '#/components/headers/XPage' }
+            X-Page-Size: { $ref: '#/components/headers/XPageSize' }
+            X-Has-Next: { $ref: '#/components/headers/XHasNext' }
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/RefusalHistory' } } } }
     post:
       security: [{ bearerAuth: [] }]
       parameters: [{ name: Idempotency-Key, in: header, schema: { type: string, maxLength: 200 } }]
@@ -293,6 +351,10 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/CreateUserRequest' } } } }
       responses: { '200': { description: Created user }, '403': { $ref: '#/components/responses/Error' } }
   /api/v1/users/{id}:
+    get:
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: User, content: { application/json: { schema: { $ref: '#/components/schemas/User' } } } }, '403': { $ref: '#/components/responses/Error' }, '404': { $ref: '#/components/responses/Error' } }
     patch:
       security: [{ bearerAuth: [] }]
       parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
@@ -558,17 +620,25 @@ components:
       properties: { id: { type: string, format: uuid }, actorUserId: { type: string, format: uuid, nullable: true }, actorDisplayName: { type: string, nullable: true }, action: { type: string }, entityType: { type: string, nullable: true }, entityId: { type: string, format: uuid, nullable: true }, invitationName: { type: string, nullable: true }, description: { type: string }, metadata: { type: string }, requestId: { type: string }, createdAt: { type: string, format: date-time } }
     Organization:
       type: object
-      required: [id, name, slug]
+      required: [id, name, slug, status]
       properties:
         id: { type: string, format: uuid }
         name: { type: string }
         slug: { type: string }
+        status: { type: string, enum: [ACTIVE, ARCHIVED] }
+        archivedAt: { type: string, format: date-time, nullable: true }
     CreateOrganizationRequest:
       type: object
       required: [name, slug]
       properties:
         name: { type: string, minLength: 1 }
         slug: { type: string, minLength: 1, pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$' }
+    UpdateOrganizationRequest:
+      type: object
+      required: [name, slug]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 200 }
+        slug: { type: string, minLength: 1, maxLength: 120, pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$' }
     Event:
       type: object
       required: [id, organizationId, name, status]
@@ -584,6 +654,13 @@ components:
       required: [name]
       properties:
         name: { type: string, minLength: 1 }
+        startsAt: { type: string, format: date-time, nullable: true }
+        endsAt: { type: string, format: date-time, nullable: true }
+    UpdateEventRequest:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 200 }
         startsAt: { type: string, format: date-time, nullable: true }
         endsAt: { type: string, format: date-time, nullable: true }
     EventMembership:
@@ -610,6 +687,25 @@ components:
         role: { type: string }
         status: { type: string, enum: [ACTIVE, EXPIRED, REVOKED] }
         expiresAt: { type: string, format: date-time, nullable: true }
+    UpdateEventMembershipRequest:
+      type: object
+      required: [role]
+      properties:
+        role: { type: string, enum: [PLATFORM_ADMIN, ORG_ADMIN, EVENT_OWNER, EVENT_MANAGER, SUPERVISOR, CHECKIN_AGENT, VENDOR, GUEST] }
+        expiresAt: { type: string, format: date-time, nullable: true }
+    RefusalHistory:
+      type: object
+      required: [id, reason, agentUserId, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        invitationId: { type: string, format: uuid, nullable: true }
+        eventId: { type: string, format: uuid, nullable: true }
+        qrFingerprint: { type: string, nullable: true, description: SHA-256 fingerprint; raw QR is never returned }
+        reason: { type: string }
+        agentUserId: { type: string, format: uuid }
+        agentName: { type: string, nullable: true }
+        deviceId: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
     CreateEventMembershipRequest:
       type: object
       required: [userId, role]

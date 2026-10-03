@@ -28,6 +28,10 @@ fun Route.userRoutes(
             val (actor, _) = call.requireRole(database, Role.ADMIN)
             call.respond(service.create(call.receive(), parseUuidOrThrow(actor, "actor"), call.requestId()))
         }
+        get("/{id}") {
+            call.requireRole(database, Role.ADMIN)
+            call.respond(service.get(parseUuidOrThrow(call.parameters["id"], "id")))
+        }
         patch("/{id}") {
             val (actor, _) = call.requireRole(database, Role.ADMIN)
             call.respond(

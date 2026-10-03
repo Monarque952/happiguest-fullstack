@@ -16,6 +16,55 @@ import java.util.UUID
 class CheckInService(
     private val database: DatabaseFactory,
 ) {
+    fun refusalHistory(
+        actor: UUID,
+        role: Role,
+        page: Int,
+        size: Int,
+        eventId: UUID? = null,
+    ): List<RefusalHistoryDto> =
+        database.transaction {
+            val safeSize = size.coerceIn(1, 100)
+            val filters = mutableListOf("(CAST(? AS UUID) IS NULL OR r.event_id = CAST(? AS UUID))")
+            if (role == Role.AGENT) filters += "r.agent_user_id = ?"
+            val sql = """
+                SELECT r.id, r.invitation_id, r.event_id, r.qr_fingerprint, r.reason,
+                       r.agent_user_id, u.display_name AS agent_name, r.device_id, r.created_at
+                FROM access_refusals r
+                JOIN users u ON u.id = r.agent_user_id
+                WHERE ${filters.joinToString(" AND ")}
+                ORDER BY r.created_at DESC, r.id DESC
+                LIMIT ? OFFSET ?
+            """.trimIndent()
+            prepareStatement(sql).use { statement ->
+                var index = 1
+                statement.setObject(index++, eventId)
+                statement.setObject(index++, eventId)
+                if (role == Role.AGENT) statement.setObject(index++, actor)
+                statement.setInt(index++, safeSize)
+                statement.setInt(index, page.coerceAtLeast(0) * safeSize)
+                statement.executeQuery().use { rows ->
+                    buildList {
+                        while (rows.next()) {
+                            add(
+                                RefusalHistoryDto(
+                                    id = rows.getObject("id", UUID::class.java).toString(),
+                                    invitationId = rows.getObject("invitation_id")?.toString(),
+                                    eventId = rows.getObject("event_id")?.toString(),
+                                    qrFingerprint = rows.getString("qr_fingerprint"),
+                                    reason = rows.getString("reason"),
+                                    agentUserId = rows.getObject("agent_user_id", UUID::class.java).toString(),
+                                    agentName = rows.getString("agent_name"),
+                                    deviceId = rows.getString("device_id"),
+                                    createdAt = rows.getTimestamp("created_at").toInstant().toString(),
+                                ),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
     fun history(
         actor: UUID,
         role: Role,

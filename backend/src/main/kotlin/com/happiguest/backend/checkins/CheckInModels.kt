@@ -42,6 +42,19 @@ data class RefusalResponse(
 )
 
 @Serializable
+data class RefusalHistoryDto(
+    val id: String,
+    val invitationId: String? = null,
+    val eventId: String? = null,
+    val qrFingerprint: String? = null,
+    val reason: String,
+    val agentUserId: String,
+    val agentName: String? = null,
+    val deviceId: String? = null,
+    val createdAt: String,
+)
+
+@Serializable
 data class CheckInHistoryDto(
     val id: String,
     val invitationId: String,

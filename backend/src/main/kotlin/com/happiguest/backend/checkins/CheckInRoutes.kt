@@ -60,6 +60,13 @@ fun Route.checkInRoutes(
         }
     }
     route("/api/v1/access-refusals") {
+        get {
+            val (actor, role) = call.requireRole(database, Role.AGENT, Role.SUPERVISOR, Role.ADMIN)
+            val pagination = Pagination.from(call.request.queryParameters["page"], call.request.queryParameters["size"])
+            val result = service.refusalHistory(parseUuidOrThrow(actor, "actor"), role, pagination.page, pagination.size, call.resolveOperationalEventId(database, legacyEventId))
+            call.respondPaginationHeaders(pagination, result.size)
+            call.respond(result)
+        }
         post {
             val (actor, _) = call.requireRole(database, Role.AGENT, Role.SUPERVISOR, Role.ADMIN)
             val eventId = call.resolveOperationalEventId(database, legacyEventId)
