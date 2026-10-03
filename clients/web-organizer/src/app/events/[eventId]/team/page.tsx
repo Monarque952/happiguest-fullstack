@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { apiFetch, type EventMembership } from "@/lib/api";
-import { buildMembershipRequest } from "@/lib/organizer-actions";
+import { buildMembershipRequest, buildMembershipUpdateRequest } from "@/lib/organizer-actions";
 import { createRequestId } from "@/lib/utils";
 import { useVisibleRefresh } from "@/lib/use-visible-refresh";
 
@@ -22,6 +22,9 @@ export default function TeamPage({ params }: { params: Promise<{ eventId: string
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [memberToRevoke, setMemberToRevoke] = useState<EventMembership | null>(null);
+  const [memberToEdit, setMemberToEdit] = useState<EventMembership | null>(null);
+  const [editRole, setEditRole] = useState(roles[0]);
+  const [editExpiresAt, setEditExpiresAt] = useState("");
 
   const load = useCallback(async (id: string) => {
     setError(null);
@@ -70,6 +73,26 @@ export default function TeamPage({ params }: { params: Promise<{ eventId: string
     }
   }
 
+  async function updateMember(member: EventMembership) {
+    if (!eventId) return;
+    setBusy(true); setError(null); setNotice(null);
+    try {
+      const updated = await apiFetch<EventMembership>(`/api/v1/events/${eventId}/memberships/${member.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(buildMembershipUpdateRequest(editRole, editExpiresAt)) }, { eventId, requestId: createRequestId() });
+      setMembers((current) => current.map((item) => item.id === updated.id ? updated : item));
+      setMemberToEdit(null); setNotice("Les autorisations du membre ont été mises à jour.");
+    } catch (caught) { setError(caught instanceof Error ? caught.message : "Impossible de modifier ce membre."); } finally { setBusy(false); }
+  }
+
+  async function restoreMember(member: EventMembership) {
+    if (!eventId) return;
+    setBusy(true); setError(null); setNotice(null);
+    try {
+      const restored = await apiFetch<EventMembership>(`/api/v1/events/${eventId}/memberships/${member.id}/restore`, { method: "POST" }, { eventId, requestId: createRequestId() });
+      setMembers((current) => current.map((item) => item.id === restored.id ? restored : item));
+      setNotice("L’accès du membre a été restauré.");
+    } catch (caught) { setError(caught instanceof Error ? caught.message : "Impossible de restaurer ce membre."); } finally { setBusy(false); }
+  }
+
   useEffect(() => {
     void params.then(({ eventId: id }) => { setEventId(id); });
   }, [params]);
@@ -93,9 +116,10 @@ export default function TeamPage({ params }: { params: Promise<{ eventId: string
     <div className="divide-y divide-[var(--line)] border-y border-[var(--line)]">
       {members.length === 0 && !error ? <p className="px-2 py-12 text-sm text-[var(--muted)]">Aucun membre n’est visible pour cet événement.</p> : members.map((member) => <div key={member.id} className="flex flex-wrap items-center justify-between gap-4 px-2 py-5">
         <div><p className="font-semibold">{member.displayName || member.username || `Utilisateur ${member.userId.slice(0, 8)}…`}</p><p className="mt-1 text-sm text-[var(--muted)]">{member.username ? `${member.username} · ` : ""}{member.role}</p></div>
-        <div className="flex items-center gap-3"><Badge className={member.status === "ACTIVE" ? "bg-green-100 text-green-800" : "bg-slate-100 text-slate-600"}>{member.status}</Badge>{member.status === "ACTIVE" && <Button variant="ghost" size="sm" disabled={busy} onClick={() => setMemberToRevoke(member)}>Révoquer</Button>}</div>
+        <div className="flex flex-wrap items-center gap-3"><Badge className={member.status === "ACTIVE" ? "bg-green-100 text-green-800" : "bg-slate-100 text-slate-600"}>{member.status}</Badge>{member.status === "ACTIVE" ? <><Button variant="ghost" size="sm" disabled={busy} onClick={() => { setMemberToEdit(member); setEditRole(member.role); setEditExpiresAt(member.expiresAt ? member.expiresAt.slice(0, 16) : ""); }}>Modifier</Button><Button variant="ghost" size="sm" disabled={busy} onClick={() => setMemberToRevoke(member)}>Révoquer</Button></> : <Button variant="ghost" size="sm" disabled={busy} onClick={() => void restoreMember(member)}>Restaurer</Button>}</div>
       </div>)}
     </div>
+    {memberToEdit && <form className="mt-6 grid gap-3 border-y border-[var(--line)] py-5 sm:grid-cols-[1fr_1fr_auto]" onSubmit={(event) => { event.preventDefault(); void updateMember(memberToEdit); }}><label className="text-sm font-semibold">Rôle<select className="mt-2 h-10 w-full rounded-md border border-[var(--line)] bg-white px-3 text-sm" value={editRole} onChange={(event) => setEditRole(event.target.value)}>{roles.map((item) => <option key={item}>{item}</option>)}</select></label><label className="text-sm font-semibold">Expiration (facultative)<Input className="mt-2" type="datetime-local" value={editExpiresAt} onChange={(event) => setEditExpiresAt(event.target.value)} /></label><div className="flex items-end gap-2"><Button type="submit" disabled={busy}>Enregistrer</Button><Button type="button" variant="secondary" disabled={busy} onClick={() => setMemberToEdit(null)}>Annuler</Button></div></form>}
     <ConfirmDialog open={memberToRevoke !== null} title="Révoquer l’accès ?" description="Ce membre ne pourra plus accéder à cet événement tant que son accès ne sera pas rétabli par l’API." confirmLabel="Révoquer" busy={busy} onCancel={() => setMemberToRevoke(null)} onConfirm={() => { if (memberToRevoke) void revokeMember(memberToRevoke); }} />
   </div>;
 }

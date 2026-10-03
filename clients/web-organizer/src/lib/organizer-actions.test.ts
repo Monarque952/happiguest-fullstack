@@ -1,7 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { buildInvitationRequest, buildInvitationUpdateRequest, buildMembershipRequest, buildTableRequest, getInvitationStatusActions } from "./organizer-actions";
+import { buildEventUpdateRequest, buildInvitationRequest, buildInvitationUpdateRequest, buildMembershipRequest, buildMembershipUpdateRequest, buildTableRequest, getInvitationStatusActions } from "./organizer-actions";
 
 describe("organizer mutation payloads", () => {
+  it("normalise les mises à jour d’événement avant envoi", () => {
+    expect(buildEventUpdateRequest({ name: "  Gala 2026 ", startsAt: "2026-10-03T18:00", endsAt: "2026-10-03T23:00" })).toEqual({
+      name: "Gala 2026",
+      startsAt: "2026-10-03T18:00",
+      endsAt: "2026-10-03T23:00",
+    });
+    expect(() => buildEventUpdateRequest({ name: " ", startsAt: "", endsAt: "" })).toThrow("name");
+  });
+
   it("exposes the same safe invitation actions for desktop and mobile views", () => {
     expect(getInvitationStatusActions("ACTIVE")).toEqual({ canEdit: true, statusAction: "block", canCancel: true });
     expect(getInvitationStatusActions("BLOCKED")).toEqual({ canEdit: true, statusAction: "unblock", canCancel: true });
@@ -9,6 +18,11 @@ describe("organizer mutation payloads", () => {
   });
   it("trims membership identity but preserves the selected event role", () => {
     expect(buildMembershipRequest("  user-id  ", "EVENT_MANAGER")).toEqual({ userId: "user-id", role: "EVENT_MANAGER" });
+  });
+
+  it("valide le rôle et la date d’expiration d’une membership", () => {
+    expect(buildMembershipUpdateRequest(" SUPERVISOR ", "2026-12-01T12:00")).toEqual({ role: "SUPERVISOR", expiresAt: "2026-12-01T12:00" });
+    expect(() => buildMembershipUpdateRequest("", "")).toThrow("role");
   });
 
   it("keeps an empty table capacity nullable and rejects non-positive values", () => {
