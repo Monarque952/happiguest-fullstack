@@ -1,8 +1,8 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { LoginShell } from "@/components/auth/login-shell";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,15 +18,21 @@ export default function LoginPage() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setPending(true); setError(null);
+    setPending(true);
+    setError(null);
     try {
-      const response = await fetch(appPath("/api/auth/login"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username, password }) });
+      const response = await fetch(appPath("/api/auth/login"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
       if (!response.ok) {
         const payload = await response.json().catch(() => undefined);
         setError(getLoginErrorMessage(payload));
         return;
       }
-      router.replace("/events"); router.refresh();
+      router.replace("/events");
+      router.refresh();
     } catch {
       setError("Le service est momentanément indisponible. Réessayez.");
     } finally {
@@ -34,15 +40,65 @@ export default function LoginPage() {
     }
   }
 
-  return <main className="grid min-h-screen place-items-center px-5 py-10">
-    <section className="fade-in w-full max-w-md border-y border-[var(--line)] py-10 sm:border-x sm:px-10">
-      <div className="mb-10"><div className="mb-5 flex items-center gap-2"><Image src={appPath("/icon.svg")} alt="" width={36} height={36} className="size-9" /><span className="text-lg font-bold tracking-tight text-[var(--brand-strong)]">HappiGuest</span></div><h1 className="text-3xl font-semibold tracking-tight">Votre espace événement</h1><p className="mt-3 text-sm leading-6 text-[var(--muted)]">Préparez vos invitations et suivez votre événement depuis un espace simple et partagé.</p></div>
-      {error && <Alert tone="danger" className="mb-6">{error}</Alert>}
-      <form className="space-y-5" onSubmit={submit}>
-        <label className="block text-sm font-semibold">Identifiant<Input className="mt-2" value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" required /></label>
-        <label className="block text-sm font-semibold">Mot de passe<Input className="mt-2" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required /></label>
-        <Button className="w-full" type="submit" disabled={pending}>{pending ? "Connexion…" : "Se connecter"}</Button>
-      </form>
-    </section>
-  </main>;
+  return (
+    <LoginShell
+      eyebrow="Espace organisateur"
+      title="Préparez un accueil qui reste lisible."
+      description="Préparez vos événements, vos invités et les informations utiles à l'équipe depuis un espace unique."
+    >
+      <div className="max-w-md">
+        <div className="mb-9">
+          <div className="mb-4 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--hg-violet)]">
+            <span className="size-2 rounded-full bg-[var(--hg-violet)]" aria-hidden="true" />
+            Connexion organisateur
+          </div>
+          <h2 className="text-3xl font-semibold tracking-[-0.035em] text-[var(--hg-ink)] sm:text-4xl">
+            Votre espace événement
+          </h2>
+          <p className="mt-4 max-w-md text-sm leading-6 text-[var(--hg-muted)] sm:text-base">
+            Préparez vos invitations, suivez les réponses et partagez le bon contexte avec votre équipe d&apos;accueil.
+          </p>
+        </div>
+
+        {error && <Alert tone="danger" className="mb-7">{error}</Alert>}
+
+        <form className="space-y-6" onSubmit={submit}>
+          <label className="block text-sm font-semibold text-[var(--hg-ink)]">
+            Identifiant
+            <Input
+              className="mt-2 min-h-13 rounded-xl px-4 text-base focus:border-[var(--hg-violet)] focus:ring-4 focus:ring-[var(--hg-violet)]/12"
+              value={username}
+              onChange={(event) => setUsername(event.target.value)}
+              autoComplete="username"
+              required
+              disabled={pending}
+            />
+          </label>
+          <label className="block text-sm font-semibold text-[var(--hg-ink)]">
+            Mot de passe
+            <Input
+              className="mt-2 min-h-13 rounded-xl px-4 text-base focus:border-[var(--hg-violet)] focus:ring-4 focus:ring-[var(--hg-violet)]/12"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              autoComplete="current-password"
+              type="password"
+              required
+              disabled={pending}
+            />
+          </label>
+          <Button
+            className="min-h-13 w-full rounded-xl bg-[var(--hg-violet)] text-sm hover:bg-[var(--hg-violet-dark)] focus:ring-4 focus:ring-[var(--hg-violet)]/20"
+            type="submit"
+            disabled={pending}
+          >
+            {pending ? "Connexion…" : "Se connecter"}
+          </Button>
+        </form>
+
+        <p className="mt-8 border-t border-[var(--hg-line)] pt-5 text-xs leading-5 text-[var(--hg-muted)]">
+          Vos événements et vos invités restent accessibles selon les droits associés à votre compte.
+        </p>
+      </div>
+    </LoginShell>
+  );
 }
