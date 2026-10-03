@@ -28,8 +28,7 @@ jobs:
         run: npm run smoke
 
   authenticated-organizer:
-    name: Verify authenticated Organizer journeys
-    if: ${{ secrets.ORGANIZER_SMOKE_USERNAME != '' && secrets.ORGANIZER_SMOKE_PASSWORD != '' }}
+    name: Verify authenticated Organizer journeys when configured
     runs-on: ubuntu-24.04
     defaults:
       run:
