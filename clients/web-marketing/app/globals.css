@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 :root {
+  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Outfit Variable', ui-sans-serif, system-ui, sans-serif;
   --theme-color: #5a45fe;
   --theme-color-hover: #4834e0;
   --theme-color-rgb: 90, 69, 254;
