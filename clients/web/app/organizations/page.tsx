@@ -8,6 +8,7 @@ import { PageHeader } from '@/components/ui/page-header';
 import { StateEmpty } from '@/components/ui/state-empty';
 import { StateError } from '@/components/ui/state-error';
 import { StateLoading } from '@/components/ui/state-loading';
+import { ConfirmActionPanel } from '@/components/ui/confirm-action-panel';
 import { eventsService } from '@/lib/api/events.service';
 import { Organization, UpdateOrganizationRequest } from '@/types/organization.types';
 
@@ -18,6 +19,7 @@ export default function OrganizationsPage() {
   const [editing, setEditing] = useState<Organization | null>(null);
   const [form, setForm] = useState(initialForm);
   const [newForm, setNewForm] = useState(initialForm);
+  const [organizationToChange, setOrganizationToChange] = useState<Organization | null>(null);
 
   const organizationsQuery = useQuery({
     queryKey: ['organizations'],
@@ -44,7 +46,10 @@ export default function OrganizationsPage() {
       organization.status === 'ACTIVE'
         ? eventsService.archiveOrganization(organization.id)
         : eventsService.restoreOrganization(organization.id),
-    onSuccess: refresh,
+    onSuccess: () => {
+      setOrganizationToChange(null);
+      refresh();
+    },
   });
 
   const organizations = organizationsQuery.data || [];
@@ -124,6 +129,20 @@ export default function OrganizationsPage() {
           </section>
         )}
 
+        {organizationToChange && (
+          <ConfirmActionPanel
+            title={`${organizationToChange.status === 'ACTIVE' ? 'Archiver' : 'Restaurer'} ${organizationToChange.name} ?`}
+            description={organizationToChange.status === 'ACTIVE'
+              ? 'Les nouveaux événements et modifications métier seront bloqués. Les données et l’audit restent conservés.'
+              : 'L’organisation redeviendra disponible pour les opérations autorisées.'}
+            confirmLabel={organizationToChange.status === 'ACTIVE' ? 'Archiver l’organisation' : 'Restaurer l’organisation'}
+            isDestructive={organizationToChange.status === 'ACTIVE'}
+            isLoading={lifecycleMutation.isPending}
+            onConfirm={() => lifecycleMutation.mutate(organizationToChange)}
+            onCancel={() => setOrganizationToChange(null)}
+          />
+        )}
+
         {organizationsQuery.error && <StateError error={organizationsQuery.error} title="Impossible de charger les organisations" onRetry={() => organizationsQuery.refetch()} isRetrying={organizationsQuery.isFetching} />}
         {organizationsQuery.isLoading ? (
           <div className="border border-slate-200 bg-white p-12"><StateLoading message="Chargement des organisations..." /></div>
@@ -143,7 +162,7 @@ export default function OrganizationsPage() {
                     <td className="px-4 py-4"><span className={`inline-flex px-2 py-1 text-[11px] font-semibold uppercase tracking-wider ${organization.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}>{organization.status === 'ACTIVE' ? 'Active' : 'Archivée'}</span></td>
                     <td className="px-4 py-4"><div className="flex justify-end gap-2">
                       <button type="button" onClick={() => { setEditing(organization); setForm({ name: organization.name, slug: organization.slug }); }} className="border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">Modifier</button>
-                      <button type="button" onClick={() => lifecycleMutation.mutate(organization)} disabled={lifecycleMutation.isPending} className="inline-flex items-center gap-1.5 border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50">
+                      <button type="button" onClick={() => setOrganizationToChange(organization)} disabled={lifecycleMutation.isPending} className="inline-flex items-center gap-1.5 border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50">
                         {organization.status === 'ACTIVE' ? <Archive className="h-3.5 w-3.5" /> : <RotateCcw className="h-3.5 w-3.5" />}
                         {organization.status === 'ACTIVE' ? 'Archiver' : 'Restaurer'}
                       </button>
