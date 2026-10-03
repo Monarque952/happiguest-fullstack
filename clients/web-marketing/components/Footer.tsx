@@ -151,7 +151,7 @@ export function Footer() {
                   rel="noopener noreferrer"
                   className="hover:text-theme transition-colors flex items-center gap-1.5"
                 >
-                  <span>guest.happinesskolwezi.com/organizer</span>
+                  <span>Espace Organisateur</span>
                   <ExternalLink className="w-3 h-3 text-gray-400" />
                 </a>
               </li>
@@ -162,7 +162,7 @@ export function Footer() {
                   rel="noopener noreferrer"
                   className="hover:text-theme transition-colors flex items-center gap-1.5"
                 >
-                  <span>guest.happinesskolwezi.com</span>
+                  <span>Accueil &amp; Opérations</span>
                   <ExternalLink className="w-3 h-3 text-gray-400" />
                 </a>
               </li>
@@ -173,7 +173,7 @@ export function Footer() {
                   rel="noopener noreferrer"
                   className="hover:text-theme transition-colors flex items-center gap-1.5"
                 >
-                  <span>invite.happinesskolwezi.com</span>
+                  <span>Portail Invité</span>
                   <ExternalLink className="w-3 h-3 text-gray-400" />
                 </a>
               </li>
@@ -184,7 +184,7 @@ export function Footer() {
                   rel="noopener noreferrer"
                   className="hover:text-theme transition-colors flex items-center gap-1.5 text-gray-400"
                 >
-                  <span>happinesskolwezi.com</span>
+                  <span>Site public HappiGuest</span>
                   <ExternalLink className="w-3 h-3" />
                 </a>
               </li>
