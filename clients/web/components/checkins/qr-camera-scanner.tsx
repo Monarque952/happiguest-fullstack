@@ -62,6 +62,7 @@ export function QrCameraScanner({
   const [cameras, setCameras] = useState<QrCameraDevice[]>([]);
   const [selectedCameraId, setSelectedCameraId] = useState('');
   const [torchOn, setTorchOn] = useState(false);
+  const [supportsTorch, setSupportsTorch] = useState(false);
 
   const updateStatus = useCallback(
     (nextStatus: QrCameraStatus) => {
@@ -75,6 +76,7 @@ export function QrCameraScanner({
     handleRef.current?.stop();
     handleRef.current = null;
     setTorchOn(false);
+    setSupportsTorch(false);
     updateStatus('idle');
   }, [updateStatus]);
 
@@ -109,6 +111,7 @@ export function QrCameraScanner({
           onError: (code) => updateStatus(code),
         });
         handleRef.current = handle;
+        setSupportsTorch(handle.supportsTorch);
         updateStatus('scanning');
       } catch (error) {
         updateStatus(errorCodeFromUnknown(error));
@@ -125,7 +128,6 @@ export function QrCameraScanner({
   }, []);
 
   const isActive = status === 'starting' || status === 'scanning';
-  const activeHandle = handleRef.current;
 
   return (
     <section className="space-y-3 border border-slate-200 bg-slate-50 p-4" aria-label="Scanner QR caméra">
@@ -139,11 +141,13 @@ export function QrCameraScanner({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {status === 'scanning' && activeHandle?.supportsTorch && (
+          {status === 'scanning' && supportsTorch && (
             <button
               type="button"
               onClick={() => {
-                void activeHandle.setTorch(!torchOn).then((supported) => {
+                const handle = handleRef.current;
+                if (!handle) return;
+                void handle.setTorch(!torchOn).then((supported) => {
                   if (supported) setTorchOn((current) => !current);
                 });
               }}
