@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -105,19 +106,17 @@ export function AppSidebar({ isOpen = false, onClose }: AppSidebarProps) {
   });
 
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between border-r border-slate-200 bg-slate-900 text-slate-100">
+    <div data-testid="operations-sidebar" className="flex h-full flex-col justify-between border-r border-[var(--hg-line)] bg-[var(--hg-surface-raised)] text-[var(--hg-ink)]">
       <div className="flex flex-col">
-        <div className="flex h-16 items-center justify-between border-b border-slate-800 px-5">
+        <div className="flex h-16 items-center justify-between border-b border-[var(--hg-line)] px-5">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center border border-white font-mono text-sm font-bold text-white">
-              HG
-            </span>
+            <Image src="/icon.svg" alt="HappiGuest" width={32} height={32} className="h-8 w-8 rounded-full" />
             <div className="flex flex-col">
-              <span className="text-sm font-bold tracking-tight text-white">
+              <span className="text-sm font-bold tracking-tight text-[var(--hg-ink)]">
                 HappiGuest
               </span>
-              <span className="text-[10px] uppercase tracking-wider text-slate-400">
-                Back-Office Web
+              <span className="text-[10px] uppercase tracking-[0.16em] text-[var(--hg-muted)]">
+                Opérations terrain
               </span>
             </div>
           </div>
@@ -133,7 +132,7 @@ export function AppSidebar({ isOpen = false, onClose }: AppSidebarProps) {
           )}
         </div>
 
-        <nav className="flex flex-col gap-1 p-3">
+        <nav aria-label="Navigation opérations" className="flex flex-col gap-2 p-4">
           {filteredItems.map((item) => {
             const Icon = item.icon;
             const isActive =
@@ -146,15 +145,16 @@ export function AppSidebar({ isOpen = false, onClose }: AppSidebarProps) {
                 key={item.href}
                 href={item.href}
                 onClick={onClose}
-                className={`flex items-center gap-3 px-3 py-2.5 text-xs font-medium transition-colors ${
+                aria-current={isActive ? 'page' : undefined}
+                className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold transition-colors ${
                   isActive
-                    ? 'border-l-2 border-white bg-slate-800 text-white'
-                    : 'text-slate-300 hover:bg-slate-800/60 hover:text-white'
+                    ? 'bg-[var(--hg-brand)] text-white shadow-sm'
+                    : 'text-[var(--hg-muted)] hover:bg-[var(--hg-brand-soft)] hover:text-[var(--hg-ink)]'
                 }`}
               >
                 <Icon
                   className={`h-4 w-4 shrink-0 ${
-                    isActive ? 'text-white' : 'text-slate-400'
+                    isActive ? 'text-white' : 'text-[var(--hg-brand)]'
                   }`}
                   aria-hidden="true"
                 />
@@ -165,16 +165,16 @@ export function AppSidebar({ isOpen = false, onClose }: AppSidebarProps) {
         </nav>
       </div>
 
-      <div className="border-t border-slate-800 p-4">
+      <div className="border-t border-[var(--hg-line)] p-4">
         {user && (
           <div className="flex items-center gap-3 text-xs">
-            <Shield className="h-4 w-4 text-slate-400" aria-hidden="true" />
+            <Shield className="h-4 w-4 text-[var(--hg-brand)]" aria-hidden="true" />
             <div className="flex flex-col overflow-hidden">
-              <span className="truncate font-semibold text-white">
+              <span className="truncate font-semibold text-[var(--hg-ink)]">
                 {user.displayName}
               </span>
-              <span className="font-mono text-[10px] text-slate-400">
-                Rôle serveur : {user.role}
+              <span className="font-mono text-[10px] text-[var(--hg-muted)]">
+                Rôle : {user.role}
               </span>
             </div>
           </div>

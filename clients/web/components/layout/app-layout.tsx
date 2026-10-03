@@ -17,7 +17,7 @@ export function AppLayout({ children, allowedRoles }: AppLayoutProps) {
 
   return (
     <ProtectedRoute allowedRoles={allowedRoles}>
-      <div className="flex min-h-[100dvh] min-w-0 bg-slate-100 text-slate-900">
+      <div className="flex min-h-[100dvh] min-w-0 bg-[var(--hg-surface)] text-[var(--hg-ink)]">
         <AppSidebar
           isOpen={sidebarOpen}
           onClose={() => setSidebarOpen(false)}
