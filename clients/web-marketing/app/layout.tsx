@@ -1,7 +1,23 @@
-import type {Metadata} from 'next';
+import type { Metadata } from 'next';
+import { Plus_Jakarta_Sans, Outfit } from 'next/font/google';
 import './globals.css';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
+import { ThemeProvider } from '@/lib/ThemeContext';
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-sans',
+  display: 'swap',
+});
+
+const outfit = Outfit({
+  subsets: ['latin'],
+  weight: ['500', '600', '700', '800', '900'],
+  variable: '--font-display',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: 'HappiGuest | De l\'invitation à l\'accueil, gardez votre événement connecté',
@@ -22,15 +38,17 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({children}: {children: React.ReactNode}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className="scroll-smooth">
-      <body suppressHydrationWarning className="min-h-screen bg-white text-[#171725] antialiased selection:bg-[#5a45fe]/15 selection:text-[#5a45fe] flex flex-col">
-        <Navbar />
-        <div className="flex-1">
-          {children}
-        </div>
-        <Footer />
+    <html lang="fr" className={`${plusJakartaSans.variable} ${outfit.variable} scroll-smooth font-sans`}>
+      <body suppressHydrationWarning className="min-h-screen bg-white text-gray-900 antialiased flex flex-col font-sans">
+        <ThemeProvider>
+          <Navbar />
+          <div className="flex-1">
+            {children}
+          </div>
+          <Footer />
+        </ThemeProvider>
       </body>
     </html>
   );

@@ -1,12 +1,51 @@
-import type { Metadata } from "next";
-import { Container, PageHero, SectionTitle, PrimaryLink, SecondaryLink } from "@/components/PublicUI";
-import { portals, siteConfig } from "@/lib/portals";
+import type { Metadata } from 'next';
+import { DemoFormSection } from '@/components/DemoFormSection';
+import { ExternalLink, Globe, MapPin } from 'lucide-react';
+import { portals, siteConfig } from '@/lib/portals';
 
-export const metadata: Metadata = { title: "Contact | HappiGuest", description: "Échangez avec l'équipe HappiGuest à propos de votre événement." };
+export const metadata: Metadata = {
+  title: 'Contact & Démonstration | HappiGuest',
+  description: 'Prenez contact avec l\'équipe HappiGuest pour organiser votre prochain événement à Kolwezi ou demander une démonstration.',
+};
 
 export default function ContactPage() {
-  return <main>
-    <PageHero eyebrow="Contact" title="Parlons de votre prochain événement." description="Décrivez-nous votre format, votre équipe et votre besoin d'accueil. Nous vous aiderons à identifier le parcours HappiGuest le plus adapté." />
-    <section className="py-16 sm:py-24"><Container className="grid gap-10 lg:grid-cols-[1.1fr_.9fr] lg:items-start"><div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/30 sm:p-8"><SectionTitle title="Votre demande" description="Les champs ci-dessous servent à préparer votre prise de contact." /><form className="mt-8 space-y-5" action="#"><label className="block text-sm font-bold text-slate-800">Nom<input name="name" className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-[#5a45fe]" placeholder="Votre nom" /></label><label className="block text-sm font-bold text-slate-800">Adresse e-mail<input type="email" name="email" className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-[#5a45fe]" placeholder="vous@exemple.com" /></label><label className="block text-sm font-bold text-slate-800">Parlez-nous de votre événement<textarea name="message" rows={5} className="mt-2 w-full resize-none rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-[#5a45fe]" placeholder="Format, date, nombre d'invités…" /></label><button type="submit" className="inline-flex rounded-full bg-[#5a45fe] px-5 py-3 text-xs font-bold text-white transition hover:bg-[#4934e4]">Préparer ma demande</button></form></div><aside className="space-y-6"><SectionTitle eyebrow="Accès directs" title="Besoin d'utiliser HappiGuest maintenant ?" description="Ouvrez directement le portail correspondant à votre rôle." /><div className="space-y-3"><PrimaryLink href={portals.organizer} external className="w-full justify-between">Espace organisateur</PrimaryLink><SecondaryLink href={portals.operations} external>Accueil terrain</SecondaryLink><SecondaryLink href={portals.guest} external>Espace invité</SecondaryLink></div><div className="rounded-2xl border border-slate-200 bg-slate-50 p-6 text-sm leading-7 text-slate-600"><p className="font-bold text-slate-900">{siteConfig.domain}</p><p className="mt-2">Un écosystème événementiel pensé pour les événements organisés à Kolwezi et au-delà.</p></div></aside></Container></section>
-  </main>;
+  return (
+    <main className="w-full py-12 md:py-20 bg-white">
+      <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8 2xl:px-12 space-y-16">
+
+        {/* Unified Demo and Contact Form (Zero card wrappers) */}
+        <DemoFormSection standalone />
+
+        {/* Clean Editorial Footnote (Zero card boxes) */}
+        <div className="pt-8 border-t border-gray-200">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-xs text-gray-600">
+            <div className="space-y-1.5">
+              <span className="font-bold text-gray-900 uppercase tracking-wider text-[11px] block">
+                Domaine Officiel
+              </span>
+              <p className="font-mono text-gray-800">{siteConfig.domain}</p>
+              <p className="text-gray-500">Écosystème unifié officiel pour Kolwezi et la RDC.</p>
+            </div>
+
+            <div className="space-y-1.5">
+              <span className="font-bold text-gray-900 uppercase tracking-wider text-[11px] block">
+                Zone d&apos;intervention
+              </span>
+              <p className="text-gray-800 font-medium">Kolwezi & Province du Lualaba</p>
+              <p className="text-gray-500">Réceptions privées, mariages, galas d&apos;entreprise et cérémonies.</p>
+            </div>
+
+            <div className="space-y-1.5">
+              <span className="font-bold text-gray-900 uppercase tracking-wider text-[11px] block">
+                Support & Contact direct
+              </span>
+              <p className="text-gray-800 font-medium">{siteConfig.contactEmail}</p>
+              <p className="text-gray-500">{siteConfig.contactPhone}</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  );
 }

@@ -1,19 +1,135 @@
-import type { Metadata } from "next";
-import { Container, PageHero, SectionTitle, CheckList, PrimaryLink, SecondaryLink } from "@/components/PublicUI";
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { ExternalLink, CheckCircle2 } from 'lucide-react';
 
-export const metadata: Metadata = { title: "Formats d'événements | HappiGuest", description: "Des parcours HappiGuest adaptés aux réceptions privées, événements d'entreprise et cérémonies." };
-
-const cases = [
-  { label: "Célébrations privées", title: "Mariage, réception, anniversaire", text: "Gardez une invitation personnelle et un accueil attentif, même lorsque la liste comporte plusieurs familles ou catégories.", items: ["Invitations personnalisées", "Informations pratiques au même endroit", "Accueil organisé le jour J"], tone: "rose" },
-  { label: "Entreprise", title: "Séminaire, conférence, soirée", text: "Préparez les participants et donnez à l'équipe terrain une liste claire pour fluidifier les arrivées.", items: ["Liste de participants structurée", "Réponses visibles avant l'événement", "Recherche rapide à l'accueil"], tone: "violet" },
-  { label: "Institutionnel", title: "Cérémonie, gala, protocole", text: "Une base commune pour coordonner l'organisation, les invités et l'accueil dans un cadre exigeant.", items: ["Informations d'accès claires", "Catégories d'invités lisibles", "Validation des arrivées"], tone: "amber" },
-  { label: "Collectif", title: "Association, communauté, réseau", text: "Un parcours simple à transmettre à des équipes permanentes comme à des bénévoles mobilisés pour l'occasion.", items: ["Prise en main directe", "Usage depuis un smartphone", "Une même liste pour l'équipe"], tone: "green" },
-];
+export const metadata: Metadata = {
+  title: 'Modèles & Cas d\'Usage Événementiels | HappiGuest',
+  description: 'Découvrez comment HappiGuest s\'adapte à vos mariages, événements d\'entreprise, cérémonies officielles et réceptions à Kolwezi.',
+};
 
 export default function ModelesPage() {
-  return <main>
-    <PageHero eyebrow="Formats d'événements" title="Un parcours adaptable à la réalité de votre réception." description="HappiGuest ne remplace pas votre organisation : il lui donne un fil conducteur commun, quel que soit le format de l'événement." />
-    <section className="py-16 sm:py-24"><Container><SectionTitle eyebrow="Quelques configurations" title="Le même principe, des contextes différents." description="Chaque format peut s'appuyer sur les mêmes trois espaces, avec des informations et des règles adaptées à votre événement." /><div className="mt-10 grid gap-5 md:grid-cols-2">{cases.map((item) => <article key={item.title} className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8"><p className={`text-xs font-bold uppercase tracking-[.14em] ${item.tone === "green" ? "text-emerald-600" : item.tone === "amber" ? "text-amber-600" : item.tone === "rose" ? "text-rose-600" : "text-[#5a45fe]"}`}>{item.label}</p><h2 className="mt-5 text-2xl font-black tracking-tight text-slate-900">{item.title}</h2><p className="mt-3 text-sm leading-7 text-slate-600">{item.text}</p><div className="mt-6"><CheckList items={item.items} /></div></article>)}</div></Container></section>
-    <section className="border-y border-slate-100 bg-slate-50 py-16 sm:py-24"><Container className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-xs font-bold uppercase tracking-[.16em] text-[#5a45fe]">Votre contexte</p><h2 className="mt-3 text-3xl font-black tracking-tight text-[#171725]">Parlons de la façon dont vous accueillez.</h2></div><div className="flex flex-wrap gap-3"><PrimaryLink href="/contact">Échanger avec nous</PrimaryLink><SecondaryLink href="/solution">Voir la solution</SecondaryLink></div></Container></section>
-  </main>;
+  const cases = [
+    {
+      num: '01',
+      title: 'Mariages & Réceptions Privées',
+      category: 'Célébration Familiale',
+      description: 'L\'un des contextes les plus sensibles : préserver l\'intimité de la fête, éviter les convives non prévus et offrir un accueil chaleureux et valorisant à chaque famille.',
+      points: [
+        'Gestion des accompagnants (+1 et membres de famille)',
+        'Accès direct avec indication de la table attribuée',
+        'Contrôle d\'accès courtois mais rigoureux à l\'entrée',
+        'Zéro liste papier raturée sur les tables d\'accueil',
+      ],
+      location: 'Kolwezi · Salles de banquet & réceptions',
+    },
+    {
+      num: '02',
+      title: 'Événements d\'Entreprise & Séminaires B2B',
+      category: 'Corporate & Affaires',
+      description: 'Pour les assemblées générales, journées d\'études, soirées de partenaires miniers ou lancements où la ponctualité et la rigueur sont indispensables.',
+      points: [
+        'Émargement rapide de centaines de participants sans attente',
+        'Identification des départements ou délégations invitées',
+        'Jauge exacte des présences pour lancer la plénière',
+        'Rapport complet des arrivées disponible dès la clôture',
+      ],
+      location: 'Kolwezi · Centres de conférences & hôtels',
+    },
+    {
+      num: '03',
+      title: 'Cérémonies Officielles & Galas Institutionnels',
+      category: 'Protocole & Prestige',
+      description: 'Pour les réceptions protocolaires accueillant des personnalités officielles, diplomatiques ou du secteur minier du Lualaba.',
+      points: [
+        'Reconnaissance immédiate des personnalités de rang VIP',
+        'Orientation fluide vers les salons et tables réservées',
+        'Coordination sans friction avec le protocole et la sécurité',
+        'Zéro ambiguïté sur la validité de l\'invitation',
+      ],
+      location: 'Kolwezi · Salons d\'Honneur & résidences',
+    },
+    {
+      num: '04',
+      title: 'Rencontres Associatives & Communautaires',
+      category: 'Collectifs & Membres',
+      description: 'Rassemblements périodiques, célébrations associatives ou assemblées où l\'accueil est opéré par des bénévoles ou des équipes tournantes.',
+      points: [
+        'Prise en main immédiate par l\'équipe d\'accueil sans formation longue',
+        'Fonctionne sur les smartphones personnels sans application à installer',
+        'Vérification facile des inscrits et des présences',
+        'Historique des présences conservé pour la gouvernance',
+      ],
+      location: 'Kolwezi · Espaces polyvalents',
+    },
+  ];
+
+  return (
+    <main className="w-full py-12 md:py-20 bg-white">
+      <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8 2xl:px-12 space-y-16 md:space-y-24">
+
+        {/* Header */}
+        <div className="max-w-4xl space-y-6">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[#5a45fe] uppercase tracking-wider">
+            <span>CAS D&apos;USAGE & SCÉNARIOS</span>
+            <span aria-hidden="true" className="text-gray-300">·</span>
+            <span className="text-gray-500 font-normal">Expérience sur mesure</span>
+          </div>
+
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 tracking-tight leading-tight">
+            Adapté aux réalités de chaque type de réception.
+          </h1>
+
+          <p className="text-base sm:text-lg text-gray-600 leading-relaxed max-w-2xl">
+            Du mariage intime au grand gala minier à Kolwezi, HappiGuest garantit un accueil sans accroc adapté au niveau d&apos;exigence de votre événement.
+          </p>
+        </div>
+
+        {/* 4 Use Cases: Open Editorial Rows (Zero cards) */}
+        <div className="divide-y divide-gray-200">
+          {cases.map(item => (
+            <div key={item.num} className="py-12 first:pt-0 last:pb-0 grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
+
+              <div className="lg:col-span-4 space-y-2">
+                <div className="flex items-center gap-2 text-xs text-gray-500">
+                  <span className="font-mono text-xl font-bold text-[#5a45fe]">{item.num}</span>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-medium text-gray-700">{item.category}</span>
+                </div>
+                <h2 className="text-2xl font-bold text-gray-900">{item.title}</h2>
+                <p className="text-xs text-gray-400 font-mono pt-1">{item.location}</p>
+                <p className="text-sm text-gray-600 leading-relaxed pt-2">{item.description}</p>
+              </div>
+
+              <div className="lg:col-span-8 space-y-4">
+                <div className="space-y-3 pt-2">
+                  {item.points.map((pt, idx) => (
+                    <div key={idx} className="flex items-start gap-3 text-sm text-gray-700">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                      <span>{pt}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+            </div>
+          ))}
+        </div>
+
+        {/* Bottom CTA */}
+        <div className="pt-8 border-t border-gray-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div>
+            <div className="text-base font-bold text-gray-900">Vous préparez un événement spécifique ?</div>
+            <div className="text-xs text-gray-500">Expliquez-nous votre besoin pour une configuration sur mesure.</div>
+          </div>
+          <Link
+            href="/contact"
+            className="px-6 py-3 rounded-xl text-xs sm:text-sm font-semibold text-white bg-[#5a45fe] hover:bg-[#4935e8] transition-colors"
+          >
+            Nous contacter
+          </Link>
+        </div>
+
+      </div>
+    </main>
+  );
 }

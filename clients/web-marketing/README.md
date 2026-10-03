@@ -1,15 +1,13 @@
 # HappiGuest — site public
 
-Site public multi-page de l’écosystème HappiGuest, construit avec Next.js, TypeScript, Tailwind CSS et des composants React réutilisables.
+Site public marketing de l’écosystème HappiGuest, construit avec Next.js, React et Tailwind CSS.
 
-## Développement local
+## Développement
 
 ```bash
 npm install
 npm run dev
 ```
-
-Le site est disponible par défaut sur `http://localhost:3000`.
 
 ## Vérifications
 
@@ -18,4 +16,4 @@ npm run lint
 npm run build
 ```
 
-Ce projet est un frontend public autonome. Les CTA d’accès redirigent vers les portails HappiGuest existants.
+Le site public présente les trois parcours HappiGuest : organiser, accueillir et participer. Les portails opérationnels restent accessibles via leurs domaines dédiés.

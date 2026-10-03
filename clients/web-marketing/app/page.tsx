@@ -1,23 +1,25 @@
-import { ArrowRight, CheckCircle2 } from "lucide-react";
-import { portals } from "@/lib/portals";
-import { Container, Eyebrow, InternalLink, PageHero, PortalCard, PrimaryLink, ProductPreview, SectionTitle, SecondaryLink, StepList, CheckList } from "@/components/PublicUI";
+'use client';
+
+import React from 'react';
+import { Hero } from '@/components/Hero';
+import { LogosBar } from '@/components/LogosBar';
+import { ValueProposition } from '@/components/ValueProposition';
+import { HomeCta } from '@/components/HomeCta';
 
 export default function HomePage() {
-  return <main>
-    <PageHero eyebrow="Une continuité pour les vrais événements" title="De l’invitation à l’accueil, gardez le même fil." description="HappiGuest relie l’organisateur, l’équipe d’accueil et l’invité autour d’une même information. Chacun voit ce dont il a besoin, au moment où il en a besoin.">
-      <PrimaryLink href={portals.organizer} external>Accéder à l’espace organisateur</PrimaryLink>
-      <SecondaryLink href="/solution">Comprendre la solution</SecondaryLink>
-    </PageHero>
+  return (
+    <main className="w-full">
+      {/* 1. Hero with interactive 3-spaces simulator */}
+      <Hero />
 
-    <section className="bg-white py-12 sm:py-20"><Container><div className="grid gap-10 lg:grid-cols-[.8fr_1.2fr] lg:items-center"><div><Eyebrow>Le produit en un regard</Eyebrow><h2 className="mt-5 text-3xl font-black leading-tight tracking-[-.045em] text-[#171725] sm:text-4xl">Une chaîne simple : préparer, inviter, accueillir.</h2><p className="mt-5 max-w-xl text-sm leading-7 text-slate-600 sm:text-base">La plateforme publique explique l’écosystème. Les opérations réelles restent dans les portails dédiés, connectés aux besoins de chaque rôle.</p><div className="mt-7 flex flex-wrap gap-3"><InternalLink href="/organisateur">Voir le parcours organisateur</InternalLink><InternalLink href="/invite">Voir le parcours invité</InternalLink></div></div><div className="grid gap-4 sm:grid-cols-3"><ProductPreview mode="organizer" /><div className="hidden sm:block"><ProductPreview mode="operations" /></div><div className="hidden sm:block"><ProductPreview mode="guest" /></div></div></div></Container></section>
+      {/* 2. Seamless continuity ribbon */}
+      <LogosBar />
 
-    <section className="bg-[#fafaff] py-12 sm:py-20"><Container><SectionTitle eyebrow="Trois espaces, trois responsabilités" title="La bonne interface pour la bonne personne." description="HappiGuest ne demande pas à l’invité de comprendre l’organisation, ni à l’équipe terrain de gérer la préparation."/><div className="mt-10 grid gap-4 md:grid-cols-3"><PortalCard number="01 / ORGANISER" title="Préparer l’événement" text="Configurez les informations utiles et préparez les invitations depuis l’espace dédié." href={portals.organizer} label="Ouvrir l’espace organisateur"/><PortalCard number="02 / ACCUEILLIR" title="Valider les arrivées" text="Retrouvez un invité, vérifiez son statut et confirmez son entrée depuis le portail opérationnel." href={portals.operations} label="Ouvrir l’accueil terrain" tone="green"/><PortalCard number="03 / PARTICIPER" title="Répondre simplement" text="L’invité ouvre son lien personnel, consulte les informations et répond sans parcours inutile." href={portals.guest} label="Ouvrir l’espace invité" tone="slate"/></div></Container></section>
+      {/* 3. Three interconnected spaces overview */}
+      <ValueProposition />
 
-    <section className="bg-white py-12 sm:py-20"><Container><SectionTitle eyebrow="Le déroulé" title="Une continuité visible avant, pendant et après l’événement."/><div className="mt-10"><StepList steps={[{ number: "01", title: "Préparer", text: "L’organisateur configure l’événement et organise les personnes attendues." }, { number: "02", title: "Inviter", text: "Chaque invité reçoit un accès personnel pour consulter les détails et répondre." }, { number: "03", title: "Accueillir", text: "L’équipe retrouve les invités à l’entrée et valide les arrivées dans son espace." }]} /></div></Container></section>
-
-    <section className="bg-[#171725] py-12 text-white sm:py-20"><Container><div className="grid gap-10 lg:grid-cols-[.8fr_1.2fr] lg:items-start"><div><Eyebrow tone="slate">Ce que la V1 couvre</Eyebrow><h2 className="mt-5 text-3xl font-black leading-tight tracking-[-.045em] sm:text-4xl">Une base claire pour faire fonctionner l’événement.</h2><p className="mt-5 text-sm leading-7 text-slate-300">Le site public reste volontairement précis : il présente les parcours réellement utiles sans promettre des fonctions qui ne sont pas encore dans le produit.</p></div><div className="grid gap-4 sm:grid-cols-2"><div className="rounded-2xl border border-white/10 bg-white/5 p-6"><CheckList items={["Préparation d’événement côté organisateur", "Invitation et réponse RSVP côté invité", "Recherche et validation côté accueil"]} /></div><div className="rounded-2xl border border-white/10 bg-white/5 p-6"><p className="text-xs font-bold uppercase tracking-[.16em] text-slate-400">Accès directs</p><div className="mt-5 space-y-4"><a className="block text-sm font-bold text-white hover:text-[#a59bff]" href={portals.organizer} target="_blank" rel="noopener noreferrer">Espace organisateur ↗</a><a className="block text-sm font-bold text-white hover:text-[#a59bff]" href={portals.operations} target="_blank" rel="noopener noreferrer">Accueil terrain ↗</a><a className="block text-sm font-bold text-white hover:text-[#a59bff]" href={portals.guest} target="_blank" rel="noopener noreferrer">Espace invité ↗</a></div></div></div></div></Container></section>
-
-    <section className="bg-white py-14 sm:py-20"><Container><div className="rounded-3xl border border-[#e4e0ff] bg-[#f6f4ff] p-7 sm:p-12"><div className="max-w-2xl"><Eyebrow>Passer à l’action</Eyebrow><h2 className="mt-5 text-3xl font-black tracking-[-.045em] text-[#171725] sm:text-4xl">Vous préparez déjà un événement ?</h2><p className="mt-4 text-sm leading-7 text-slate-600">Ouvrez l’espace correspondant à votre rôle ou échangez avec nous pour comprendre le parcours adapté à votre événement.</p><div className="mt-7 flex flex-wrap gap-3"><PrimaryLink href={portals.organizer} external>Ouvrir l’espace organisateur</PrimaryLink><SecondaryLink href="/contact">Nous contacter</SecondaryLink></div></div></div></Container></section>
-  </main>;
+      {/* 4. Action & Demo Lead */}
+      <HomeCta />
+    </main>
+  );
 }
-
