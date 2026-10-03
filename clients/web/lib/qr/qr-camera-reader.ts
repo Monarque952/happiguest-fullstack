@@ -13,6 +13,7 @@ export interface QrCameraDevice {
 
 export interface QrCameraReaderHandle {
   stop: () => void;
+  supportsTorch: boolean;
   setTorch: (enabled: boolean) => Promise<boolean>;
 }
 
@@ -94,6 +95,7 @@ export async function startQrCamera({
     controls = scannerControls;
 
     return {
+      supportsTorch: Boolean(scannerControls.switchTorch),
       stop: () => {
         if (stopped) return;
         stopped = true;
