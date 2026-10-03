@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { QrCode, Search, Loader2 } from 'lucide-react';
 import { invitationsService } from '@/lib/api/invitations.service';
 import { Invitation } from '@/types/invitation.types';
 import { StateError } from '@/components/ui/state-error';
+import { QrCameraScanner } from './qr-camera-scanner';
 
 interface QrResolverPanelProps {
   onInvitationResolved: (invitation: Invitation) => void;
@@ -20,12 +21,15 @@ export function QrResolverPanel({
   const [qrInput, setQrInput] = useState('');
   const [isResolving, setIsResolving] = useState(false);
   const [apiError, setApiError] = useState<unknown>(null);
+  const isResolvingRef = useRef(false);
 
-  const handleResolve = async (e?: React.FormEvent) => {
+  const handleResolve = async (qrValue?: string, e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    const exactQr = qrInput.trim();
+    const exactQr = (qrValue ?? qrInput).trim();
     if (!exactQr) return;
+    if (isResolvingRef.current) return;
 
+    isResolvingRef.current = true;
     setIsResolving(true);
     setApiError(null);
 
@@ -40,6 +44,7 @@ export function QrResolverPanel({
         onUnknownQr(exactQr);
       }
     } finally {
+      isResolvingRef.current = false;
       setIsResolving(false);
     }
   };
@@ -55,8 +60,8 @@ export function QrResolverPanel({
             Résolution & Contrôle de Code QR
           </h2>
           <p className="text-xs text-slate-500">
-            Saisie ou scan direct du badge invité. Résolution exacte et
-            sensible à la casse.
+            Scannez le badge invité ou saisissez sa valeur. La résolution reste
+            exacte et sensible à la casse.
           </p>
         </div>
       </div>
@@ -71,7 +76,20 @@ export function QrResolverPanel({
         </div>
       )}
 
-      <form onSubmit={handleResolve} className="mt-5 space-y-4">
+      <div className="mt-5">
+        <QrCameraScanner
+          disabled={isLoading || isResolving}
+          onDetected={(value) => void handleResolve(value)}
+        />
+      </div>
+
+      <div className="my-5 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+        <span className="h-px flex-1 bg-slate-200" />
+        <span>Ou saisir manuellement</span>
+        <span className="h-px flex-1 bg-slate-200" />
+      </div>
+
+      <form onSubmit={(event) => void handleResolve(undefined, event)} className="space-y-4">
         <div>
           <label
             htmlFor="qrScannerInput"
@@ -100,17 +118,7 @@ export function QrResolverPanel({
           </p>
         </div>
 
-        <div className="flex items-center justify-between pt-2">
-          <button
-            type="button"
-            onClick={() =>
-              setQrInput('I1.yCOwiaPXkVxmnoUpqAK-V9kN48_U5IsAoKoyGO0l3Q4')
-            }
-            className="text-[11px] font-mono text-slate-500 hover:text-slate-800 underline"
-          >
-            Tester QR de référence
-          </button>
-
+        <div className="flex items-center justify-end pt-2">
           <button
             type="submit"
             disabled={isResolving || isLoading || !qrInput.trim()}
