@@ -66,7 +66,7 @@ function applyCssVars(theme: ThemeOption) {
   }
 }
 
-function getInitialTheme(): ThemeOption {
+function getStoredTheme(): ThemeOption | null {
   if (typeof window !== 'undefined') {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -82,7 +82,7 @@ function getInitialTheme(): ThemeOption {
       // ignore
     }
   }
-  return THEME_OPTIONS[0];
+  return null;
 }
 
 interface ThemeContextType {
@@ -98,7 +98,17 @@ const ThemeContext = createContext<ThemeContextType>({
 });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [currentTheme, setCurrentTheme] = useState<ThemeOption>(getInitialTheme);
+  // Keep the first client render identical to the server render. The saved
+  // preference is applied after mount to avoid a hydration mismatch.
+  const [currentTheme, setCurrentTheme] = useState<ThemeOption>(THEME_OPTIONS[0]);
+
+  useEffect(() => {
+    const storedTheme = getStoredTheme();
+    if (storedTheme) {
+      const timer = window.setTimeout(() => setCurrentTheme(storedTheme), 0);
+      return () => window.clearTimeout(timer);
+    }
+  }, []);
 
   useEffect(() => {
     applyCssVars(currentTheme);
