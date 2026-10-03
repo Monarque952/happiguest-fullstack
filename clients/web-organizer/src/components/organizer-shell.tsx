@@ -34,7 +34,7 @@ export function OrganizerShell({ children, eventId, eventName }: { children: Rea
     <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-white/95 backdrop-blur">
       <div className={layout.headerInner}>
         <div className="flex min-w-0 items-center gap-3">
-          <button className="grid size-10 shrink-0 place-items-center rounded-lg text-[var(--brand)] hover:bg-slate-100 focus-visible:bg-slate-100 md:hidden" aria-label={open ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={open} aria-controls="organizer-navigation" onClick={() => setOpen((current) => !current)}>
+          <button className="grid size-10 shrink-0 place-items-center rounded-lg text-[var(--brand)] hover:bg-[var(--hg-brand-soft)] focus-visible:bg-[var(--hg-brand-soft)] md:hidden" aria-label={open ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={open} aria-controls="organizer-navigation" onClick={() => setOpen((current) => !current)}>
             {open ? <X size={20} /> : <Menu size={20} />}
           </button>
           <Link href={`/events/${eventId}`} className="flex shrink-0 items-center gap-2 text-base font-bold tracking-tight text-[var(--brand-strong)]"><Image src={appPath("/icon.svg")} alt="" width={28} height={28} className="size-7" />HappiGuest</Link>
