@@ -336,20 +336,26 @@ export function Hero() {
                     <Palette className="w-3.5 h-3.5" style={{ color: currentTheme.hex }} />
                     <span>Couleur du thème global (mémorisé) :</span>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2.5 sm:gap-3">
                     {themeOptions.map(theme => (
                       <button
                         key={theme.id}
                         onClick={() => setThemeById(theme.id)}
                         title={`${theme.name} (Appliquer à tout le site)`}
-                        className={`w-5 h-5 rounded-full transition-all ${
+                        aria-pressed={currentTheme.id === theme.id}
+                        className={`w-8 h-8 flex items-center justify-center rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 ${
                           currentTheme.id === theme.id
                             ? 'scale-125 ring-2 ring-white ring-offset-2 ring-offset-slate-900 shadow-md'
                             : 'opacity-70 hover:opacity-100 hover:scale-110'
                         }`}
-                        style={{ backgroundColor: theme.hex }}
                         aria-label={`Choisir le thème ${theme.name}`}
-                      />
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="block w-5 h-5 rounded-full"
+                          style={{ backgroundColor: theme.hex }}
+                        />
+                      </button>
                     ))}
                   </div>
                 </div>
