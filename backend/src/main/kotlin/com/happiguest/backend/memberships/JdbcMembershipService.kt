@@ -1,5 +1,6 @@
 package com.happiguest.backend.memberships
 
+import com.happiguest.backend.audit.writeAudit
 import com.happiguest.backend.common.ApiException
 import com.happiguest.backend.common.CurrentUser
 import com.happiguest.backend.common.ErrorCode
@@ -125,6 +126,52 @@ class JdbcMembershipService(
                 statement.setObject(2, eventId)
                 statement.executeUpdate()
             }
+            findMembership(this, eventId, membershipId)!!
+        }
+
+    override fun update(
+        eventId: UUID,
+        membershipId: UUID,
+        body: UpdateEventMembershipRequest,
+        actor: CurrentUser,
+        requestId: String,
+    ): EventMembership =
+        database.transaction {
+            requireManager(this, eventId, actor)
+            val current = lockMembership(this, eventId, membershipId) ?: throw ApiException(404, ErrorCode.NOT_FOUND, "Membership introuvable.")
+            if (current.userId == actor.id.toString()) throw ApiException(409, ErrorCode.CONFLICT, "Un utilisateur ne peut pas modifier sa propre membership.")
+            val normalizedRole = body.role.trim().uppercase()
+            if (normalizedRole !in EVENT_ROLES) throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Rôle événementiel invalide.")
+            val expiration = parseExpiration(body.expiresAt)
+            if (expiration != null && expiration.toInstant().isBefore(java.time.Instant.now())) throw ApiException(400, ErrorCode.VALIDATION_ERROR, "La date d'expiration doit être future.")
+            prepareStatement("UPDATE event_memberships SET role = ?, expires_at = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND event_id = ?").use { statement ->
+                statement.setString(1, normalizedRole)
+                statement.setTimestamp(2, expiration)
+                statement.setObject(3, membershipId)
+                statement.setObject(4, eventId)
+                statement.executeUpdate()
+            }
+            writeAudit(actor.id, "MEMBERSHIP_UPDATED", "MEMBERSHIP", membershipId, requestId = requestId)
+            findMembership(this, eventId, membershipId)!!
+        }
+
+    override fun restore(
+        eventId: UUID,
+        membershipId: UUID,
+        actor: CurrentUser,
+        requestId: String,
+    ): EventMembership =
+        database.transaction {
+            requireManager(this, eventId, actor)
+            val current = lockMembership(this, eventId, membershipId) ?: throw ApiException(404, ErrorCode.NOT_FOUND, "Membership introuvable.")
+            if (current.userId == actor.id.toString()) throw ApiException(409, ErrorCode.CONFLICT, "Un utilisateur ne peut pas restaurer sa propre membership.")
+            if (current.status == MembershipStatus.ACTIVE) return@transaction current
+            prepareStatement("UPDATE event_memberships SET status = 'ACTIVE', revoked_at = NULL, expires_at = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND event_id = ?").use { statement ->
+                statement.setObject(1, membershipId)
+                statement.setObject(2, eventId)
+                statement.executeUpdate()
+            }
+            writeAudit(actor.id, "MEMBERSHIP_RESTORED", "MEMBERSHIP", membershipId, requestId = requestId)
             findMembership(this, eventId, membershipId)!!
         }
 
