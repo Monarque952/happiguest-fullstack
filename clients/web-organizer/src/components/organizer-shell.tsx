@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { CalendarDays, ChevronRight, LogOut, Menu, UserCircle, X } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -36,7 +37,7 @@ export function OrganizerShell({ children, eventId, eventName }: { children: Rea
           <button className="grid size-10 shrink-0 place-items-center rounded-lg text-[var(--brand)] hover:bg-slate-100 focus-visible:bg-slate-100 md:hidden" aria-label={open ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={open} aria-controls="organizer-navigation" onClick={() => setOpen((current) => !current)}>
             {open ? <X size={20} /> : <Menu size={20} />}
           </button>
-          <Link href={`/events/${eventId}`} className="shrink-0 text-base font-bold tracking-tight text-[var(--brand-strong)]">HappiGuest</Link>
+          <Link href={`/events/${eventId}`} className="flex shrink-0 items-center gap-2 text-base font-bold tracking-tight text-[var(--brand-strong)]"><Image src={appPath("/icon.svg")} alt="" width={28} height={28} className="size-7" />HappiGuest</Link>
           <span className="hidden text-slate-300 sm:inline">/</span>
           <span className="hidden min-w-0 truncate text-sm text-[var(--muted)] sm:inline">{eventName}</span>
         </div>
@@ -100,7 +101,7 @@ export function OrganizerAccountShell({ children }: { children: React.ReactNode 
       <div className={layout.headerInner}>
         <div className="flex items-center gap-3">
           <button className="grid size-10 place-items-center rounded-lg text-[var(--brand)] hover:bg-slate-100 md:hidden" aria-label={open ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={open} aria-controls="organizer-account-navigation" onClick={() => setOpen((current) => !current)}>{open ? <X size={20} /> : <Menu size={20} />}</button>
-          <Link href="/events" className="text-base font-bold tracking-tight text-[var(--brand-strong)]">HappiGuest</Link>
+          <Link href="/events" className="flex items-center gap-2 text-base font-bold tracking-tight text-[var(--brand-strong)]"><Image src={appPath("/icon.svg")} alt="" width={28} height={28} className="size-7" />HappiGuest</Link>
           <span className="hidden text-sm text-[var(--muted)] sm:inline">Espace organisateur</span>
         </div>
         <div className="flex items-center gap-1 sm:gap-2"><Link href="/profile" className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-[var(--muted)] hover:bg-slate-100 hover:text-[var(--foreground)]"><UserCircle size={17} /><span className="hidden sm:inline">Mon profil</span></Link><Button variant="ghost" size="sm" onClick={logout} aria-label="Déconnexion"><LogOut size={16} /><span className="hidden sm:inline">Déconnexion</span></Button></div>

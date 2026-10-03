@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ChevronDown, Menu, X, ExternalLink, Users, QrCode, ArrowRight, Sparkles } from 'lucide-react';
@@ -29,12 +30,7 @@ export function Navbar() {
         {/* Brand Zone */}
         <div className="flex items-center gap-8">
           <Link href="/" onClick={closeAll} className="flex items-center gap-2.5 group">
-            <span
-              className="w-9 h-9 rounded-xl flex items-center justify-center text-white shadow-sm group-hover:scale-105 transition-transform"
-              style={{ backgroundColor: currentTheme.hex }}
-            >
-              <span className="w-3.5 h-3.5 rounded-full bg-white animate-pulse" />
-            </span>
+            <Image src="/brand/happiguest-mark.svg" alt="" width={36} height={36} className="h-9 w-9 shrink-0 transition-transform group-hover:scale-105" priority />
             <span className="text-2xl font-extrabold tracking-tight text-gray-900 font-display">
               HappiGuest
             </span>

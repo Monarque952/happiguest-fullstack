@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -52,9 +53,7 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
             href="/"
             className="flex items-center gap-2 text-sm font-bold tracking-tight text-slate-900"
           >
-            <span className="flex h-7 w-7 items-center justify-center border border-slate-900 bg-slate-900 font-mono text-xs text-white">
-              H
-            </span>
+            <Image src="/icon.svg" alt="" width={28} height={28} className="h-7 w-7" />
             <span className="hidden sm:inline">HappiGuest</span>
           </Link>
           <span className="hidden font-mono text-xs text-slate-400 sm:inline">

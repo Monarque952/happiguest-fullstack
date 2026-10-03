@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Image from "next/image";
 import { guestFetch, type PublicInvitationView, type PublicRsvpResponse } from "@/lib/api";
 
 type Attendance = "ACCEPTED" | "DECLINED";
@@ -55,7 +56,7 @@ export function GuestRsvpFlow({ token }: { token: string }) {
   if (error && !invitation) return <main className="shell"><div className="card center"><span className="eyebrow">HAPPIGUEST</span><h1>Invitation indisponible</h1><p>{error}</p><button className="button secondary" onClick={() => void resolve()}>Réessayer</button></div></main>;
   if (!invitation) return null;
 
-  return <main className="shell"><div className="brand"><span className="brand-mark">H</span><span>HappiGuest</span></div><section className="card">
+  return <main className="shell"><div className="brand"><Image className="brand-mark" src="/happiguest-mark.svg" alt="" width={30} height={30} /><span>HappiGuest</span></div><section className="card">
     <span className="eyebrow">Votre invitation</span><h1>{invitation.event.title || invitation.event.name}</h1><p className="lead">Bonjour {invitation.displayName}, nous serions heureux de vous compter parmi nous.</p>
     <div className="event-facts">{dateLabel(invitation.event.startsAt) && <div><span className="fact-label">Quand</span><strong>{dateLabel(invitation.event.startsAt)}</strong></div>}{invitation.event.venue && <div><span className="fact-label">Où</span><strong>{invitation.event.venue}</strong></div>}{invitation.event.rsvpDeadline && <div><span className="fact-label">Réponse souhaitée avant</span><strong>{dateLabel(invitation.event.rsvpDeadline)}</strong></div>}</div>
     {invitation.event.description && <p className="description">{invitation.event.description}</p>}

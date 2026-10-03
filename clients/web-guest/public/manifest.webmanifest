@@ -1,1 +1,1 @@
-{"name":"HappiGuest — Votre invitation","short_name":"HappiGuest","start_url":"/","display":"standalone","background_color":"#f7f8fb","theme_color":"#315799","lang":"fr"}
+{"name":"HappiGuest — Votre invitation","short_name":"HappiGuest","start_url":"/","display":"standalone","background_color":"#f7f8fb","theme_color":"#5a45fe","lang":"fr","icons":[{"src":"/happiguest-mark.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}

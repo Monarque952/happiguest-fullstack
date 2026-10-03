@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -51,9 +52,7 @@ export function LoginForm() {
     <div className="w-full max-w-md border border-slate-300 bg-white p-4 sm:p-8">
       <div className="mb-6 border-b border-slate-200 pb-5">
         <div className="flex items-center gap-2">
-          <div className="flex h-9 w-9 items-center justify-center border border-slate-900 bg-slate-900 text-white font-mono font-bold text-sm">
-            HG
-          </div>
+          <Image src="/icon.svg" alt="" width={36} height={36} className="h-9 w-9" />
           <div>
             <h2 className="text-lg font-bold text-slate-900">
               Connexion Opérateur

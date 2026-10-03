@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { ExternalLink } from 'lucide-react';
 import { portals, siteConfig } from '@/lib/portals';
@@ -17,12 +18,7 @@ export function Footer() {
         <div className="pb-10 border-b border-gray-100 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span
-                className="w-7 h-7 rounded-lg flex items-center justify-center text-white"
-                style={{ backgroundColor: currentTheme.hex }}
-              >
-                <span className="w-2.5 h-2.5 rounded-full bg-white" />
-              </span>
+              <Image src="/brand/happiguest-mark.svg" alt="" width={28} height={28} className="h-7 w-7 shrink-0" />
               <span className="text-xl font-extrabold tracking-tight text-gray-900 font-display">
                 HappiGuest
               </span>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
+  <title id="title">HappiGuest</title>
+  <desc id="desc">Symbole circulaire reliant les trois espaces HappiGuest.</desc>
+  <circle cx="32" cy="32" r="30" fill="#5a45fe"/>
+  <circle cx="32" cy="32" r="20.5" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.96"/>
+  <circle cx="32" cy="11.5" r="4.5" fill="#ffffff"/>
+  <circle cx="14.2" cy="42.5" r="4.5" fill="#f59e0b"/>
+  <circle cx="49.8" cy="42.5" r="4.5" fill="#10b981"/>
+  <path d="M25.5 25.5v13M38.5 25.5v13M25.5 32h13" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

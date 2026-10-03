@@ -7,7 +7,7 @@ button, input { font: inherit; }
 button { cursor: pointer; }
 .shell { width: min(100% - 32px, 760px); margin: 0 auto; padding: 32px 0 28px; }
 .brand { display: flex; align-items: center; gap: 10px; margin: 0 auto 24px; color: var(--ink); font-size: 16px; font-weight: 700; }
-.brand-mark { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 9px; background: var(--brand); color: #fff; }
+.brand-mark { display: block; width: 30px; height: 30px; flex: 0 0 auto; }
 .card { border: 1px solid var(--line); border-radius: 22px; background: var(--surface); padding: clamp(24px, 5vw, 48px); box-shadow: 0 18px 60px rgb(31 48 82 / 8%); }
 .center { min-height: 420px; display: grid; place-content: center; justify-items: center; gap: 14px; text-align: center; }
 .eyebrow { color: var(--accent); font-size: 11px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; }

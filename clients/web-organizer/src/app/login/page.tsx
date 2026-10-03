@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -35,7 +36,7 @@ export default function LoginPage() {
 
   return <main className="grid min-h-screen place-items-center px-5 py-10">
     <section className="fade-in w-full max-w-md border-y border-[var(--line)] py-10 sm:border-x sm:px-10">
-      <div className="mb-10"><p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[var(--accent)]">HappiGuest</p><h1 className="text-3xl font-semibold tracking-tight">Votre espace événement</h1><p className="mt-3 text-sm leading-6 text-[var(--muted)]">Préparez vos invitations et suivez votre événement depuis un espace simple et partagé.</p></div>
+      <div className="mb-10"><div className="mb-5 flex items-center gap-2"><Image src={appPath("/icon.svg")} alt="" width={36} height={36} className="size-9" /><span className="text-lg font-bold tracking-tight text-[var(--brand-strong)]">HappiGuest</span></div><h1 className="text-3xl font-semibold tracking-tight">Votre espace événement</h1><p className="mt-3 text-sm leading-6 text-[var(--muted)]">Préparez vos invitations et suivez votre événement depuis un espace simple et partagé.</p></div>
       {error && <Alert tone="danger" className="mb-6">{error}</Alert>}
       <form className="space-y-5" onSubmit={submit}>
         <label className="block text-sm font-semibold">Identifiant<Input className="mt-2" value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" required /></label>
