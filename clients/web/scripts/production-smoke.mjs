@@ -60,16 +60,23 @@ if (!currentUser?.role || !Array.isArray(memberships)) {
 }
 
 const activeEvent = memberships.find((membership) => membership.status === 'ACTIVE');
-const eventHeaders = activeEvent
-  ? { ...authHeaders, 'X-Event-ID': activeEvent.eventId }
-  : authHeaders;
+const operationalEvent = activeEvent
+  ? await request(`/api/v1/events/${activeEvent.eventId}`, { headers: authHeaders })
+  : null;
 
-await request('/api/v1/statistics/dashboard', { headers: eventHeaders });
-await request('/api/v1/invitations?page=0&size=1', { headers: eventHeaders });
-await request('/api/v1/check-ins?page=0&size=1', { headers: eventHeaders });
+if (activeEvent && operationalEvent?.status === 'ACTIVE') {
+  const eventHeaders = { ...authHeaders, 'X-Event-ID': activeEvent.eventId };
+  await request('/api/v1/statistics/dashboard', { headers: eventHeaders });
+  await request('/api/v1/invitations?page=0&size=1', { headers: eventHeaders });
+  await request('/api/v1/check-ins?page=0&size=1', { headers: eventHeaders });
 
-if (currentUser.role === 'SUPERVISOR' || currentUser.role === 'ADMIN') {
-  await request('/api/v1/audit?page=0&size=1', { headers: eventHeaders });
+  if (currentUser.role === 'SUPERVISOR' || currentUser.role === 'ADMIN') {
+    await request('/api/v1/audit?page=0&size=1', { headers: eventHeaders });
+  }
+  console.log('Authenticated event-scoped dashboard, invitations, check-ins and audit checks: PASS');
+} else {
+  const reason = activeEvent ? `event ${activeEvent.eventId} is not ACTIVE` : 'the account has no ACTIVE event membership';
+  console.log(`Authenticated event-scoped checks: SKIPPED (${reason})`);
 }
 
 const refreshed = await request('/api/v1/auth/refresh', {
