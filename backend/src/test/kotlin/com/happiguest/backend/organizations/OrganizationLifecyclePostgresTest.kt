@@ -28,6 +28,7 @@ class OrganizationLifecyclePostgresTest {
         try {
             val service = JdbcOrganizationService(database)
             val admin = CurrentUser(UUID.randomUUID(), "admin", "Admin", Role.ADMIN, false)
+            database.transaction { insertUser(admin.id) }
             val created = service.create("Lifecycle Org", "lifecycle-${UUID.randomUUID()}", admin)
 
             assertEquals(OrganizationStatus.ACTIVE, created.status)
@@ -75,4 +76,14 @@ class OrganizationLifecyclePostgresTest {
                 ),
             ),
         )
+
+    private fun java.sql.Connection.insertUser(id: UUID) {
+        prepareStatement(
+            "INSERT INTO users(id, username, display_name, password_hash, role) VALUES (?, ?, 'Lifecycle Admin', 'hash', 'ADMIN')",
+        ).use { statement ->
+            statement.setObject(1, id)
+            statement.setString(2, "admin-$id")
+            statement.executeUpdate()
+        }
+    }
 }
