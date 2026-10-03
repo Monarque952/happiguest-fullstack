@@ -77,4 +77,25 @@ describe('QrCameraScanner', () => {
 
     expect(stop).toHaveBeenCalledTimes(1);
   });
+
+  it('expose un statut vocal et un contrôle de lampe accessible', async () => {
+    qr.startQrCamera.mockResolvedValue({
+      stop: vi.fn(),
+      supportsTorch: true,
+      setTorch: vi.fn().mockResolvedValue(true),
+    });
+    render(<QrCameraScanner onDetected={vi.fn()} />);
+
+    expect(screen.getByRole('status')).toHaveAttribute('aria-live', 'polite');
+    fireEvent.click(screen.getByRole('button', { name: /activer la caméra/i }));
+
+    expect(await screen.findByRole('button', { name: /allumer la lampe/i })).toBeInTheDocument();
+    expect(screen.getByLabelText(/aperçu de la caméra/i)).toBeInTheDocument();
+  });
+
+  it('désactive l’action caméra lorsque le panneau est indisponible', () => {
+    render(<QrCameraScanner disabled onDetected={vi.fn()} />);
+
+    expect(screen.getByRole('button', { name: /activer la caméra/i })).toBeDisabled();
+  });
 });

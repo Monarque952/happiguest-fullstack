@@ -232,6 +232,9 @@ export function QrCameraScanner({
           {STATUS_COPY.detected}
         </p>
       )}
+      <p role="status" aria-live="polite" className="sr-only">
+        {STATUS_COPY[status] || 'La caméra est inactive.'}
+      </p>
     </section>
   );
 }
