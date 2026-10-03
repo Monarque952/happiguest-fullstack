@@ -140,6 +140,7 @@ class JdbcMembershipService(
             requireManager(this, eventId, actor)
             val current = lockMembership(this, eventId, membershipId) ?: throw ApiException(404, ErrorCode.NOT_FOUND, "Membership introuvable.")
             if (current.userId == actor.id.toString()) throw ApiException(409, ErrorCode.CONFLICT, "Un utilisateur ne peut pas modifier sa propre membership.")
+            if (!userExistsAndActive(this, UUID.fromString(current.userId))) throw ApiException(404, ErrorCode.NOT_FOUND, "Utilisateur introuvable ou désactivé.")
             val normalizedRole = body.role.trim().uppercase()
             if (normalizedRole !in EVENT_ROLES) throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Rôle événementiel invalide.")
             val expiration = parseExpiration(body.expiresAt)
@@ -165,6 +166,7 @@ class JdbcMembershipService(
             requireManager(this, eventId, actor)
             val current = lockMembership(this, eventId, membershipId) ?: throw ApiException(404, ErrorCode.NOT_FOUND, "Membership introuvable.")
             if (current.userId == actor.id.toString()) throw ApiException(409, ErrorCode.CONFLICT, "Un utilisateur ne peut pas restaurer sa propre membership.")
+            if (!userExistsAndActive(this, UUID.fromString(current.userId))) throw ApiException(404, ErrorCode.NOT_FOUND, "Utilisateur introuvable ou désactivé.")
             if (current.status == MembershipStatus.ACTIVE) return@transaction current
             prepareStatement("UPDATE event_memberships SET status = 'ACTIVE', revoked_at = NULL, expires_at = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND event_id = ?").use { statement ->
                 statement.setObject(1, membershipId)

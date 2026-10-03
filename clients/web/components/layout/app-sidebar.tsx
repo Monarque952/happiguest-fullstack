@@ -15,6 +15,8 @@ import {
   KeyRound,
   X,
   Shield,
+  Building2,
+  Ban,
 } from 'lucide-react';
 import { useAuth } from '@/context/auth-context';
 import { UserRole } from '@/types/auth.types';
@@ -61,6 +63,18 @@ const NAV_ITEMS: NavItem[] = [
     label: "Journal d'audit",
     href: '/audit',
     icon: FileText,
+    roles: ['SUPERVISOR', 'ADMIN'],
+  },
+  {
+    label: 'Organisations',
+    href: '/organizations',
+    icon: Building2,
+    roles: ['ADMIN'],
+  },
+  {
+    label: "Refus d'accès",
+    href: '/access-refusals',
+    icon: Ban,
     roles: ['SUPERVISOR', 'ADMIN'],
   },
   {

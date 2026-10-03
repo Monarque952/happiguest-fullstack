@@ -4,10 +4,24 @@ import {
   CreateEventRequest,
   Event,
   EventMembership,
+  UpdateEventMembershipRequest,
+  UpdateEventRequest,
 } from '@/types/event.types';
-import { CreateOrganizationRequest, Organization } from '@/types/organization.types';
+import {
+  CreateOrganizationRequest,
+  Organization,
+  UpdateOrganizationRequest,
+} from '@/types/organization.types';
 
 export const eventsService = {
+  async updateEvent(id: string, payload: UpdateEventRequest): Promise<Event> {
+    const res = await apiClient.request<Event>(`/events/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
+    return res.data;
+  },
+
   async getEventById(id: string): Promise<Event> {
     const res = await apiClient.request<Event>(`/events/${id}`, {
       method: 'GET',
@@ -66,6 +80,32 @@ export const eventsService = {
     return res.data;
   },
 
+  async updateEventMembership(
+    eventId: string,
+    membershipId: string,
+    payload: UpdateEventMembershipRequest
+  ): Promise<EventMembership> {
+    const res = await apiClient.request<EventMembership>(
+      `/events/${eventId}/memberships/${membershipId}`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      }
+    );
+    return res.data;
+  },
+
+  async restoreEventMembership(
+    eventId: string,
+    membershipId: string
+  ): Promise<EventMembership> {
+    const res = await apiClient.request<EventMembership>(
+      `/events/${eventId}/memberships/${membershipId}/restore`,
+      { method: 'POST' }
+    );
+    return res.data;
+  },
+
   async getOrganizationEvents(organizationId: string): Promise<Event[]> {
     const res = await apiClient.request<Event[]>(
       `/organizations/${organizationId}/events`,
@@ -104,6 +144,43 @@ export const eventsService = {
       {
         method: 'GET',
       }
+    );
+    return res.data;
+  },
+
+  async getOrganizations(): Promise<Organization[]> {
+    const res = await apiClient.request<Organization[]>('/organizations', {
+      method: 'GET',
+    });
+    return res.data || [];
+  },
+
+  async updateOrganization(
+    organizationId: string,
+    payload: UpdateOrganizationRequest
+  ): Promise<Organization> {
+    const res = await apiClient.request<Organization>(
+      `/organizations/${organizationId}`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      }
+    );
+    return res.data;
+  },
+
+  async archiveOrganization(organizationId: string): Promise<Organization> {
+    const res = await apiClient.request<Organization>(
+      `/organizations/${organizationId}/archive`,
+      { method: 'POST' }
+    );
+    return res.data;
+  },
+
+  async restoreOrganization(organizationId: string): Promise<Organization> {
+    const res = await apiClient.request<Organization>(
+      `/organizations/${organizationId}/restore`,
+      { method: 'POST' }
     );
     return res.data;
   },
