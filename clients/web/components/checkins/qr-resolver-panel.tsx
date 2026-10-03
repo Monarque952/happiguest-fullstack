@@ -25,8 +25,8 @@ export function QrResolverPanel({
 
   const handleResolve = async (qrValue?: string, e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    const exactQr = (qrValue ?? qrInput).trim();
-    if (!exactQr) return;
+    const exactQr = qrValue ?? qrInput;
+    if (!exactQr.trim()) return;
     if (isResolvingRef.current) return;
 
     isResolvingRef.current = true;

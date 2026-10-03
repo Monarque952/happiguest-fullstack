@@ -74,7 +74,7 @@ export function AccessRefusalPanel({
         )}
         {unknownQr && (
           <span className="block mt-1 font-mono text-[11px]">
-            Code QR non reconnu : {unknownQr.slice(0, 6)}••••••••
+            Code QR non reconnu : valeur conservée côté serveur sans affichage.
           </span>
         )}
       </p>

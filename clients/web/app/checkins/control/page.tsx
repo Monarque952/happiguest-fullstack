@@ -143,8 +143,7 @@ export default function AccessControlPage() {
             {unknownQrValue && (
               <div className="border border-rose-300 bg-rose-50 p-4 text-xs text-rose-900">
                 <p className="font-semibold">
-                  Le code QR "{unknownQrValue.slice(0, 8)}…" n'a pas été reconnu
-                  par le serveur.
+                  Le code QR présenté n'a pas été reconnu par le serveur.
                 </p>
                 <div className="mt-3 flex gap-2">
                   <button

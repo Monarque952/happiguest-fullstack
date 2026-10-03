@@ -66,6 +66,25 @@ describe('QrResolverPanel', () => {
     expect(screen.queryByText(/tester qr de référence/i)).not.toBeInTheDocument();
   });
 
+  it('transmet exactement la saisie manuelle sans supprimer ses espaces', async () => {
+    const qrValue = '  I1.MixedCase-QR  ';
+    api.resolveQr.mockResolvedValue({ id: 'inv-1' });
+
+    render(
+      <QrResolverPanel
+        onInvitationResolved={vi.fn()}
+        onUnknownQr={vi.fn()}
+      />
+    );
+
+    fireEvent.change(screen.getByLabelText(/valeur du code qr exact/i), {
+      target: { value: qrValue },
+    });
+    fireEvent.submit(screen.getByRole('textbox', { name: /valeur du code qr exact/i }).closest('form')!);
+
+    await waitFor(() => expect(api.resolveQr).toHaveBeenCalledWith(qrValue));
+  });
+
   it('ne lance pas deux résolutions simultanées pour deux détections', async () => {
     let resolveRequest: ((value: unknown) => void) | undefined;
     api.resolveQr.mockImplementation(
