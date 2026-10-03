@@ -3,7 +3,9 @@ package com.happiguest.backend.events
 import com.happiguest.backend.common.ApiException
 import com.happiguest.backend.common.CurrentUser
 import com.happiguest.backend.common.ErrorCode
+import com.happiguest.backend.audit.writeAudit
 import com.happiguest.backend.database.DatabaseFactory
+import java.time.Instant
 import java.util.UUID
 
 class JdbcEventService(
@@ -18,6 +20,11 @@ class JdbcEventService(
             if (!canManageOrganization(actor, organizationId)) {
                 throw ApiException(403, ErrorCode.FORBIDDEN, "Création d'événement non autorisée.")
             }
+            ensureOrganizationActive(organizationId)
+            if (input.name.trim().isBlank() || input.name.trim().length > 200) throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Nom d'événement invalide.")
+            val startsAt = parseInstant(input.startsAt, "startsAt")
+            val endsAt = parseInstant(input.endsAt, "endsAt")
+            if (startsAt != null && endsAt != null && endsAt.isBefore(startsAt)) throw ApiException(400, ErrorCode.VALIDATION_ERROR, "La date de fin doit être postérieure à la date de début.")
             val eventId = UUID.randomUUID()
             try {
                 prepareStatement(
@@ -26,8 +33,8 @@ class JdbcEventService(
                     it.setObject(1, eventId)
                     it.setObject(2, organizationId)
                     it.setString(3, input.name.trim())
-                    it.setString(4, input.startsAt)
-                    it.setString(5, input.endsAt)
+                    it.setString(4, startsAt?.toString())
+                    it.setString(5, endsAt?.toString())
                     it.executeUpdate()
                 }
                 prepareStatement(
@@ -53,6 +60,36 @@ class JdbcEventService(
             val event = find(id) ?: throw ApiException(404, ErrorCode.NOT_FOUND, "Événement introuvable.")
             if (!canAccessEvent(actor, id)) throw ApiException(403, ErrorCode.FORBIDDEN, "Accès à cet événement refusé.")
             event
+        }
+
+    override fun update(
+        id: UUID,
+        input: UpdateEventRequest,
+        actor: CurrentUser,
+        requestId: String,
+    ): EventDto =
+        database.transaction {
+            val current = lock(id) ?: throw ApiException(404, ErrorCode.NOT_FOUND, "Événement introuvable.")
+            if (!canManageEvent(actor, id)) throw ApiException(403, ErrorCode.FORBIDDEN, "Modification de cet événement refusée.")
+            if (current.status == EventStatus.ARCHIVED) throw ApiException(409, ErrorCode.CONFLICT, "Un événement archivé ne peut plus être modifié.")
+            ensureEventOrganizationActive(id)
+            if (input.name.trim().isBlank() || input.name.trim().length > 200) throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Nom d'événement invalide.")
+            val startsAt = parseInstant(input.startsAt, "startsAt")
+            val endsAt = parseInstant(input.endsAt, "endsAt")
+            if (startsAt != null && endsAt != null && endsAt.isBefore(startsAt)) throw ApiException(400, ErrorCode.VALIDATION_ERROR, "La date de fin doit être postérieure à la date de début.")
+            try {
+                prepareStatement("UPDATE events SET name = ?, starts_at = ?::timestamptz, ends_at = ?::timestamptz, updated_at = CURRENT_TIMESTAMP WHERE id = ?").use { statement ->
+                    statement.setString(1, input.name.trim())
+                    statement.setString(2, startsAt?.toString())
+                    statement.setString(3, endsAt?.toString())
+                    statement.setObject(4, id)
+                    statement.executeUpdate()
+                }
+            } catch (_: java.sql.SQLException) {
+                throw ApiException(409, ErrorCode.CONFLICT, "Un événement portant ce nom existe déjà dans cette organisation.")
+            }
+            writeAudit(actor.id, "EVENT_UPDATED", "EVENT", id, requestId = requestId)
+            find(id)!!
         }
 
     override fun listForOrganization(
@@ -107,6 +144,7 @@ class JdbcEventService(
         database.transaction {
             val current = lock(id) ?: throw ApiException(404, ErrorCode.NOT_FOUND, "Événement introuvable.")
             if (!canManageEvent(actor, id)) throw ApiException(403, ErrorCode.FORBIDDEN, "Modification de cet événement refusée.")
+            if (!archived) ensureEventOrganizationActive(id)
             if (archived && current.status == EventStatus.ARCHIVED) return@transaction current
             if (!archived && current.status != EventStatus.ARCHIVED) return@transaction current
             prepareStatement("UPDATE events SET status = ?, archived_at = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?").use {
@@ -162,6 +200,29 @@ class JdbcEventService(
                 statement.setObject(2, actor.id)
                 statement.executeQuery().use { it.next() }
             }
+
+    private fun java.sql.Connection.ensureEventOrganizationActive(eventId: UUID) {
+        val organizationId = prepareStatement("SELECT organization_id FROM events WHERE id = ?").use { statement ->
+            statement.setObject(1, eventId)
+            statement.executeQuery().use { rows -> if (rows.next()) rows.getObject(1, UUID::class.java) else null }
+        } ?: throw ApiException(404, ErrorCode.NOT_FOUND, "Événement introuvable.")
+        ensureOrganizationActive(organizationId)
+    }
+
+    private fun java.sql.Connection.ensureOrganizationActive(organizationId: UUID) {
+        prepareStatement("SELECT status FROM organizations WHERE id = ?").use { statement ->
+            statement.setObject(1, organizationId)
+            statement.executeQuery().use { rows ->
+                if (!rows.next()) throw ApiException(404, ErrorCode.NOT_FOUND, "Organisation introuvable.")
+                if (rows.getString(1) != "ACTIVE") throw ApiException(409, ErrorCode.CONFLICT, "Une organisation archivée ne peut pas être modifiée.")
+            }
+        }
+    }
+
+    private fun parseInstant(value: String?, field: String): Instant? =
+        value?.takeIf { it.isNotBlank() }?.let {
+            runCatching { Instant.parse(it) }.getOrElse { throw ApiException(400, ErrorCode.VALIDATION_ERROR, "$field doit être une date ISO-8601 UTC valide.") }
+        }
 
     private fun java.sql.Connection.lock(id: UUID): EventDto? =
         prepareStatement("SELECT id, organization_id, name, status, starts_at, ends_at FROM events WHERE id = ? FOR UPDATE").use { statement ->
