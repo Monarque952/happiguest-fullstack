@@ -8,6 +8,9 @@
   --line: var(--hg-line);
   --brand: var(--hg-brand);
   --brand-strong: var(--hg-brand-strong);
+  --hg-violet: var(--hg-brand);
+  --hg-violet-dark: var(--hg-brand-strong);
+  --hg-violet-soft: #b7adff;
   --accent: var(--hg-accent);
   --success: var(--hg-success);
   --danger: var(--hg-danger);

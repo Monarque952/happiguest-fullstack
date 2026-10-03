@@ -24,4 +24,10 @@ describe('contrat visuel HappiGuest partagé', () => {
     expect(stylesheet).toContain(importLine);
     expect(stylesheet).toContain('font-family: var(--hg-font-sans)');
   });
+
+  it('expose les alias de marque attendus par les formulaires partagés', () => {
+    const organizerStylesheet = readFileSync(join(root, 'clients/web-organizer/src/app/globals.css'), 'utf8');
+    expect(organizerStylesheet).toContain('--hg-violet: var(--hg-brand)');
+    expect(organizerStylesheet).toContain('--hg-violet-dark: var(--hg-brand-strong)');
+  });
 });
