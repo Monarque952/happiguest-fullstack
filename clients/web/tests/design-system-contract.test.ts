@@ -22,5 +22,6 @@ describe('contrat visuel HappiGuest partagé', () => {
   ])('importe le contrat dans %s', (relativePath, importLine) => {
     const stylesheet = readFileSync(join(root, relativePath), 'utf8');
     expect(stylesheet).toContain(importLine);
+    expect(stylesheet).toContain('font-family: var(--hg-font-sans)');
   });
 });

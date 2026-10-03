@@ -14,8 +14,12 @@ html {
 }
 
 body {
+  margin: 0;
   min-width: 320px;
   overflow-x: hidden;
+  background: var(--hg-surface);
+  color: var(--hg-ink);
+  font-family: var(--hg-font-sans);
 }
 
 /* Keep dense operational data readable without allowing it to resize the page. */

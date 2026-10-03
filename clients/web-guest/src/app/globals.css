@@ -4,7 +4,7 @@
 :root { --ink: var(--hg-ink); --muted: var(--hg-muted); --line: var(--hg-line); --brand: var(--hg-brand); --brand-dark: var(--hg-brand-strong); --brand-soft: var(--hg-brand-soft); --surface: var(--hg-surface-raised); --background: var(--hg-surface); --success: var(--hg-success); }
 * { box-sizing: border-box; }
 html { background: var(--background); }
-body { margin: 0; min-width: 320px; background: radial-gradient(circle at 12% 0%, rgb(90 69 254 / 9%), transparent 30rem), var(--background); color: var(--ink); font-family: Arial, sans-serif; }
+body { margin: 0; min-width: 320px; background: radial-gradient(circle at 12% 0%, rgb(90 69 254 / 9%), transparent 30rem), var(--background); color: var(--ink); font-family: var(--hg-font-sans); }
 button, input { font: inherit; }
 button { cursor: pointer; }
 .shell { width: min(100% - 48px, 880px); margin: 0 auto; padding: clamp(28px, 5vw, 56px) 0 36px; }
