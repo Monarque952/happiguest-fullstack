@@ -1,6 +1,6 @@
 # Matrice de qualification Web HappiGuest
 
-Date de révision : 2026-10-04  
+Date de révision : 2026-10-04
 Branche : `monarque/web-harmonization`
 
 Cette matrice couvre uniquement les trois clients métier. `clients/web-marketing`
