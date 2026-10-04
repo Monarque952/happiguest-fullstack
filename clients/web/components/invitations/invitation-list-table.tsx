@@ -63,7 +63,7 @@ export function InvitationListTable({
                 key={inv.id}
                 className="transition-colors hover:bg-[var(--hg-brand-soft)]/45"
               >
-                <td className="px-4 py-3 font-medium text-slate-900">
+                <td className="px-4 py-3 font-medium text-[var(--hg-ink)]">
                   <Link
                     href={`/invitations/${inv.id}`}
                     className="font-semibold text-[var(--hg-ink)] hover:text-[var(--hg-brand)] hover:underline"

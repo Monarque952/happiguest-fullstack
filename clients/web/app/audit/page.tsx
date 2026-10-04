@@ -50,7 +50,7 @@ export default function AuditPage() {
             type="button"
             onClick={() => refetch()}
             disabled={isFetching}
-            className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 sm:w-auto"
+            className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 border border-[var(--hg-line)] bg-white px-3 py-1.5 text-xs font-medium text-[var(--hg-ink)] hover:bg-[var(--hg-surface)] disabled:opacity-50 sm:w-auto"
           >
             <RefreshCw
               className={`h-3.5 w-3.5 ${isFetching ? 'animate-spin' : ''}`}
@@ -78,7 +78,7 @@ export default function AuditPage() {
         )}
 
         {isLoading && !result ? (
-          <div className="border border-slate-200 bg-white p-12">
+          <div className="border border-[var(--hg-line)] bg-white p-12">
             <StateLoading message="Chargement des entrées d'audit..." />
           </div>
         ) : result && result.data.length === 0 ? (

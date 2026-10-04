@@ -29,14 +29,14 @@ export function AuditFilters({
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex flex-col gap-2 border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between"
+      className="flex flex-col gap-2 border border-[var(--hg-line)] bg-white p-4 sm:flex-row sm:items-center sm:justify-between"
     >
       <div className="flex-1">
         <label htmlFor="audit-action-filter" className="sr-only">
           Filtrer par type d'action
         </label>
         <div className="relative">
-          <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+          <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-[var(--hg-muted)]">
             <Filter className="h-4 w-4" aria-hidden="true" />
           </span>
           <input
@@ -45,13 +45,13 @@ export function AuditFilters({
             value={action}
             onChange={(e) => setAction(e.target.value)}
             placeholder="Filtrer par action (ex: LOGIN, INVITATION_CREATED, CHECKIN_CREATED...)"
-            className="w-full border border-slate-300 bg-white py-2 pl-9 pr-8 text-xs text-slate-900 placeholder-slate-400 focus:border-slate-900 focus:outline-none"
+            className="w-full border border-[var(--hg-line)] bg-white py-2 pl-9 pr-8 text-xs text-[var(--hg-ink)] placeholder:text-[var(--hg-muted)] focus:border-[var(--hg-brand)] focus:outline-none"
           />
           {action && (
             <button
               type="button"
               onClick={handleReset}
-              className="absolute inset-y-0 right-0 flex items-center pr-2.5 text-slate-400 hover:text-slate-700"
+              className="absolute inset-y-0 right-0 flex items-center pr-2.5 text-[var(--hg-muted)] hover:text-[var(--hg-ink)]"
               aria-label="Effacer le filtre"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -64,7 +64,7 @@ export function AuditFilters({
         <button
           type="submit"
           disabled={isLoading}
-          className="border border-slate-900 bg-slate-900 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white hover:bg-slate-800 disabled:opacity-60"
+          className="border border-[var(--hg-brand)] bg-[var(--hg-ink)] px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[var(--hg-ink-soft)] disabled:opacity-60"
         >
           {isLoading ? 'Filtrage...' : 'Filtrer'}
         </button>

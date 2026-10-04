@@ -70,17 +70,17 @@ export function CheckinActionPanel({
   };
 
   return (
-    <div className="border border-slate-200 bg-white p-6">
+    <div className="border border-[var(--hg-line)] bg-white p-6">
       {/* Header Info */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-slate-200 pb-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-[var(--hg-line)] pb-4">
         <div>
           <div className="flex items-center gap-2">
-            <h3 className="text-base font-bold text-slate-900">
+            <h3 className="text-base font-bold text-[var(--hg-ink)]">
               {invitation.displayName}
             </h3>
             <StatusBadge status={invitation.status} />
           </div>
-          <p className="mt-1 font-mono text-xs text-slate-500">
+          <p className="mt-1 font-mono text-xs text-[var(--hg-muted)]">
             Type: {invitation.type} · ID: {invitation.id}
           </p>
         </div>
@@ -88,7 +88,7 @@ export function CheckinActionPanel({
         <button
           type="button"
           onClick={onReset}
-          className="border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50"
+          className="border border-[var(--hg-line)] bg-white px-3 py-1 text-xs font-medium text-[var(--hg-muted)] hover:bg-[var(--hg-surface)]"
         >
           Nouveau scan
         </button>
@@ -106,33 +106,33 @@ export function CheckinActionPanel({
 
       {/* Capacity & Table stats */}
       <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="border border-slate-200 p-3 bg-slate-50">
-          <span className="text-[11px] font-semibold uppercase text-slate-500">
+        <div className="border border-[var(--hg-line)] p-3 bg-[var(--hg-surface)]">
+          <span className="text-[11px] font-semibold uppercase text-[var(--hg-muted)]">
             Places restantes
           </span>
-          <div className="mt-1 font-mono text-2xl font-bold text-slate-900">
+          <div className="mt-1 font-mono text-2xl font-bold text-[var(--hg-ink)]">
             {invitation.remainingCount}{' '}
-            <span className="text-xs font-normal text-slate-500">
+            <span className="text-xs font-normal text-[var(--hg-muted)]">
               / {invitation.capacity}
             </span>
           </div>
         </div>
 
-        <div className="border border-slate-200 p-3 bg-slate-50">
-          <span className="text-[11px] font-semibold uppercase text-slate-500">
+        <div className="border border-[var(--hg-line)] p-3 bg-[var(--hg-surface)]">
+          <span className="text-[11px] font-semibold uppercase text-[var(--hg-muted)]">
             Déjà admises
           </span>
-          <div className="mt-1 font-mono text-2xl font-bold text-slate-700">
+          <div className="mt-1 font-mono text-2xl font-bold text-[var(--hg-ink)]">
             {invitation.admittedCount} pers.
           </div>
         </div>
 
-        <div className="border border-slate-200 p-3 bg-slate-50">
-          <span className="text-[11px] font-semibold uppercase text-slate-500">
+        <div className="border border-[var(--hg-line)] p-3 bg-[var(--hg-surface)]">
+          <span className="text-[11px] font-semibold uppercase text-[var(--hg-muted)]">
             Table assignée
           </span>
-          <div className="mt-1 text-xs font-semibold text-slate-900 flex items-center gap-1.5">
-            <Grid3X3 className="h-4 w-4 text-slate-500" aria-hidden="true" />
+          <div className="mt-1 text-xs font-semibold text-[var(--hg-ink)] flex items-center gap-1.5">
+            <Grid3X3 className="h-4 w-4 text-[var(--hg-muted)]" aria-hidden="true" />
             <span>{invitation.tableName || 'Placement libre'}</span>
           </div>
         </div>
@@ -140,15 +140,15 @@ export function CheckinActionPanel({
 
       {/* Guest names */}
       {invitation.guests && invitation.guests.length > 0 && (
-        <div className="mt-4 border border-slate-200 p-3">
-          <span className="text-[11px] font-semibold uppercase text-slate-500">
+        <div className="mt-4 border border-[var(--hg-line)] p-3">
+          <span className="text-[11px] font-semibold uppercase text-[var(--hg-muted)]">
             Invités nominatifs :
           </span>
-          <div className="mt-1 flex flex-wrap gap-2 text-xs text-slate-800">
+          <div className="mt-1 flex flex-wrap gap-2 text-xs text-[var(--hg-ink)]">
             {invitation.guests.map((g) => (
               <span
                 key={g.id}
-                className="border border-slate-300 bg-slate-100 px-2 py-0.5"
+                className="border border-[var(--hg-line)] bg-[var(--hg-brand-soft)] px-2 py-0.5"
               >
                 {g.name}
               </span>
@@ -179,12 +179,12 @@ export function CheckinActionPanel({
       )}
 
       {/* Admission Form */}
-      <div className="mt-6 border-t border-slate-200 pt-5">
+      <div className="mt-6 border-t border-[var(--hg-line)] pt-5">
         <form onSubmit={handlePerformCheckIn} className="space-y-4">
           <div>
             <label
               htmlFor="personsToAdmit"
-              className="block text-xs font-semibold uppercase tracking-wider text-slate-700"
+              className="block text-xs font-semibold uppercase tracking-wider text-[var(--hg-ink)]"
             >
               Nombre de personnes à admettre maintenant *
             </label>
@@ -197,9 +197,9 @@ export function CheckinActionPanel({
                 value={persons}
                 onChange={(e) => setPersons(Number(e.target.value))}
                 disabled={!canAdmit || isSubmitting}
-                className="w-28 border border-slate-300 bg-white px-3 py-2 text-sm font-mono font-bold text-slate-900 focus:border-slate-900 focus:outline-none disabled:opacity-50"
+                className="w-28 border border-[var(--hg-line)] bg-white px-3 py-2 text-sm font-mono font-bold text-[var(--hg-ink)] focus:border-[var(--hg-brand)] focus:outline-none disabled:opacity-50"
               />
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-[var(--hg-muted)]">
                 (Maximum autorisé : {invitation.remainingCount} personne
                 {invitation.remainingCount > 1 ? 's' : ''})
               </span>
@@ -218,7 +218,7 @@ export function CheckinActionPanel({
             <button
               type="submit"
               disabled={!canAdmit || isSubmitting || persons < 1}
-              className="inline-flex min-h-11 w-full items-center justify-center gap-2 border border-slate-900 bg-slate-900 px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-slate-800 disabled:opacity-50 sm:w-auto"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-2 border border-[var(--hg-brand)] bg-[var(--hg-ink)] px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[var(--hg-ink-soft)] disabled:opacity-50 sm:w-auto"
             >
               {isSubmitting ? (
                 <>

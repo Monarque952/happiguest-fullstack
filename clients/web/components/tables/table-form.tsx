@@ -87,7 +87,7 @@ export function TableForm({
             disabled={isSubmitting || isLoading}
             {...register('name')}
             placeholder="ex: Table VIP 1, Table Honneur, Table 12..."
-            className={`mt-1.5 block w-full border bg-white px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none ${
+            className={`mt-1.5 block w-full border bg-white px-3 py-2 text-xs text-[var(--hg-ink)] placeholder:text-[var(--hg-muted)] focus:outline-none ${
               errors.name
                 ? 'rounded-xl border-rose-500 focus:border-rose-600'
                 : 'rounded-xl border-[var(--hg-line)] focus:border-[var(--hg-brand)] focus:ring-4 focus:ring-[var(--hg-brand)]/10'

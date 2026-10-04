@@ -48,7 +48,7 @@ export default function EditTablePage({
 
       <div className="mt-6 max-w-xl">
         {isLoading && (
-          <div className="border border-slate-200 bg-white p-12">
+          <div className="border border-[var(--hg-line)] bg-white p-12">
             <StateLoading message="Chargement de la table..." />
           </div>
         )}

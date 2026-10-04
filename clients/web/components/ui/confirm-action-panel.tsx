@@ -72,7 +72,7 @@ export function ConfirmActionPanel({
               className={`inline-flex items-center gap-1.5 border px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white disabled:opacity-60 ${
                 isDestructive
                   ? 'border-rose-700 bg-rose-700 hover:bg-rose-800'
-                  : 'border-slate-900 bg-slate-900 hover:bg-slate-800'
+                  : 'border-[var(--hg-brand)] bg-[var(--hg-ink)] hover:bg-[var(--hg-ink-soft)]'
               }`}
             >
               {isLoading && (
@@ -87,7 +87,7 @@ export function ConfirmActionPanel({
               type="button"
               onClick={onCancel}
               disabled={isLoading}
-              className="border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+              className="border border-[var(--hg-line)] bg-white px-4 py-2 text-xs font-medium text-[var(--hg-ink)] hover:bg-[var(--hg-brand-soft)] disabled:opacity-50"
             >
               {cancelLabel}
             </button>

@@ -215,7 +215,7 @@ export function QrCameraScanner({
           aria-label="Aperçu de la caméra pour scanner un code QR"
         />
         {!isActive && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-slate-900/90 px-4 text-center text-white">
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[var(--hg-ink)]/90 px-4 text-center text-white">
             {status === 'detected' ? (
               <RefreshCw className="h-6 w-6" aria-hidden="true" />
             ) : (
@@ -232,7 +232,7 @@ export function QrCameraScanner({
         </p>
       )}
       {status === 'detected' && (
-        <p className="text-xs text-slate-600" aria-live="polite">
+        <p className="text-xs text-[var(--hg-muted)]" aria-live="polite">
           {STATUS_COPY.detected}
         </p>
       )}

@@ -63,7 +63,7 @@ export default function EditInvitationPage({
 
       <div className="mt-6 max-w-3xl">
         {isLoading && (
-          <div className="border border-slate-200 bg-white p-12">
+          <div className="border border-[var(--hg-line)] bg-white p-12">
             <StateLoading message="Chargement des données de l'invitation..." />
           </div>
         )}

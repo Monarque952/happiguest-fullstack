@@ -28,10 +28,10 @@ export function CheckinListTable({ checkins, onReverse }: CheckinListTableProps)
   };
 
   return (
-    <div className="responsive-data-scroll overflow-x-auto border border-slate-200 bg-white">
+    <div className="responsive-data-scroll overflow-x-auto border border-[var(--hg-line)] bg-white">
       <table className="min-w-[60rem] w-full text-left border-collapse text-xs">
         <thead>
-          <tr className="border-b border-slate-200 bg-slate-50 font-semibold uppercase tracking-wider text-slate-600">
+          <tr className="border-b border-[var(--hg-line)] bg-[var(--hg-surface)] font-semibold uppercase tracking-wider text-[var(--hg-muted)]">
             <th scope="col" className="px-4 py-3">
               Date & Heure
             </th>
@@ -57,7 +57,7 @@ export function CheckinListTable({ checkins, onReverse }: CheckinListTableProps)
             )}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-200">
+        <tbody className="divide-y divide-[var(--hg-line)]">
           {checkins.map((checkin) => {
             const isReversed = Boolean(checkin.reversedAt);
 
@@ -65,17 +65,17 @@ export function CheckinListTable({ checkins, onReverse }: CheckinListTableProps)
               <tr
                 key={checkin.id}
                 className={`transition-colors ${
-                  isReversed ? 'bg-slate-50/60 opacity-70' : 'hover:bg-slate-50/70'
+                  isReversed ? 'bg-[var(--hg-surface)]/60 opacity-70' : 'hover:bg-[var(--hg-surface)]/70'
                 }`}
               >
-                <td className="px-4 py-3 font-mono text-slate-700 whitespace-nowrap">
+                <td className="px-4 py-3 font-mono text-[var(--hg-ink)] whitespace-nowrap">
                   <div className="flex items-center gap-1.5">
-                    <Clock className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                    <Clock className="h-3.5 w-3.5 text-[var(--hg-muted)]" aria-hidden="true" />
                     <span>{formatDate(checkin.createdAt)}</span>
                   </div>
                 </td>
 
-                <td className="px-4 py-3 font-semibold text-slate-900">
+                <td className="px-4 py-3 font-semibold text-[var(--hg-ink)]">
                   <Link
                     href={`/invitations/${checkin.invitationId}`}
                     className="hover:underline"
@@ -84,24 +84,24 @@ export function CheckinListTable({ checkins, onReverse }: CheckinListTableProps)
                   </Link>
                 </td>
 
-                <td className="px-4 py-3 font-mono font-bold text-slate-900">
+                <td className="px-4 py-3 font-mono font-bold text-[var(--hg-ink)]">
                   {checkin.persons} pers.
                 </td>
 
-                <td className="px-4 py-3 text-slate-600">
+                <td className="px-4 py-3 text-[var(--hg-muted)]">
                   {checkin.tableName ? (
                     <span className="flex items-center gap-1">
-                      <Grid3X3 className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                      <Grid3X3 className="h-3.5 w-3.5 text-[var(--hg-muted)]" aria-hidden="true" />
                       {checkin.tableName}
                     </span>
                   ) : (
-                    <span className="text-slate-400 italic">Non assignée</span>
+                    <span className="text-[var(--hg-muted)] italic">Non assignée</span>
                   )}
                 </td>
 
-                <td className="px-4 py-3 text-slate-700">
+                <td className="px-4 py-3 text-[var(--hg-ink)]">
                   <div className="flex items-center gap-1">
-                    <User className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                    <User className="h-3.5 w-3.5 text-[var(--hg-muted)]" aria-hidden="true" />
                     <span>{checkin.agentName || checkin.agentUserId.slice(0, 8)}</span>
                   </div>
                 </td>
@@ -111,7 +111,7 @@ export function CheckinListTable({ checkins, onReverse }: CheckinListTableProps)
                     <div className="flex flex-col text-[11px] text-rose-700 font-medium">
                       <span className="line-through">Passage annulé</span>
                       {checkin.reverseReason && (
-                        <span className="text-slate-500 font-normal">
+                        <span className="text-[var(--hg-muted)] font-normal">
                           Motif : {checkin.reverseReason}
                         </span>
                       )}

@@ -27,13 +27,13 @@ export function QrDisplay({
 
     return (
       <div
-        className={`inline-flex items-center gap-2 font-mono text-xs text-slate-500 ${className}`}
+        className={`inline-flex items-center gap-2 font-mono text-xs text-[var(--hg-muted)] ${className}`}
         title="Code QR masqué pour les rôles non-administrateurs"
       >
-        <QrCode className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+        <QrCode className="h-3.5 w-3.5 text-[var(--hg-muted)]" aria-hidden="true" />
         <span className="select-none tracking-wider">{maskedText}</span>
         {showAdminBadge && (
-          <span className="text-[10px] text-slate-400">
+          <span className="text-[10px] text-[var(--hg-muted)]">
             (réservé ADMIN)
           </span>
         )}
@@ -53,13 +53,13 @@ export function QrDisplay({
 
   return (
     <div className={`flex min-w-0 max-w-full flex-wrap items-center gap-2 ${className}`}>
-      <span className="min-w-0 max-w-full break-all font-mono text-xs font-semibold text-slate-900 select-all">
+      <span className="min-w-0 max-w-full break-all font-mono text-xs font-semibold text-[var(--hg-ink)] select-all">
         {qrValue}
       </span>
       <button
         type="button"
         onClick={handleCopy}
-        className="inline-flex items-center gap-1 border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-700 hover:bg-slate-50"
+        className="inline-flex items-center gap-1 border border-[var(--hg-line)] bg-white px-2 py-0.5 text-[11px] font-medium text-[var(--hg-ink)] hover:bg-[var(--hg-surface)]"
         title="Copier le code QR exact"
         aria-label="Copier le code QR"
       >
@@ -70,7 +70,7 @@ export function QrDisplay({
           </>
         ) : (
           <>
-            <Copy className="h-3 w-3 text-slate-500" aria-hidden="true" />
+            <Copy className="h-3 w-3 text-[var(--hg-muted)]" aria-hidden="true" />
             <span>Copier</span>
           </>
         )}

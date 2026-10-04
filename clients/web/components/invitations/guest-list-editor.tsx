@@ -36,7 +36,7 @@ export function GuestListEditor({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+        <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--hg-ink)]">
           Liste nominative des invités ({guests.length}
           {maxCapacity ? ` / ${maxCapacity}` : ''})
         </label>
@@ -44,7 +44,7 @@ export function GuestListEditor({
           type="button"
           onClick={handleAddGuest}
           disabled={disabled || (maxCapacity !== undefined && guests.length >= maxCapacity)}
-          className="inline-flex items-center gap-1 border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+          className="inline-flex items-center gap-1 border border-[var(--hg-line)] bg-white px-2.5 py-1 text-xs font-medium text-[var(--hg-ink)] hover:bg-[var(--hg-surface)] disabled:opacity-50"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           Ajouter un invité
@@ -52,7 +52,7 @@ export function GuestListEditor({
       </div>
 
       {guests.length === 0 ? (
-        <p className="border border-dashed border-slate-200 bg-slate-50 p-3 text-center text-xs text-slate-500">
+        <p className="border border-dashed border-[var(--hg-line)] bg-[var(--hg-surface)] p-3 text-center text-xs text-[var(--hg-muted)]">
           Aucun invité nominatif spécifié. L'accès sera comptabilisé selon la
           capacité.
         </p>
@@ -61,19 +61,19 @@ export function GuestListEditor({
           {guests.map((guest, idx) => (
             <div
               key={guest.id || `temp-${idx}`}
-              className="flex items-center gap-2 border border-slate-200 bg-white p-2"
+              className="flex items-center gap-2 border border-[var(--hg-line)] bg-white p-2"
             >
-              <User className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+              <User className="h-4 w-4 shrink-0 text-[var(--hg-muted)]" aria-hidden="true" />
               <input
                 type="text"
                 value={guest.name}
                 onChange={(e) => handleNameChange(idx, e.target.value)}
                 disabled={disabled}
                 placeholder={`Nom et prénom de l'invité ${idx + 1}`}
-                className="flex-1 bg-transparent text-xs text-slate-900 placeholder-slate-400 outline-none"
+                className="flex-1 bg-transparent text-xs text-[var(--hg-ink)] placeholder:text-[var(--hg-muted)] outline-none"
               />
               {guest.id && (
-                <span className="font-mono text-[10px] text-slate-400">
+                <span className="font-mono text-[10px] text-[var(--hg-muted)]">
                   ID: {guest.id.slice(0, 8)}…
                 </span>
               )}
@@ -81,7 +81,7 @@ export function GuestListEditor({
                 type="button"
                 onClick={() => handleRemoveGuest(idx)}
                 disabled={disabled}
-                className="p-1 text-slate-400 hover:text-rose-600 disabled:opacity-50"
+                className="p-1 text-[var(--hg-muted)] hover:text-rose-600 disabled:opacity-50"
                 title="Supprimer cet invité"
                 aria-label={`Supprimer l'invité ${idx + 1}`}
               >

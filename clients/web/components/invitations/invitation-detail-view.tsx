@@ -62,16 +62,16 @@ export function InvitationDetailView({
   return (
     <div className="space-y-6">
       {/* Top Banner / Summary */}
-      <div className="border border-slate-200 bg-white p-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-slate-200 pb-5">
+      <div className="border border-[var(--hg-line)] bg-white p-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-[var(--hg-line)] pb-5">
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-lg font-bold text-slate-900">
+              <h2 className="text-lg font-bold text-[var(--hg-ink)]">
                 {invitation.displayName}
               </h2>
               <StatusBadge status={invitation.status} />
             </div>
-            <p className="mt-1 break-all font-mono text-xs text-slate-500">
+            <p className="mt-1 break-all font-mono text-xs text-[var(--hg-muted)]">
               ID Système : {invitation.id}
             </p>
           </div>
@@ -80,7 +80,7 @@ export function InvitationDetailView({
             {isAdmin && !isTerminal && (
               <Link
                 href={`/invitations/${invitation.id}/edit`}
-                className="inline-flex items-center gap-1.5 border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                className="inline-flex items-center gap-1.5 border border-[var(--hg-line)] bg-white px-3 py-1.5 text-xs font-medium text-[var(--hg-ink)] hover:bg-[var(--hg-surface)]"
               >
                 <Edit2 className="h-3.5 w-3.5" aria-hidden="true" />
                 Modifier
@@ -158,7 +158,7 @@ export function InvitationDetailView({
               <div className="mt-2">
                 <label
                   htmlFor="actionReason"
-                  className="block text-xs font-semibold uppercase tracking-wider text-slate-700"
+                  className="block text-xs font-semibold uppercase tracking-wider text-[var(--hg-ink)]"
                 >
                   Motif obligatoire *
                 </label>
@@ -168,7 +168,7 @@ export function InvitationDetailView({
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   placeholder="ex: Perte de badge, comportement inapproprié, annulation par l'hôte..."
-                  className="mt-1 block w-full border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 placeholder-slate-400 focus:border-slate-900 focus:outline-none"
+                  className="mt-1 block w-full border border-[var(--hg-line)] bg-white px-3 py-1.5 text-xs text-[var(--hg-ink)] placeholder:text-[var(--hg-muted)] focus:border-[var(--hg-brand)] focus:outline-none"
                   autoFocus
                 />
               </div>
@@ -178,41 +178,41 @@ export function InvitationDetailView({
 
         {/* Grid info */}
         <div className="mt-5 grid grid-cols-1 gap-6 sm:grid-cols-3">
-          <div className="border border-slate-200 p-4">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          <div className="border border-[var(--hg-line)] p-4">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--hg-muted)]">
               Type & Capacité
             </span>
-            <div className="mt-2 font-mono text-base font-bold text-slate-900">
+            <div className="mt-2 font-mono text-base font-bold text-[var(--hg-ink)]">
               {invitation.type}
             </div>
-            <div className="mt-1 text-xs text-slate-600">
+            <div className="mt-1 text-xs text-[var(--hg-muted)]">
               Capacité totale :{' '}
-              <span className="font-bold text-slate-900">
+              <span className="font-bold text-[var(--hg-ink)]">
                 {invitation.capacity}
               </span>{' '}
               personne(s)
             </div>
           </div>
 
-          <div className="border border-slate-200 p-4">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          <div className="border border-[var(--hg-line)] p-4">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--hg-muted)]">
               Contrôle d'accès & Fréquentation
             </span>
             <div className="mt-2 flex items-baseline gap-2 font-mono">
-              <span className="text-xl font-bold text-slate-900">
+              <span className="text-xl font-bold text-[var(--hg-ink)]">
                 {invitation.admittedCount}
               </span>
-              <span className="text-xs text-slate-500">admises</span>
-              <span className="text-slate-300">/</span>
-              <span className="text-xl font-bold text-slate-900">
+              <span className="text-xs text-[var(--hg-muted)]">admises</span>
+              <span className="text-[var(--hg-muted)]">/</span>
+              <span className="text-xl font-bold text-[var(--hg-ink)]">
                 {invitation.remainingCount}
               </span>
-              <span className="text-xs text-slate-500">restantes</span>
+              <span className="text-xs text-[var(--hg-muted)]">restantes</span>
             </div>
           </div>
 
-          <div className="border border-slate-200 p-4">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          <div className="border border-[var(--hg-line)] p-4">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--hg-muted)]">
               Identifiant Code QR
             </span>
             <div className="mt-2 min-w-0">
@@ -222,35 +222,35 @@ export function InvitationDetailView({
         </div>
 
         {/* Extra Metadata */}
-        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3 border-t border-slate-200 pt-5 text-xs">
+        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3 border-t border-[var(--hg-line)] pt-5 text-xs">
           <div className="flex min-w-0 items-center gap-2">
-            <Grid3X3 className="h-4 w-4 text-slate-400" aria-hidden="true" />
-            <span className="text-slate-500">Table :</span>
-            <span className="min-w-0 break-words font-semibold text-slate-900">
+            <Grid3X3 className="h-4 w-4 text-[var(--hg-muted)]" aria-hidden="true" />
+            <span className="text-[var(--hg-muted)]">Table :</span>
+            <span className="min-w-0 break-words font-semibold text-[var(--hg-ink)]">
               {invitation.tableName || 'Aucune table assignée'}
             </span>
           </div>
 
           <div className="flex min-w-0 items-center gap-2">
-            <Phone className="h-4 w-4 text-slate-400" aria-hidden="true" />
-            <span className="text-slate-500">Téléphone :</span>
-            <span className="min-w-0 break-all font-mono font-medium text-slate-900">
+            <Phone className="h-4 w-4 text-[var(--hg-muted)]" aria-hidden="true" />
+            <span className="text-[var(--hg-muted)]">Téléphone :</span>
+            <span className="min-w-0 break-all font-mono font-medium text-[var(--hg-ink)]">
               {invitation.phone || 'Non renseigné'}
             </span>
           </div>
 
           <div className="flex min-w-0 items-center gap-2">
-            <FileText className="h-4 w-4 text-slate-400" aria-hidden="true" />
-            <span className="text-slate-500">Notes :</span>
-            <span className="min-w-0 break-words text-slate-800">{invitation.notes || 'Aucune note'}</span>
+            <FileText className="h-4 w-4 text-[var(--hg-muted)]" aria-hidden="true" />
+            <span className="text-[var(--hg-muted)]">Notes :</span>
+            <span className="min-w-0 break-words text-[var(--hg-ink)]">{invitation.notes || 'Aucune note'}</span>
           </div>
         </div>
       </div>
 
       {/* Guests table */}
-      <div className="border border-slate-200 bg-white">
-        <div className="border-b border-slate-200 bg-slate-50 px-5 py-3">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+      <div className="border border-[var(--hg-line)] bg-white">
+        <div className="border-b border-[var(--hg-line)] bg-[var(--hg-surface)] px-5 py-3">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--hg-ink)]">
             Invités nominatifs rattachés ({invitation.guests?.length || 0})
           </h3>
         </div>
@@ -259,7 +259,7 @@ export function InvitationDetailView({
           <div className="responsive-data-scroll overflow-x-auto">
             <table className="min-w-[40rem] w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 bg-white text-slate-500 uppercase tracking-wider font-semibold">
+                <tr className="border-b border-[var(--hg-line)] bg-white text-[var(--hg-muted)] uppercase tracking-wider font-semibold">
                   <th scope="col" className="px-5 py-2.5">
                     Nom & Prénom
                   </th>
@@ -268,14 +268,14 @@ export function InvitationDetailView({
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200">
+              <tbody className="divide-y divide-[var(--hg-line)]">
                 {invitation.guests.map((guest) => (
-                  <tr key={guest.id} className="hover:bg-slate-50">
-                    <td className="px-5 py-2.5 font-medium text-slate-900 flex items-center gap-2">
-                      <User className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                  <tr key={guest.id} className="hover:bg-[var(--hg-surface)]">
+                    <td className="px-5 py-2.5 font-medium text-[var(--hg-ink)] flex items-center gap-2">
+                      <User className="h-3.5 w-3.5 text-[var(--hg-muted)]" aria-hidden="true" />
                       {guest.name}
                     </td>
-                    <td className="break-all px-5 py-2.5 font-mono text-[11px] text-slate-500">
+                    <td className="break-all px-5 py-2.5 font-mono text-[11px] text-[var(--hg-muted)]">
                       {guest.id}
                     </td>
                   </tr>
@@ -284,7 +284,7 @@ export function InvitationDetailView({
             </table>
           </div>
         ) : (
-          <div className="p-6 text-center text-xs text-slate-500">
+          <div className="p-6 text-center text-xs text-[var(--hg-muted)]">
             Aucun nom d'invité nominatif n'a été spécifié. L'admission sera
             validée selon la capacité numérique.
           </div>

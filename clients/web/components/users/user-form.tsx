@@ -86,7 +86,7 @@ export function UserForm({
   };
 
   return (
-    <div className="min-w-0 border border-slate-200 bg-white p-4 sm:p-6 lg:p-8">
+    <div className="min-w-0 border border-[var(--hg-line)] bg-white p-4 sm:p-6 lg:p-8">
       {Boolean(apiError) && (
         <div className="mb-6">
           <StateError
@@ -101,7 +101,7 @@ export function UserForm({
           <div>
             <label
               htmlFor="username"
-              className="block text-xs font-semibold uppercase tracking-wider text-slate-700"
+              className="block text-xs font-semibold uppercase tracking-wider text-[var(--hg-ink)]"
             >
               Nom d'utilisateur (Identifiant unique) *
             </label>
@@ -111,10 +111,10 @@ export function UserForm({
               disabled={isSubmitting || isLoading}
               {...register('username')}
               placeholder="ex: jean.dupont, agent_nord"
-              className={`mt-1.5 block w-full border bg-white px-3 py-2 text-xs font-mono text-slate-900 placeholder-slate-400 focus:outline-none ${
+              className={`mt-1.5 block w-full border bg-white px-3 py-2 text-xs font-mono text-[var(--hg-ink)] placeholder:text-[var(--hg-muted)] focus:outline-none ${
                 errors.username
                   ? 'border-rose-500 focus:border-rose-600'
-                  : 'border-slate-300 focus:border-slate-900'
+                  : 'border-[var(--hg-line)] focus:border-[var(--hg-brand)]'
               }`}
             />
             {errors.username && (
@@ -128,7 +128,7 @@ export function UserForm({
         <div>
           <label
             htmlFor="displayName"
-            className="block text-xs font-semibold uppercase tracking-wider text-slate-700"
+            className="block text-xs font-semibold uppercase tracking-wider text-[var(--hg-ink)]"
           >
             Nom complet / Affichage *
           </label>
@@ -138,10 +138,10 @@ export function UserForm({
             disabled={isSubmitting || isLoading}
             {...register('displayName')}
             placeholder="ex: Jean Dupont"
-            className={`mt-1.5 block w-full border bg-white px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none ${
+            className={`mt-1.5 block w-full border bg-white px-3 py-2 text-xs text-[var(--hg-ink)] placeholder:text-[var(--hg-muted)] focus:outline-none ${
               errors.displayName
                 ? 'border-rose-500 focus:border-rose-600'
-                : 'border-slate-300 focus:border-slate-900'
+                : 'border-[var(--hg-line)] focus:border-[var(--hg-brand)]'
             }`}
           />
           {errors.displayName && (
@@ -154,7 +154,7 @@ export function UserForm({
         <div>
           <label
             htmlFor="role"
-            className="block text-xs font-semibold uppercase tracking-wider text-slate-700"
+            className="block text-xs font-semibold uppercase tracking-wider text-[var(--hg-ink)]"
           >
             Rôle et Autorité Serveur *
           </label>
@@ -162,7 +162,7 @@ export function UserForm({
             id="role"
             disabled={isSubmitting || isLoading}
             {...register('role')}
-            className="mt-1.5 block w-full border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-900 focus:border-slate-900 focus:outline-none"
+            className="mt-1.5 block w-full border border-[var(--hg-line)] bg-white px-3 py-2 text-xs font-medium text-[var(--hg-ink)] focus:border-[var(--hg-brand)] focus:outline-none"
           >
             <option value="AGENT">AGENT — Recherche, scanner QR, check-in, refus</option>
             <option value="SUPERVISOR">
@@ -178,7 +178,7 @@ export function UserForm({
           <div>
             <label
               htmlFor="password"
-              className="block text-xs font-semibold uppercase tracking-wider text-slate-700"
+              className="block text-xs font-semibold uppercase tracking-wider text-[var(--hg-ink)]"
             >
               Mot de passe initial (Min. 10 caractères) *
             </label>
@@ -189,10 +189,10 @@ export function UserForm({
               disabled={isSubmitting || isLoading}
               {...register('password')}
               placeholder="••••••••••••"
-              className={`mt-1.5 block w-full border bg-white px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none ${
+              className={`mt-1.5 block w-full border bg-white px-3 py-2 text-xs text-[var(--hg-ink)] placeholder:text-[var(--hg-muted)] focus:outline-none ${
                 errors.password
                   ? 'border-rose-500 focus:border-rose-600'
-                  : 'border-slate-300 focus:border-slate-900'
+                  : 'border-[var(--hg-line)] focus:border-[var(--hg-brand)]'
               }`}
             />
             {errors.password && (
@@ -203,11 +203,11 @@ export function UserForm({
           </div>
         )}
 
-        <div className="flex flex-col-reverse items-stretch justify-end border-t border-slate-200 pt-5 sm:flex-row sm:items-center">
+        <div className="flex flex-col-reverse items-stretch justify-end border-t border-[var(--hg-line)] pt-5 sm:flex-row sm:items-center">
           <button
             type="submit"
             disabled={isSubmitting || isLoading}
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 border border-slate-900 bg-slate-900 px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-slate-800 disabled:opacity-60 sm:w-auto"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 border border-[var(--hg-brand)] bg-[var(--hg-ink)] px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[var(--hg-ink-soft)] disabled:opacity-60 sm:w-auto"
           >
             {isSubmitting || isLoading ? (
               <>

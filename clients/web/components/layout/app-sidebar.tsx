@@ -124,7 +124,7 @@ export function AppSidebar({ isOpen = false, onClose }: AppSidebarProps) {
             <button
               type="button"
               onClick={onClose}
-              className="p-1 text-slate-400 hover:text-white md:hidden"
+              className="p-1 text-[var(--hg-muted)] hover:text-white md:hidden"
               aria-label="Fermer le menu"
             >
               <X className="h-5 w-5" aria-hidden="true" />
@@ -192,7 +192,7 @@ export function AppSidebar({ isOpen = false, onClose }: AppSidebarProps) {
       {isOpen && (
         <div className="fixed inset-0 z-50 flex md:hidden">
           <div
-            className="fixed inset-0 bg-slate-900/60"
+            className="fixed inset-0 bg-[var(--hg-ink)]/60"
             onClick={onClose}
             aria-hidden="true"
           />

@@ -64,7 +64,7 @@ export default function OrganizationsPage() {
             type="button"
             onClick={() => organizationsQuery.refetch()}
             disabled={organizationsQuery.isFetching}
-            className="inline-flex min-h-10 items-center justify-center gap-1.5 border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            className="inline-flex min-h-10 items-center justify-center gap-1.5 border border-[var(--hg-line)] bg-white px-3 py-1.5 text-xs font-medium text-[var(--hg-ink)] hover:bg-[var(--hg-surface)] disabled:opacity-50"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${organizationsQuery.isFetching ? 'animate-spin' : ''}`} />
             Actualiser
@@ -73,10 +73,10 @@ export default function OrganizationsPage() {
       />
 
       <div className="mt-6 space-y-5">
-        <section className="border border-slate-200 bg-white p-5">
+        <section className="border border-[var(--hg-line)] bg-white p-5">
           <div className="mb-4 flex items-center gap-2">
-            <Plus className="h-4 w-4 text-slate-500" aria-hidden="true" />
-            <h2 className="text-sm font-semibold text-slate-900">Créer une organisation</h2>
+            <Plus className="h-4 w-4 text-[var(--hg-muted)]" aria-hidden="true" />
+            <h2 className="text-sm font-semibold text-[var(--hg-ink)]">Créer une organisation</h2>
           </div>
           <form
             className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]"
@@ -90,19 +90,19 @@ export default function OrganizationsPage() {
               value={newForm.name}
               onChange={(event) => setNewForm({ ...newForm, name: event.target.value })}
               placeholder="Nom affiché"
-              className="min-h-10 border border-slate-300 px-3 text-sm outline-none focus:border-slate-900"
+              className="min-h-10 border border-[var(--hg-line)] px-3 text-sm outline-none focus:border-[var(--hg-brand)]"
             />
             <input
               required
               value={newForm.slug}
               onChange={(event) => setNewForm({ ...newForm, slug: event.target.value })}
               placeholder="identifiant-court"
-              className="min-h-10 border border-slate-300 px-3 text-sm outline-none focus:border-slate-900"
+              className="min-h-10 border border-[var(--hg-line)] px-3 text-sm outline-none focus:border-[var(--hg-brand)]"
             />
             <button
               type="submit"
               disabled={createMutation.isPending}
-              className="min-h-10 border border-slate-900 bg-slate-900 px-4 text-xs font-semibold uppercase tracking-wider text-white hover:bg-slate-800 disabled:opacity-50"
+              className="min-h-10 border border-[var(--hg-brand)] bg-[var(--hg-ink)] px-4 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[var(--hg-ink-soft)] disabled:opacity-50"
             >
               Créer
             </button>
@@ -110,10 +110,10 @@ export default function OrganizationsPage() {
         </section>
 
         {editing && (
-          <section className="border border-slate-300 bg-white p-5">
+          <section className="border border-[var(--hg-line)] bg-white p-5">
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-slate-900">Modifier {editing.name}</h2>
-              <button type="button" onClick={() => setEditing(null)} className="text-xs text-slate-500 hover:text-slate-900">Fermer</button>
+              <h2 className="text-sm font-semibold text-[var(--hg-ink)]">Modifier {editing.name}</h2>
+              <button type="button" onClick={() => setEditing(null)} className="text-xs text-[var(--hg-muted)] hover:text-[var(--hg-ink)]">Fermer</button>
             </div>
             <form
               className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]"
@@ -122,9 +122,9 @@ export default function OrganizationsPage() {
                 updateMutation.mutate();
               }}
             >
-              <input required value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} className="min-h-10 border border-slate-300 px-3 text-sm" />
-              <input required value={form.slug} onChange={(event) => setForm({ ...form, slug: event.target.value })} className="min-h-10 border border-slate-300 px-3 text-sm" />
-              <button type="submit" disabled={updateMutation.isPending} className="min-h-10 bg-slate-900 px-4 text-xs font-semibold uppercase tracking-wider text-white disabled:opacity-50">Enregistrer</button>
+              <input required value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} className="min-h-10 border border-[var(--hg-line)] px-3 text-sm" />
+              <input required value={form.slug} onChange={(event) => setForm({ ...form, slug: event.target.value })} className="min-h-10 border border-[var(--hg-line)] px-3 text-sm" />
+              <button type="submit" disabled={updateMutation.isPending} className="min-h-10 bg-[var(--hg-ink)] px-4 text-xs font-semibold uppercase tracking-wider text-white disabled:opacity-50">Enregistrer</button>
             </form>
           </section>
         )}
@@ -145,24 +145,24 @@ export default function OrganizationsPage() {
 
         {organizationsQuery.error && <StateError error={organizationsQuery.error} title="Impossible de charger les organisations" onRetry={() => organizationsQuery.refetch()} isRetrying={organizationsQuery.isFetching} />}
         {organizationsQuery.isLoading ? (
-          <div className="border border-slate-200 bg-white p-12"><StateLoading message="Chargement des organisations..." /></div>
+          <div className="border border-[var(--hg-line)] bg-white p-12"><StateLoading message="Chargement des organisations..." /></div>
         ) : organizations.length === 0 ? (
           <StateEmpty icon={Building2} title="Aucune organisation" description="Créez le premier espace de travail pour commencer à préparer des événements." />
         ) : (
-          <div className="overflow-x-auto border border-slate-200 bg-white">
+          <div className="overflow-x-auto border border-[var(--hg-line)] bg-white">
             <table className="min-w-full text-left text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
+              <thead className="border-b border-[var(--hg-line)] bg-[var(--hg-surface)] text-xs uppercase tracking-wider text-[var(--hg-muted)]">
                 <tr><th className="px-4 py-3">Organisation</th><th className="px-4 py-3">Identifiant</th><th className="px-4 py-3">État</th><th className="px-4 py-3 text-right">Actions</th></tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[var(--hg-line)]">
                 {organizations.map((organization) => (
                   <tr key={organization.id} className="align-middle">
-                    <td className="px-4 py-4 font-medium text-slate-900">{organization.name}</td>
-                    <td className="px-4 py-4 font-mono text-xs text-slate-500">{organization.slug}</td>
-                    <td className="px-4 py-4"><span className={`inline-flex px-2 py-1 text-[11px] font-semibold uppercase tracking-wider ${organization.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}>{organization.status === 'ACTIVE' ? 'Active' : 'Archivée'}</span></td>
+                    <td className="px-4 py-4 font-medium text-[var(--hg-ink)]">{organization.name}</td>
+                    <td className="px-4 py-4 font-mono text-xs text-[var(--hg-muted)]">{organization.slug}</td>
+                    <td className="px-4 py-4"><span className={`inline-flex px-2 py-1 text-[11px] font-semibold uppercase tracking-wider ${organization.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700' : 'bg-[var(--hg-brand-soft)] text-[var(--hg-muted)]'}`}>{organization.status === 'ACTIVE' ? 'Active' : 'Archivée'}</span></td>
                     <td className="px-4 py-4"><div className="flex justify-end gap-2">
-                      <button type="button" onClick={() => { setEditing(organization); setForm({ name: organization.name, slug: organization.slug }); }} className="border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">Modifier</button>
-                      <button type="button" onClick={() => setOrganizationToChange(organization)} disabled={lifecycleMutation.isPending} className="inline-flex items-center gap-1.5 border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50">
+                      <button type="button" onClick={() => { setEditing(organization); setForm({ name: organization.name, slug: organization.slug }); }} className="border border-[var(--hg-line)] px-3 py-1.5 text-xs font-medium text-[var(--hg-ink)] hover:bg-[var(--hg-surface)]">Modifier</button>
+                      <button type="button" onClick={() => setOrganizationToChange(organization)} disabled={lifecycleMutation.isPending} className="inline-flex items-center gap-1.5 border border-[var(--hg-line)] px-3 py-1.5 text-xs font-medium text-[var(--hg-ink)] hover:bg-[var(--hg-surface)] disabled:opacity-50">
                         {organization.status === 'ACTIVE' ? <Archive className="h-3.5 w-3.5" /> : <RotateCcw className="h-3.5 w-3.5" />}
                         {organization.status === 'ACTIVE' ? 'Archiver' : 'Restaurer'}
                       </button>

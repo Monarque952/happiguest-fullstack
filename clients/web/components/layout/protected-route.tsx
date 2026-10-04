@@ -48,7 +48,7 @@ export function ProtectedRoute({
 
   if (isLoading) {
     return (
-      <div className="flex h-screen items-center justify-center bg-slate-50">
+      <div className="flex h-screen items-center justify-center bg-[var(--hg-surface)]">
         <StateLoading message="Vérification des droits d'accès..." />
       </div>
     );

@@ -64,12 +64,12 @@ export function ChangePasswordForm() {
   };
 
   return (
-    <div className="w-full max-w-lg border border-slate-300 bg-white p-4 sm:p-6 lg:p-8">
-      <div className="mb-6 border-b border-slate-200 pb-4">
-        <h2 className="text-base font-bold text-slate-900">
+    <div className="w-full max-w-lg border border-[var(--hg-line)] bg-white p-4 sm:p-6 lg:p-8">
+      <div className="mb-6 border-b border-[var(--hg-line)] pb-4">
+        <h2 className="text-base font-bold text-[var(--hg-ink)]">
           Changement de mot de passe
         </h2>
-        <p className="mt-1 text-xs text-slate-500">
+        <p className="mt-1 text-xs text-[var(--hg-muted)]">
           Pour la sécurité de votre compte, votre nouveau mot de passe doit
           contenir au moins 10 caractères.
         </p>
@@ -101,12 +101,12 @@ export function ChangePasswordForm() {
         <div>
           <label
             htmlFor="currentPassword"
-            className="block text-xs font-semibold uppercase tracking-wider text-slate-700"
+            className="block text-xs font-semibold uppercase tracking-wider text-[var(--hg-ink)]"
           >
             Mot de passe actuel
           </label>
           <div className="relative mt-1.5">
-            <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+            <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-[var(--hg-muted)]">
               <Lock className="h-4 w-4" aria-hidden="true" />
             </span>
             <input
@@ -115,10 +115,10 @@ export function ChangePasswordForm() {
               autoComplete="current-password"
               disabled={isSubmitting}
               {...register('currentPassword')}
-              className={`block w-full border bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none ${
+              className={`block w-full border bg-white py-2 pl-9 pr-3 text-sm text-[var(--hg-ink)] placeholder:text-[var(--hg-muted)] focus:outline-none ${
                 errors.currentPassword
                   ? 'border-rose-500 focus:border-rose-600'
-                  : 'border-slate-300 focus:border-slate-900'
+                  : 'border-[var(--hg-line)] focus:border-[var(--hg-brand)]'
               }`}
             />
           </div>
@@ -132,12 +132,12 @@ export function ChangePasswordForm() {
         <div>
           <label
             htmlFor="newPassword"
-            className="block text-xs font-semibold uppercase tracking-wider text-slate-700"
+            className="block text-xs font-semibold uppercase tracking-wider text-[var(--hg-ink)]"
           >
             Nouveau mot de passe (min. 10 caractères)
           </label>
           <div className="relative mt-1.5">
-            <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+            <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-[var(--hg-muted)]">
               <KeyRound className="h-4 w-4" aria-hidden="true" />
             </span>
             <input
@@ -146,10 +146,10 @@ export function ChangePasswordForm() {
               autoComplete="new-password"
               disabled={isSubmitting}
               {...register('newPassword')}
-              className={`block w-full border bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none ${
+              className={`block w-full border bg-white py-2 pl-9 pr-3 text-sm text-[var(--hg-ink)] placeholder:text-[var(--hg-muted)] focus:outline-none ${
                 errors.newPassword
                   ? 'border-rose-500 focus:border-rose-600'
-                  : 'border-slate-300 focus:border-slate-900'
+                  : 'border-[var(--hg-line)] focus:border-[var(--hg-brand)]'
               }`}
             />
           </div>
@@ -163,12 +163,12 @@ export function ChangePasswordForm() {
         <div>
           <label
             htmlFor="confirmPassword"
-            className="block text-xs font-semibold uppercase tracking-wider text-slate-700"
+            className="block text-xs font-semibold uppercase tracking-wider text-[var(--hg-ink)]"
           >
             Confirmer le nouveau mot de passe
           </label>
           <div className="relative mt-1.5">
-            <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+            <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-[var(--hg-muted)]">
               <KeyRound className="h-4 w-4" aria-hidden="true" />
             </span>
             <input
@@ -177,10 +177,10 @@ export function ChangePasswordForm() {
               autoComplete="new-password"
               disabled={isSubmitting}
               {...register('confirmPassword')}
-              className={`block w-full border bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none ${
+              className={`block w-full border bg-white py-2 pl-9 pr-3 text-sm text-[var(--hg-ink)] placeholder:text-[var(--hg-muted)] focus:outline-none ${
                 errors.confirmPassword
                   ? 'border-rose-500 focus:border-rose-600'
-                  : 'border-slate-300 focus:border-slate-900'
+                  : 'border-[var(--hg-line)] focus:border-[var(--hg-brand)]'
               }`}
             />
           </div>
@@ -195,7 +195,7 @@ export function ChangePasswordForm() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="flex items-center justify-center gap-2 border border-slate-900 bg-slate-900 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-slate-800 disabled:opacity-60"
+            className="flex items-center justify-center gap-2 border border-[var(--hg-brand)] bg-[var(--hg-ink)] px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[var(--hg-ink-soft)] disabled:opacity-60"
           >
             {isSubmitting ? (
               <>

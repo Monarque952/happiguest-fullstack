@@ -37,7 +37,7 @@ export default function NewInvitationPage() {
 
       <div className="mt-6 max-w-3xl">
         {isLoadingTables ? (
-          <div className="border border-slate-200 bg-white p-12">
+          <div className="border border-[var(--hg-line)] bg-white p-12">
             <StateLoading message="Chargement des tables disponibles..." />
           </div>
         ) : (

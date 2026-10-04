@@ -22,10 +22,10 @@ export function AuditListTable({ auditLogs }: AuditListTableProps) {
   };
 
   return (
-    <div className="responsive-data-scroll overflow-x-auto border border-slate-200 bg-white">
+    <div className="responsive-data-scroll overflow-x-auto border border-[var(--hg-line)] bg-white">
       <table className="min-w-[60rem] w-full text-left border-collapse text-xs">
         <thead>
-          <tr className="border-b border-slate-200 bg-slate-50 font-semibold uppercase tracking-wider text-slate-600">
+          <tr className="border-b border-[var(--hg-line)] bg-[var(--hg-surface)] font-semibold uppercase tracking-wider text-[var(--hg-muted)]">
             <th scope="col" className="px-4 py-3">
               Horodatage
             </th>
@@ -46,38 +46,38 @@ export function AuditListTable({ auditLogs }: AuditListTableProps) {
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-200">
+        <tbody className="divide-y divide-[var(--hg-line)]">
           {auditLogs.map((log) => (
-            <tr key={log.id} className="hover:bg-slate-50/70 transition-colors">
-              <td className="px-4 py-3 font-mono text-slate-700 whitespace-nowrap">
+            <tr key={log.id} className="hover:bg-[var(--hg-surface)]/70 transition-colors">
+              <td className="px-4 py-3 font-mono text-[var(--hg-ink)] whitespace-nowrap">
                 <div className="flex items-center gap-1.5">
-                  <Clock className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                  <Clock className="h-3.5 w-3.5 text-[var(--hg-muted)]" aria-hidden="true" />
                   <span>{formatDate(log.createdAt)}</span>
                 </div>
               </td>
 
               <td className="px-4 py-3">
-                <span className="font-mono text-xs font-semibold text-slate-900 border border-slate-300 bg-slate-100 px-1.5 py-0.5">
+                <span className="font-mono text-xs font-semibold text-[var(--hg-ink)] border border-[var(--hg-line)] bg-[var(--hg-brand-soft)] px-1.5 py-0.5">
                   {log.action}
                 </span>
               </td>
 
-              <td className="px-4 py-3 text-slate-800">
+              <td className="px-4 py-3 text-[var(--hg-ink)]">
                 <div className="flex items-center gap-1">
-                  <User className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                  <User className="h-3.5 w-3.5 text-[var(--hg-muted)]" aria-hidden="true" />
                   <span className="font-medium">
                     {log.actorDisplayName || log.actorUserId?.slice(0, 8) || 'Système'}
                   </span>
                 </div>
               </td>
 
-              <td className="px-4 py-3 text-slate-600">
+              <td className="px-4 py-3 text-[var(--hg-muted)]">
                 {log.invitationName ? (
-                  <span className="font-semibold text-slate-900">
+                  <span className="font-semibold text-[var(--hg-ink)]">
                     {log.invitationName}
                   </span>
                 ) : log.entityType ? (
-                  <span className="font-mono text-[11px] text-slate-500">
+                  <span className="font-mono text-[11px] text-[var(--hg-muted)]">
                     {log.entityType} ({log.entityId?.slice(0, 8)})
                   </span>
                 ) : (
@@ -85,13 +85,13 @@ export function AuditListTable({ auditLogs }: AuditListTableProps) {
                 )}
               </td>
 
-              <td className="px-4 py-3 text-slate-700 max-w-xs truncate" title={log.description}>
+              <td className="px-4 py-3 text-[var(--hg-ink)] max-w-xs truncate" title={log.description}>
                 {log.description}
               </td>
 
-              <td className="px-4 py-3 font-mono text-[11px] text-slate-400 whitespace-nowrap">
+              <td className="px-4 py-3 font-mono text-[11px] text-[var(--hg-muted)] whitespace-nowrap">
                 <div className="flex items-center gap-1">
-                  <Hash className="h-3 w-3 text-slate-300" aria-hidden="true" />
+                  <Hash className="h-3 w-3 text-[var(--hg-muted)]" aria-hidden="true" />
                   <span>{log.requestId.slice(0, 10)}…</span>
                 </div>
               </td>

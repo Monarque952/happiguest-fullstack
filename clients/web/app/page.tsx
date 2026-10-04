@@ -113,10 +113,10 @@ export default function DashboardPage() {
                 <QrCode className="h-4 w-4" aria-hidden="true" />
               </div>
               <div>
-                <div className="text-xs font-bold text-slate-900">
+                <div className="text-xs font-bold text-[var(--hg-ink)]">
                   Contrôle & Scanner
                 </div>
-                <div className="text-[11px] text-slate-500">
+                <div className="text-[11px] text-[var(--hg-muted)]">
                   Vérification de QR et check-in
                 </div>
               </div>
@@ -130,8 +130,8 @@ export default function DashboardPage() {
                 <Mail className="h-4 w-4" aria-hidden="true" />
               </div>
               <div>
-                <div className="text-xs font-bold text-slate-900">Invitations</div>
-                <div className="text-[11px] text-slate-500">
+                <div className="text-xs font-bold text-[var(--hg-ink)]">Invitations</div>
+                <div className="text-[11px] text-[var(--hg-muted)]">
                   Recherche, filtres et gestion
                 </div>
               </div>
@@ -145,8 +145,8 @@ export default function DashboardPage() {
                 <Grid3X3 className="h-4 w-4" aria-hidden="true" />
               </div>
               <div>
-                <div className="text-xs font-bold text-slate-900">Tables</div>
-                <div className="text-[11px] text-slate-500">
+                <div className="text-xs font-bold text-[var(--hg-ink)]">Tables</div>
+                <div className="text-[11px] text-[var(--hg-muted)]">
                   Affectations et capacités
                 </div>
               </div>
@@ -160,10 +160,10 @@ export default function DashboardPage() {
                 <CheckSquare className="h-4 w-4" aria-hidden="true" />
               </div>
               <div>
-                <div className="text-xs font-bold text-slate-900">
+                <div className="text-xs font-bold text-[var(--hg-ink)]">
                   Historique passages
                 </div>
-                <div className="text-[11px] text-slate-500">
+                <div className="text-[11px] text-[var(--hg-muted)]">
                   Journal et reverse check-in
                 </div>
               </div>
