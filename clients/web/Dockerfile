@@ -3,10 +3,11 @@ FROM node:20-alpine AS build
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 
-COPY package.json package-lock.json ./
+COPY clients/web/package.json clients/web/package-lock.json ./
 RUN npm ci
 
-COPY . .
+COPY brand/happiguest-web-tokens.css /brand/happiguest-web-tokens.css
+COPY clients/web/ .
 RUN npm run build
 
 FROM node:20-alpine AS runtime
