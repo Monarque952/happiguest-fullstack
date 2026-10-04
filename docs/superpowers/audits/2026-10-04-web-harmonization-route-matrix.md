@@ -45,3 +45,7 @@ reste une référence visuelle en lecture seule et n'est pas modifié.
 2. Rejouer les parcours authentifiés avec un compte de qualification et vérifier les permissions par rôle.
 3. Exécuter les smoke tests de production et le parcours E2E complet avec des fixtures temporaires nettoyées.
 4. Vérifier les exécutions GitHub Actions de la branche/PR, puis intégrer dans `main` uniquement après validation.
+
+## Note de qualification production
+
+Le smoke authentifié du portail organisateur a été rejoué avec le compte de qualification. La connexion, la rotation de session, l'utilisateur courant, les adhésions, la fiche événement et la déconnexion passent. Les deux adhésions retournées par la production sont `ACTIVE`, mais les deux événements référencés sont déjà `ARCHIVED` ; l'API renvoie donc correctement `403 FORBIDDEN` sur les lectures opérationnelles d'invitations, car un événement archivé ne possède plus d'accès opérationnel actif. Le smoke-test signale désormais explicitement ce cas comme un contrôle événementiel ignoré, et non comme une régression du client. La qualification complète des lectures invitations/tables/équipe et des CRUD réversibles nécessite encore un événement réellement `ACTIVE`.
