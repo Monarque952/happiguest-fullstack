@@ -78,7 +78,7 @@ export function LoginForm() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6" noValidate>
+        <form method="post" onSubmit={handleSubmit(onSubmit)} className="space-y-6" noValidate>
           <div>
             <label
               htmlFor="username"
