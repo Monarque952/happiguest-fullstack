@@ -26,10 +26,10 @@ export function InvitationListTable({
   const isSupervisorOrAdmin = hasRole(['SUPERVISOR', 'ADMIN']);
 
   return (
-    <div className="responsive-data-scroll overflow-x-auto border border-slate-200 bg-white">
+    <div className="responsive-data-scroll overflow-x-auto rounded-2xl border border-[var(--hg-line)] bg-[var(--hg-surface-raised)] shadow-[var(--hg-shadow-soft)]">
       <table className="min-w-[60rem] w-full text-left border-collapse text-xs">
         <thead>
-          <tr className="border-b border-slate-200 bg-slate-50 font-semibold uppercase tracking-wider text-slate-600">
+          <tr className="border-b border-[var(--hg-line)] bg-[var(--hg-surface)] font-semibold uppercase tracking-[0.14em] text-[var(--hg-muted)]">
             <th scope="col" className="px-4 py-3">
               Nom / Libellé
             </th>
@@ -53,7 +53,7 @@ export function InvitationListTable({
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-200">
+        <tbody className="divide-y divide-[var(--hg-line)]">
           {invitations.map((inv) => {
             const isTerminal = inv.status === 'CANCELLED';
             const isBlocked = inv.status === 'BLOCKED';
@@ -61,51 +61,51 @@ export function InvitationListTable({
             return (
               <tr
                 key={inv.id}
-                className="hover:bg-slate-50/70 transition-colors"
+                className="transition-colors hover:bg-[var(--hg-brand-soft)]/45"
               >
                 <td className="px-4 py-3 font-medium text-slate-900">
                   <Link
                     href={`/invitations/${inv.id}`}
-                    className="hover:underline font-semibold"
+                    className="font-semibold text-[var(--hg-ink)] hover:text-[var(--hg-brand)] hover:underline"
                   >
                     {inv.displayName}
                   </Link>
                   {inv.phone && (
-                    <div className="font-mono text-[11px] text-slate-500">
+                    <div className="font-mono text-[11px] text-[var(--hg-muted)]">
                       {inv.phone}
                     </div>
                   )}
                   {inv.guests && inv.guests.length > 0 && (
-                    <div className="mt-1 text-[11px] text-slate-500">
+                    <div className="mt-1 text-[11px] text-[var(--hg-muted)]">
                       {inv.guests.map((g) => g.name).join(', ')}
                     </div>
                   )}
                 </td>
 
-                <td className="px-4 py-3 text-slate-600 font-mono">
+                <td className="px-4 py-3 font-mono text-[var(--hg-muted)]">
                   {inv.type}
                 </td>
 
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-1 font-mono">
-                    <span className="font-bold text-slate-900">
+                    <span className="font-bold text-[var(--hg-ink)]">
                       {inv.admittedCount}
                     </span>
-                    <span className="text-slate-400">/</span>
-                    <span className="text-slate-600">{inv.capacity}</span>
-                    <span className="ml-1 text-[11px] text-slate-500">
+                    <span className="text-[var(--hg-muted)]">/</span>
+                    <span className="text-[var(--hg-muted)]">{inv.capacity}</span>
+                    <span className="ml-1 text-[11px] text-[var(--hg-muted)]">
                       (reste {inv.remainingCount})
                     </span>
                   </div>
                 </td>
 
-                <td className="px-4 py-3 text-slate-600">
+                <td className="px-4 py-3 text-[var(--hg-muted)]">
                   {inv.tableName ? (
-                    <span className="font-medium text-slate-800">
+                    <span className="font-medium text-[var(--hg-ink)]">
                       {inv.tableName}
                     </span>
                   ) : (
-                    <span className="text-slate-400 italic">Non assignée</span>
+                    <span className="italic text-[var(--hg-muted)]">Non assignée</span>
                   )}
                 </td>
 
@@ -121,7 +121,7 @@ export function InvitationListTable({
                   <div className="inline-flex items-center gap-1">
                     <Link
                       href={`/invitations/${inv.id}`}
-                      className="border border-slate-300 p-1 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                      className="rounded-lg border border-[var(--hg-line)] p-2 text-[var(--hg-muted)] hover:border-[var(--hg-brand)] hover:bg-[var(--hg-brand-soft)] hover:text-[var(--hg-ink)]"
                       title="Voir détails"
                       aria-label={`Voir détails de ${inv.displayName}`}
                     >
@@ -131,7 +131,7 @@ export function InvitationListTable({
                     {isAdmin && !isTerminal && (
                       <Link
                         href={`/invitations/${inv.id}/edit`}
-                        className="border border-slate-300 p-1 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                        className="rounded-lg border border-[var(--hg-line)] p-2 text-[var(--hg-muted)] hover:border-[var(--hg-brand)] hover:bg-[var(--hg-brand-soft)] hover:text-[var(--hg-ink)]"
                         title="Modifier l'invitation"
                         aria-label={`Modifier ${inv.displayName}`}
                       >
