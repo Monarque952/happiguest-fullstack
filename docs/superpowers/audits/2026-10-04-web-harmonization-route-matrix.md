@@ -13,11 +13,11 @@ reste une référence visuelle en lecture seule et n'est pas modifié.
 | Opérations | `/login` | Connexion et contexte d'accès | Vérifié visuellement desktop/mobile |
 | Opérations | `/` | Tableau de bord, KPI, actions rapides | Refactor visuel appliqué ; build validé |
 | Opérations | `/checkins/control` | Scanner caméra, saisie QR, admission/refus | Refactor visuel appliqué ; tests QR verts |
-| Opérations | `/checkins` | Historique et reverse check-in | Fonctionnel existant ; revue visuelle détaillée à rejouer |
-| Opérations | `/invitations`, `/invitations/new`, `/invitations/[id]`, `/invitations/[id]/edit` | CRUD invitations et invités | Table, filtres et formulaires partiellement harmonisés |
+| Opérations | `/checkins` | Historique et reverse check-in | Surfaces harmonisées ; parcours métier authentifié à rejouer |
+| Opérations | `/invitations`, `/invitations/new`, `/invitations/[id]`, `/invitations/[id]/edit` | CRUD invitations et invités | Tables, filtres et formulaires harmonisés |
 | Opérations | `/tables`, `/tables/new`, `/tables/[id]/edit` | CRUD tables et capacités | Table et formulaire harmonisés |
-| Opérations | `/audit`, `/access-refusals` | Traçabilité et refus | Fonctionnel existant ; revue visuelle détaillée à rejouer |
-| Opérations | `/users`, `/users/new`, `/organizations`, `/profile`, `/change-password` | Administration et compte | Fonctionnel existant ; revue visuelle détaillée à rejouer |
+| Opérations | `/audit`, `/access-refusals` | Traçabilité et refus | Surfaces harmonisées ; parcours métier authentifié à rejouer |
+| Opérations | `/users`, `/users/new`, `/organizations`, `/profile`, `/change-password` | Administration et compte | Surfaces harmonisées ; parcours métier authentifié à rejouer |
 | Organisateur | `/login` | Connexion sans carte de formulaire | Vérifié desktop/mobile ; correction du bouton violet |
 | Organisateur | `/events` | Sélection multi-événement | Shell pleine hauteur et état vide centrés |
 | Organisateur | `/events/[eventId]` | Tableau de bord événement | Shell et primitives harmonisés ; contrôle authentifié à rejouer |
@@ -38,6 +38,8 @@ reste une référence visuelle en lecture seule et n'est pas modifié.
 - Login opérations et organisateur vérifiés à `390×844` sans débordement horizontal.
 - Landing invité vérifiée à `390×844` et `768×1024` sans débordement horizontal.
 - Workflow GitHub dédié au client invité ajouté dans `.github/workflows/guest-web-ci.yml`.
+- Formulaire de connexion opérations protégé contre l'exposition des identifiants dans la query string (`POST` explicite + test de régression).
+- Contrôles GitHub déclenchés sur le dernier commit `2eb2255` : Web, Organizer Web et Guest Web passent, y compris les builds de conteneur organisateur.
 
 ## Contrôles restant explicitement nécessaires
 
