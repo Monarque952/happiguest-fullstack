@@ -49,7 +49,9 @@ wait_for() {
 
 api_url="http://127.0.0.1:${PRODUCTION_API_PORT}/health"
 organizer_url="http://127.0.0.1:${PRODUCTION_ORGANIZER_PORT}/organizer/login"
+web_url="http://127.0.0.1:${PRODUCTION_WEB_PORT}/login"
 wait_for "$api_url" || { echo 'promotion: candidate API did not become healthy' >&2; exit 1; }
+wait_for "$web_url" || { echo 'promotion: candidate operations Web did not become healthy' >&2; exit 1; }
 wait_for "$organizer_url" || { echo 'promotion: candidate Organizer did not become healthy' >&2; exit 1; }
 
 ORGANIZER_BASE_URL="http://127.0.0.1:${PRODUCTION_ORGANIZER_PORT}" node "$smoke_script"
