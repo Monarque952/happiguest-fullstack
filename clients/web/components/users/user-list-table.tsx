@@ -19,10 +19,10 @@ export function UserListTable({
   onResetPassword,
 }: UserListTableProps) {
   return (
-    <div className="responsive-data-scroll overflow-x-auto border border-slate-200 bg-white">
+    <div className="responsive-data-scroll overflow-x-auto border border-[var(--hg-line)] bg-white">
       <table className="min-w-[50rem] w-full text-left border-collapse text-xs">
         <thead>
-          <tr className="border-b border-slate-200 bg-slate-50 font-semibold uppercase tracking-wider text-slate-600">
+          <tr className="border-b border-[var(--hg-line)] bg-[var(--hg-surface)] font-semibold uppercase tracking-wider text-[var(--hg-muted)]">
             <th scope="col" className="px-4 py-3">
               Utilisateur
             </th>
@@ -43,15 +43,15 @@ export function UserListTable({
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-200">
+        <tbody className="divide-y divide-[var(--hg-line)]">
           {users.map((user) => (
-            <tr key={user.id} className="hover:bg-slate-50/70 transition-colors">
-              <td className="px-4 py-3 font-mono font-bold text-slate-900 flex items-center gap-2">
-                <UserIcon className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+            <tr key={user.id} className="hover:bg-[var(--hg-surface)]/70 transition-colors">
+              <td className="px-4 py-3 font-mono font-bold text-[var(--hg-ink)] flex items-center gap-2">
+                <UserIcon className="h-3.5 w-3.5 text-[var(--hg-muted)]" aria-hidden="true" />
                 @{user.username}
               </td>
 
-              <td className="px-4 py-3 font-medium text-slate-800">
+              <td className="px-4 py-3 font-medium text-[var(--hg-ink)]">
                 {user.displayName}
               </td>
 
@@ -75,7 +75,7 @@ export function UserListTable({
                 </span>
               </td>
 
-              <td className="px-4 py-3 text-slate-500">
+              <td className="px-4 py-3 text-[var(--hg-muted)]">
                 {user.mustChangePassword ? (
                   <span className="text-amber-700 font-medium">
                     Changement requis
@@ -90,7 +90,7 @@ export function UserListTable({
                   <button
                     type="button"
                     onClick={() => onEdit(user)}
-                    className="border border-slate-300 p-1 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                    className="border border-[var(--hg-line)] p-1 text-[var(--hg-muted)] hover:bg-[var(--hg-brand-soft)] hover:text-[var(--hg-ink)]"
                     title="Modifier l'utilisateur"
                     aria-label={`Modifier ${user.username}`}
                   >
@@ -100,7 +100,7 @@ export function UserListTable({
                   <button
                     type="button"
                     onClick={() => onResetPassword(user)}
-                    className="border border-slate-300 p-1 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                    className="border border-[var(--hg-line)] p-1 text-[var(--hg-muted)] hover:bg-[var(--hg-brand-soft)] hover:text-[var(--hg-ink)]"
                     title="Réinitialiser le mot de passe"
                     aria-label={`Réinitialiser le mot de passe de ${user.username}`}
                   >

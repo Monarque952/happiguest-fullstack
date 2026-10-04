@@ -18,23 +18,23 @@ export function PageHeader({
   actions,
 }: PageHeaderProps) {
   return (
-    <div className="border-b border-slate-200 bg-white px-4 py-4 sm:px-6 sm:py-5">
+    <div className="border-b border-[var(--hg-line)] bg-[var(--hg-surface-raised)] px-4 py-5 sm:px-6 sm:py-6">
       <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           {backHref && (
             <Link
               href={backHref}
-              className="mb-2 inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-800"
+              className="mb-2 inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold text-[var(--hg-muted)] hover:bg-[var(--hg-brand-soft)] hover:text-[var(--hg-ink)]"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               {backLabel}
             </Link>
           )}
-          <h1 className="break-words text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+          <h1 className="break-words text-2xl font-semibold tracking-tight text-[var(--hg-ink)] sm:text-3xl">
             {title}
           </h1>
           {description && (
-            <p className="mt-1 max-w-3xl text-sm leading-5 text-slate-500">{description}</p>
+            <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--hg-muted)]">{description}</p>
           )}
         </div>
         {actions && (

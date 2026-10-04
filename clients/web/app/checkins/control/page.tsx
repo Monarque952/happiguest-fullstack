@@ -53,7 +53,7 @@ export default function AccessControlPage() {
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap">
             <Link
               href="/checkins"
-              className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 sm:w-auto"
+              className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 border border-[var(--hg-line)] bg-white px-3 py-1.5 text-xs font-medium text-[var(--hg-ink)] hover:bg-[var(--hg-surface)] sm:w-auto"
             >
               <History className="h-3.5 w-3.5" aria-hidden="true" />
               Consulter l'historique
@@ -156,7 +156,7 @@ export default function AccessControlPage() {
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-100"
+                    className="border border-[var(--hg-line)] bg-white px-3 py-1.5 text-xs text-[var(--hg-ink)] hover:bg-[var(--hg-brand-soft)]"
                   >
                     Réessayer avec un autre code
                   </button>

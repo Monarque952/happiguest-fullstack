@@ -32,12 +32,12 @@ const STATUS_CONFIG: Record<
   CANCELLED: {
     label: 'Annulé',
     dotClass: 'bg-slate-400',
-    textClass: 'text-slate-600 line-through',
+    textClass: 'text-[var(--hg-muted)] line-through',
   },
   EXPIRED: {
     label: 'Expiré',
     dotClass: 'bg-slate-400',
-    textClass: 'text-slate-600',
+    textClass: 'text-[var(--hg-muted)]',
   },
   REVOKED: {
     label: 'Révoqué',
@@ -47,12 +47,12 @@ const STATUS_CONFIG: Record<
   DRAFT: {
     label: 'Brouillon',
     dotClass: 'bg-slate-400',
-    textClass: 'text-slate-600',
+    textClass: 'text-[var(--hg-muted)]',
   },
   ARCHIVED: {
     label: 'Archivé',
     dotClass: 'bg-slate-400',
-    textClass: 'text-slate-500',
+    textClass: 'text-[var(--hg-muted)]',
   },
 };
 
@@ -60,7 +60,7 @@ export function StatusBadge({ status }: StatusBadgeProps) {
   const config = STATUS_CONFIG[status] || {
     label: status,
     dotClass: 'bg-slate-400',
-    textClass: 'text-slate-700',
+    textClass: 'text-[var(--hg-ink)]',
   };
 
   return (

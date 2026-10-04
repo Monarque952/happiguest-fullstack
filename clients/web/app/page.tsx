@@ -51,7 +51,7 @@ export default function DashboardPage() {
               type="button"
               onClick={() => refetch()}
               disabled={isFetching}
-              className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 sm:w-auto"
+              className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--hg-line)] bg-[var(--hg-surface-raised)] px-3 py-1.5 text-xs font-semibold text-[var(--hg-muted)] transition-colors hover:border-[var(--hg-brand)] hover:bg-[var(--hg-brand-soft)] hover:text-[var(--hg-ink)] disabled:opacity-50 sm:w-auto"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${isFetching ? 'animate-spin' : ''}`}
@@ -62,7 +62,7 @@ export default function DashboardPage() {
 
             <Link
               href="/checkins/control"
-              className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 border border-slate-900 bg-slate-900 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-slate-800 sm:w-auto"
+              className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--hg-brand)] bg-[var(--hg-brand)] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[var(--hg-brand-strong)] sm:w-auto"
             >
               <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
               Contrôler un badge QR
@@ -71,7 +71,7 @@ export default function DashboardPage() {
             {isAdmin && (
               <Link
                 href="/invitations/new"
-                className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 sm:w-auto"
+                className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--hg-line)] bg-[var(--hg-surface-raised)] px-3 py-1.5 text-xs font-semibold text-[var(--hg-muted)] transition-colors hover:border-[var(--hg-brand)] hover:bg-[var(--hg-brand-soft)] hover:text-[var(--hg-ink)] sm:w-auto"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 Nouvelle invitation
@@ -83,7 +83,7 @@ export default function DashboardPage() {
 
       <div className="mt-6 space-y-6">
         {isLoading && (
-          <div className="border border-slate-200 bg-white p-12">
+            <div className="rounded-2xl border border-[var(--hg-line)] bg-[var(--hg-surface-raised)] p-12 shadow-[var(--hg-shadow-soft)]">
             <StateLoading message="Chargement des indicateurs opérationnels..." />
           </div>
         )}
@@ -100,23 +100,23 @@ export default function DashboardPage() {
         {stats && <KpiGrid stats={stats} />}
 
         {/* Quick action bar */}
-        <div className="border border-slate-200 bg-white p-5">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3">
+        <div className="rounded-2xl border border-[var(--hg-line)] bg-[var(--hg-surface-raised)] p-5 shadow-[var(--hg-shadow-soft)]">
+          <h2 className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-[var(--hg-muted)]">
             Accès rapides aux modules
           </h2>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Link
               href="/checkins/control"
-              className="flex items-center gap-3 border border-slate-200 p-3 hover:bg-slate-50"
+              className="flex items-center gap-3 rounded-xl border border-[var(--hg-line)] p-3 transition-colors hover:border-[var(--hg-brand)] hover:bg-[var(--hg-brand-soft)]"
             >
-              <div className="flex h-8 w-8 items-center justify-center border border-slate-900 bg-slate-900 text-white">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--hg-brand)] text-white">
                 <QrCode className="h-4 w-4" aria-hidden="true" />
               </div>
               <div>
-                <div className="text-xs font-bold text-slate-900">
+                <div className="text-xs font-bold text-[var(--hg-ink)]">
                   Contrôle & Scanner
                 </div>
-                <div className="text-[11px] text-slate-500">
+                <div className="text-[11px] text-[var(--hg-muted)]">
                   Vérification de QR et check-in
                 </div>
               </div>
@@ -124,14 +124,14 @@ export default function DashboardPage() {
 
             <Link
               href="/invitations"
-              className="flex items-center gap-3 border border-slate-200 p-3 hover:bg-slate-50"
+              className="flex items-center gap-3 rounded-xl border border-[var(--hg-line)] p-3 transition-colors hover:border-[var(--hg-brand)] hover:bg-[var(--hg-brand-soft)]"
             >
-              <div className="flex h-8 w-8 items-center justify-center border border-slate-300 bg-slate-100 text-slate-700">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--hg-brand-soft)] text-[var(--hg-brand)]">
                 <Mail className="h-4 w-4" aria-hidden="true" />
               </div>
               <div>
-                <div className="text-xs font-bold text-slate-900">Invitations</div>
-                <div className="text-[11px] text-slate-500">
+                <div className="text-xs font-bold text-[var(--hg-ink)]">Invitations</div>
+                <div className="text-[11px] text-[var(--hg-muted)]">
                   Recherche, filtres et gestion
                 </div>
               </div>
@@ -139,14 +139,14 @@ export default function DashboardPage() {
 
             <Link
               href="/tables"
-              className="flex items-center gap-3 border border-slate-200 p-3 hover:bg-slate-50"
+              className="flex items-center gap-3 rounded-xl border border-[var(--hg-line)] p-3 transition-colors hover:border-[var(--hg-brand)] hover:bg-[var(--hg-brand-soft)]"
             >
-              <div className="flex h-8 w-8 items-center justify-center border border-slate-300 bg-slate-100 text-slate-700">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--hg-brand-soft)] text-[var(--hg-brand)]">
                 <Grid3X3 className="h-4 w-4" aria-hidden="true" />
               </div>
               <div>
-                <div className="text-xs font-bold text-slate-900">Tables</div>
-                <div className="text-[11px] text-slate-500">
+                <div className="text-xs font-bold text-[var(--hg-ink)]">Tables</div>
+                <div className="text-[11px] text-[var(--hg-muted)]">
                   Affectations et capacités
                 </div>
               </div>
@@ -154,16 +154,16 @@ export default function DashboardPage() {
 
             <Link
               href="/checkins"
-              className="flex items-center gap-3 border border-slate-200 p-3 hover:bg-slate-50"
+              className="flex items-center gap-3 rounded-xl border border-[var(--hg-line)] p-3 transition-colors hover:border-[var(--hg-brand)] hover:bg-[var(--hg-brand-soft)]"
             >
-              <div className="flex h-8 w-8 items-center justify-center border border-slate-300 bg-slate-100 text-slate-700">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--hg-brand-soft)] text-[var(--hg-brand)]">
                 <CheckSquare className="h-4 w-4" aria-hidden="true" />
               </div>
               <div>
-                <div className="text-xs font-bold text-slate-900">
+                <div className="text-xs font-bold text-[var(--hg-ink)]">
                   Historique passages
                 </div>
-                <div className="text-[11px] text-slate-500">
+                <div className="text-[11px] text-[var(--hg-muted)]">
                   Journal et reverse check-in
                 </div>
               </div>

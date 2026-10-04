@@ -30,7 +30,7 @@ export function StateError({
   return (
     <div
       role="alert"
-      className="border border-rose-300 bg-rose-50/70 p-5 text-rose-900"
+      className="rounded-2xl border border-rose-200 bg-rose-50/70 p-5 text-rose-900"
     >
       <div className="flex items-start gap-3">
         <AlertTriangle
@@ -53,7 +53,7 @@ export function StateError({
                 type="button"
                 onClick={onRetry}
                 disabled={isRetrying}
-                className="inline-flex items-center gap-1.5 border border-rose-400 bg-white px-3.5 py-1.5 text-xs font-medium text-rose-900 hover:bg-rose-100 disabled:opacity-60"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-rose-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-rose-900 hover:bg-rose-100 disabled:opacity-60"
               >
                 <RefreshCw
                   className={`h-3.5 w-3.5 ${isRetrying ? 'animate-spin' : ''}`}

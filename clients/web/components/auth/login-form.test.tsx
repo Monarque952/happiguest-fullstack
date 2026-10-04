@@ -35,6 +35,7 @@ describe('LoginForm opérations', () => {
     expect(screen.getByText('Opérations et accueil terrain')).toBeInTheDocument();
     expect(screen.getByLabelText("Nom d'utilisateur")).toBeInTheDocument();
     expect(screen.getByLabelText('Mot de passe')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /se connecter/i }).closest('form')).toHaveAttribute('method', 'post');
   });
 
   it('conserve le payload de connexion et nettoie le nom utilisateur', async () => {

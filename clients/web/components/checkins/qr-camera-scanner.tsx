@@ -130,13 +130,13 @@ export function QrCameraScanner({
   const isActive = status === 'starting' || status === 'scanning';
 
   return (
-    <section className="space-y-3 border border-slate-200 bg-slate-50 p-4" aria-label="Scanner QR caméra">
+    <section className="space-y-4 rounded-2xl border border-[var(--hg-line)] bg-[var(--hg-surface)] p-4 sm:p-5" aria-label="Scanner QR caméra">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-700">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--hg-ink)]">
             Scanner avec la caméra
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs leading-5 text-[var(--hg-muted)]">
             Cadrez le QR de l’invitation dans la zone de lecture.
           </p>
         </div>
@@ -151,7 +151,7 @@ export function QrCameraScanner({
                   if (supported) setTorchOn((current) => !current);
                 });
               }}
-              className="inline-flex min-h-10 items-center gap-2 border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+              className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[var(--hg-line)] bg-white px-3 py-2 text-xs font-semibold text-[var(--hg-muted)] hover:border-[var(--hg-brand)] hover:bg-[var(--hg-brand-soft)] hover:text-[var(--hg-ink)]"
               aria-pressed={torchOn}
             >
               <Flashlight className="h-4 w-4" aria-hidden="true" />
@@ -162,7 +162,7 @@ export function QrCameraScanner({
             <button
               type="button"
               onClick={stopCamera}
-              className="inline-flex min-h-10 items-center gap-2 border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+              className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[var(--hg-line)] bg-white px-3 py-2 text-xs font-semibold text-[var(--hg-muted)] hover:border-[var(--hg-brand)] hover:bg-[var(--hg-brand-soft)] hover:text-[var(--hg-ink)]"
             >
               <CameraOff className="h-4 w-4" aria-hidden="true" />
               Arrêter la caméra
@@ -172,7 +172,7 @@ export function QrCameraScanner({
               type="button"
               onClick={() => void startCamera()}
               disabled={disabled || status === 'detected' || status === 'starting'}
-              className="inline-flex min-h-10 items-center gap-2 bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[var(--hg-brand)] px-3 py-2 text-xs font-semibold text-white hover:bg-[var(--hg-brand-strong)] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {status === 'starting' ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -186,7 +186,7 @@ export function QrCameraScanner({
       </div>
 
       {cameras.length > 1 && isActive && (
-        <label className="block text-xs font-semibold text-slate-700" htmlFor="qr-camera-select">
+        <label className="block text-xs font-semibold text-[var(--hg-ink)]" htmlFor="qr-camera-select">
           Caméra utilisée
           <select
             id="qr-camera-select"
@@ -195,7 +195,7 @@ export function QrCameraScanner({
               setSelectedCameraId(event.target.value);
               void startCamera(event.target.value);
             }}
-            className="mt-1.5 block min-h-10 w-full border border-slate-300 bg-white px-3 text-sm font-normal text-slate-900 outline-none focus:border-slate-900 sm:max-w-sm"
+            className="mt-1.5 block min-h-10 w-full rounded-xl border border-[var(--hg-line)] bg-white px-3 text-sm font-normal text-[var(--hg-ink)] outline-none focus:border-[var(--hg-brand)] focus:ring-4 focus:ring-[var(--hg-brand)]/10 sm:max-w-sm"
           >
             {cameras.map((camera) => (
               <option key={camera.deviceId} value={camera.deviceId}>
@@ -206,7 +206,7 @@ export function QrCameraScanner({
         </label>
       )}
 
-      <div className="relative overflow-hidden border border-slate-300 bg-slate-900 aspect-video min-h-40 sm:min-h-56">
+      <div className="relative aspect-video min-h-40 overflow-hidden rounded-xl border border-[var(--hg-ink)] bg-[var(--hg-ink)] sm:min-h-56">
         <video
           ref={videoRef}
           className="h-full w-full object-cover"
@@ -215,7 +215,7 @@ export function QrCameraScanner({
           aria-label="Aperçu de la caméra pour scanner un code QR"
         />
         {!isActive && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-slate-900/90 px-4 text-center text-white">
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[var(--hg-ink)]/90 px-4 text-center text-white">
             {status === 'detected' ? (
               <RefreshCw className="h-6 w-6" aria-hidden="true" />
             ) : (
@@ -232,7 +232,7 @@ export function QrCameraScanner({
         </p>
       )}
       {status === 'detected' && (
-        <p className="text-xs text-slate-600" aria-live="polite">
+        <p className="text-xs text-[var(--hg-muted)]" aria-live="polite">
           {STATUS_COPY.detected}
         </p>
       )}

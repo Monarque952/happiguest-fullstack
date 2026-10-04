@@ -5,6 +5,7 @@ const organizerBaseUrl = (process.env.HAPPI_E2E_ORGANIZER_URL || 'https://guest.
 const guestBaseUrl = (process.env.HAPPI_E2E_GUEST_URL || 'https://invite.happinesskolwezi.com').replace(/\/+$/, '');
 const username = process.env.HAPPI_E2E_USERNAME;
 const password = process.env.HAPPI_E2E_PASSWORD;
+const existingEventId = process.env.HAPPI_E2E_EXISTING_EVENT_ID;
 
 if (!username || !password) {
   throw new Error('Set HAPPI_E2E_USERNAME and HAPPI_E2E_PASSWORD only in the process environment.');
@@ -20,6 +21,7 @@ const fixture = {
   accessId: null,
   guestToken: null,
   checkInId: null,
+  existingEventOriginalStatus: null,
 };
 
 function unwrap(body) {
@@ -98,45 +100,61 @@ async function runQualification() {
   const me = unwrap(await request(apiBaseUrl, '/api/v1/auth/me', { bearer: fixture.accessToken, expected: 200, label: 'current user' }).then((r) => r.body));
   assert(me?.username, 'current user response is incomplete');
 
-  const organization = unwrap((await request(apiBaseUrl, '/api/v1/organizations', {
-    method: 'POST',
-    bearer: fixture.accessToken,
-    body: { name: unique('organization'), slug: `happiguest-e2e-${crypto.randomUUID().slice(0, 8)}` },
-    expected: 200,
-    label: 'temporary organization creation',
-  })).body);
-  fixture.organizationId = organization?.id;
-  assert(fixture.organizationId, 'temporary organization creation did not return an id');
+  if (existingEventId) {
+    fixture.eventId = existingEventId;
+    const existingEvent = unwrap((await request(apiBaseUrl, `/api/v1/events/${fixture.eventId}`, {
+      bearer: fixture.accessToken,
+      expected: 200,
+      label: 'existing event lookup',
+    })).body);
+    fixture.existingEventOriginalStatus = existingEvent?.status;
+    assert(['ACTIVE', 'ARCHIVED'].includes(fixture.existingEventOriginalStatus), 'existing event must be ACTIVE or ARCHIVED');
+    if (fixture.existingEventOriginalStatus === 'ARCHIVED') {
+      await request(apiBaseUrl, `/api/v1/events/${fixture.eventId}/restore`, {
+        method: 'POST', bearer: fixture.accessToken, expected: 200, label: 'existing event activation',
+      });
+    }
+  } else {
+    const organization = unwrap((await request(apiBaseUrl, '/api/v1/organizations', {
+      method: 'POST',
+      bearer: fixture.accessToken,
+      body: { name: unique('organization'), slug: `happiguest-e2e-${crypto.randomUUID().slice(0, 8)}` },
+      expected: 200,
+      label: 'temporary organization creation',
+    })).body);
+    fixture.organizationId = organization?.id;
+    assert(fixture.organizationId, 'temporary organization creation did not return an id');
 
-  await request(apiBaseUrl, `/api/v1/organizations/${fixture.organizationId}`, {
-    method: 'PATCH', bearer: fixture.accessToken,
-    body: { name: organization.name, slug: organization.slug },
-    expected: 200, label: 'organization lifecycle update',
-  });
+    await request(apiBaseUrl, `/api/v1/organizations/${fixture.organizationId}`, {
+      method: 'PATCH', bearer: fixture.accessToken,
+      body: { name: organization.name, slug: organization.slug },
+      expected: 200, label: 'organization lifecycle update',
+    });
 
-  const event = unwrap((await request(apiBaseUrl, `/api/v1/organizations/${fixture.organizationId}/events`, {
-    method: 'POST',
-    bearer: fixture.accessToken,
-    body: { name: unique('event'), startsAt: new Date().toISOString() },
-    expected: 200,
-    label: 'temporary event creation',
-  })).body);
-  fixture.eventId = event?.id;
-  assert(fixture.eventId, 'temporary event creation did not return an id');
+    const event = unwrap((await request(apiBaseUrl, `/api/v1/organizations/${fixture.organizationId}/events`, {
+      method: 'POST',
+      bearer: fixture.accessToken,
+      body: { name: unique('event'), startsAt: new Date().toISOString() },
+      expected: 200,
+      label: 'temporary event creation',
+    })).body);
+    fixture.eventId = event?.id;
+    assert(fixture.eventId, 'temporary event creation did not return an id');
 
-  await request(apiBaseUrl, `/api/v1/events/${fixture.eventId}`, {
-    method: 'PATCH', bearer: fixture.accessToken,
-    body: { name: event.name, startsAt: event.startsAt, endsAt: event.endsAt },
-    expected: 200, label: 'event lifecycle update',
-  });
+    await request(apiBaseUrl, `/api/v1/events/${fixture.eventId}`, {
+      method: 'PATCH', bearer: fixture.accessToken,
+      body: { name: event.name, startsAt: event.startsAt, endsAt: event.endsAt },
+      expected: 200, label: 'event lifecycle update',
+    });
 
-  // Newly created events start as DRAFT; the public RSVP contract only exposes ACTIVE events.
-  await request(apiBaseUrl, `/api/v1/events/${fixture.eventId}/archive`, {
-    method: 'POST', bearer: fixture.accessToken, expected: 200, label: 'event preparation archive',
-  });
-  await request(apiBaseUrl, `/api/v1/events/${fixture.eventId}/restore`, {
-    method: 'POST', bearer: fixture.accessToken, expected: 200, label: 'event activation',
-  });
+    // Newly created events start as DRAFT; the public RSVP contract only exposes ACTIVE events.
+    await request(apiBaseUrl, `/api/v1/events/${fixture.eventId}/archive`, {
+      method: 'POST', bearer: fixture.accessToken, expected: 200, label: 'event preparation archive',
+    });
+    await request(apiBaseUrl, `/api/v1/events/${fixture.eventId}/restore`, {
+      method: 'POST', bearer: fixture.accessToken, expected: 200, label: 'event activation',
+    });
+  }
 
   const memberships = unwrap((await request(apiBaseUrl, '/api/v1/me/events', {
     bearer: fixture.accessToken, expected: 200, label: 'event membership listing',
@@ -258,7 +276,7 @@ async function cleanup() {
       method: 'DELETE', bearer: fixture.accessToken, headers: { 'X-Event-ID': fixture.eventId }, expected: 200, label: 'table delete',
     }));
   }
-  if (fixture.eventId && fixture.accessToken) {
+  if (fixture.eventId && fixture.accessToken && fixture.existingEventOriginalStatus === 'ARCHIVED') {
     await safe('event archive', () => request(apiBaseUrl, `/api/v1/events/${fixture.eventId}/archive`, {
       method: 'POST', bearer: fixture.accessToken, expected: 200, label: 'event archive',
     }));
@@ -274,8 +292,8 @@ async function cleanup() {
     }));
   }
   if (errors.length) throw new Error(`Cleanup incomplete: ${errors.join('; ')}`);
-  console.log('Production end-to-end cleanup: PASS (link revoked, invitation canceled, table deleted, event archived)');
-  console.log('Temporary organization archived: V1.1 preserves its audit trail and exposes no physical organization deletion.');
+  console.log(`Production end-to-end cleanup: PASS (link revoked, invitation canceled, table deleted${fixture.existingEventOriginalStatus === 'ARCHIVED' ? ', event re-archived' : ''})`);
+  if (fixture.organizationId) console.log('Temporary organization archived: V1.1 preserves its audit trail and exposes no physical organization deletion.');
 }
 
 let failure = null;

@@ -114,7 +114,7 @@ export function AccessRefusalPanel({
             disabled={isSubmitting}
             required
             placeholder="ex: Invitation déjà utilisée, comportement hostile, pièce d'identité non conforme, QR falsifié..."
-            className="mt-1 block w-full border border-rose-300 bg-white p-2.5 text-xs text-slate-900 placeholder-slate-400 focus:border-rose-700 focus:outline-none"
+            className="mt-1 block w-full border border-rose-300 bg-white p-2.5 text-xs text-[var(--hg-ink)] placeholder:text-[var(--hg-muted)] focus:border-rose-700 focus:outline-none"
             autoFocus
           />
         </div>
@@ -124,7 +124,7 @@ export function AccessRefusalPanel({
             type="button"
             onClick={onCancel}
             disabled={isSubmitting}
-            className="border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+            className="border border-[var(--hg-line)] bg-white px-4 py-2 text-xs font-medium text-[var(--hg-ink)] hover:bg-[var(--hg-brand-soft)] disabled:opacity-50"
           >
             Annuler
           </button>

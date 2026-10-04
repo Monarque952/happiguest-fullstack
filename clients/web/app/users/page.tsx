@@ -88,7 +88,7 @@ export default function UsersPage() {
               type="button"
               onClick={() => refetch()}
               disabled={isFetching}
-              className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 sm:w-auto"
+              className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 border border-[var(--hg-line)] bg-white px-3 py-1.5 text-xs font-medium text-[var(--hg-ink)] hover:bg-[var(--hg-surface)] disabled:opacity-50 sm:w-auto"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${isFetching ? 'animate-spin' : ''}`}
@@ -99,7 +99,7 @@ export default function UsersPage() {
 
             <Link
               href="/users/new"
-              className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 border border-slate-900 bg-slate-900 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-slate-800 sm:w-auto"
+              className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 border border-[var(--hg-brand)] bg-[var(--hg-ink)] px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[var(--hg-ink-soft)] sm:w-auto"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               Créer un utilisateur
@@ -111,15 +111,15 @@ export default function UsersPage() {
       <div className="mt-6 space-y-4">
         {/* Edit User Inline Form */}
         {editingUser && (
-          <div className="border border-slate-300 bg-white p-5">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900">
+          <div className="border border-[var(--hg-line)] bg-white p-5">
+            <div className="flex items-center justify-between border-b border-[var(--hg-line)] pb-3 mb-4">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--hg-ink)]">
                 Modifier l'utilisateur @{editingUser.username}
               </h3>
               <button
                 type="button"
                 onClick={() => setEditingUser(null)}
-                className="text-xs text-slate-500 hover:text-slate-800"
+                className="text-xs text-[var(--hg-muted)] hover:text-[var(--hg-ink)]"
               >
                 Fermer
               </button>
@@ -189,7 +189,7 @@ export default function UsersPage() {
         )}
 
         {isLoading ? (
-          <div className="border border-slate-200 bg-white p-12">
+          <div className="border border-[var(--hg-line)] bg-white p-12">
             <StateLoading message="Chargement des utilisateurs..." />
           </div>
         ) : users.length === 0 ? (

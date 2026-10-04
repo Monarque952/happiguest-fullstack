@@ -92,13 +92,21 @@ if (!eventId) {
 
 if (eventId) {
   const eventHeaders = { ...sessionHeaders, 'X-Event-ID': eventId, 'X-Request-ID': crypto.randomUUID() };
-  requireStatus('Event details', await request(organizerPath(`/api/backend/api/v1/events/${eventId}`), { headers: eventHeaders }), 200);
-  requireStatus('Invitation read', await request(organizerPath('/api/backend/api/v1/invitations?query=&page=0&size=50'), { headers: eventHeaders }), 200);
-  requireStatus('Table read', await request(organizerPath('/api/backend/api/v1/tables'), { headers: eventHeaders }), 200);
-  requireStatus('Team read', await request(organizerPath(`/api/backend/api/v1/events/${eventId}/memberships`), { headers: eventHeaders }), 200);
-  console.log('Organizer authenticated event-scoped reads: PASS');
+  const eventDetails = await request(organizerPath(`/api/backend/api/v1/events/${eventId}`), { headers: eventHeaders });
+  requireStatus('Event details', eventDetails, 200);
 
-  if (process.env.ORGANIZER_SMOKE_TABLE_MUTATION === 'true') {
+  // Memberships can remain active after their event has been archived. In that
+  // case the API must reject operational reads with 403; report this as a
+  // qualification skip instead of misclassifying it as a client regression.
+  if (eventDetails.body?.status !== 'ACTIVE') {
+    console.log(`Organizer event-scoped checks: SKIPPED (event ${eventId} status is ${eventDetails.body?.status || 'unknown'})`);
+  } else {
+    requireStatus('Invitation read', await request(organizerPath('/api/backend/api/v1/invitations?query=&page=0&size=50'), { headers: eventHeaders }), 200);
+    requireStatus('Table read', await request(organizerPath('/api/backend/api/v1/tables'), { headers: eventHeaders }), 200);
+    requireStatus('Team read', await request(organizerPath(`/api/backend/api/v1/events/${eventId}/memberships`), { headers: eventHeaders }), 200);
+    console.log('Organizer authenticated event-scoped reads: PASS');
+
+    if (process.env.ORGANIZER_SMOKE_TABLE_MUTATION === 'true') {
     const createdTable = await request(organizerPath('/api/backend/api/v1/tables'), {
       method: 'POST',
       headers: eventHeaders,
@@ -114,9 +122,9 @@ if (eventId) {
     }), 200);
     requireStatus('Table delete', await request(organizerPath(`/api/backend/api/v1/tables/${tableId}`), { method: 'DELETE', headers: eventHeaders }), 200);
     console.log('Organizer reversible table mutation: PASS');
-  }
+    }
 
-  if (process.env.ORGANIZER_SMOKE_INVITATION_MUTATION === 'true') {
+    if (process.env.ORGANIZER_SMOKE_INVITATION_MUTATION === 'true') {
     const qrValue = `codex-smoke-${crypto.randomUUID()}`;
     const createdInvitation = await request(organizerPath('/api/backend/api/v1/invitations'), {
       method: 'POST',
@@ -147,6 +155,7 @@ if (eventId) {
       body: JSON.stringify({ reason: 'Qualification cleanup' }),
     }), 200);
     console.log('Organizer reversible invitation mutation: PASS');
+    }
   }
 } else {
   console.log('Organizer event-scoped checks: SKIPPED (set ORGANIZER_SMOKE_EVENT_ID)');

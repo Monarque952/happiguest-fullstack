@@ -27,7 +27,7 @@ export function KpiGrid({ stats }: KpiGridProps) {
     <div className="space-y-6">
       {/* People Aggregates */}
       <div>
-        <h2 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">
+        <h2 className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-[var(--hg-muted)]">
           Personnes & Fréquentation
         </h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -61,7 +61,7 @@ export function KpiGrid({ stats }: KpiGridProps) {
 
       {/* Invitations Aggregates */}
       <div>
-        <h2 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">
+        <h2 className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-[var(--hg-muted)]">
           État des Invitations
         </h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
