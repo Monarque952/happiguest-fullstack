@@ -74,7 +74,7 @@ export function CheckinReversePanel({
             disabled={isLoading}
             required
             placeholder="ex: Erreur de saisie opérateur, personne ressortie..."
-            className="mt-1 block w-full border border-amber-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:border-amber-700 focus:outline-none"
+            className="mt-1 block w-full border border-amber-300 bg-white px-3 py-2 text-xs text-[var(--hg-ink)] placeholder:text-[var(--hg-muted)] focus:border-amber-700 focus:outline-none"
             autoFocus
           />
         </div>
@@ -84,7 +84,7 @@ export function CheckinReversePanel({
             type="button"
             onClick={onCancel}
             disabled={isLoading}
-            className="border border-slate-300 bg-white px-4 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+            className="border border-[var(--hg-line)] bg-white px-4 py-1.5 text-xs font-medium text-[var(--hg-ink)] hover:bg-[var(--hg-brand-soft)] disabled:opacity-50"
           >
             Abandonner
           </button>

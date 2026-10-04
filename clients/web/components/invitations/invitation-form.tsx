@@ -156,7 +156,7 @@ export function InvitationForm({
   };
 
   return (
-    <div className="min-w-0 border border-slate-200 bg-white p-4 sm:p-6 lg:p-8">
+    <div className="min-w-0 border border-[var(--hg-line)] bg-white p-4 sm:p-6 lg:p-8">
       {Boolean(apiError) && (
         <div className="mb-6">
           <StateError
@@ -169,19 +169,19 @@ export function InvitationForm({
       <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-6" noValidate>
         {/* QR Code Section (Create only) */}
         {!isEditing ? (
-          <div className="border-b border-slate-200 pb-5">
+          <div className="border-b border-[var(--hg-line)] pb-5">
             <label
               htmlFor="qrValue"
-              className="block text-xs font-semibold uppercase tracking-wider text-slate-700"
+              className="block text-xs font-semibold uppercase tracking-wider text-[var(--hg-ink)]"
             >
               Code QR préexistant (Opaque, sensible à la casse, immuable) *
             </label>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-[var(--hg-muted)]">
               Saisissez ou collez la valeur QR exacte de l'invitation imprimée.
               Le client ne génère jamais de QR.
             </p>
             <div className="relative mt-2">
-              <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+              <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-[var(--hg-muted)]">
                 <QrCode className="h-4 w-4" aria-hidden="true" />
               </span>
               <input
@@ -191,10 +191,10 @@ export function InvitationForm({
                 disabled={isSubmitting || isLoading}
                 {...register('qrValue')}
                 placeholder="ex: I1.yCOwiaPXkVxmnoUpqAK-V9kN48_U5IsAoKoyGO0l3Q4"
-                className={`block w-full border bg-white py-2 pl-9 pr-3 font-mono text-xs text-slate-900 placeholder-slate-400 focus:outline-none ${
+                className={`block w-full border bg-white py-2 pl-9 pr-3 font-mono text-xs text-[var(--hg-ink)] placeholder:text-[var(--hg-muted)] focus:outline-none ${
                   errors.qrValue
                     ? 'border-rose-500 focus:border-rose-600'
-                    : 'border-slate-300 focus:border-slate-900'
+                    : 'border-[var(--hg-line)] focus:border-[var(--hg-brand)]'
                 }`}
               />
             </div>
@@ -205,12 +205,12 @@ export function InvitationForm({
             )}
           </div>
         ) : (
-          <div className="border-b border-slate-200 pb-4">
-            <div className="flex items-center justify-between text-xs text-slate-500">
+          <div className="border-b border-[var(--hg-line)] pb-4">
+            <div className="flex items-center justify-between text-xs text-[var(--hg-muted)]">
               <span className="font-semibold uppercase tracking-wider">
                 Code QR (Immuable)
               </span>
-              <span className="font-mono text-slate-700">
+              <span className="font-mono text-[var(--hg-ink)]">
                 {initialData?.qrValue || '•••••••• (réservé)'}
               </span>
             </div>
@@ -222,7 +222,7 @@ export function InvitationForm({
           <div>
             <label
               htmlFor="displayName"
-              className="block text-xs font-semibold uppercase tracking-wider text-slate-700"
+              className="block text-xs font-semibold uppercase tracking-wider text-[var(--hg-ink)]"
             >
               Nom / Libellé de l'invitation *
             </label>
@@ -232,10 +232,10 @@ export function InvitationForm({
               disabled={isSubmitting || isLoading}
               {...register('displayName')}
               placeholder="ex: Famille Tshisekedi, M. Albert Mukendi..."
-              className={`mt-1.5 block w-full border bg-white px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none ${
+              className={`mt-1.5 block w-full border bg-white px-3 py-2 text-xs text-[var(--hg-ink)] placeholder:text-[var(--hg-muted)] focus:outline-none ${
                 errors.displayName
                   ? 'border-rose-500 focus:border-rose-600'
-                  : 'border-slate-300 focus:border-slate-900'
+                  : 'border-[var(--hg-line)] focus:border-[var(--hg-brand)]'
               }`}
             />
             {errors.displayName && (
@@ -246,7 +246,7 @@ export function InvitationForm({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--hg-ink)]">
               Type d'invitation *
             </label>
             <div className="mt-1.5 grid grid-cols-1 gap-2 min-[380px]:grid-cols-3">
@@ -257,8 +257,8 @@ export function InvitationForm({
                   onClick={() => handleTypeChange(t)}
                   className={`border py-2 text-xs font-medium transition-colors ${
                     selectedType === t
-                      ? 'border-slate-900 bg-slate-900 text-white'
-                      : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                      ? 'border-[var(--hg-brand)] bg-[var(--hg-ink)] text-white'
+                      : 'border-[var(--hg-line)] bg-white text-[var(--hg-ink)] hover:bg-[var(--hg-surface)]'
                   }`}
                 >
                   {t}
@@ -273,7 +273,7 @@ export function InvitationForm({
           <div>
             <label
               htmlFor="capacity"
-              className="block text-xs font-semibold uppercase tracking-wider text-slate-700"
+              className="block text-xs font-semibold uppercase tracking-wider text-[var(--hg-ink)]"
             >
               Capacité autorisée (nombre de personnes) *
             </label>
@@ -283,14 +283,14 @@ export function InvitationForm({
               min={1}
               disabled={isSubmitting || isLoading}
               {...register('capacity', { valueAsNumber: true })}
-              className={`mt-1.5 block w-full border bg-white px-3 py-2 text-xs text-slate-900 focus:outline-none ${
+              className={`mt-1.5 block w-full border bg-white px-3 py-2 text-xs text-[var(--hg-ink)] focus:outline-none ${
                 errors.capacity
                   ? 'border-rose-500 focus:border-rose-600'
-                  : 'border-slate-300 focus:border-slate-900'
+                  : 'border-[var(--hg-line)] focus:border-[var(--hg-brand)]'
               }`}
             />
             {isEditing && initialData && (
-              <p className="mt-1 text-[11px] text-slate-500">
+              <p className="mt-1 text-[11px] text-[var(--hg-muted)]">
                 Déjà admises : {initialData.admittedCount} personne(s). La capacité
                 doit être $\ge$ {initialData.admittedCount}.
               </p>
@@ -305,7 +305,7 @@ export function InvitationForm({
           <div>
             <label
               htmlFor="tableId"
-              className="block text-xs font-semibold uppercase tracking-wider text-slate-700"
+              className="block text-xs font-semibold uppercase tracking-wider text-[var(--hg-ink)]"
             >
               Table assignée (optionnelle)
             </label>
@@ -313,7 +313,7 @@ export function InvitationForm({
               id="tableId"
               disabled={isSubmitting || isLoading}
               {...register('tableId')}
-              className="mt-1.5 block w-full border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-slate-900 focus:outline-none"
+              className="mt-1.5 block w-full border border-[var(--hg-line)] bg-white px-3 py-2 text-xs text-[var(--hg-ink)] focus:border-[var(--hg-brand)] focus:outline-none"
             >
               <option value="">Aucune table assignée</option>
               {tables.map((tbl) => (
@@ -333,7 +333,7 @@ export function InvitationForm({
           <div>
             <label
               htmlFor="phone"
-              className="block text-xs font-semibold uppercase tracking-wider text-slate-700"
+              className="block text-xs font-semibold uppercase tracking-wider text-[var(--hg-ink)]"
             >
               Numéro de téléphone
             </label>
@@ -343,14 +343,14 @@ export function InvitationForm({
               disabled={isSubmitting || isLoading}
               {...register('phone')}
               placeholder="ex: +243 840 855 547"
-              className="mt-1.5 block w-full border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:border-slate-900 focus:outline-none"
+              className="mt-1.5 block w-full border border-[var(--hg-line)] bg-white px-3 py-2 text-xs text-[var(--hg-ink)] placeholder:text-[var(--hg-muted)] focus:border-[var(--hg-brand)] focus:outline-none"
             />
           </div>
 
           <div>
             <label
               htmlFor="notes"
-              className="block text-xs font-semibold uppercase tracking-wider text-slate-700"
+              className="block text-xs font-semibold uppercase tracking-wider text-[var(--hg-ink)]"
             >
               Notes / Remarques opérationnelles
             </label>
@@ -360,13 +360,13 @@ export function InvitationForm({
               disabled={isSubmitting || isLoading}
               {...register('notes')}
               placeholder="ex: Protocole VIP, accès parking Nord..."
-              className="mt-1.5 block w-full border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:border-slate-900 focus:outline-none"
+              className="mt-1.5 block w-full border border-[var(--hg-line)] bg-white px-3 py-2 text-xs text-[var(--hg-ink)] placeholder:text-[var(--hg-muted)] focus:border-[var(--hg-brand)] focus:outline-none"
             />
           </div>
         </div>
 
         {/* Guest List Editor */}
-        <div className="border-t border-slate-200 pt-5">
+        <div className="border-t border-[var(--hg-line)] pt-5">
           <GuestListEditor
             guests={guests}
             onChange={setGuests}
@@ -376,11 +376,11 @@ export function InvitationForm({
         </div>
 
         {/* Action button */}
-        <div className="flex flex-col-reverse items-stretch justify-end gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:items-center">
+        <div className="flex flex-col-reverse items-stretch justify-end gap-3 border-t border-[var(--hg-line)] pt-5 sm:flex-row sm:items-center">
           <button
             type="submit"
             disabled={isSubmitting || isLoading}
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 border border-slate-900 bg-slate-900 px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-slate-800 disabled:opacity-60 sm:w-auto"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 border border-[var(--hg-brand)] bg-[var(--hg-ink)] px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[var(--hg-ink-soft)] disabled:opacity-60 sm:w-auto"
           >
             {isSubmitting || isLoading ? (
               <>

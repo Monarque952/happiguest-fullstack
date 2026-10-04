@@ -78,7 +78,7 @@ export function LoginForm() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6" noValidate>
+        <form method="post" onSubmit={handleSubmit(onSubmit)} className="space-y-6" noValidate>
           <div>
             <label
               htmlFor="username"
@@ -98,7 +98,7 @@ export function LoginForm() {
                 aria-invalid={Boolean(errors.username)}
                 aria-describedby={errors.username ? 'username-error' : undefined}
                 {...register('username')}
-                className={`block min-h-13 w-full rounded-xl border bg-white pl-11 pr-4 text-base text-[var(--hg-ink)] placeholder:text-slate-400 focus:outline-none focus:ring-4 focus:ring-[var(--hg-violet)]/12 ${
+                className={`block min-h-13 w-full rounded-xl border bg-white pl-11 pr-4 text-base text-[var(--hg-ink)] placeholder:text-[var(--hg-muted)] focus:outline-none focus:ring-4 focus:ring-[var(--hg-violet)]/12 ${
                   errors.username
                     ? 'border-rose-500 focus:border-rose-600'
                     : 'border-[var(--hg-line)] focus:border-[var(--hg-violet)]'
@@ -132,7 +132,7 @@ export function LoginForm() {
                 aria-invalid={Boolean(errors.password)}
                 aria-describedby={errors.password ? 'password-error' : undefined}
                 {...register('password')}
-                className={`block min-h-13 w-full rounded-xl border bg-white pl-11 pr-4 text-base text-[var(--hg-ink)] placeholder:text-slate-400 focus:outline-none focus:ring-4 focus:ring-[var(--hg-violet)]/12 ${
+                className={`block min-h-13 w-full rounded-xl border bg-white pl-11 pr-4 text-base text-[var(--hg-ink)] placeholder:text-[var(--hg-muted)] focus:outline-none focus:ring-4 focus:ring-[var(--hg-violet)]/12 ${
                   errors.password
                     ? 'border-rose-500 focus:border-rose-600'
                     : 'border-[var(--hg-line)] focus:border-[var(--hg-violet)]'

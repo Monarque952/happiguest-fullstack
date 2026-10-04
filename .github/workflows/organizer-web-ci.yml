@@ -5,11 +5,13 @@ on:
     branches: [main]
     paths:
       - 'clients/web-organizer/**'
+      - 'brand/happiguest-web-tokens.css'
       - '.github/workflows/organizer-web-ci.yml'
   pull_request:
     branches: [main]
     paths:
       - 'clients/web-organizer/**'
+      - 'brand/happiguest-web-tokens.css'
       - '.github/workflows/organizer-web-ci.yml'
   workflow_dispatch:
 
@@ -52,4 +54,5 @@ jobs:
         run: npm run build
 
       - name: Build production container
-        run: docker build --tag happiguest-organizer:ci .
+        run: docker build --file clients/web-organizer/Dockerfile --tag happiguest-organizer:ci .
+        working-directory: ${{ github.workspace }}

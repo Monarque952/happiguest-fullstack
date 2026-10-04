@@ -54,15 +54,15 @@ export function UserResetPasswordPanel({
   };
 
   return (
-    <div className="border border-slate-300 bg-slate-50 p-5">
-      <div className="flex items-center gap-2 border-b border-slate-200 pb-3">
-        <KeyRound className="h-4 w-4 text-slate-700" aria-hidden="true" />
-        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">
+    <div className="border border-[var(--hg-line)] bg-[var(--hg-surface)] p-5">
+      <div className="flex items-center gap-2 border-b border-[var(--hg-line)] pb-3">
+        <KeyRound className="h-4 w-4 text-[var(--hg-ink)]" aria-hidden="true" />
+        <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--hg-ink)]">
           Réinitialisation du mot de passe pour {user.displayName} (@{user.username})
         </h3>
       </div>
 
-      <p className="mt-2 text-xs text-slate-500">
+      <p className="mt-2 text-xs text-[var(--hg-muted)]">
         Toutes les sessions actives de cet utilisateur seront immédiatement
         révoquées par le serveur.
       </p>
@@ -90,7 +90,7 @@ export function UserResetPasswordPanel({
         <div>
           <label
             htmlFor="reset-password-input"
-            className="block text-xs font-semibold uppercase tracking-wider text-slate-700"
+            className="block text-xs font-semibold uppercase tracking-wider text-[var(--hg-ink)]"
           >
             Nouveau mot de passe temporaire (min. 10 caractères) *
           </label>
@@ -101,10 +101,10 @@ export function UserResetPasswordPanel({
             disabled={isLoading}
             {...register('password')}
             placeholder="••••••••••••"
-            className={`mt-1 block w-full border bg-white px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none ${
+            className={`mt-1 block w-full border bg-white px-3 py-2 text-xs text-[var(--hg-ink)] placeholder:text-[var(--hg-muted)] focus:outline-none ${
               errors.password
                 ? 'border-rose-500 focus:border-rose-600'
-                : 'border-slate-300 focus:border-slate-900'
+                : 'border-[var(--hg-line)] focus:border-[var(--hg-brand)]'
             }`}
           />
           {errors.password && (
@@ -119,14 +119,14 @@ export function UserResetPasswordPanel({
             type="button"
             onClick={onCancel}
             disabled={isLoading}
-            className="border border-slate-300 bg-white px-4 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+            className="border border-[var(--hg-line)] bg-white px-4 py-1.5 text-xs font-medium text-[var(--hg-ink)] hover:bg-[var(--hg-brand-soft)] disabled:opacity-50"
           >
             Annuler
           </button>
           <button
             type="submit"
             disabled={isLoading}
-            className="inline-flex items-center gap-1.5 border border-slate-900 bg-slate-900 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-slate-800 disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 border border-[var(--hg-brand)] bg-[var(--hg-ink)] px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[var(--hg-ink-soft)] disabled:opacity-60"
           >
             {isLoading && (
               <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />

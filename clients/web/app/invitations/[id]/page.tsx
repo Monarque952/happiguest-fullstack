@@ -65,7 +65,7 @@ export default function InvitationDetailPage({
 
       <div className="mt-6">
         {isLoading && (
-          <div className="border border-slate-200 bg-white p-12">
+          <div className="border border-[var(--hg-line)] bg-white p-12">
             <StateLoading message="Chargement des détails de l'invitation..." />
           </div>
         )}

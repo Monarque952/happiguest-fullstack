@@ -1,0 +1,23 @@
+:root {
+  --hg-brand: #5a45fe;
+  --hg-brand-strong: #4631e6;
+  --hg-brand-soft: #eeeaff;
+  --hg-ink: #10182d;
+  --hg-ink-soft: #172033;
+  --hg-surface: #fbfaf8;
+  --hg-surface-raised: #ffffff;
+  --hg-muted: #667085;
+  --hg-line: #e5e7eb;
+  --hg-success: #277a5b;
+  --hg-warning: #b7791f;
+  --hg-danger: #b33b4d;
+  --hg-accent: #b97959;
+  --hg-focus-ring: 0 0 0 4px rgb(90 69 254 / 18%);
+  --hg-radius-control: 0.75rem;
+  --hg-radius-panel: 1rem;
+  --hg-shadow-soft: 0 18px 48px rgb(16 24 45 / 8%);
+  --hg-content-max: 90rem;
+  --hg-touch-target: 2.75rem;
+  --hg-font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --hg-font-display: "Outfit", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+}

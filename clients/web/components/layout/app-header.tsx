@@ -39,12 +39,12 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
   };
 
   return (
-    <header className="sticky top-0 z-30 flex min-h-16 w-full min-w-0 items-center justify-between gap-3 border-b border-slate-200 bg-white px-3 py-2 sm:px-6">
+    <header className="sticky top-0 z-30 flex min-h-16 w-full min-w-0 items-center justify-between gap-3 border-b border-[var(--hg-line)] bg-[var(--hg-surface-raised)]/95 px-3 py-2 backdrop-blur sm:px-6">
       <div className="flex min-w-0 items-center gap-2 sm:gap-3">
         <button
           type="button"
           onClick={onToggleSidebar}
-          className="p-1.5 text-slate-600 hover:text-slate-900 md:hidden"
+          className="grid min-h-11 min-w-11 place-items-center rounded-lg text-[var(--hg-muted)] hover:bg-[var(--hg-brand-soft)] hover:text-[var(--hg-ink)] md:hidden"
           aria-label="Ouvrir le menu"
         >
           <Menu className="h-5 w-5" aria-hidden="true" />
@@ -53,15 +53,15 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
         <div className="flex items-center gap-2">
           <Link
             href="/"
-            className="flex items-center gap-2 text-sm font-bold tracking-tight text-slate-900"
+            className="flex items-center gap-2 text-sm font-bold tracking-tight text-[var(--hg-ink)]"
           >
             <Image src="/icon.svg" alt="" width={28} height={28} className="h-7 w-7" />
             <span className="hidden sm:inline">HappiGuest</span>
           </Link>
-          <span className="hidden font-mono text-xs text-slate-400 sm:inline">
+          <span className="hidden font-mono text-xs text-[var(--hg-line)] sm:inline">
             /
           </span>
-          <span className="hidden text-xs text-slate-500 sm:inline">
+          <span className="hidden text-xs text-[var(--hg-muted)] sm:inline">
             Portail Web Officiel
           </span>
         </div>
@@ -70,8 +70,8 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
       <div className="flex min-w-0 items-center justify-end gap-2 sm:gap-4">
         {/* Event selector */}
         {operationalEvents.length > 0 ? (
-          <div className="flex min-w-0 max-w-[48vw] items-center gap-2 border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs sm:max-w-none">
-            <Calendar className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+          <div className="flex min-w-0 max-w-[48vw] items-center gap-2 rounded-xl border border-[var(--hg-line)] bg-[var(--hg-brand-soft)] px-2.5 py-1.5 text-xs sm:max-w-none">
+            <Calendar className="h-3.5 w-3.5 text-[var(--hg-brand)]" aria-hidden="true" />
             <label htmlFor="event-selector" className="sr-only">
               Événement actif
             </label>
@@ -79,7 +79,7 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
               id="event-selector"
               value={currentEvent?.eventId || ''}
               onChange={(e) => setCurrentEventId(e.target.value || null)}
-              className="min-w-0 max-w-[35vw] bg-transparent font-medium text-slate-800 outline-none sm:max-w-none"
+              className="min-w-0 max-w-[35vw] bg-transparent font-medium text-[var(--hg-ink)] outline-none sm:max-w-none"
             >
               {operationalEvents.map((ev) => (
                 <option key={ev.id} value={ev.eventId}>
@@ -89,8 +89,8 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
             </select>
           </div>
         ) : (
-          <div className="hidden items-center gap-1.5 text-xs text-slate-500 md:flex">
-            <Calendar className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+          <div className="hidden items-center gap-1.5 text-xs text-[var(--hg-muted)] md:flex">
+            <Calendar className="h-3.5 w-3.5 text-[var(--hg-brand)]" aria-hidden="true" />
             <span>Événement par défaut</span>
           </div>
         )}
@@ -100,7 +100,7 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
             type="button"
             onClick={() => void refreshEvents()}
             disabled={isLoadingEvents}
-            className="hidden items-center gap-2 border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs text-amber-900 hover:bg-amber-100 disabled:opacity-60 sm:flex"
+            className="hidden items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs text-amber-900 hover:bg-amber-100 disabled:opacity-60 sm:flex"
             title="Les données affichées sont les dernières données connues"
           >
             <span aria-hidden="true">!</span>
@@ -113,18 +113,18 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <Link
               href="/profile"
-              className="flex items-center gap-2 border-l border-slate-200 pl-3 text-left hover:opacity-80"
+              className="flex items-center gap-2 border-l border-[var(--hg-line)] pl-3 text-left hover:opacity-80"
               title="Voir mon profil"
             >
               <div className="hidden flex-col items-end text-xs sm:flex">
-                <span className="max-w-[8rem] truncate font-semibold text-slate-900">
+                <span className="max-w-[8rem] truncate font-semibold text-[var(--hg-ink)]">
                   {user.displayName}
                 </span>
-                <span className="font-mono text-[10px] text-slate-500">
+                <span className="font-mono text-[10px] text-[var(--hg-muted)]">
                   @{user.username}
                 </span>
               </div>
-              <div className="flex h-7 w-7 items-center justify-center border border-slate-300 bg-slate-100 text-slate-700">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--hg-line)] bg-[var(--hg-brand-soft)] text-[var(--hg-brand)]">
                 <UserIcon className="h-3.5 w-3.5" aria-hidden="true" />
               </div>
             </Link>
@@ -136,7 +136,7 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
             <button
               type="button"
               onClick={handleLogout}
-              className="border border-slate-300 p-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+              className="grid min-h-10 min-w-10 place-items-center rounded-lg border border-[var(--hg-line)] text-[var(--hg-muted)] hover:bg-[var(--hg-brand-soft)] hover:text-[var(--hg-ink)]"
               title="Se déconnecter"
               aria-label="Se déconnecter"
             >

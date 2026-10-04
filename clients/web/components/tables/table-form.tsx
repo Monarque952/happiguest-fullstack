@@ -63,7 +63,7 @@ export function TableForm({
   };
 
   return (
-    <div className="min-w-0 border border-slate-200 bg-white p-4 sm:p-6 lg:p-8">
+    <div className="min-w-0 rounded-2xl border border-[var(--hg-line)] bg-[var(--hg-surface-raised)] p-4 shadow-[var(--hg-shadow-soft)] sm:p-6 lg:p-8">
       {Boolean(apiError) && (
         <div className="mb-6">
           <StateError
@@ -77,7 +77,7 @@ export function TableForm({
         <div>
           <label
             htmlFor="name"
-            className="block text-xs font-semibold uppercase tracking-wider text-slate-700"
+            className="block text-xs font-semibold uppercase tracking-[0.14em] text-[var(--hg-ink)]"
           >
             Nom ou Numéro de la Table *
           </label>
@@ -87,10 +87,10 @@ export function TableForm({
             disabled={isSubmitting || isLoading}
             {...register('name')}
             placeholder="ex: Table VIP 1, Table Honneur, Table 12..."
-            className={`mt-1.5 block w-full border bg-white px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none ${
+            className={`mt-1.5 block w-full border bg-white px-3 py-2 text-xs text-[var(--hg-ink)] placeholder:text-[var(--hg-muted)] focus:outline-none ${
               errors.name
-                ? 'border-rose-500 focus:border-rose-600'
-                : 'border-slate-300 focus:border-slate-900'
+                ? 'rounded-xl border-rose-500 focus:border-rose-600'
+                : 'rounded-xl border-[var(--hg-line)] focus:border-[var(--hg-brand)] focus:ring-4 focus:ring-[var(--hg-brand)]/10'
             }`}
           />
           {errors.name && (
@@ -101,7 +101,7 @@ export function TableForm({
         <div>
           <label
             htmlFor="capacity"
-            className="block text-xs font-semibold uppercase tracking-wider text-slate-700"
+            className="block text-xs font-semibold uppercase tracking-[0.14em] text-[var(--hg-ink)]"
           >
             Capacité maximale (places assises)
           </label>
@@ -114,9 +114,9 @@ export function TableForm({
               setValueAs: (v) => (v === '' || v === null || isNaN(Number(v)) ? null : Number(v)),
             })}
             placeholder="Laisser vide pour illimitée"
-            className="mt-1.5 block w-full border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:border-slate-900 focus:outline-none"
+            className="mt-1.5 block min-h-11 w-full rounded-xl border border-[var(--hg-line)] bg-white px-3 py-2 text-xs text-[var(--hg-ink)] placeholder:text-[var(--hg-muted)] focus:border-[var(--hg-brand)] focus:outline-none focus:ring-4 focus:ring-[var(--hg-brand)]/10"
           />
-          <p className="mt-1 text-[11px] text-slate-500">
+          <p className="mt-2 text-[11px] leading-5 text-[var(--hg-muted)]">
             Laisser vide si la table ne dispose pas d'une limite fixe de convives.
           </p>
           {errors.capacity && (
@@ -129,7 +129,7 @@ export function TableForm({
         <div>
           <label
             htmlFor="notes"
-            className="block text-xs font-semibold uppercase tracking-wider text-slate-700"
+            className="block text-xs font-semibold uppercase tracking-[0.14em] text-[var(--hg-ink)]"
           >
             Remarques / Emplacement
           </label>
@@ -139,15 +139,15 @@ export function TableForm({
             disabled={isSubmitting || isLoading}
             {...register('notes')}
             placeholder="ex: Près de l'estrade, terrasse extérieure..."
-            className="mt-1.5 block w-full border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:border-slate-900 focus:outline-none"
+            className="mt-1.5 block min-h-11 w-full rounded-xl border border-[var(--hg-line)] bg-white px-3 py-2 text-xs text-[var(--hg-ink)] placeholder:text-[var(--hg-muted)] focus:border-[var(--hg-brand)] focus:outline-none focus:ring-4 focus:ring-[var(--hg-brand)]/10"
           />
         </div>
 
-        <div className="flex flex-col-reverse items-stretch justify-end border-t border-slate-200 pt-5 sm:flex-row sm:items-center">
+        <div className="flex flex-col-reverse items-stretch justify-end border-t border-[var(--hg-line)] pt-5 sm:flex-row sm:items-center">
           <button
             type="submit"
             disabled={isSubmitting || isLoading}
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 border border-slate-900 bg-slate-900 px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-slate-800 disabled:opacity-60 sm:w-auto"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--hg-brand)] px-6 py-2.5 text-xs font-semibold text-white hover:bg-[var(--hg-brand-strong)] disabled:opacity-60 sm:w-auto"
           >
             {isSubmitting || isLoading ? (
               <>

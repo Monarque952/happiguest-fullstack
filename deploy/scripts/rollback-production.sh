@@ -44,6 +44,7 @@ nginx -s reload
 # Re-pin the previous application bundle. No database downgrade is attempted.
 docker compose --env-file "$env_file" -f "$compose_file" up -d
 curl --fail --silent --show-error --max-time 5 "http://127.0.0.1:${PRODUCTION_API_PORT}/health" >/dev/null
+curl --fail --silent --show-error --max-time 5 "http://127.0.0.1:${PRODUCTION_WEB_PORT}/login" >/dev/null
 curl --fail --silent --show-error --max-time 5 "http://127.0.0.1:${PRODUCTION_ORGANIZER_PORT}/organizer/login" >/dev/null
 ORGANIZER_BASE_URL="http://127.0.0.1:${PRODUCTION_ORGANIZER_PORT}" node "$smoke_script"
 
