@@ -13,12 +13,15 @@ cat >"$TEST_DIR/production.env" <<EOF
 APP_ENV=production
 PRODUCTION_POSTGRES_IMAGE=postgres:16-alpine@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 PRODUCTION_API_IMAGE=registry.example/backend:release@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+PRODUCTION_WEB_IMAGE=registry.example/web:release@sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
 PRODUCTION_ORGANIZER_IMAGE=registry.example/organizer:release@sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
 PRODUCTION_GUEST_WEB_IMAGE=registry.example/guest-web:release@sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
 PRODUCTION_API_PORT=3601
+PRODUCTION_WEB_PORT=3500
 PRODUCTION_ORGANIZER_PORT=3602
 PRODUCTION_GUEST_WEB_PORT=3603
 HAPPIGUEST_API_BASE_URL=http://api:8080
+HAPPIGUEST_BACKEND_URL=http://api:8080
 GUEST_WEB_ORIGIN=https://invite.happinesskolwezi.com
 POSTGRES_DB=production
 POSTGRES_USER=owner
