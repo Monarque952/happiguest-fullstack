@@ -37,5 +37,7 @@ describe('contrat visuel HappiGuest partagé', () => {
     expect(pageHeader).toContain('var(--hg-line)');
     expect(pageHeader).toContain('var(--hg-ink)');
     expect(loadingState).toContain('var(--hg-brand)');
+    expect(readFileSync(join(root, 'clients/web/components/ui/state-empty.tsx'), 'utf8')).toContain('var(--hg-brand)');
+    expect(readFileSync(join(root, 'clients/web/components/statistics/kpi-metric.tsx'), 'utf8')).toContain('var(--hg-surface-raised)');
   });
 });
