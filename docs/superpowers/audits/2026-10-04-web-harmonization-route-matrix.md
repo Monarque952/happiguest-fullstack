@@ -40,12 +40,13 @@ reste une référence visuelle en lecture seule et n'est pas modifié.
 - Workflow GitHub dédié au client invité ajouté dans `.github/workflows/guest-web-ci.yml`.
 - Formulaire de connexion opérations protégé contre l'exposition des identifiants dans la query string (`POST` explicite + test de régression).
 - Contrôles GitHub déclenchés sur le dernier commit `2eb2255` : Web, Organizer Web et Guest Web passent, y compris les builds de conteneur organisateur.
+- E2E production complet réussi avec `HAPPI_E2E_EXISTING_EVENT_ID` : RSVP invité, résolution QR exacte, check-in, inversion, proxy organisateur et nettoyage (lien révoqué, invitation annulée, table supprimée, événement réarchivé).
 
 ## Contrôles restant explicitement nécessaires
 
 1. Capturer chaque route authentifiée aux largeurs 320, 375, 768, 1024, 1280, 1440 et 1920, ainsi qu'à 200 % de zoom.
 2. Rejouer les parcours authentifiés avec un compte de qualification et vérifier les permissions par rôle.
-3. Exécuter les smoke tests de production et le parcours E2E complet avec des fixtures temporaires nettoyées.
+3. Exécuter les smoke tests de production et le parcours E2E complet avec des fixtures temporaires nettoyées. Le script accepte `HAPPI_E2E_EXISTING_EVENT_ID` pour qualifier une production où la création/gestion d'organisations V1.1 n'est pas encore déployée.
 4. Vérifier les exécutions GitHub Actions de la branche/PR, puis intégrer dans `main` uniquement après validation.
 
 ## Note de qualification production
