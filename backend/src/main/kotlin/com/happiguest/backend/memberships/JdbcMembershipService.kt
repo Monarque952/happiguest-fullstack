@@ -326,7 +326,7 @@ class JdbcMembershipService(
                 com.happiguest.backend.events.EventStatus
                     .valueOf(getString("event_status")),
             operational =
-                getString("event_status") == "ACTIVE" && getString("status") == "ACTIVE" &&
+                getString("event_status") != "ARCHIVED" && getString("status") == "ACTIVE" &&
                     (getTimestamp("expires_at") == null || getTimestamp("expires_at").toInstant().isAfter(java.time.Instant.now())),
             expiresAt = getTimestamp("expires_at")?.toInstant()?.toString(),
         )

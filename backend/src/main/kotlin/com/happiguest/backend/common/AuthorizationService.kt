@@ -37,7 +37,9 @@ class AuthorizationService(
             val state =
                 findEventState(this, user.id, eventId)
                     ?: throw ApiException(404, ErrorCode.EVENT_NOT_FOUND, "Événement introuvable.")
-            if (state.eventStatus != EventStatus.ACTIVE) {
+            // DRAFT events remain usable for organizer preparation and event-scoped
+            // management. ARCHIVED is the terminal state rejected by this policy.
+            if (state.eventStatus == EventStatus.ARCHIVED) {
                 throw ApiException(403, ErrorCode.EVENT_NOT_OPERATIONAL, "Cet événement n'est pas opérationnel.")
             }
             val membership =

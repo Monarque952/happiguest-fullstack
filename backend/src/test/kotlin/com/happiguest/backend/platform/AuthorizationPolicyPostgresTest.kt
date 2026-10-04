@@ -1,10 +1,12 @@
 package com.happiguest.backend.platform
 
 import com.happiguest.backend.common.ApiException
+import com.happiguest.backend.common.AuthorizationService
+import com.happiguest.backend.common.CurrentUser
 import com.happiguest.backend.common.ErrorCode
+import com.happiguest.backend.common.Role
 import com.happiguest.backend.config.AppConfig
 import com.happiguest.backend.database.DatabaseFactory
-import com.happiguest.backend.memberships.JdbcMembershipService
 import org.testcontainers.junit.jupiter.Container
 import org.testcontainers.junit.jupiter.Testcontainers
 import org.testcontainers.postgresql.PostgreSQLContainer
@@ -40,7 +42,7 @@ class AuthorizationPolicyPostgresTest {
 
             val exception =
                 assertFailsWith<ApiException> {
-                    JdbcMembershipService(database).requireActive(userId, eventId)
+                    AuthorizationService(database).requireEventContext(testUser(userId), eventId)
                 }
 
             assertEquals(ErrorCode.EVENT_NOT_OPERATIONAL, exception.code)
@@ -67,7 +69,7 @@ class AuthorizationPolicyPostgresTest {
 
             val exception =
                 assertFailsWith<ApiException> {
-                    JdbcMembershipService(database).requireActive(userId, eventId)
+                    AuthorizationService(database).requireEventContext(testUser(userId), eventId)
                 }
 
             assertEquals(ErrorCode.EVENT_MEMBERSHIP_EXPIRED, exception.code)
@@ -119,12 +121,17 @@ class AuthorizationPolicyPostgresTest {
         organizationId: UUID,
         status: String,
     ) {
-        prepareStatement("INSERT INTO events(id, organization_id, name, status) VALUES (?, ?, ?, ?)").use {
+        prepareStatement("INSERT INTO events(id, organization_id, name, status) VALUES (?, ?, ?, 'ACTIVE')").use {
             it.setObject(1, id)
             it.setObject(2, organizationId)
             it.setString(3, "Authorization Test Event")
-            it.setString(4, status)
             it.executeUpdate()
+        }
+        if (status == "ARCHIVED") {
+            prepareStatement("UPDATE events SET status = 'ARCHIVED', archived_at = CURRENT_TIMESTAMP WHERE id = ?").use {
+                it.setObject(1, id)
+                it.executeUpdate()
+            }
         }
     }
 
@@ -145,4 +152,13 @@ class AuthorizationPolicyPostgresTest {
             it.executeUpdate()
         }
     }
+
+    private fun testUser(userId: UUID) =
+        CurrentUser(
+            id = userId,
+            username = "policy-user",
+            displayName = "Policy User",
+            role = Role.AGENT,
+            mustChangePassword = false,
+        )
 }
