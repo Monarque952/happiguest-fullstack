@@ -5,10 +5,11 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ARG NEXT_PUBLIC_BASE_PATH=/organizer
 ENV NEXT_PUBLIC_BASE_PATH=$NEXT_PUBLIC_BASE_PATH
 
-COPY package.json package-lock.json ./
+COPY clients/web-organizer/package.json clients/web-organizer/package-lock.json ./
 RUN npm ci
 
-COPY . .
+COPY brand/happiguest-web-tokens.css /brand/happiguest-web-tokens.css
+COPY clients/web-organizer/ .
 RUN npm run build
 
 FROM node:20-alpine AS runtime

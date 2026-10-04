@@ -1,11 +1,12 @@
 FROM node:22-alpine AS deps
 WORKDIR /app
-COPY package.json package-lock.json* ./
+COPY clients/web-guest/package.json clients/web-guest/package-lock.json* ./
 RUN npm ci
 FROM node:22-alpine AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
-COPY . .
+COPY brand/happiguest-web-tokens.css /brand/happiguest-web-tokens.css
+COPY clients/web-guest/ .
 RUN npm run build
 FROM node:22-alpine AS runner
 WORKDIR /app
