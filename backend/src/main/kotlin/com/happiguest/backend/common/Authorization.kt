@@ -25,9 +25,6 @@ fun ApplicationCall.requireRole(
     vararg allowed: Role,
 ): Pair<String, Role> {
     val user = currentUser(database)
-    if (user.mustChangePassword) {
-        throw ApiException(403, ErrorCode.PASSWORD_CHANGE_REQUIRED, "Le changement de mot de passe est obligatoire avant toute autre action.")
-    }
-    if (user.role !in allowed) throw ApiException(403, ErrorCode.FORBIDDEN, "Permissions insuffisantes.")
+    AuthorizationService(database).requireGlobalRole(user, *allowed)
     return user.id.toString() to user.role
 }

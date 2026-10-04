@@ -33,6 +33,8 @@ export interface EventMembership {
   username?: string;
   displayName?: string;
   status: EventMembershipStatus;
+  eventStatus?: EventStatus;
+  operational?: boolean;
   expiresAt: string | null;
 }
 

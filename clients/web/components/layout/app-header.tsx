@@ -14,6 +14,7 @@ import {
 import { useAuth } from '@/context/auth-context';
 import { useEvent } from '@/context/event-context';
 import { StatusBadge } from '@/components/ui/status-badge';
+import { getOperationalEvents } from '@/lib/event-context-state';
 
 interface AppHeaderProps {
   onToggleSidebar?: () => void;
@@ -30,6 +31,7 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
     setCurrentEventId,
   } = useEvent();
   const router = useRouter();
+  const operationalEvents = getOperationalEvents(events);
 
   const handleLogout = async () => {
     await logout();
@@ -67,7 +69,7 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
 
       <div className="flex min-w-0 items-center justify-end gap-2 sm:gap-4">
         {/* Event selector */}
-        {events && events.length > 0 ? (
+        {operationalEvents.length > 0 ? (
           <div className="flex min-w-0 max-w-[48vw] items-center gap-2 rounded-xl border border-[var(--hg-line)] bg-[var(--hg-brand-soft)] px-2.5 py-1.5 text-xs sm:max-w-none">
             <Calendar className="h-3.5 w-3.5 text-[var(--hg-brand)]" aria-hidden="true" />
             <label htmlFor="event-selector" className="sr-only">
@@ -79,7 +81,7 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
               onChange={(e) => setCurrentEventId(e.target.value || null)}
               className="min-w-0 max-w-[35vw] bg-transparent font-medium text-[var(--hg-ink)] outline-none sm:max-w-none"
             >
-              {events.map((ev) => (
+              {operationalEvents.map((ev) => (
                 <option key={ev.id} value={ev.eventId}>
                   {ev.eventName} ({ev.role})
                 </option>

@@ -613,7 +613,7 @@ components:
     Error:
       type: object
       required: [error]
-      properties: { error: { type: object, required: [code, message, requestId], properties: { code: { type: string, enum: [VALIDATION_ERROR, UNAUTHORIZED, FORBIDDEN, NOT_FOUND, CONFLICT, UNKNOWN_INVITATION, ALREADY_USED, CAPACITY_EXCEEDED, BLOCKED, CANCELLED, IDEMPOTENCY_CONFLICT, INVALID_CREDENTIALS, ACCOUNT_DISABLED, RATE_LIMITED, INTERNAL_ERROR, DATABASE_UNAVAILABLE, PASSWORD_CHANGE_REQUIRED, EVENT_CONTEXT_REQUIRED, INVITATION_LINK_NOT_FOUND, IDEMPOTENCY_KEY_REQUIRED, ACCESS_MISMATCH, INVALID_RSVP, RSVP_DEADLINE_PASSED, INVITATION_NOT_AVAILABLE] }, message: { type: string }, requestId: { type: string }, details: { type: object, additionalProperties: { type: string } } } } }
+      properties: { error: { type: object, required: [code, message, requestId], properties: { code: { type: string, enum: [VALIDATION_ERROR, UNAUTHORIZED, FORBIDDEN, NOT_FOUND, CONFLICT, UNKNOWN_INVITATION, ALREADY_USED, CAPACITY_EXCEEDED, BLOCKED, CANCELLED, IDEMPOTENCY_CONFLICT, INVALID_CREDENTIALS, ACCOUNT_DISABLED, RATE_LIMITED, INTERNAL_ERROR, DATABASE_UNAVAILABLE, PASSWORD_CHANGE_REQUIRED, EVENT_CONTEXT_REQUIRED, GLOBAL_ROLE_DENIED, EVENT_NOT_FOUND, EVENT_NOT_OPERATIONAL, EVENT_ACCESS_DENIED, EVENT_MEMBERSHIP_EXPIRED, EVENT_PERMISSION_DENIED, INVITATION_LINK_NOT_FOUND, IDEMPOTENCY_KEY_REQUIRED, ACCESS_MISMATCH, INVALID_RSVP, RSVP_DEADLINE_PASSED, INVITATION_NOT_AVAILABLE] }, message: { type: string }, requestId: { type: string }, details: { type: object, additionalProperties: { type: string } } } } }
     Audit:
       type: object
       required: [id, action, metadata, requestId, createdAt]
@@ -678,7 +678,7 @@ components:
         expiresAt: { type: string, format: date-time, nullable: true }
     EventMembershipSummary:
       type: object
-      required: [id, eventId, eventName, organizationId, role, status]
+      required: [id, eventId, eventName, organizationId, role, status, eventStatus, operational]
       properties:
         id: { type: string, format: uuid }
         eventId: { type: string, format: uuid }
@@ -686,6 +686,8 @@ components:
         organizationId: { type: string, format: uuid }
         role: { type: string }
         status: { type: string, enum: [ACTIVE, EXPIRED, REVOKED] }
+        eventStatus: { type: string, enum: [DRAFT, ACTIVE, ARCHIVED] }
+        operational: { type: boolean }
         expiresAt: { type: string, format: date-time, nullable: true }
     UpdateEventMembershipRequest:
       type: object

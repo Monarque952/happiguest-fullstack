@@ -17,6 +17,15 @@ export function groupEventMemberships(memberships: EventMembership[]): EventMemb
   return [...groups.values()];
 }
 
+export function getOperationalEventMemberships(memberships: EventMembership[]): EventMembership[] {
+  return memberships.filter(
+    (membership) =>
+      membership.status === "ACTIVE" &&
+      membership.eventStatus !== "ARCHIVED" &&
+      membership.operational !== false,
+  );
+}
+
 export function organizationLabel(group: EventMembershipGroup): string {
   if (!group.organizationId) return "Organisation non renseignée";
   return `Organisation ${group.organizationId.slice(0, 8)}`;

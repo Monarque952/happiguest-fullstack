@@ -19,6 +19,12 @@ export const ERROR_MESSAGES: Record<string, string> = {
   DATABASE_UNAVAILABLE: 'Le service de base de données est temporairement indisponible.',
   PASSWORD_CHANGE_REQUIRED: 'Le changement de mot de passe est obligatoire pour continuer.',
   EVENT_CONTEXT_REQUIRED: 'Veuillez sélectionner un événement actif avant de poursuivre.',
+  GLOBAL_ROLE_DENIED: 'Votre rôle global ne permet pas cette action.',
+  EVENT_NOT_FOUND: 'L’événement demandé est introuvable.',
+  EVENT_NOT_OPERATIONAL: 'Cet événement est archivé ou n’est pas opérationnel.',
+  EVENT_ACCESS_DENIED: 'Vous n’avez pas d’accès actif à cet événement.',
+  EVENT_MEMBERSHIP_EXPIRED: 'Votre accès à cet événement a expiré.',
+  EVENT_PERMISSION_DENIED: 'Votre rôle ne permet pas cette action pour cet événement.',
   NETWORK_ERROR: 'Impossible de joindre le serveur. Vérifiez votre connexion réseau.',
 };
 

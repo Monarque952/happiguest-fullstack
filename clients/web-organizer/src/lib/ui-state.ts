@@ -1,5 +1,11 @@
 export function getApiBoundaryMessage(code: string): string {
   if (code === "FORBIDDEN") return "Vous n’êtes pas autorisé à consulter cette page.";
+  if (code === "GLOBAL_ROLE_DENIED") return "Votre rôle global ne permet pas cette action.";
+  if (code === "EVENT_NOT_FOUND") return "L’événement demandé est introuvable.";
+  if (code === "EVENT_NOT_OPERATIONAL") return "Cet événement est archivé ou n’est pas opérationnel.";
+  if (code === "EVENT_ACCESS_DENIED") return "Vous n’avez pas d’accès actif à cet événement.";
+  if (code === "EVENT_MEMBERSHIP_EXPIRED") return "Votre accès à cet événement a expiré.";
+  if (code === "EVENT_PERMISSION_DENIED") return "Votre rôle ne permet pas cette action pour cet événement.";
   if (code === "NOT_FOUND") return "La ressource demandée est introuvable.";
   return "Cette page est momentanément indisponible.";
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { EventMembership } from "./api";
-import { groupEventMemberships } from "./event-groups";
+import { getOperationalEventMemberships, groupEventMemberships } from "./event-groups";
 
 const membership = (overrides: Partial<EventMembership>): EventMembership => ({
   id: crypto.randomUUID(),
@@ -32,5 +32,14 @@ describe("groupEventMemberships", () => {
     expect(groupEventMemberships([first, second])).toEqual([
       { organizationId: null, memberships: [first, second] },
     ]);
+  });
+});
+
+describe("getOperationalEventMemberships", () => {
+  it("excludes archived events even when their membership is active", () => {
+    const active = membership({ eventStatus: "ACTIVE", operational: true });
+    const archived = membership({ eventStatus: "ARCHIVED", operational: false });
+
+    expect(getOperationalEventMemberships([active, archived])).toEqual([active]);
   });
 });

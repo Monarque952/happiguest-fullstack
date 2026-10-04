@@ -26,7 +26,7 @@ class JdbcMembershipService(
             prepareStatement(
                 """
                 SELECT em.id, em.event_id, e.name AS event_name, e.organization_id,
-                       em.role, em.status, em.expires_at
+                       e.status AS event_status, em.role, em.status, em.expires_at
                 FROM event_memberships em
                 JOIN events e ON e.id = em.event_id
                 WHERE em.user_id = ?
@@ -189,7 +189,7 @@ class JdbcMembershipService(
                 EventPermission.MANAGE_MEMBERSHIPS -> membership.role in MEMBERSHIP_MANAGER_ROLES
                 EventPermission.AUDIT -> membership.role in AUDIT_ROLES
             }
-        if (!allowed) throw ApiException(403, ErrorCode.FORBIDDEN, "Permissions événementielles insuffisantes.")
+        if (!allowed) throw ApiException(403, ErrorCode.EVENT_PERMISSION_DENIED, "La permission événementielle est insuffisante.")
     }
 
     private fun Connection.findActive(
@@ -322,6 +322,12 @@ class JdbcMembershipService(
             organizationId = getObject("organization_id", UUID::class.java).toString(),
             role = getString("role"),
             status = MembershipStatus.valueOf(getString("status")),
+            eventStatus =
+                com.happiguest.backend.events.EventStatus
+                    .valueOf(getString("event_status")),
+            operational =
+                getString("event_status") != "ARCHIVED" && getString("status") == "ACTIVE" &&
+                    (getTimestamp("expires_at") == null || getTimestamp("expires_at").toInstant().isAfter(java.time.Instant.now())),
             expiresAt = getTimestamp("expires_at")?.toInstant()?.toString(),
         )
 

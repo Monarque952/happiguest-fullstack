@@ -24,6 +24,16 @@ const events: EventMembership[] = [
     status: 'EXPIRED',
     expiresAt: null,
   },
+  {
+    id: 'membership-3',
+    eventId: 'event-3',
+    eventName: 'Événement archivé',
+    organizationId: 'org-1',
+    role: 'ADMIN',
+    status: 'ACTIVE',
+    eventStatus: 'ARCHIVED',
+    expiresAt: null,
+  },
 ];
 
 describe('état du contexte événementiel', () => {
@@ -34,6 +44,10 @@ describe('état du contexte événementiel', () => {
   it('sélectionne le premier événement actif si la sélection stockée est absente ou invalide', () => {
     expect(getEventSelection(events, null)).toBe('event-1');
     expect(getEventSelection(events, 'event-2')).toBe('event-1');
+  });
+
+  it('ignore une membership active rattachée à un événement archivé', () => {
+    expect(getEventSelection(events, 'event-3')).toBe('event-1');
   });
 
   it('conserve les événements déjà chargés lorsqu’une actualisation échoue', () => {

@@ -92,7 +92,9 @@ class SettingsViewModel(
     }
 
     val activeMemberships: List<EventMembership>
-        get() = _uiState.value.eventMemberships.filter { it.status == MembershipStatus.ACTIVE }
+        get() = _uiState.value.eventMemberships.filter {
+            it.status == MembershipStatus.ACTIVE && it.eventStatus == com.happiguest.domain.model.EventStatus.ACTIVE && it.operational
+        }
 
     private fun loadSettings() {
         viewModelScope.launch {

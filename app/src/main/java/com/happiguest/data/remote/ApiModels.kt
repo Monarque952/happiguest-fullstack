@@ -27,6 +27,8 @@ data class EventMembershipDto(
     val organizationId: String,
     val role: String,
     val status: String,
+    val eventStatus: String = "ACTIVE",
+    val operational: Boolean = true,
     val expiresAt: String? = null,
 )
 
