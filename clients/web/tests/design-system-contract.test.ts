@@ -30,4 +30,12 @@ describe('contrat visuel HappiGuest partagé', () => {
     expect(organizerStylesheet).toContain('--hg-violet: var(--hg-brand)');
     expect(organizerStylesheet).toContain('--hg-violet-dark: var(--hg-brand-strong)');
   });
+
+  it('applique les tokens aux primitives de contenu du portail opérations', () => {
+    const pageHeader = readFileSync(join(root, 'clients/web/components/ui/page-header.tsx'), 'utf8');
+    const loadingState = readFileSync(join(root, 'clients/web/components/ui/state-loading.tsx'), 'utf8');
+    expect(pageHeader).toContain('var(--hg-line)');
+    expect(pageHeader).toContain('var(--hg-ink)');
+    expect(loadingState).toContain('var(--hg-brand)');
+  });
 });
