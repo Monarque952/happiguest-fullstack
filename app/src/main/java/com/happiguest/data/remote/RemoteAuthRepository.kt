@@ -47,9 +47,10 @@ class RemoteAuthRepository(
     }
 
     override suspend fun login(username: String, password: String): Result<User> = runCatching {
+        val normalizedUsername = username.trim()
         val response = client.unauthenticatedPost<AuthResponseDto>(
             "api/v1/auth/login",
-            LoginRequestDto(username = username, password = password),
+            LoginRequestDto(username = normalizedUsername, password = password),
         )
         val tokens = SessionTokens(response.accessToken, response.refreshToken, response.accessTokenExpiresAt)
         sessionStore.saveSession(tokens)

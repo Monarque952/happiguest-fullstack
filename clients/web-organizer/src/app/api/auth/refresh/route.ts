@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { accessCookieName, accessCookiePath, refreshCookieName, refreshCookiePath } from "@/lib/runtime";
+import { accessCookieName, accessCookiePath, refreshCookieMaxAge, refreshCookieName, refreshCookiePath } from "@/lib/runtime";
 
 const apiBaseUrl = () => (process.env.HAPPIGUEST_API_BASE_URL ?? process.env.NEXT_PUBLIC_API_BASE_URL ?? "").replace(/\/$/, "");
 
@@ -13,7 +13,7 @@ export async function POST() {
     if (!response.ok) return NextResponse.json(payload, { status: response.status });
     const result = NextResponse.json({ user: payload.user }); const secure = process.env.NODE_ENV === "production";
     result.cookies.set(accessCookieName, payload.accessToken, { httpOnly: true, secure, sameSite: "lax", path: accessCookiePath, maxAge: 60 * 15 });
-    result.cookies.set(refreshCookieName, payload.refreshToken, { httpOnly: true, secure, sameSite: "lax", path: refreshCookiePath, maxAge: 60 * 60 * 24 * 7 });
+    result.cookies.set(refreshCookieName, payload.refreshToken, { httpOnly: true, secure, sameSite: "lax", path: refreshCookiePath, maxAge: refreshCookieMaxAge });
     return result;
   } catch { return NextResponse.json({ error: { code: "NETWORK_ERROR", message: "Le service est momentanément indisponible." } }, { status: 503 }); }
 }

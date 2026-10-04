@@ -468,7 +468,7 @@ components:
     LoginRequest:
       type: object
       required: [username, password]
-      properties: { username: { type: string }, password: { type: string, format: password }, deviceId: { type: string } }
+      properties: { username: { type: string, description: "Identifiant insensible à la casse; les espaces périphériques sont ignorés." }, password: { type: string, format: password }, deviceId: { type: string } }
     RefreshRequest:
       type: object
       required: [refreshToken]

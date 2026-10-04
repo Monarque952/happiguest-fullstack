@@ -22,7 +22,8 @@ class FakeAuthRepository(
     override suspend fun getCurrentUser(): User? = _currentUser.value
 
     override suspend fun login(username: String, password: String): Result<User> = mutex.withLock {
-        val user = DemoData.demoUsers.find { it.username == username }
+        val normalizedUsername = username.trim()
+        val user = DemoData.demoUsers.find { normalizedUsername.equals(it.username, ignoreCase = true) }
         val expectedPass = when (user?.username) {
             "admin.landry" -> "admin123"
             "supervisor.ruth" -> "supervisor123"

@@ -27,7 +27,7 @@ class AuthService(
                     statement.executeQuery().use { if (it.next()) it.getInt(1) else 0 }
                 }
             if (userCount != 0) return@transaction
-            val username = config.bootstrapAdminUsername
+            val username = config.bootstrapAdminUsername?.let(UsernameNormalizer::stored)
             val password = config.bootstrapAdminPassword
             val displayName = config.bootstrapAdminDisplayName
             if (username.isNullOrBlank() || password.isNullOrBlank() || displayName.isNullOrBlank()) {
@@ -56,15 +56,17 @@ class AuthService(
         requestId: String,
     ): AuthResponse =
         database.transaction {
-            if (!rateLimiter.check(this, username)) {
+            val normalizedUsername = UsernameNormalizer.stored(username)
+            val rateKey = UsernameNormalizer.key(normalizedUsername)
+            if (!rateLimiter.check(this, rateKey)) {
                 throw ApiException(429, ErrorCode.RATE_LIMITED, "Trop de tentatives. Réessayez plus tard.")
             }
-            val user = findUser(username)
+            val user = findUser(normalizedUsername)
             if (user == null || !user.active || !hasher.verify(user.passwordHash, password)) {
-                rateLimiter.failure(this, username)
+                rateLimiter.failure(this, rateKey)
                 throw invalidCredentials()
             }
-            rateLimiter.success(this, username)
+            rateLimiter.success(this, rateKey)
             val response = createSession(user, deviceId)
             writeAudit(user.id, "LOGIN", "USER", user.id, requestId = requestId)
             response
@@ -161,8 +163,8 @@ class AuthService(
         }
 
     private fun Connection.findUser(username: String): DbUser? =
-        prepareStatement("SELECT id, username, display_name, password_hash, role, active, must_change_password FROM users WHERE username = ?").use { statement ->
-            statement.setString(1, username)
+        prepareStatement("SELECT id, username, display_name, password_hash, role, active, must_change_password FROM users WHERE lower(btrim(username)) = ?").use { statement ->
+            statement.setString(1, UsernameNormalizer.key(username))
             statement.executeQuery().use { if (it.next()) readUser(it) else null }
         }
 
