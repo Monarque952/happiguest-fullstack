@@ -1,8 +1,8 @@
 package com.happiguest.backend.common
 
 import com.happiguest.backend.database.DatabaseFactory
-import com.happiguest.backend.memberships.EventMembership
 import com.happiguest.backend.events.EventStatus
+import com.happiguest.backend.memberships.EventMembership
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.request.header
 import java.util.UUID

@@ -2,8 +2,8 @@ package com.happiguest.backend.common
 
 import com.happiguest.backend.database.DatabaseFactory
 import com.happiguest.backend.memberships.EventPermission
-import com.happiguest.backend.memberships.JdbcMembershipService
 import io.ktor.server.application.ApplicationCall
+import io.ktor.server.request.header
 import java.util.UUID
 
 /**
@@ -16,12 +16,8 @@ fun ApplicationCall.requireEventPermission(
     eventId: UUID? = null,
 ): EventContext {
     val user = currentUser(database)
-    if (user.mustChangePassword) {
-        throw ApiException(403, ErrorCode.PASSWORD_CHANGE_REQUIRED, "Le changement de mot de passe est obligatoire avant toute autre action.")
-    }
-    val context = requireEventContext(database, eventId)
-    if (user.role != Role.ADMIN) {
-        JdbcMembershipService(database).requirePermission(context.membership, permission)
-    }
-    return context
+    val selectedEventId =
+        eventId ?: request.header("X-Event-ID")?.let { parseUuidOrThrow(it, "X-Event-ID") }
+            ?: throw ApiException(400, ErrorCode.EVENT_CONTEXT_REQUIRED, "Un événement actif doit être sélectionné.")
+    return AuthorizationService(database).requireEventPermission(user, selectedEventId, permission)
 }

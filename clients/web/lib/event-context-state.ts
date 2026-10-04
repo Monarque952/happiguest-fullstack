@@ -4,7 +4,12 @@ export function getEventSelection(
   events: EventMembership[],
   storedEventId: string | null
 ): string | null {
-  const activeEvents = events.filter((event) => event.status === 'ACTIVE');
+  const activeEvents = events.filter(
+    (event) =>
+      event.status === 'ACTIVE' &&
+      event.eventStatus !== 'ARCHIVED' &&
+      event.operational !== false
+  );
   if (activeEvents.some((event) => event.eventId === storedEventId)) {
     return storedEventId;
   }

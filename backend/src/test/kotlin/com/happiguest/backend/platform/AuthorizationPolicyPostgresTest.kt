@@ -38,9 +38,10 @@ class AuthorizationPolicyPostgresTest {
                 insertMembership(eventId, userId, "PLATFORM_ADMIN")
             }
 
-            val exception = assertFailsWith<ApiException> {
-                JdbcMembershipService(database).requireActive(userId, eventId)
-            }
+            val exception =
+                assertFailsWith<ApiException> {
+                    JdbcMembershipService(database).requireActive(userId, eventId)
+                }
 
             assertEquals(ErrorCode.EVENT_NOT_OPERATIONAL, exception.code)
             assertEquals(403, exception.status)
@@ -64,9 +65,10 @@ class AuthorizationPolicyPostgresTest {
                 insertMembership(eventId, userId, "CHECKIN_AGENT", Instant.now().minusSeconds(60))
             }
 
-            val exception = assertFailsWith<ApiException> {
-                JdbcMembershipService(database).requireActive(userId, eventId)
-            }
+            val exception =
+                assertFailsWith<ApiException> {
+                    JdbcMembershipService(database).requireActive(userId, eventId)
+                }
 
             assertEquals(ErrorCode.EVENT_MEMBERSHIP_EXPIRED, exception.code)
             assertEquals(403, exception.status)
@@ -87,7 +89,11 @@ class AuthorizationPolicyPostgresTest {
             ),
         )
 
-    private fun java.sql.Connection.insertUser(id: UUID, username: String, role: String) {
+    private fun java.sql.Connection.insertUser(
+        id: UUID,
+        username: String,
+        role: String,
+    ) {
         prepareStatement(
             "INSERT INTO users(id, username, display_name, password_hash, role) VALUES (?, ?, ?, 'hash', ?)",
         ).use {
@@ -108,7 +114,11 @@ class AuthorizationPolicyPostgresTest {
         }
     }
 
-    private fun java.sql.Connection.insertEvent(id: UUID, organizationId: UUID, status: String) {
+    private fun java.sql.Connection.insertEvent(
+        id: UUID,
+        organizationId: UUID,
+        status: String,
+    ) {
         prepareStatement("INSERT INTO events(id, organization_id, name, status) VALUES (?, ?, ?, ?)").use {
             it.setObject(1, id)
             it.setObject(2, organizationId)

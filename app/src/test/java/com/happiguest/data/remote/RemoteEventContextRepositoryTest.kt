@@ -59,6 +59,23 @@ class RemoteEventContextRepositoryTest {
         assertEquals("event-1", repository.observeSelectedEventId().valueForTest())
     }
 
+    @Test
+    fun `refresh ignores an active membership attached to an archived event`() = runTest {
+        val settings = MemorySettings(selectedEventId = "event-2")
+        val repository = RemoteEventContextRepository(client(settings) {
+            respondJson("""
+                [
+                  {"id":"membership-1","eventId":"event-1","eventName":"Event 1","organizationId":"org-1","role":"CHECKIN_AGENT","status":"ACTIVE","eventStatus":"ACTIVE","operational":true},
+                  {"id":"membership-2","eventId":"event-2","eventName":"Event 2","organizationId":"org-1","role":"CHECKIN_AGENT","status":"ACTIVE","eventStatus":"ARCHIVED","operational":false}
+                ]
+            """.trimIndent())
+        }, settings)
+
+        repository.refresh().getOrThrow()
+
+        assertEquals("event-1", repository.observeSelectedEventId().valueForTest())
+    }
+
     private fun client(
         settings: MemorySettings,
         handler: suspend io.ktor.client.engine.mock.MockRequestHandleScope.(HttpRequestData) -> HttpResponseData,

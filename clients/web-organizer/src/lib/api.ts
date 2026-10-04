@@ -81,6 +81,8 @@ export interface EventMembership {
   displayName?: string | null;
   role: string;
   status: "ACTIVE" | "EXPIRED" | "REVOKED";
+  eventStatus?: "DRAFT" | "ACTIVE" | "ARCHIVED";
+  operational?: boolean;
   expiresAt?: string | null;
 }
 

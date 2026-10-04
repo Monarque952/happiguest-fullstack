@@ -96,7 +96,12 @@ fun AppNavHost(
     val userRole = currentUser?.role
     val memberships by container.eventContextRepository.observeMemberships().collectAsStateWithLifecycle(initialValue = emptyList())
     val selectedEventId by container.eventContextRepository.observeSelectedEventId().collectAsStateWithLifecycle(initialValue = null)
-    val activeEvent = memberships.firstOrNull { it.eventId == selectedEventId && it.status == MembershipStatus.ACTIVE }
+    val activeEvent = memberships.firstOrNull {
+        it.eventId == selectedEventId &&
+            it.status == MembershipStatus.ACTIVE &&
+            it.eventStatus == com.happiguest.domain.model.EventStatus.ACTIVE &&
+            it.operational
+    }
 
     val mustChangePassword = currentUser?.mustChangePassword == true
     val routeAllowed = isRouteAllowed(currentRoute, userRole, mustChangePassword)

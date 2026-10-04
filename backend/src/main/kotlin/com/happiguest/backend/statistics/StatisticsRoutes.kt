@@ -1,9 +1,11 @@
 package com.happiguest.backend.statistics
 
 import com.happiguest.backend.common.Role
+import com.happiguest.backend.common.requireEventPermission
 import com.happiguest.backend.common.requireRole
 import com.happiguest.backend.common.resolveOperationalEventId
 import com.happiguest.backend.database.DatabaseFactory
+import com.happiguest.backend.memberships.EventPermission
 import io.ktor.server.auth.authenticate
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
@@ -18,7 +20,9 @@ fun Route.statisticsRoutes(
     route("/api/v1/statistics") {
         get("/dashboard") {
             call.requireRole(database, Role.AGENT, Role.SUPERVISOR, Role.ADMIN)
-            call.respond(service.dashboard(call.resolveOperationalEventId(database, legacyEventId)))
+            val eventId = call.resolveOperationalEventId(database, legacyEventId)
+            if (eventId != null) call.requireEventPermission(database, EventPermission.READ, eventId)
+            call.respond(service.dashboard(eventId))
         }
     }
 }

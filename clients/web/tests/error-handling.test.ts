@@ -22,6 +22,12 @@ describe('Traitement et Standardisation des Erreurs API', () => {
       'DATABASE_UNAVAILABLE',
       'PASSWORD_CHANGE_REQUIRED',
       'EVENT_CONTEXT_REQUIRED',
+      'GLOBAL_ROLE_DENIED',
+      'EVENT_NOT_FOUND',
+      'EVENT_NOT_OPERATIONAL',
+      'EVENT_ACCESS_DENIED',
+      'EVENT_MEMBERSHIP_EXPIRED',
+      'EVENT_PERMISSION_DENIED',
       'NETWORK_ERROR',
     ];
 

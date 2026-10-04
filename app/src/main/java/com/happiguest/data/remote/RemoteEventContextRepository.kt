@@ -23,8 +23,8 @@ class RemoteEventContextRepository(
         val mapped = client.get<List<EventMembershipDto>>("api/v1/me/events").map { it.toDomain() }
         memberships.value = mapped
         val stored = settings.getSelectedEventId()
-        val next = mapped.firstOrNull { it.eventId == stored && it.status == MembershipStatus.ACTIVE }
-            ?: mapped.firstOrNull { it.status == MembershipStatus.ACTIVE }
+        val next = mapped.firstOrNull { it.eventId == stored && it.isOperational() }
+            ?: mapped.firstOrNull { it.isOperational() }
         val nextId = next?.eventId
         selectedEventId.value = nextId
         settings.setSelectedEventId(nextId)
@@ -35,7 +35,7 @@ class RemoteEventContextRepository(
     override suspend fun selectEvent(eventId: String): Result<Unit> = runCatching {
         val membership = memberships.value.firstOrNull { it.eventId == eventId }
             ?: error("Événement introuvable pour ce compte.")
-        check(membership.status == MembershipStatus.ACTIVE) { "L'accès à cet événement n'est plus actif." }
+        check(membership.isOperational()) { "L'accès à cet événement n'est plus opérationnel." }
         selectedEventId.value = membership.eventId
         settings.setSelectedEventId(membership.eventId)
         client.setEventContext(membership.eventId)
@@ -55,6 +55,12 @@ class RemoteEventContextRepository(
         organizationId = organizationId,
         role = role,
         status = MembershipStatus.valueOf(status),
+        eventStatus = runCatching { com.happiguest.domain.model.EventStatus.valueOf(eventStatus) }
+            .getOrDefault(com.happiguest.domain.model.EventStatus.ACTIVE),
+        operational = operational,
         expiresAt = expiresAt,
     )
+
+    private fun EventMembership.isOperational(): Boolean =
+        status == MembershipStatus.ACTIVE && eventStatus == com.happiguest.domain.model.EventStatus.ACTIVE && operational
 }

@@ -17,6 +17,8 @@ data class EventMembershipSummary(
     val organizationId: String,
     val role: String,
     val status: MembershipStatus,
+    val eventStatus: com.happiguest.backend.events.EventStatus = com.happiguest.backend.events.EventStatus.ACTIVE,
+    val operational: Boolean = true,
     val expiresAt: String? = null,
 )
 

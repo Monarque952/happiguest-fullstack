@@ -17,7 +17,10 @@ import java.util.UUID
 class AuthorizationService(
     private val database: DatabaseFactory,
 ) {
-    fun requireGlobalRole(user: CurrentUser, vararg allowed: Role): CurrentUser {
+    fun requireGlobalRole(
+        user: CurrentUser,
+        vararg allowed: Role,
+    ): CurrentUser {
         requirePasswordReady(user)
         if (user.role !in allowed) {
             throw ApiException(403, ErrorCode.GLOBAL_ROLE_DENIED, "Le rôle global ne permet pas cette action.")
@@ -25,16 +28,21 @@ class AuthorizationService(
         return user
     }
 
-    fun requireEventContext(user: CurrentUser, eventId: UUID): EventContext {
+    fun requireEventContext(
+        user: CurrentUser,
+        eventId: UUID,
+    ): EventContext {
         requirePasswordReady(user)
         return database.transaction {
-            val state = findEventState(this, user.id, eventId)
-                ?: throw ApiException(404, ErrorCode.EVENT_NOT_FOUND, "Événement introuvable.")
+            val state =
+                findEventState(this, user.id, eventId)
+                    ?: throw ApiException(404, ErrorCode.EVENT_NOT_FOUND, "Événement introuvable.")
             if (state.eventStatus != EventStatus.ACTIVE) {
                 throw ApiException(403, ErrorCode.EVENT_NOT_OPERATIONAL, "Cet événement n'est pas opérationnel.")
             }
-            val membership = state.membership
-                ?: throw ApiException(403, ErrorCode.EVENT_ACCESS_DENIED, "Aucun accès à cet événement.")
+            val membership =
+                state.membership
+                    ?: throw ApiException(403, ErrorCode.EVENT_ACCESS_DENIED, "Aucun accès à cet événement.")
             if (membership.status != com.happiguest.backend.memberships.MembershipStatus.ACTIVE) {
                 throw ApiException(403, membershipError(membership.status, membership.expiresAt), membershipMessage(membership.status))
             }
@@ -57,8 +65,7 @@ class AuthorizationService(
     ): EventContext {
         val context = requireEventContext(user, eventId)
         if (user.role != Role.ADMIN) {
-            runCatching { JdbcMembershipService(database).requirePermission(context.membership, permission) }
-                .getOrElse { throw ApiException(403, ErrorCode.EVENT_PERMISSION_DENIED, "La permission événementielle est insuffisante.") }
+            JdbcMembershipService(database).requirePermission(context.membership, permission)
         }
         return context
     }
@@ -91,42 +98,46 @@ class AuthorizationService(
         userId: UUID,
         eventId: UUID,
     ): EventState? =
-        connection.prepareStatement(
-            """
-            SELECT e.status AS event_status,
-                   em.id, em.event_id, e.organization_id, em.user_id,
-                   u.username, u.display_name, em.role, em.status AS membership_status,
-                   em.expires_at
-            FROM events e
-            LEFT JOIN event_memberships em ON em.event_id = e.id AND em.user_id = ?
-            LEFT JOIN users u ON u.id = em.user_id
-            WHERE e.id = ?
-            ORDER BY em.created_at DESC NULLS LAST
-            LIMIT 1
-            """.trimIndent(),
-        ).use { statement ->
-            statement.setObject(1, userId)
-            statement.setObject(2, eventId)
-            statement.executeQuery().use { rows ->
-                if (!rows.next()) null else rows.toEventState()
+        connection
+            .prepareStatement(
+                """
+                SELECT e.status AS event_status,
+                       em.id, em.event_id, e.organization_id, em.user_id,
+                       u.username, u.display_name, em.role, em.status AS membership_status,
+                       em.expires_at
+                FROM events e
+                LEFT JOIN event_memberships em ON em.event_id = e.id AND em.user_id = ?
+                LEFT JOIN users u ON u.id = em.user_id
+                WHERE e.id = ?
+                ORDER BY em.created_at DESC NULLS LAST
+                LIMIT 1
+                """.trimIndent(),
+            ).use { statement ->
+                statement.setObject(1, userId)
+                statement.setObject(2, eventId)
+                statement.executeQuery().use { rows ->
+                    if (!rows.next()) null else rows.toEventState()
+                }
             }
-        }
 
     private fun ResultSet.toEventState(): EventState {
         val membershipId = getString("id") ?: return EventState(EventStatus.valueOf(getString("event_status")), null)
         return EventState(
             eventStatus = EventStatus.valueOf(getString("event_status")),
-            membership = EventMembership(
-                id = membershipId,
-                eventId = getObject("event_id", UUID::class.java).toString(),
-                organizationId = getObject("organization_id", UUID::class.java).toString(),
-                userId = getObject("user_id", UUID::class.java).toString(),
-                username = getString("username"),
-                displayName = getString("display_name"),
-                role = getString("role"),
-                status = com.happiguest.backend.memberships.MembershipStatus.valueOf(getString("membership_status")),
-                expiresAt = getTimestamp("expires_at")?.toInstant()?.toString(),
-            ),
+            membership =
+                EventMembership(
+                    id = membershipId,
+                    eventId = getObject("event_id", UUID::class.java).toString(),
+                    organizationId = getObject("organization_id", UUID::class.java).toString(),
+                    userId = getObject("user_id", UUID::class.java).toString(),
+                    username = getString("username"),
+                    displayName = getString("display_name"),
+                    role = getString("role"),
+                    status =
+                        com.happiguest.backend.memberships.MembershipStatus
+                            .valueOf(getString("membership_status")),
+                    expiresAt = getTimestamp("expires_at")?.toInstant()?.toString(),
+                ),
         )
     }
 

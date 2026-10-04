@@ -7,6 +7,12 @@ describe("API boundary messages", () => {
     expect(getApiBoundaryMessage("NOT_FOUND")).toContain("introuvable");
   });
 
+  it("explains event lifecycle and permission denials precisely", () => {
+    expect(getApiBoundaryMessage("EVENT_NOT_OPERATIONAL")).toContain("archivé");
+    expect(getApiBoundaryMessage("EVENT_MEMBERSHIP_EXPIRED")).toContain("expiré");
+    expect(getApiBoundaryMessage("EVENT_PERMISSION_DENIED")).toContain("rôle");
+  });
+
   it("uses a safe generic message for unknown failures", () => {
     expect(getApiBoundaryMessage("SOMETHING_ELSE")).toBe("Cette page est momentanément indisponible.");
   });
