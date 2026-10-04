@@ -28,11 +28,12 @@ class JdbcLoginRateLimiter(
         connection: Connection,
         key: String,
     ): Boolean {
+        val normalizedKey = UsernameNormalizer.key(key)
         val now = Instant.now()
-        insertOrIgnore(connection, key, now)
-        val row = findForUpdate(connection, key) ?: return true
+        insertOrIgnore(connection, normalizedKey, now)
+        val row = findForUpdate(connection, normalizedKey) ?: return true
         if (now.epochSecond - row.startedAt.epochSecond >= windowSeconds) {
-            update(connection, key, now, 0)
+            update(connection, normalizedKey, now, 0)
             return true
         }
         return row.failures < maxFailures
@@ -42,12 +43,13 @@ class JdbcLoginRateLimiter(
         connection: Connection,
         key: String,
     ) {
+        val normalizedKey = UsernameNormalizer.key(key)
         val now = Instant.now()
-        val row = findForUpdate(connection, key)
+        val row = findForUpdate(connection, normalizedKey)
         if (row == null || now.epochSecond - row.startedAt.epochSecond >= windowSeconds) {
-            insertOrUpdate(connection, key, now, 1)
+            insertOrUpdate(connection, normalizedKey, now, 1)
         } else {
-            update(connection, key, row.startedAt, row.failures + 1)
+            update(connection, normalizedKey, row.startedAt, row.failures + 1)
         }
     }
 
@@ -55,8 +57,9 @@ class JdbcLoginRateLimiter(
         connection: Connection,
         key: String,
     ) {
+        val normalizedKey = UsernameNormalizer.key(key)
         connection.prepareStatement("DELETE FROM login_rate_limits WHERE rate_key = ?").use { statement ->
-            statement.setString(1, key)
+            statement.setString(1, normalizedKey)
             statement.executeUpdate()
         }
     }

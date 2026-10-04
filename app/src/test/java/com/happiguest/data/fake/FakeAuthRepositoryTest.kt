@@ -20,6 +20,14 @@ class FakeAuthRepositoryTest {
     }
 
     @Test
+    fun demoUsernameMatchingIgnoresCaseAndPeripheralSpaces() = runBlocking {
+        val auth = FakeAuthRepository(FakeAuditRepository())
+        auth.logout()
+
+        assertTrue(auth.login("  AGENT.JEAN  ", "agent123").isSuccess)
+    }
+
+    @Test
     fun logoutClearsCurrentSession() = runBlocking {
         val auth = FakeAuthRepository(FakeAuditRepository())
         auth.login("admin.landry", "admin123")

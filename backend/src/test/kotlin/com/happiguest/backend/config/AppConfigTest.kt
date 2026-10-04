@@ -18,6 +18,7 @@ class AppConfigTest {
 
         assertEquals("development", config.environment)
         assertEquals(15, config.accessTokenTtlMinutes)
+        assertEquals(30, config.refreshTokenTtlDays)
         assertEquals(10, config.loginRateLimitMaxFailures)
         assertEquals(60, config.loginRateLimitWindowSeconds)
         assertEquals(emptySet(), config.corsAllowedOrigins)

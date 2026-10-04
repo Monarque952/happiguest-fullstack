@@ -60,7 +60,7 @@ data class AppConfig(
                 jwtIssuer = env["JWT_ISSUER"] ?: "happiguest-backend",
                 jwtAudience = env["JWT_AUDIENCE"] ?: "happiguest-android",
                 accessTokenTtlMinutes = env["ACCESS_TOKEN_TTL_MINUTES"]?.toLongOrNull() ?: 15,
-                refreshTokenTtlDays = env["REFRESH_TOKEN_TTL_DAYS"]?.toLongOrNull() ?: 7,
+                refreshTokenTtlDays = env["REFRESH_TOKEN_TTL_DAYS"]?.toLongOrNull() ?: 30,
                 loginRateLimitMaxFailures = env["LOGIN_RATE_LIMIT_MAX_FAILURES"]?.toIntOrNull() ?: 10,
                 loginRateLimitWindowSeconds = env["LOGIN_RATE_LIMIT_WINDOW_SECONDS"]?.toLongOrNull() ?: 60,
                 corsAllowedOrigins = corsAllowedOrigins,

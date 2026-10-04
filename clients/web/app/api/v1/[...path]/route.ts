@@ -4,7 +4,7 @@ import { getBackendBaseUrl } from '@/lib/server/backend-url';
 const ACCESS_COOKIE = 'hg_access';
 const REFRESH_COOKIE = 'hg_refresh';
 const DEFAULT_ACCESS_MAX_AGE = 15 * 60;
-const DEFAULT_REFRESH_MAX_AGE = 7 * 24 * 60 * 60;
+const DEFAULT_REFRESH_MAX_AGE = 30 * 24 * 60 * 60;
 
 type SessionPayload = {
   accessToken: string;

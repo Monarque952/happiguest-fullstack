@@ -2,6 +2,7 @@ package com.happiguest.backend.users
 
 import com.happiguest.backend.audit.writeAudit
 import com.happiguest.backend.auth.PasswordHasher
+import com.happiguest.backend.auth.UsernameNormalizer
 import com.happiguest.backend.common.ApiException
 import com.happiguest.backend.common.ErrorCode
 import com.happiguest.backend.database.DatabaseFactory
@@ -33,12 +34,13 @@ class UserService(
         requestId: String,
     ): UserDto =
         database.transaction {
-            validate(body.username, body.displayName, body.password, body.role)
+            val username = UsernameNormalizer.stored(body.username)
+            validate(username, body.displayName, body.password, body.role)
             val id = UUID.randomUUID()
             try {
                 prepareStatement("INSERT INTO users(id, username, display_name, password_hash, role, must_change_password) VALUES (?, ?, ?, ?, ?, TRUE)").use {
                     it.setObject(1, id)
-                    it.setString(2, body.username)
+                    it.setString(2, username)
                     it.setString(3, body.displayName)
                     it.setString(4, hasher.hash(body.password))
                     it.setString(5, body.role)
