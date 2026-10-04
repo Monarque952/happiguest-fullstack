@@ -55,4 +55,4 @@ jobs:
 
       - name: Build production container
         run: docker build --file clients/web-organizer/Dockerfile --tag happiguest-organizer:ci .
-        working-directory: ../..
+        working-directory: ${{ github.workspace }}
