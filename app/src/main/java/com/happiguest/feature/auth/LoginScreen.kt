@@ -1,48 +1,30 @@
 package com.happiguest.feature.auth
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AdminPanelSettings
-import androidx.compose.material.icons.filled.Badge
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.automirrored.filled.Login
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.SupervisorAccount
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -60,183 +42,60 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.happiguest.core.designsystem.component.FlatContainer
 import com.happiguest.core.designsystem.component.PrimaryButton
 import com.happiguest.core.designsystem.theme.BorderStrong
-import com.happiguest.core.designsystem.theme.BorderSubtle
 import com.happiguest.core.designsystem.theme.CharcoalMuted
 import com.happiguest.core.designsystem.theme.CharcoalText
 import com.happiguest.core.designsystem.theme.DeepOlive
+import com.happiguest.core.designsystem.theme.DeepOliveLight
+import com.happiguest.core.designsystem.theme.HappiGuestInk
 import com.happiguest.core.designsystem.theme.IvoryBackground
 import com.happiguest.core.designsystem.theme.IvorySurface
 import com.happiguest.core.designsystem.theme.IvorySurfaceAlt
-import com.happiguest.core.designsystem.theme.StatusActiveGreen
-import com.happiguest.core.designsystem.theme.StatusActiveGreenBg
-import com.happiguest.core.designsystem.theme.StatusActiveGreenBorder
 
 @Composable
-fun LoginScreen(
-    viewModel: AuthViewModel,
-    onLoginSuccess: () -> Unit,
-    modifier: Modifier = Modifier
-) {
+fun LoginScreen(viewModel: AuthViewModel, onLoginSuccess: () -> Unit, modifier: Modifier = Modifier) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
 
-    Scaffold(
-        containerColor = IvoryBackground,
-        contentWindowInsets = WindowInsets.navigationBars,
-        modifier = modifier
-    ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .statusBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            item {
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Box(
-                    modifier = Modifier
-                        .size(80.dp)
-                        .clip(CircleShape)
-                        .background(DeepOlive),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Security,
-                        contentDescription = null,
-                        tint = IvoryBackground,
-                        modifier = Modifier.size(44.dp)
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Text(
-                    text = "HappiGuest",
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = CharcoalText,
-                    textAlign = TextAlign.Center
-                )
-
-                Text(
-                    text = "Contrôle d'accès & Émargement sécurisé",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = CharcoalMuted,
-                    textAlign = TextAlign.Center
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-            }
-
-            // Manual Credentials Entry
-            item {
-                FlatContainer {
-                    Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-                        Text(
-                            text = "Connexion avec identifiants",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = CharcoalText
-                        )
-
-                        Spacer(modifier = Modifier.height(12.dp))
-
-                        OutlinedTextField(
-                            value = username,
-                            onValueChange = { username = it },
-                            label = { Text("Identifiant") },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag("input_username"),
-                            singleLine = true,
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Default.Person,
-                                    contentDescription = null,
-                                    tint = CharcoalMuted
-                                )
-                            },
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = DeepOlive,
-                                unfocusedBorderColor = BorderStrong,
-                                focusedContainerColor = IvorySurface,
-                                unfocusedContainerColor = IvorySurface
-                            ),
-                            shape = RoundedCornerShape(8.dp)
-                        )
-
-                        Spacer(modifier = Modifier.height(10.dp))
-
-                        OutlinedTextField(
-                            value = password,
-                            onValueChange = { password = it },
-                            label = { Text("Mot de passe ou code PIN") },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag("input_password"),
-                            singleLine = true,
-                            visualTransformation = PasswordVisualTransformation(),
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Default.Lock,
-                                    contentDescription = null,
-                                    tint = CharcoalMuted
-                                )
-                            },
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = DeepOlive,
-                                unfocusedBorderColor = BorderStrong,
-                                focusedContainerColor = IvorySurface,
-                                unfocusedContainerColor = IvorySurface
-                            ),
-                            shape = RoundedCornerShape(8.dp),
-                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                            keyboardActions = KeyboardActions(
-                                onDone = {
-                                    viewModel.login(username, password, onLoginSuccess)
-                                }
-                            )
-                        )
-
-                        AnimatedVisibility(
-                            visible = uiState.errorMessage != null,
-                            enter = fadeIn() + expandVertically(),
-                            exit = fadeOut() + shrinkVertically(),
-                        ) {
-                            Spacer(modifier = Modifier.height(10.dp))
-                            Text(
-                                text = uiState.errorMessage ?: "",
-                                color = MaterialTheme.colorScheme.error,
-                                style = MaterialTheme.typography.bodySmall
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(16.dp))
-
-                        PrimaryButton(
-                            text = "Se connecter",
-                            onClick = {
-                                viewModel.login(username, password, onLoginSuccess)
-                            },
-                            icon = Icons.AutoMirrored.Filled.Login,
-                            loading = uiState.isLoading,
-                            modifier = Modifier.fillMaxWidth(),
-                            testTag = "btn_login_submit"
-                        )
+    Box(modifier = modifier.fillMaxSize().background(HappiGuestInk).imePadding()) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            Column(modifier = Modifier.fillMaxWidth().weight(0.40f).padding(horizontal = 24.dp, vertical = 24.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(modifier = Modifier.size(42.dp).clip(CircleShape).background(DeepOlive), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Default.Security, contentDescription = null, tint = IvoryBackground, modifier = Modifier.size(24.dp))
                     }
+                    Spacer(Modifier.width(10.dp))
+                    Text("HappiGuest", color = IvoryBackground, fontWeight = FontWeight.Bold, fontSize = 21.sp)
                 }
+                Spacer(Modifier.size(40.dp))
+                Text("ESPACE OPÉRATEUR", color = DeepOliveLight, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                Spacer(Modifier.size(14.dp))
+                Text("Un accueil sans compromis.", color = IvoryBackground, fontSize = 30.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.size(10.dp))
+                Text("Gérez chaque entrée avec clarté et précision.", color = IvorySurfaceAlt, fontSize = 12.sp)
             }
-
-            item {
-                Spacer(modifier = Modifier.height(16.dp))
+            Column(modifier = Modifier.fillMaxWidth().weight(0.60f).clip(RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).background(IvoryBackground).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 28.dp)) {
+                Text("Se connecter", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = CharcoalText)
+                Spacer(Modifier.size(7.dp))
+                Text("Accédez à votre espace événementiel", style = MaterialTheme.typography.bodySmall, color = CharcoalMuted)
+                Spacer(Modifier.size(26.dp))
+                Text("IDENTIFIANT", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = CharcoalText)
+                Spacer(Modifier.size(8.dp))
+                OutlinedTextField(value = username, onValueChange = { username = it }, placeholder = { Text("Votre identifiant") }, modifier = Modifier.fillMaxWidth().testTag("input_username"), singleLine = true, leadingIcon = { Icon(Icons.Default.Person, null, tint = CharcoalMuted) }, colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = DeepOlive, unfocusedBorderColor = BorderStrong, focusedContainerColor = IvorySurface, unfocusedContainerColor = IvorySurface), shape = RoundedCornerShape(13.dp))
+                Spacer(Modifier.size(22.dp))
+                Text("MOT DE PASSE OU CODE PIN", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = CharcoalText)
+                Spacer(Modifier.size(8.dp))
+                OutlinedTextField(value = password, onValueChange = { password = it }, placeholder = { Text("••••••••") }, modifier = Modifier.fillMaxWidth().testTag("input_password"), singleLine = true, visualTransformation = PasswordVisualTransformation(), leadingIcon = { Icon(Icons.Default.Lock, null, tint = CharcoalMuted) }, colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = DeepOlive, unfocusedBorderColor = BorderStrong, focusedContainerColor = IvorySurface, unfocusedContainerColor = IvorySurface), shape = RoundedCornerShape(13.dp), keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { viewModel.login(username, password, onLoginSuccess) }))
+                if (uiState.errorMessage != null) {
+                    Spacer(Modifier.size(10.dp))
+                    Text(uiState.errorMessage.orEmpty(), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                }
+                Spacer(Modifier.size(18.dp))
+                PrimaryButton(text = "Se connecter", onClick = { viewModel.login(username, password, onLoginSuccess) }, icon = Icons.AutoMirrored.Filled.Login, loading = uiState.isLoading, modifier = Modifier.fillMaxWidth(), testTag = "btn_login_submit")
+                Spacer(Modifier.size(22.dp))
+                Text("Accès réservé aux utilisateurs autorisés", modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center, style = MaterialTheme.typography.labelMedium, color = CharcoalMuted)
             }
         }
     }

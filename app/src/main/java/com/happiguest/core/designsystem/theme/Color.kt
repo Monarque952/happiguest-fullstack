@@ -2,24 +2,30 @@ package com.happiguest.core.designsystem.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Wedding Editorial Luxury Palette - Flat Style
-val IvoryBackground = Color(0xFFFAF8F5)
+// HappiGuest Modern V2 palette. Legacy names remain for source compatibility.
+val IvoryBackground = Color(0xFFFBFAF8)
 val IvorySurface = Color(0xFFFFFFFF)
-val IvorySurfaceAlt = Color(0xFFF3EFEA)
+val IvorySurfaceAlt = Color(0xFFEEEAFE)
 
-val DeepOlive = Color(0xFF2B3A23)
-val DeepOliveLight = Color(0xFF3F5234)
-val DeepOliveDark = Color(0xFF1E2818)
+val DeepOlive = Color(0xFF5A45FE)
+val DeepOliveLight = Color(0xFF7C68FF)
+val DeepOliveDark = Color(0xFF4631E6)
 
-val BordeauxAccent = Color(0xFF5E2725)
-val BordeauxLight = Color(0xFF7A3633)
+val BordeauxAccent = Color(0xFF10182D)
+val BordeauxLight = Color(0xFF172033)
 
-val CharcoalText = Color(0xFF1B1C1A)
-val CharcoalSubtext = Color(0xFF555750)
-val CharcoalMuted = Color(0xFF8B8E85)
+val CharcoalText = Color(0xFF10182D)
+val CharcoalSubtext = Color(0xFF586173)
+val CharcoalMuted = Color(0xFF667085)
 
-val BorderSubtle = Color(0xFFE2DED5)
-val BorderStrong = Color(0xFFC7C2B7)
+val BorderSubtle = Color(0xFFE5E7EB)
+val BorderStrong = Color(0xFFD5D9E2)
+
+val HappiGuestBrand = Color(0xFF5A45FE)
+val HappiGuestBrandStrong = Color(0xFF4631E6)
+val HappiGuestBrandSoft = Color(0xFFEEEAFE)
+val HappiGuestInk = Color(0xFF10182D)
+val HappiGuestInkSoft = Color(0xFF172033)
 
 // Status Semantic Colors (Flat & High Contrast)
 val StatusActiveGreen = Color(0xFF1E6F3D)

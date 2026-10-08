@@ -11,14 +11,14 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
 private val LightColorScheme = lightColorScheme(
-    primary = DeepOlive,
+    primary = HappiGuestBrand,
     onPrimary = IvoryBackground,
-    primaryContainer = IvorySurfaceAlt,
-    onPrimaryContainer = DeepOliveDark,
-    secondary = BordeauxAccent,
+    primaryContainer = HappiGuestBrandSoft,
+    onPrimaryContainer = HappiGuestBrandStrong,
+    secondary = HappiGuestInk,
     onSecondary = IvoryBackground,
-    secondaryContainer = IvorySurfaceAlt,
-    onSecondaryContainer = BordeauxAccent,
+    secondaryContainer = HappiGuestBrandSoft,
+    onSecondaryContainer = HappiGuestInk,
     background = IvoryBackground,
     onBackground = CharcoalText,
     surface = IvorySurface,
