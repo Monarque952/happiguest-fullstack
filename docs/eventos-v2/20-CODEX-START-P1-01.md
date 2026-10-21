@@ -6,7 +6,7 @@ Ce document ne déclenche pas l'exécution ; il fournit une instruction prête �
 
 ## Instruction à confier à Codex
 
-> Tu travailles sur le dépôt `jupi-z/happiguest-fullstack` pour préparer HappiGuest EventOS V2. Lis d'abord `AGENTS.md`, `README.md`, `docs/eventos-v2/README.md`, les documents `00` à `20`, particulièrement `07-CODEX-HANDOFF.md`, `08-BACKLOG-P1.md`, `04-ROADMAP-ACCEPTATION.md`, `05-QUALITE-SECURITE-OPERATIONS.md`, `11-API-CONTRACTS-BLUEPRINT.md`, `12-DATABASE-MIGRATION-STRATEGY.md` et `19-TRACEABILITY-GATES.md`.
+> Tu travailles sur le dépôt `jupi-z/happiguest-fullstack` pour préparer HappiGuest EventOS V2. Lis d'abord `AGENTS.md`, `README.md`, `docs/eventos-v2/README.md`, les documents `00` à `24`, particulièrement `07-CODEX-HANDOFF.md`, `08-BACKLOG-P1.md`, `04-ROADMAP-ACCEPTATION.md`, `05-QUALITE-SECURITE-OPERATIONS.md`, `11-API-CONTRACTS-BLUEPRINT.md`, `12-DATABASE-MIGRATION-STRATEGY.md` et `19-TRACEABILITY-GATES.md`.
 >
 > **Mission exclusive : P1-01 — examiner puis renforcer l'isolation multi-organisations/multi-événements et les autorisations côté backend.** Commence par l'inventaire réel des routes/services/test existants et la baseline de la branche. Écris des tests d'intégration négatifs, reproductibles et ciblés avec deux organisations, deux événements, agents et propriétaires séparés ; essaie les lectures, listings, mutations, la référence table d'un autre événement, les memberships expirés/révoqués et le rôle global ADMIN sans mandat métier. Ne déclare une vulnérabilité avérée qu'après reproduction ; corrige seulement les violations démontrées en préservant les protections existantes. Mets à jour les contrats API et SDK concernés si nécessaire.
 >
