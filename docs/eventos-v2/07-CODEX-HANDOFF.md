@@ -15,7 +15,7 @@ Implémenter HappiGuest EventOS V2 **incrémentalement**, à partir du système 
 3. docs/eventos-v2/01-PRODUCT-PRD.md et 02-ARCHITECTURE-ADR.md.
 4. docs/eventos-v2/03-COMMERCE-UNIT-ECONOMICS.md (NE PAS transformer les hypothèses en barème contractuel).
 5. docs/eventos-v2/04-ROADMAP-ACCEPTATION.md et 05-QUALITE-SECURITE-OPERATIONS.md.
-6. docs/eventos-v2/06-DECISIONS-VALIDATIONS.md et 08-BACKLOG-P1.md.
+6. docs/eventos-v2/06-DECISIONS-VALIDATIONS.md, 08-BACKLOG-P1.md et l'ensemble des documents 10 à 19.
 7. Scripts, migrations, OpenAPI, CI et tests existants : vérifier effectivement l'état courant avant toute modification.
 
 ## Contrat de modification
@@ -63,7 +63,7 @@ Implémenter HappiGuest EventOS V2 **incrémentalement**, à partir du système 
 
 ## Qualification initiale CI : vigilance
 
-La PR #67 (commit c1ba9e76c828a9ccfed33372f676340c42871b03) a déclenché le 21 octobre 2026 le workflow Android CI n° 39642488428, conclu en échec : https://github.com/jupi-z/happiguest-fullstack/actions/runs/39642488428 . Le job affichait une liste d'étapes vide dans l'API et le téléchargement des logs renvoyait un 404 BlobNotFound ; **la cause n'a pas pu être établie**. Le workflow Android CI de main au 6 octobre 2026 était noté successful dans GitHub Actions, ce qui n'établit pas l'état présent des dépendances/runner. Avant P1, identifier la cause via l'interface Actions et relancer les contrôles ; une PR documentaire qui échoue en CI n'est pas « verte ».
+La PR #67 (commit c1ba9e76c828a9ccfed33372f676340c42871b03) a déclenché le 21 octobre 2026 le workflow Android CI n° 39642488428, conclu en échec : https://github.com/jupi-z/happiguest-fullstack/actions/runs/39642488428 . Le job affichait une liste d'étapes vide dans l'API et le téléchargement des logs renvoyait un 404 BlobNotFound ; **la cause n'a pas pu être établie par les logs disponibles ; le propriétaire indique un blocage de quotas GitHub Actions, qu'il réglera lui-même**. Le workflow Android CI de main au 6 octobre 2026 était noté successful dans GitHub Actions, ce qui n'établit pas l'état présent des dépendances/runner. Ne pas relancer les workflows avant résolution du quota par le propriétaire. Les tests de code P1 devront ensuite être exécutés ; la revue documentaire peut progresser malgré le blocage sans déclarer CI verte.
 
 ## Format imposé pour la restitution de chaque lot
 
@@ -79,5 +79,5 @@ La PR #67 (commit c1ba9e76c828a9ccfed33372f676340c42871b03) a déclenché le 21 
 
 - Revue du dossier PR #67.
 - CI de la PR expliquée/requalifiée, ou anomalie explicitement acceptée comme bloqueur jusqu'à correction.
-- Documentation 00..08 accessible sur branche fusionnée ou branch de travail de Codex.
+- Documentation 00..19 accessible sur branche fusionnée ou branch de travail de Codex.
 - Préférence : commencer un lot technique à la fois, et ne pas donner une instruction unique « implémenter tout EventOS ».
