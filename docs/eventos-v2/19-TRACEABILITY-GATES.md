@@ -34,6 +34,6 @@ Le propriétaire du dépôt indique le 21/10/2026 que les échecs des workflows 
 
 ## Définition de « transfert prêt »
 
-Les documents 00..19 sont présents et lisibles ; branche de code P1 fondée sur main après fusion du dossier ; P1-01 identifié et tests existants localisés ; anomalie CI notée comme non résolue ; accès production non requis pour démarrer les tests d'isolement sur Testcontainers.
+Les documents 00..24 sont présents et lisibles ; branche de code P1 fondée sur main après fusion du dossier ; P1-01 identifié et tests existants localisés ; anomalie CI notée comme non résolue ; accès production non requis pour démarrer les tests d'isolement sur Testcontainers.
 
 **Actuellement :** prêt pour passation documentaire vers Codex, non qualifié pour lancement commercial de V2. Toute revendication contraire requiert preuves.
