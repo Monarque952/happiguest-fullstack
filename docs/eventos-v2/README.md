@@ -1,0 +1,81 @@
+# HappiGuest EventOS V2 — Dossier directeur
+
+**Version documentaire :** 0.3.0 — 21 octobre 2026  
+**Statut :** Phase 0, dossier de conception autorisé pour préparation du développement ; aucune implémentation V2 livrée  
+**Périmètre :** HappiGuest, invitations privées, contrôle d'accès, billetterie et gestion événementielle  
+**Référence de code analysée :** main @ 78e75f7de3d87478bc8bd74b53bf86a181fd163a (6 octobre 2026)
+
+## Décision directrice
+
+Faire évoluer le socle propriétaire existant vers un système événementiel modulaire et multi-organisations, plutôt que repartir de zéro. Préserver les garanties de contrôle d'accès, l'application Android native et la conformité aux contrats API existants. Ajouter une expérience réellement autonome : création de compte, organisation, événement, devis calculé, achat, paiement vérifié, émission d'invitations ou billets, exploitation et reporting.
+
+**Les documents du dossier sont prescriptifs pour le travail à venir uniquement après revue/acceptation de cette PR.** Une proposition commerciale ou un seuil marqué « à valider » ne constitue ni un prix contractuel, ni un fait opérationnel vérifié.
+
+## Lecture conseillée
+
+1. [00 — Baseline et risques](00-BASELINE-RISQUES.md) : constat de code et limitations de preuve.
+2. [01 — Produit et parcours](01-PRODUCT-PRD.md) : exigences fonctionnelles, acteurs, règles.
+3. [02 — Architecture et données](02-ARCHITECTURE-ADR.md) : frontières des modules, choix techniques, migration.
+4. [03 — Modèle commercial](03-COMMERCE-UNIT-ECONOMICS.md) : prix actuels, garde-fous, formules de marge, billetterie.
+5. [04 — Feuille de route et critères](04-ROADMAP-ACCEPTATION.md) : tickets de travail, dépendances, Definition of Done.
+6. [05 — Sécurité et exploitation](05-QUALITE-SECURITE-OPERATIONS.md) : matrice de tests, sécurité, production.
+7. [06 — Décisions et validations externes](06-DECISIONS-VALIDATIONS.md) : choix actés, hypothèses et ressources manquantes.
+8. [07 — Passation à Codex](07-CODEX-HANDOFF.md) : protocole d'exécution, garde-fous et anomalie CI.
+9. [08 — Backlog P1 détaillé](08-BACKLOG-P1.md) : tâches opérationnelles, cibles et preuves de sortie.
+10. [09 — Parcours UX et écrans](09-UX-FLOWS.md) : flux mobile/Web, inventaire et états de qualité obligatoires.
+11. [10 — Offres et conditions](10-OFFRES-CONDITIONS-NORMATIVES.md) : SKU, unités, support et rentabilité.
+12. [11 — Contrats API proposés](11-API-CONTRACTS-BLUEPRINT.md) : endpoints, quotas et paiements.
+13. [12 — Stratégie SQL](12-DATABASE-MIGRATION-STRATEGY.md) : migrations et héritage.
+14. [13 — Conformité RDC](13-LEGAL-PAYMENTS-READINESS.md) : fiscalité, PSP, données.
+15. [14 — Design system](14-DESIGN-SYSTEM-UX-QUALITY.md) : identité existante et qualité.
+16. [15 — Catalogue invitations](15-INVITATION-TEMPLATE-CATALOGUE.md) : 12 modèles et impression.
+17. [16 — Livraisons P2 à P6](16-PHASE-EXECUTION-BRIEFS.md) : plan d'implémentation Codex.
+18. [17 — Pilotes et métriques](17-PILOT-LAUNCH-METRICS.md) : rentabilité et GO/NO-GO.
+19. [18 — Opérations](18-OPERATIONS-PLAYBOOK.md) : procédures terrain.
+20. [19 — Traçabilité](19-TRACEABILITY-GATES.md) : matrice tests-gates.
+21. [20 — Démarrage Codex P1-01](20-CODEX-START-P1-01.md) : instruction autonome pour premier lot.
+22. [21 — Projet de CGV et conditions](21-PROJET-CGV-ET-CONDITIONS.md) : brouillon juridique NON PUBLIABLE.
+23. [22 — Confidentialité et DPA](22-CONFIDENTIALITE-ET-DPA-BROUILLON.md) : brouillon juridique NON PUBLIABLE.
+24. [23 — Design system complémentaire](23-DESIGN-SYSTEM-NORMATIF.md) : composants, tokens et règles UX.
+25. [24 — GO/NO-GO commercial](24-GO-NOGO-COMMERCIAL.md) : conditions de mise en vente par offre.
+
+Les instructions permanentes pour les agents de développement sont dans [AGENTS.md](../../AGENTS.md) à la racine.
+
+## Portée des sept phases
+
+- **P0** : audit final, spécifications, décisions, acceptation du programme (ce dossier).
+- **P1** : correction du socle (tenants, tables, états, permissions, sûreté d'exploitation).
+- **P2** : identité self-service, commande, tarification, paiements, droits d'usage.
+- **P3** : invitations numériques/physiques, génération QR, catalogue, RSVP et diffusion.
+- **P4** : contrôle d'accès unifié, Android/opérateur, multi-zones, haute fiabilité.
+- **P5** : billetterie, suivi opérationnel, tâches, prestataires et devis complexes.
+- **P6** : qualification de bout en bout, pilotes, observabilité, lancement progressif.
+
+Les P1 à P6 sont **futures**, pas déclarées terminées. Elles nécessitent des PR de code séparées, compatibles et testées. Chaque livraison doit rester réversible lorsque possible. Aucun déploiement production automatique ne résulte de l'acceptation de ce dossier.
+
+## Gouvernance de réalisation
+
+- Branche de référence : main (aucun commit direct de développement V2 sans revue).
+- Une PR par tranche verticale et de taille vérifiable ; migrations SQL et contrats API revus avant interface.
+- IDs d'exigences : PRD-*, ARCH-*, COM-*, SEC-* ; IDs de livraison : P1-*, P2-*, etc.
+- Toute modification des exigences de sécurité, de l'architecture ou des tarifs passe par une ADR ou un change log daté.
+- Le backend demeure source d'autorité ; aucune permission, capacité, dépense ou admission n'est décidée exclusivement côté client.
+- Les opérations hors ligne ne doivent jamais promettre la prévention des doubles entrées sans arbitre de coordination.
+
+## Points de livraison
+
+- GitHub Issues est désactivé ; 08-BACKLOG-P1.md contient les lots exécutables.
+- Le propriétaire indique un problème de quotas GitHub Actions, qu'il réglera. Cause non vérifiée par logs ; aucune CI de code n'est présumée verte.
+- Les documents n'impliquent ni paiement actif, ni conformité déjà approuvée, ni déploiement en production.
+
+## Critère de clôture P0
+
+Dossier cohérent et traçable ; risques P1 priorisés ; dépendances, tests et séquencement écrits ; hypothèses financières explicitement non confirmées ; impacts juridiques et paiement listés. La revue de la PR de planification fait office de porte de décision avant P1.
+
+## Propriété intellectuelle
+
+Respecter le fichier LICENSE et les documents légaux du dépôt existant. La planification ne cède aucun droit du titulaire du code ; toute exploitation par MonarQue Group S.A.S. via son pôle LTEX doit respecter la licence d'exploitation distincte prévue par le dépôt.
+
+## Prototype UX de référence
+
+- [Concept interactif autonome : organisateur V2](./prototypes/organizer-v2-concept.html) — HTML/CSS/JS autonome, sans API, données réelles, QR ou paiement. La maquette illustre accueil, création de brouillon, tarifs et preview d'invitation. **Ne pas déployer comme produit.** Ouvrir localement dans un navigateur depuis le fichier exporté pour le prévisualiser.
