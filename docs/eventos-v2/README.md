@@ -76,16 +76,6 @@ Dossier cohérent et traçable ; risques P1 priorisés ; dépendances, tests et 
 
 Respecter le fichier LICENSE et les documents légaux du dépôt existant. La planification ne cède aucun droit du titulaire du code ; toute exploitation par MonarQue Group S.A.S. via son pôle LTEX doit respecter la licence d'exploitation distincte prévue par le dépôt.
 
-## Documents complémentaires de préparation commerciale et visuelle
-
-- [13 — LEGAL-PAYMENTS-READINESS](./13-LEGAL-PAYMENTS-READINESS.md)
-- [14 — PROJET-CGV-ET-CONDITIONS](./14-PROJET-CGV-ET-CONDITIONS.md)
-- [15 — CONFIDENTIALITE-ET-DPA-BROUILLON](./15-CONFIDENTIALITE-ET-DPA-BROUILLON.md)
-- [16 — DESIGN-SYSTEM-NORMATIF](./16-DESIGN-SYSTEM-NORMATIF.md)
-- [17 — GO-NOGO-COMMERCIAL](./17-GO-NOGO-COMMERCIAL.md)
-
-**Remarque :** les projets contractuels 14 et 15 ne sont ni les CGV applicables ni une certification de conformité ; revue juridique et opérationnelle obligatoires avant publication.
-
 ## Prototype UX de référence
 
 - [Concept interactif autonome : organisateur V2](./prototypes/organizer-v2-concept.html) — HTML/CSS/JS autonome, sans API, données réelles, QR ou paiement. La maquette illustre accueil, création de brouillon, tarifs et preview d'invitation. **Ne pas déployer comme produit.** Ouvrir localement dans un navigateur depuis le fichier exporté pour le prévisualiser.
