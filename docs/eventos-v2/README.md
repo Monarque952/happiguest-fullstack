@@ -85,3 +85,7 @@ Respecter le fichier LICENSE et les documents légaux du dépôt existant. La pl
 - [17 — GO-NOGO-COMMERCIAL](./17-GO-NOGO-COMMERCIAL.md)
 
 **Remarque :** les projets contractuels 14 et 15 ne sont ni les CGV applicables ni une certification de conformité ; revue juridique et opérationnelle obligatoires avant publication.
+
+## Prototype UX de référence
+
+- [Concept interactif autonome : organisateur V2](./prototypes/organizer-v2-concept.html) — HTML/CSS/JS autonome, sans API, données réelles, QR ou paiement. La maquette illustre accueil, création de brouillon, tarifs et preview d'invitation. **Ne pas déployer comme produit.** Ouvrir localement dans un navigateur depuis le fichier exporté pour le prévisualiser.
