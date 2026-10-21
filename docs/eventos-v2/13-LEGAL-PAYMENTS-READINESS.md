@@ -1,90 +1,70 @@
-# 13 — Conformité, données personnelles, facturation et intégration des paiements RDC
+# 13 — Préparation juridique, paiements, fiscalité et partenaires
 
-**Préparation au 21 octobre 2026.** Ce document est un registre de contrôles et de clauses à faire valider ; **ce n'est pas un avis juridique ni une attestation de conformité**. Les sources publiques signalent des obligations et possibilités, mais ne confirment pas les contrats/agréments de HappiGuest.
+**État :** analyse de préparation datée du 21 octobre 2026, **ni conseil juridique ni certificat de conformité**. Les contrats PSP, autorités, fiscalité et dispositions en vigueur doivent être confirmés avec des interlocuteurs qualifiés avant le lancement. Le présent document ne signifie pas que HappiGuest a reçu un agrément marchand.
 
-## 1. Sources publiques officielles consultées
+## Sources primaires consultées et portée
 
-| Sujet | Source et observation | Décision produit |
-|---|---|---|
-| Droit numérique en RDC | Autorité de Régulation de l'Électricité (ARE) héberge le texte de l'Ordonnance-loi n°23/010 du 13 mars 2023 portant Code du numérique : https://are.gouv.cd/download/ordonnance-loi-23-010-du-13-mars-portant-code-du-numerique/ | Faire une revue juridique locale des traitements de données, responsabilité de l'organisateur, sous-traitance et contrats |
-| Facture normalisée | DGI, page de communiqués officiels, notamment n°01/043/2026, évoque la pleine effectivité de l'obligation d'émission/délivrance de facture normalisée pour les opérations concernées : https://dgi.gouv.cd/communiques-officiels/ | Étudier obligations d'assujettissement, délais et système fiscal homologué avant émission de documents prétendus réglementaires |
-| M-Pesa RDC | Vodacom confirme les API C2B et opérations marchand, avec accès, test et création de compte business sous prérequis : https://www.vodacom.cd/particulier/m-pesa/service-financier/les-apis-mpesa | Candidat à vérifier, non activé automatiquement |
-| Airtel RDC | Portail développeur local https://developers.airtel.cd/home décrit inscription, sandbox et approbation juridique avant production | Candidat à vérifier, obtenir contrat marchand, callback et frais |
-| Orange Money | Orange Developer inclut RD Congo parmi les pays Web Payment ; inscription marchand/approbation locale requise : https://developer.orange.com/apis/om-webpay?hl=fr-fr | Candidat à vérifier, statut compte et flux de réconciliation |
-| PCI DSS | PCI SSC FAQ SAQ A et redirection : https://www.pcisecuritystandards.org/faqs/if-a-merchant-s-e-commerce-implementation-meets-the-criteria-that-all-elements-of-payment-pages-originate-from-a-pci-dss-compliant-service-provider-is-the-merchant-eligible-to-complete-saq-a-or-saq-a-ep/ ; FAQ 1604 pour tests ASV en v4.x : https://www.pcisecuritystandards.org/faqs/1604/ | Checkout hébergé n'élimine pas toutes les obligations ; validation scope avec PSP/acquéreur nécessaire |
+1. **Ordonnance-loi n° 23/010 du 13 mars 2023 portant Code du numérique**, publiée via l'Autorité de régulation de l'électricité (ARE) : https://are.gouv.cd/download/ordonnance-loi-23-010-du-13-mars-portant-code-du-numerique/ ; référence de texte : https://www.refworld.org/legal/natleginstr/natlegbod/2023/fr/150225 . Cette loi couvre notamment numérique, commerce électronique, protection des données personnelles. **Le texte exact, les dispositions d'application et leur situation actuelle exigent une revue locale.**
+2. **Vodacom RDC — APIs M-Pesa** : https://www.vodacom.cd/particulier/m-pesa/service-financier/les-apis-mpesa ; C2B, statut des transactions, paiements de billets cités par l'opérateur. **Existence des APIs ≠ droit de les exploiter en production**.
+3. **Vodacom / M-Pesa Business — Onboarding DRC** : https://business.m-pesa.com/vodacom-drc/onboarding-your-business-in-drc/ ; processus marchand, KYC, contrat, compte business, sandbox, tests, rapprochement et go-live sous contrôle de l'opérateur.
+4. **Orange Money RDC — Developer** : https://www.orange.cd/fr/orange-developer.html ; https://business.orange.cd/fr/orange-developer.html ; offre d'intégration Web au catalogue local.
+5. **Orange Developer — Web Payment / M Payment** : https://developer.orange.com/apis/om-webpay?hl=fr-fr ; nécessite compte marchand approuvé et conditions propres au pays. La RDC apparaît parmi les marchés proposés sur cette documentation, mais la disponibilité effective doit être vérifiée.
+6. Documentation générale pour intégration carte : portail et contrat du PSP choisi, exigences de paiement sécurisé et d'externalisation de la saisie de carte. La qualification PCI dépend du flux réel.
+7. Avant toute publication juridique, demander à un avocat/experts fiscaux RDC de confirmer références d'articles, conditions applicables aux services d'événement, transfert international éventuel de données et taxes.
 
-**Ne pas transformer « API existe » en « HappiGuest peut déjà encaisser en production ».** Les fonds des billets d'organisateurs tiers exigent un schéma de responsabilité contractuel spécifique, éventuellement PSP marketplace, et examen du cadre local.
+## Liste de vérification commerciale et juridique
 
-## 2. Matrice des rôles contractuels
+| ID | Sujet | Preuve à recueillir | Gate |
+|---|---|---|---|
+| LEG-01 | Identité de l'exploitant | Raison sociale, RCCM, ID Nationale, coordonnées légales, adresse professionnelle officielle, titulaire compte bancaire, pouvoir de contracter | Avant CGV |
+| LEG-02 | Licence HappiGuest | Licence d'exploitation écrite entre détenteur des droits et exploitant commercial ; droits de marque/logo et sous-traitance | Avant vente |
+| LEG-03 | Contrat de service | CGV, devis acceptés, périmètre, SLA réel, politique annulation/remboursement, garanties et responsabilités légalement admissibles | Avant checkout |
+| LEG-04 | Données personnelles | Qualification rôles responsable/sous-traitant, registre traitements, information participants, base licite, accès et effacement, contrat DPA fournisseurs | Avant collecte élargie |
+| LEG-05 | Commerce et fiscalité RDC | Exigences de facturation, taxes, champs légaux, preuve de paiement, archivage et éventuelle conformité DGI applicable ; avis local documenté | Avant facture réelle |
+| LEG-06 | Paiement pour services HappiGuest | Compte marchand, frais/fonds, KYC, webhook, remboursement, commissions, service contractuel de règlement | Avant première transaction |
+| LEG-07 | Billetterie pour tiers | Qui est marchand de référence, qui détient les fonds, rétrocessions, contrôle d'identité, litiges, chargebacks, règles de billetterie | Avant vente tickets tiers |
+| LEG-08 | Prestataire impression/terrain | Commande, garantie qualité BAT, SLA/délai, sécurité du personnel, responsabilités, couverture responsabilité civile à vérifier | Avant offre assistée/physique |
+| LEG-09 | Sous-traitants données | Hébergeur, email/SMS/WhatsApp, imprimerie, support, analytics, PSP ; rôles, sous-traitance, durée, localisation des données et autorisation | Avant connexion fournisseur |
+| LEG-10 | Notifications marketing | Consentements/opt-out adaptés, preuve d'information, interdiction du spam et gestion des données de contacts invités | Avant campagne automatisée |
 
-- **Client organisateur** : détermine l'événement, les invités, l'utilisation des coordonnées et les consentements/avertissements nécessaires, sauf régime juridique particulier.
-- **HappiGuest opérateur de plateforme** : fournit technologie, sécurité, contrôle d'accès, support et traitements associés ; la qualification de responsable/sous-traitant/co-responsable au sens du droit applicable doit être confirmée par conseil juridique.
-- **Prestataire de paiement** : encaisse et/ou traite les fonds selon son contrat, sa réglementation et sa capacité locale.
-- **Prestataire d'impression** : traite minimum requis pour production, confidentialité, destruction/restitution des fichiers, qualité et délais.
-- **Personnel terrain** : habilitations minimales, confidentialité des listes et suppression d'accès en fin de mission.
+## Architecture PSP et responsabilités
 
-Un événement avec enfants, listes nominatives, photos, badges, numéro de téléphone, régime alimentaire ou demandes de santé implique une analyse de nécessité/consentement et de sensibilité renforcée. Ne pas recueillir de données sensibles pour le simple QR sans nécessité.
+### Cas A : organisateur achète des services HappiGuest
 
-## 3. Politiques documentaires requises
+L'exploitant HappiGuest facture sa prestation. L'intégration PSP collecte le prix du service sur son compte marchand approuvé. Aucun transfert de fonds de participants vers organisateur.
 
-1. Conditions générales de vente (service standard, forfaits, prestation terrain, impression, tickets).
-2. Conditions d'utilisation organisateur, acheteur, invité et opérateur.
-3. Politique de confidentialité et notice courte adaptée à chaque interface ; identité du fournisseur, bases légales et finalités.
-4. DPA / accord de sous-traitance avec organisateurs, imprimeurs, email/SMS/WhatsApp/PSP concernés.
-5. Politique cookies et analytics ; pas de traceurs non nécessaires sans base appropriée.
-6. Politique de rétention par catégorie, export/suppression, purge des anciens événements et backup.
-7. Registre incident et traitement des demandes de personnes concernées, notification incidents selon droit applicable.
-8. Politique de remboursements/annulations, chargebacks, rapports et délais de paiement.
-9. Conditions et pièce d'agrément/licence d'exploitation du logiciel entre titulaire du code et société exploitante.
+### Cas B : participant achète un billet pour un événement tiers
 
-## 4. Rétention — choix d'architecture proposés, non délais légaux
+**Modèle non tranché** : organisateur vendeur qui encaisse directement, PSP marketplace avec contrat split, ou exploitant HappiGuest marchand de référence. Chaque option a obligations, frais, remboursements et traitement fiscal différents. **Interdit de coder l'encaissement/reversement comme une simple variable de configuration avant arbitrage juridique et bancaire.**
 
-| Catégorie | Recommandation initiale | Condition |
-|---|---|---|
-| Comptes et droits | Actifs pendant le contrat ; anonymisation/suppression après clôture selon obligations | Délai exact selon avis juridique et obligations de preuve |
-| Contacts/invités | Minimisation, visibilité événement limitée ; purge planifiée après événement | Consentement/contrat + option de rétention stricte pour archives autorisées |
-| QR et jetons RSVP | Révocation après clôture, stockage hash/chiffré ; ne pas reléguer QR au cache CDN/logs | Reprise incidents si nécessaire |
-| Statistiques agrégées | Pseudonymisation/anonymisation avant conservation longue | Absence de ré-identification |
-| Paiements et factures | Durées réglementaires applicables, séparées des données invitées | Conseil fiscal/tenue de comptes |
-| Logs/audit | Moindre privilège, périodes proportionnées ; backups protégés | Traçabilité fraude/sécurité et droit local |
+### Checklist d'évaluation opérateur
 
-Les durées de conservation chiffrées seront fixées et documentées après validation : ne pas faire passer un nombre arbitraire pour une exigence légale.
+- Pays et devise de règlement effectivement ouverts au marchand ; KYC et documents ; signature du contrat.
+- Initiation C2B, statut final, notifications de paiement, délai de reversement, API remboursement, annulation et contestation.
+- Codes d'erreur, timeouts, idempotence, références de transaction, validité des signatures/webhooks.
+- Frais par moyen de paiement (fixe, variable, minima), taxes sur commissions, FX, chargebacks, remboursements et pénalités.
+- Sandbox réaliste : paiement refusé, paiement tardif, double callback, webhook désordonné, succès navigateur sans fonds.
+- Audit trace de rapprochement : date, devise, identifiant provider et versement bancaire correspondant.
+- Statuts juridiques de conservation des fonds, escrow et commissions sur billets. Ne jamais annoncer « sécurisé/certifié » sans preuve de portée.
 
-## 5. Projet de structure de CGV (à transformer en textes juridiques)
+## Règles de déploiement commercial recommandées
 
-**Article A — Identité et champ.** Dénomination sociale, coordonnées, identification légale, rôle du titulaire des droits et de la société exploitante, pays, périmètre B2B/B2C.
+1. **Phase invitations numériques** : encaissement direct de service HappiGuest uniquement, après PSP marchand confirmé ; pas de fonds organisateurs.
+2. **Physique / terrain** : réserver les capacités, marge prévisionnelle et sous-traitants avant achat ferme ; ne pas présenter les services comme toujours disponibles.
+3. **Billetterie tierce** : garder devis/pilote et activation conditionnée à LEG-07 et procédures chargeback/remboursement.
+4. Toute preuve de paiement doit être vérifiée serveur et rapprochée ; retour front et capture d'écran de transaction ne suffisent pas.
+5. Les entreprises clientes doivent pouvoir télécharger termes/version acceptés, devis, facture/justificatif et détail de commande selon règles locales validées.
 
-**Article B — Services.** Invitation numérique, nombre d'unités émises, participants admis, RSVP, génération QR, support, prestation terrain réservée, impression et billets : périmètres distincts.
+## Registre des risques juridiques
 
-**Article C — Commande.** Devis horodaté, tarifs/quantités/frais/TVA applicables, période de validité, conditions d'émission, preuve de commande et droit à facture conforme pour opérations concernées.
+- Invités contactés sans information/permission appropriée.
+- Informations sensibles déduites de listes invitées et exposées par portails/exports.
+- Confusion entre organisateur et HappiGuest quant au remboursement d'un billet.
+- Encaissement et redistribution de fonds tiers sans cadre.
+- Facture déclarée conforme sans validation fiscale.
+- Clause limitant des droits impératifs ou promettant un service matériel inexécutable.
+- Conservation indéfinie des données invitées ou transfert non documenté.
 
-**Article D — Paiement.** Méthode, devise, dénouement du PSP, confirmation serveur, cas paiement en attente, rejet/retour et litiges.
+## Exigences de validation
 
-**Article E — Fourniture et délais.** Moyens numériques, limite de scan réseau, création/émission, BAT imprimé, logistique terrain, report de date, force majeure.
-
-**Article F — Annulations.** Remboursements distincts avant/après émission, impression, scan, remboursement PSP, commission service et chargebacks, obligations consommateur applicables.
-
-**Article G — Données et confidentialité.** Rôles et devoirs de chaque partie, bases juridiques, confidentialité des opérateurs, export/suppression et données invitées.
-
-**Article H — Sécurité et SLA.** Mesures de sécurité, modes dégradés, exclusions véridiques, support réservé, journalisation, responsabilité et assurance sous loi applicable.
-
-**Article I — Propriété intellectuelle.** Usage limité des licences d'invitations et marque, contenus des organisateurs, détenteur du logiciel et licence distincte de la société exploitante.
-
-**Article J — Résolution des litiges.** Procédure de réclamation, délais, médiation et juridiction selon contrat/droit applicable.
-
-Ne publier aucun article incomplet avec placeholders légaux.
-
-## 6. Due diligence partenaire de paiement — questionnaires
-
-Pour chacun de M-Pesa, Airtel Money, Orange Money, agrégateur et cartes, exiger :
-- Structure exacte du marchand : bénéficiaire légal, PSP agréé, pays d'onboarding et pièces KYC/KYB.
-- Paiements C2B possibles en RDC ; support USD/CDF, taux, frais minimum/%, taxes/frais de retrait.
-- Modalités sandbox, mise en production, webhooks signés, vérification transaction, rejouabilité et timestamps.
-- Délai de reversement, limites par opération/jour, retraits, reversals, remboursements partiels et réconciliation.
-- Qui reçoit les fonds de billets tiers, split/marketplace, réserve de risque et chargebacks.
-- Moyens de recours, SLA opérationnel, protection/fuite des données, localisation des serveurs et sortie du contrat.
-- Exigences particulières d'usage dans la billetterie, paiements d'événements gratuits, précommandes et prestations futures.
-
-### Gate juridique GO/NO-GO
-
-Lancement commercial du checkout : GO uniquement si contrat marchand actif, fiscalité/facturation conformes pour les transactions concernées, documents légaux approuvés, responsabilité encaissement clarifiée, données personnelles cadrées et procédure de remboursement testée. Des démos en sandbox peuvent précéder ce gate sans affichage public de moyens prétendus disponibles.
+Le dossier est « prêt pour développement conditionnel » mais **pas « prêt pour production commerciale »** tant que LEG-01..10 applicables n'ont pas de preuves. La validation légale ne doit ni être simulée ni déduite d'un test technique.
