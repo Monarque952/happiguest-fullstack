@@ -15,7 +15,7 @@ Implémenter HappiGuest EventOS V2 **incrémentalement**, à partir du système 
 3. docs/eventos-v2/01-PRODUCT-PRD.md et 02-ARCHITECTURE-ADR.md.
 4. docs/eventos-v2/03-COMMERCE-UNIT-ECONOMICS.md (NE PAS transformer les hypothèses en barème contractuel).
 5. docs/eventos-v2/04-ROADMAP-ACCEPTATION.md et 05-QUALITE-SECURITE-OPERATIONS.md.
-6. docs/eventos-v2/06-DECISIONS-VALIDATIONS.md, 08-BACKLOG-P1.md et l'ensemble des documents 10 à 19.
+6. docs/eventos-v2/06-DECISIONS-VALIDATIONS.md, 08-BACKLOG-P1.md et l'ensemble des documents 10 à 24.
 7. Scripts, migrations, OpenAPI, CI et tests existants : vérifier effectivement l'état courant avant toute modification.
 
 ## Contrat de modification
@@ -79,5 +79,5 @@ La PR #67 (commit c1ba9e76c828a9ccfed33372f676340c42871b03) a déclenché le 21 
 
 - Revue du dossier PR #67.
 - CI de la PR expliquée/requalifiée, ou anomalie explicitement acceptée comme bloqueur jusqu'à correction.
-- Documentation 00..19 accessible sur branche fusionnée ou branch de travail de Codex.
+- Documentation 00..24 accessible sur branche fusionnée ou branch de travail de Codex.
 - Préférence : commencer un lot technique à la fois, et ne pas donner une instruction unique « implémenter tout EventOS ».
