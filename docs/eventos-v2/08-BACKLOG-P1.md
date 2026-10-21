@@ -70,9 +70,9 @@
 ## P0-CI-01 — Anomalie du workflow Android sur la PR de planification
 
 - Workflow : Android CI, run 39642488428, branche planning/eventos-v2-phase0-20261021, 21/10/2026, état failure.
-- API expose job Validate Android frontend mais tableau steps vide ; log non accessible via l'outil (404 BlobNotFound), cause inconnue.
-- Contraindre le diagnostic à l'interface GitHub Actions / re-run ; vérifier droits, runner, déclenchement, quotas, erreurs de workflow et éventuels problèmes d'actions externes avant d'incriminer le code.
-- Critère de sortie : log ou raison GitHub fiable, correction si nécessaire, relance effective avec résultats enregistrés ; sinon blocker de qualification.
+- API expose job Validate Android frontend mais tableau steps vide ; log non accessible via l'outil (404 BlobNotFound), cause non confirmée par logs ; le propriétaire rapporte un problème de quotas GitHub Actions.
+- Le propriétaire résoudra le problème de quotas séparément. Ne pas relancer les workflows de sa propre initiative ; diagnostic détaillé seulement après rétablissement.
+- Critère de sortie : quotas rétablis par le propriétaire, relance effective et résultats enregistrés ; sinon blocker de qualification du code, sans blocage de revue documentaire.
 
 ## Définition de terminé d'un ticket
 
