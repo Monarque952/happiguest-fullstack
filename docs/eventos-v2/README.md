@@ -33,6 +33,9 @@ Faire évoluer le socle propriétaire existant vers un système événementiel m
 18. [17 — Pilotes et métriques](17-PILOT-LAUNCH-METRICS.md) : rentabilité et GO/NO-GO.
 19. [18 — Opérations](18-OPERATIONS-PLAYBOOK.md) : procédures terrain.
 20. [19 — Traçabilité](19-TRACEABILITY-GATES.md) : matrice tests-gates.
+21. [20 — Démarrage Codex P1-01](20-CODEX-START-P1-01.md) : instruction autonome pour premier lot.
+
+Les instructions permanentes pour les agents de développement sont dans [AGENTS.md](../../AGENTS.md) à la racine.
 
 ## Portée des sept phases
 
