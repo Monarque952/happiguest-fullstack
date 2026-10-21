@@ -20,6 +20,8 @@ Faire évoluer le socle propriétaire existant vers un système événementiel m
 5. [04 — Feuille de route et critères](04-ROADMAP-ACCEPTATION.md) : tickets de travail, dépendances, Definition of Done.
 6. [05 — Sécurité et exploitation](05-QUALITE-SECURITE-OPERATIONS.md) : matrice de tests, sécurité, production.
 7. [06 — Décisions et validations externes](06-DECISIONS-VALIDATIONS.md) : choix actés, hypothèses et ressources manquantes.
+8. [07 — Passation à Codex](07-CODEX-HANDOFF.md) : protocole d'exécution, garde-fous et anomalie CI.
+9. [08 — Backlog P1 détaillé](08-BACKLOG-P1.md) : tâches opérationnelles, cibles et preuves de sortie.
 
 ## Portée des sept phases
 

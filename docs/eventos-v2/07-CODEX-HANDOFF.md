@@ -1,0 +1,83 @@
+# 07 — Passation technique à Codex : protocole d'exécution
+
+**Édition :** 21 octobre 2026. Document de travail, non ordre de déploiement.
+**Entrée de référence :** PR #67, branche planning/eventos-v2-phase0-20261021.
+**État :** documentation disponible ; code V2 non implémenté ; première phase de code autorisable seulement après revue du dossier.
+
+## But de la mission de Codex
+
+Implémenter HappiGuest EventOS V2 **incrémentalement**, à partir du système Kotlin/Ktor + PostgreSQL + Jetpack Compose + Next.js existant. Les documents 00 à 06 gouvernent la conception. L'ordre de livraison P1..P6 et les gates sont prescriptifs après validation de la documentation. **Commencer uniquement par P1-01**, sauf correction préliminaire indispensable découverte par les tests.
+
+## Documents de départ (ordre)
+
+1. README.md à la racine (limitations et architecture actuelle).
+2. docs/eventos-v2/README.md puis 00-BASELINE-RISQUES.md.
+3. docs/eventos-v2/01-PRODUCT-PRD.md et 02-ARCHITECTURE-ADR.md.
+4. docs/eventos-v2/03-COMMERCE-UNIT-ECONOMICS.md (NE PAS transformer les hypothèses en barème contractuel).
+5. docs/eventos-v2/04-ROADMAP-ACCEPTATION.md et 05-QUALITE-SECURITE-OPERATIONS.md.
+6. docs/eventos-v2/06-DECISIONS-VALIDATIONS.md et 08-BACKLOG-P1.md.
+7. Scripts, migrations, OpenAPI, CI et tests existants : vérifier effectivement l'état courant avant toute modification.
+
+## Contrat de modification
+
+- **Ne pas réécrire la plateforme** : préserver backend Kotlin/Ktor, PostgreSQL/Flyway/JDBC, Android natif Compose, Next.js et contrat API existant.
+- **Ne pas déployer** sur production, modifier des secrets, lire des données personnelles réelles, ni exécuter des migrations destructives sans décision explicite et preuves de sauvegarde.
+- **Ne jamais modifier les fichiers Flyway V1..V11 historiques** ; créer des versions additives numérotées après inventaire des migrations présentes au moment de coder.
+- **Ne pas accélérer vers P2/P3/P5** avant gate P1 de sécurité et d'intégrité ; le support commercial ne peut masquer les défauts multi-tenant.
+- **Ne pas supprimer l'authentification, le contrôle de capacité, l'idempotence et le SELECT FOR UPDATE** sous prétexte de refactoriser.
+- **Ne pas stocker** QR brut dans logs/analytics/URL publique ; ne pas introduire Firebase ou dépendance cloud obligatoire.
+- **Ne pas interpréter un retour navigateur comme paiement réussi** ; attendre preuve PSP serveur signée/rapprochée.
+- **Ne pas traiter les envois de messages, tickets et prestations terrain comme illimités**.
+- **Ne pas déclarer les tests verts** sans logs de la commande exécutée ; signaler tout test bloqué et son motif.
+- Toute livraison suit branche dédiée, PR ciblée, fichiers modifiés, risques, migrations, tests de succès et tests négatifs.
+
+## Ordre strict des premières livraisons
+
+**L0 : établir la baseline sur la branche actuelle.** Vérifier git status, commits, migrations, workflows CI, tests backend, contrat OpenAPI, tests Android concernés et événements historiques ; inventorier divergences par rapport au commit 78e75f7. Ne pas supposer que l'état de production est identique.
+
+**L1 : P1-01** — sécurité tenant et droits. Écrire d'abord tests inter-tenant et expirations des memberships. Corriger uniquement manquements prouvés. Inclure tests BOLA et authz pour une organisation sans appartenance aux événements.
+
+**L2 : P1-02** — publication explicite d'événements, sans détour archive/restore. Contrat d'API et migration éventuelle des statuts après analyse des migrations en place.
+
+**L3 : P1-03** — tables événementielles et références croisées. Analyser lignes legacy NULL, collisions, contrainte unique globale. Migration forward-only, clone/dry-run, tests.
+
+**L4 : P1-04** — admissions, idempotence, cohérence des capacités en concurrence. Conserver la sémantique historique tant qu'ADR non validée.
+
+**L5 : P1-06** — politique RSVP (DECLINED/PENDING/multi-invités) et tests de bout en bout.
+
+**L6 : P1-07** — couverture sécurité, contrat, interface et CI. **P1-05 (exploitation)** est un gate parallèle : exiger preuves indépendantes sauvegarde/réseau/rollback ; ne pas simuler un GO.
+
+## Fichiers prioritaires à examiner
+
+- backend/src/main/kotlin/com/happiguest/backend/events/JdbcEventService.kt et EventRoutes.kt.
+- backend/src/main/kotlin/com/happiguest/backend/organizations/JdbcOrganizationService.kt et OrganizationRoutes.kt.
+- backend/src/main/kotlin/com/happiguest/backend/invitations/InvitationService.kt.
+- backend/src/main/kotlin/com/happiguest/backend/tables/TableService.kt.
+- backend/src/main/kotlin/com/happiguest/backend/checkins/CheckInService.kt et CheckInRoutes.kt.
+- backend/src/main/kotlin/com/happiguest/backend/publicrsvp/PublicRsvpService.kt.
+- backend/src/main/resources/db/migration/V1__initial_schema.sql, V5__multi_tenant_foundation.sql, V6__legacy_event_context.sql, V8__guest_rsvp_foundation.sql.
+- backend/src/main/resources/openapi/happiguest.yaml.
+- backend/src/test/kotlin/com/happiguest/backend/platform/TenantIsolationHttpTest.kt ; AuthorizationPolicyPostgresTest.kt ; EventLifecycleHttpTest.kt.
+- backend/src/test/kotlin/com/happiguest/backend/database/MultiTenantMigrationPostgresTest.kt.
+- scripts/production-e2e-qualification.mjs, clients/web-organizer, app.
+
+## Qualification initiale CI : vigilance
+
+La PR #67 (commit c1ba9e76c828a9ccfed33372f676340c42871b03) a déclenché le 21 octobre 2026 le workflow Android CI n° 39642488428, conclu en échec : https://github.com/jupi-z/happiguest-fullstack/actions/runs/39642488428 . Le job affichait une liste d'étapes vide dans l'API et le téléchargement des logs renvoyait un 404 BlobNotFound ; **la cause n'a pas pu être établie**. Le workflow Android CI de main au 6 octobre 2026 était noté successful dans GitHub Actions, ce qui n'établit pas l'état présent des dépendances/runner. Avant P1, identifier la cause via l'interface Actions et relancer les contrôles ; une PR documentaire qui échoue en CI n'est pas « verte ».
+
+## Format imposé pour la restitution de chaque lot
+
+1. **Étendue** : exigences couvertes et non couvertes, fichiers modifiés.
+2. **Constat reproductible** : état initial, test qui échouait, cause établie.
+3. **Implémentation** : API/DB/SDK/Android/Web, contrat et migration.
+4. **Preuves** : commandes exactes, tests passés/échoués, résultats CI et limites.
+5. **Risques** : compatibilité, données legacy, deployment/rollback, sécurité.
+6. **Décision** : ready for review, blocker, ou NO-GO ; jamais « terminé » par simple présence du code.
+7. **Prochaine dépendance** : bloc à ouvrir seulement après clôture du gate pertinent.
+
+## Critère de transfert effectif à Codex
+
+- Revue du dossier PR #67.
+- CI de la PR expliquée/requalifiée, ou anomalie explicitement acceptée comme bloqueur jusqu'à correction.
+- Documentation 00..08 accessible sur branche fusionnée ou branch de travail de Codex.
+- Préférence : commencer un lot technique à la fois, et ne pas donner une instruction unique « implémenter tout EventOS ».
