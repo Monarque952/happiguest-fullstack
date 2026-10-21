@@ -1,7 +1,7 @@
 # HappiGuest EventOS V2 — Dossier directeur
 
-**Version documentaire :** 0.1.0 — 21 octobre 2026  
-**Statut :** Phase 0, proposition structurée soumise à revue de la PR ; aucune implémentation V2 livrée  
+**Version documentaire :** 0.2.0 — 21 octobre 2026  
+**Statut :** Phase 0, dossier de conception autorisé pour préparation du développement ; aucune implémentation V2 livrée  
 **Périmètre :** HappiGuest, invitations privées, contrôle d'accès, billetterie et gestion événementielle  
 **Référence de code analysée :** main @ 78e75f7de3d87478bc8bd74b53bf86a181fd163a (6 octobre 2026)
 
@@ -23,6 +23,16 @@ Faire évoluer le socle propriétaire existant vers un système événementiel m
 8. [07 — Passation à Codex](07-CODEX-HANDOFF.md) : protocole d'exécution, garde-fous et anomalie CI.
 9. [08 — Backlog P1 détaillé](08-BACKLOG-P1.md) : tâches opérationnelles, cibles et preuves de sortie.
 10. [09 — Parcours UX et écrans](09-UX-FLOWS.md) : flux mobile/Web, inventaire et états de qualité obligatoires.
+11. [10 — Offres et conditions](10-OFFRES-CONDITIONS-NORMATIVES.md) : SKU, unités, support et rentabilité.
+12. [11 — Contrats API proposés](11-API-CONTRACTS-BLUEPRINT.md) : endpoints, quotas et paiements.
+13. [12 — Stratégie SQL](12-DATABASE-MIGRATION-STRATEGY.md) : migrations et héritage.
+14. [13 — Conformité RDC](13-LEGAL-PAYMENTS-READINESS.md) : fiscalité, PSP, données.
+15. [14 — Design system](14-DESIGN-SYSTEM-UX-QUALITY.md) : identité existante et qualité.
+16. [15 — Catalogue invitations](15-INVITATION-TEMPLATE-CATALOGUE.md) : 12 modèles et impression.
+17. [16 — Livraisons P2 à P6](16-PHASE-EXECUTION-BRIEFS.md) : plan d'implémentation Codex.
+18. [17 — Pilotes et métriques](17-PILOT-LAUNCH-METRICS.md) : rentabilité et GO/NO-GO.
+19. [18 — Opérations](18-OPERATIONS-PLAYBOOK.md) : procédures terrain.
+20. [19 — Traçabilité](19-TRACEABILITY-GATES.md) : matrice tests-gates.
 
 ## Portée des sept phases
 
@@ -44,6 +54,12 @@ Les P1 à P6 sont **futures**, pas déclarées terminées. Elles nécessitent de
 - Toute modification des exigences de sécurité, de l'architecture ou des tarifs passe par une ADR ou un change log daté.
 - Le backend demeure source d'autorité ; aucune permission, capacité, dépense ou admission n'est décidée exclusivement côté client.
 - Les opérations hors ligne ne doivent jamais promettre la prévention des doubles entrées sans arbitre de coordination.
+
+## Points de livraison
+
+- GitHub Issues est désactivé ; 08-BACKLOG-P1.md contient les lots exécutables.
+- Le propriétaire indique un problème de quotas GitHub Actions, qu'il réglera. Cause non vérifiée par logs ; aucune CI de code n'est présumée verte.
+- Les documents n'impliquent ni paiement actif, ni conformité déjà approuvée, ni déploiement en production.
 
 ## Critère de clôture P0
 
