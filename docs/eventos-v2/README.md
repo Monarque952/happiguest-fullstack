@@ -22,6 +22,7 @@ Faire évoluer le socle propriétaire existant vers un système événementiel m
 7. [06 — Décisions et validations externes](06-DECISIONS-VALIDATIONS.md) : choix actés, hypothèses et ressources manquantes.
 8. [07 — Passation à Codex](07-CODEX-HANDOFF.md) : protocole d'exécution, garde-fous et anomalie CI.
 9. [08 — Backlog P1 détaillé](08-BACKLOG-P1.md) : tâches opérationnelles, cibles et preuves de sortie.
+10. [09 — Parcours UX et écrans](09-UX-FLOWS.md) : flux mobile/Web, inventaire et états de qualité obligatoires.
 
 ## Portée des sept phases
 
