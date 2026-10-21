@@ -1,4 +1,4 @@
-# 17 — Registre GO / NO-GO et premières offres commercialisables
+# 24 — Registre GO / NO-GO et premières offres commercialisables
 
 ## Décision
 

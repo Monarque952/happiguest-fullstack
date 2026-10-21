@@ -1,4 +1,4 @@
-# 14 — Projet de conditions générales de vente et d'utilisation
+# 21 — Projet de conditions générales de vente et d'utilisation
 
 **BROUILLON DE TRAVAIL — NON PUBLIABLE / NON JURIDIQUEMENT VALIDÉ — 21 octobre 2026**
 

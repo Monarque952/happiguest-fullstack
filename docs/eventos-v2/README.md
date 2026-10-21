@@ -1,6 +1,6 @@
 # HappiGuest EventOS V2 — Dossier directeur
 
-**Version documentaire :** 0.2.0 — 21 octobre 2026  
+**Version documentaire :** 0.3.0 — 21 octobre 2026  
 **Statut :** Phase 0, dossier de conception autorisé pour préparation du développement ; aucune implémentation V2 livrée  
 **Périmètre :** HappiGuest, invitations privées, contrôle d'accès, billetterie et gestion événementielle  
 **Référence de code analysée :** main @ 78e75f7de3d87478bc8bd74b53bf86a181fd163a (6 octobre 2026)
@@ -34,6 +34,10 @@ Faire évoluer le socle propriétaire existant vers un système événementiel m
 19. [18 — Opérations](18-OPERATIONS-PLAYBOOK.md) : procédures terrain.
 20. [19 — Traçabilité](19-TRACEABILITY-GATES.md) : matrice tests-gates.
 21. [20 — Démarrage Codex P1-01](20-CODEX-START-P1-01.md) : instruction autonome pour premier lot.
+22. [21 — Projet de CGV et conditions](21-PROJET-CGV-ET-CONDITIONS.md) : brouillon juridique NON PUBLIABLE.
+23. [22 — Confidentialité et DPA](22-CONFIDENTIALITE-ET-DPA-BROUILLON.md) : brouillon juridique NON PUBLIABLE.
+24. [23 — Design system complémentaire](23-DESIGN-SYSTEM-NORMATIF.md) : composants, tokens et règles UX.
+25. [24 — GO/NO-GO commercial](24-GO-NOGO-COMMERCIAL.md) : conditions de mise en vente par offre.
 
 Les instructions permanentes pour les agents de développement sont dans [AGENTS.md](../../AGENTS.md) à la racine.
 

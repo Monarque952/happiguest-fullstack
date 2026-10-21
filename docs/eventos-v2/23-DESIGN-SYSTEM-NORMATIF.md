@@ -1,4 +1,4 @@
-# 16 — Design system HappiGuest V2 et composants de référence
+# 23 — Design system HappiGuest V2 et composants de référence
 
 **Statut :** norme de design à valider par prototype ; pas une nouvelle charte qui remplace l'identité existante.
 **Source :** brand/happiguest-web-tokens.css et applications Web du dépôt, constat au 21 octobre 2026.
