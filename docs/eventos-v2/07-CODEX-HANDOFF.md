@@ -78,6 +78,6 @@ La PR #67 (commit c1ba9e76c828a9ccfed33372f676340c42871b03) a déclenché le 21 
 ## Critère de transfert effectif à Codex
 
 - Revue du dossier PR #67.
-- CI de la PR expliquée/requalifiée, ou anomalie explicitement acceptée comme bloqueur jusqu'à correction.
+- CI : dispense documentaire explicitée par le propriétaire (quota déclaré), mais requalification et exécution obligatoire avant tout GO de code ; ne pas déclarer les builds verts.
 - Documentation 00..24 accessible sur branche fusionnée ou branch de travail de Codex.
 - Préférence : commencer un lot technique à la fois, et ne pas donner une instruction unique « implémenter tout EventOS ».
