@@ -79,3 +79,8 @@ Respecter le fichier LICENSE et les documents légaux du dépôt existant. La pl
 ## Prototype UX de référence
 
 - [Concept interactif autonome : organisateur V2](./prototypes/organizer-v2-concept.html) — HTML/CSS/JS autonome, sans API, données réelles, QR ou paiement. La maquette illustre accueil, création de brouillon, tarifs et preview d'invitation. **Ne pas déployer comme produit.** Ouvrir localement dans un navigateur depuis le fichier exporté pour le prévisualiser.
+
+
+## Addendum du 25 octobre 2026 : gel V1 et préparation sans déploiement
+
+La cérémonie de dot à venir utilisera HappiGuest V1 avec QR externes encodés en mode Préparation. Aucun changement de code, de base ou de contrat V1 n'est autorisé par ce dossier avant bilan de l'événement et décision explicite. Les évolutions EventOS V2 demeurent **préparatoires et non déployées**. Le document [25 — Préparation et reprise](25-PREPARATION-REPRISE-2026-10-25.md) est le complément de cadrage à relire avant le premier lot P1-01 ; il documente le QR universel visé, la compatibilité et les tests attendus. Les validations PSP, juridiques, CI et sauvegarde restent ouvertes.
