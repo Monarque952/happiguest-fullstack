@@ -9,7 +9,7 @@
 | Multi-tenant / DB | ARCH-01..05, ADR-002 | P1-01/03 | TEN-01..06 | G1 |
 | Quotes / prix | PRD-04/05, COM-N01..04 | P2-03 | COM-01, UX-T03 | G2 |
 | Paiements | PRD-05/06, ARCH-06..10 | P2-04/05 | PAY-01..06, COM-02 | G2 |
-| Invitation QR / scan | PRD-10/13, ADR-006 | P3-01/03 | QR-01..04, TMP-05/08 | G3 |
+| Invitation QR / scan | PRD-10/13, ADR-006, doc 25 | P3-01/03, P4-03 | QR-01..04, QRU-01..08, TMP-05/08 | G3/G4 |
 | Templates | PRD-11, UX-01..10 | P3-02/05 | TMP-01..04, UX-T06 | G3 |
 | Guests + RSVP | PRD-12/14/15/16 | P1-06, P3-03/04 | RSVP-01/02, UX-T05 | G3 |
 | Contrôle d'accès | PRD-19..22, ADR-003/008 | P4-01..05 | ADM-01..04, UX-T08 | G4 |
@@ -18,6 +18,8 @@
 | Organisation | PRD-23/25 | P5-04/06 | permissions/export + reporting | G5 |
 | Sécurité / qualité | SEC-G1..G6, UX-T01..10 | P1-07/P6-01/02 | TEN/OPS/UX/PAY | G6 |
 | Production | 05, 13, 17, 18 | P1-05/P6-04..06 | OPS-01..04 + signature | G6 |
+
+**Décision de reprise (25/10/2026) :** aucune phase V2 codée avant clôture de la cérémonie V1 et confirmation du propriétaire produit. Les tests QRU-01..08 sont des scénarios **à implémenter**, non des tests passés. IDs P2/P3/P4/P5/P6 de référence = document 04 ; mapping de briefs dans document 16.
 
 ## Prise en compte du CI quota
 
