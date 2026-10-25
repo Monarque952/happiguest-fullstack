@@ -31,7 +31,7 @@
 | QR-01 | Générer 100k QR au banc d'essai | Pas de collision observée ; génération cryptographique et contrainte DB |
 | QR-02 | QR révoqué ou remplacé | Refus immédiat aux portiques |
 | QR-03 | QR d'un tenant dans autre événement | Refus sans fuite d'informations |
-| QR-04 | QR brut dans URL ou analytics | Zéro occurrence |
+| QR-04 | Secret QR historique opaque dans URL/analytics ; jetons URL V2 dans logs, referrers, analytics ou caches non autorisés | Aucune fuite et exception d'URL invitée V2 strictement encadrée |
 | RSVP-01 | Invité DECLINED scanné | Refus selon politique PRD-15 |
 | RSVP-02 | Invitation groupe RSVP partiel | Capacité et participants cohérents |
 | ADM-01 | Deux scanners arrivent au même instant | Une seule consommation quand usage unique |
@@ -54,6 +54,8 @@
 | OPS-02 | Perte fournisseur réseau primaire pendant événement | Bascule selon runbook, alerte visible |
 | OPS-03 | Déploiement mauvais build | Rollback applicatif sans downgrade DB |
 | OPS-04 | Secret PSP divulgué fictivement | Rotation/neutralisation testable |
+
+**Extension QR universel V2 — QRU-01..08 :** tests de résolution duale (lien navigateur + scanners Android/Web), compatibilité opaque V1, révocation/rotation, anti-SSRF et domaines imitants, permissions tenant/porte, absence de fuite de jetons, groupes/concurrence et QR imprimés obsolètes. Voir [25 — Préparation et reprise](25-PREPARATION-REPRISE-2026-10-25.md). Ils sont exigés pour P3/P4 ; leur existence documentaire ne prouve pas leur réussite.
 
 ## Exigences de sécurité
 
