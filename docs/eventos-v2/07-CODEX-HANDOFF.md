@@ -15,7 +15,7 @@ Implémenter HappiGuest EventOS V2 **incrémentalement**, à partir du système 
 3. docs/eventos-v2/01-PRODUCT-PRD.md et 02-ARCHITECTURE-ADR.md.
 4. docs/eventos-v2/03-COMMERCE-UNIT-ECONOMICS.md (NE PAS transformer les hypothèses en barème contractuel).
 5. docs/eventos-v2/04-ROADMAP-ACCEPTATION.md et 05-QUALITE-SECURITE-OPERATIONS.md.
-6. docs/eventos-v2/06-DECISIONS-VALIDATIONS.md, 08-BACKLOG-P1.md et l'ensemble des documents 10 à 24.
+6. docs/eventos-v2/06-DECISIONS-VALIDATIONS.md, 08-BACKLOG-P1.md et l'ensemble des documents 10 à **25**, en particulier le plan de reprise, la règle QR universel et le mapping des lots dans 16.
 7. Scripts, migrations, OpenAPI, CI et tests existants : vérifier effectivement l'état courant avant toute modification.
 
 ## Contrat de modification
@@ -30,6 +30,8 @@ Implémenter HappiGuest EventOS V2 **incrémentalement**, à partir du système 
 - **Ne pas traiter les envois de messages, tickets et prestations terrain comme illimités**.
 - **Ne pas déclarer les tests verts** sans logs de la commande exécutée ; signaler tout test bloqué et son motif.
 - Toute livraison suit branche dédiée, PR ciblée, fichiers modifiés, risques, migrations, tests de succès et tests négatifs.
+
+**Gel temporaire confirmé le 25/10/2026 :** ne commencer aucune tâche de code V2 avant la clôture de la cérémonie de dot exploitée en V1 et le feu vert explicite du propriétaire produit. La présente revue documentaire est menée sur branche distincte, sans effet sur les environnements opérationnels. Le premier travail de code à reprendre ensuite est P1-01. Les phases P3/P4 doivent ensuite respecter [doc 25](25-PREPARATION-REPRISE-2026-10-25.md) et ADR-006 actualisée (QR URL universel, compatibilité V1, contrôle opérateur autorisé et tests QRU-01..08).
 
 ## Ordre strict des premières livraisons
 
@@ -59,7 +61,7 @@ Implémenter HappiGuest EventOS V2 **incrémentalement**, à partir du système 
 - backend/src/main/resources/openapi/happiguest.yaml.
 - backend/src/test/kotlin/com/happiguest/backend/platform/TenantIsolationHttpTest.kt ; AuthorizationPolicyPostgresTest.kt ; EventLifecycleHttpTest.kt.
 - backend/src/test/kotlin/com/happiguest/backend/database/MultiTenantMigrationPostgresTest.kt.
-- scripts/production-e2e-qualification.mjs, clients/web-organizer, app.
+- Les scripts de vérification **effectivement présents dans l'arborescence courante**, `.github/workflows/`, clients/web-organizer, clients/web-guest, clients/web et app ; ne pas présumer l'existence d'un script `scripts/production-e2e-qualification.mjs` absent du HEAD examiné.
 
 ## Qualification initiale CI : vigilance
 
