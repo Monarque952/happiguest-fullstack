@@ -86,7 +86,10 @@ Noms de tables et migrations finaux restent sujets à revue ; ne pas créer ces 
 
 - Secret opaque aléatoire avec entropie >=128 bits ; unique et non réutilisable ; pas de séquence/incrément susceptible d'énumération.
 - Évaluation sécurité du stockage : empreinte/lookup avec pepper si compatible aux contraintes d'index et de résolution, ou secret chiffré ; pas de migration sauvage du qr_value historique.
-- QR de scanner réservé à la décision d'accès. Lien public RSVP séparé et tokenisé ; aucun QR brut dans URL, télémétrie ou analytics.
+- **Mode historique V1 :** QR opérateur opaque non-URL, distinct du lien RSVP ; secret QR historique jamais placé en URL, télémétrie ni analytics.
+- **Mode cible V2 (décision produit du 25/10/2026, activation soumise à qualification) :** le QR d'une nouvelle invitation peut contenir une URL HTTPS d'invitation, avec un jeton invité opaque et tokenisé. Le navigateur affiche l'invitation et, si activé, le RSVP ; le scanner d'agent extrait le jeton et appelle un endpoint **opérateur authentifié** qui autorise et résout le droit d'accès côté serveur. L'URL ou son jeton ne donne jamais le droit d'admettre.
+- Les jetons incorporés volontairement aux URL V2 sont des secrets de consultation/RSVP transmissibles : contrôler referrers, cache, analytics, logs, indexation, rotation, révocation et fuite de QR imprimés ; cette exception explicite n'autorise pas à exposer le `qr_value` historique.
+- L'ancien format reste accepté. L'implémentation suit les tests QRU-01..08 et le contrat détaillé dans [25-PREPARATION-REPRISE-2026-10-25.md](25-PREPARATION-REPRISE-2026-10-25.md).
 - Rotation/révocation atomique ; émission liée à l'entitlement ; une admission vérifie le droit courant côté serveur.
 - Pour les anciennes invitations QR externe, maintenir l'import et les lectures de compatibilité jusqu'à plan de retrait explicitement approuvé.
 
