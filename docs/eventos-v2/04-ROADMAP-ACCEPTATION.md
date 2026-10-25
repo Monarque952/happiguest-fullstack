@@ -53,10 +53,10 @@ P0 -> P1 -> P2 -> P3 -> P4 -> P5 -> P6. Des tranches de P4 peuvent avancer aprè
 
 | ID | Taille | Livraison vérifiable |
 |---|---|---|
-| P3-01 | M | Générateur de QR secrets opaques, rotation/révocation, coexistence avec QR historiques |
+| P3-01 | M | Génération cryptographique + QR d'invitation URL V2, rotation/révocation, garde-fous de confidentialité et compatibilité QR opaques V1 (ADR-006, QRU-01..08) |
 | P3-02 | L | Catalogue modèles numériques, aperçu/export stable, rendu responsive, personnalisation sûre |
 | P3-03 | M | Émission, import CSV, déduplication, quotas et droits de groupe |
-| P3-04 | M | RSVP, réponse invite, capacité, communications et consentements |
+| P3-04 | M | Page d'invitation URL, RSVP activable/désactivable par événement, capacités, communication/consentement et politique P1-06 |
 | P3-05 | M | Catalogue physique, bon à tirer, commande production et tracking |
 | P3-06 | S | Analytics invitations par événement, consommation quota et notifications |
 
@@ -68,11 +68,11 @@ P0 -> P1 -> P2 -> P3 -> P4 -> P5 -> P6. Des tranches de P4 peuvent avancer aprè
 |---|---|---|
 | P4-01 | L | Domaine AccessEntitlement/Credential, contrôle partagé invitations et futurs tickets |
 | P4-02 | M | Zones, portes, sessions, heures, rôles terrain, capacités |
-| P4-03 | L | Adapter backend + SDK + Android Compose + opérateur Web sans régression check-in |
+| P4-03 | L | Adapter backend + SDK + Android Compose + opérateur Web : résolution sécurisée du même QR URL en scan opérateur, maintien du QR opaque historique et non-régression check-in |
 | P4-04 | M | Admission/refus/entrée-sortie, preuve d'idempotence et concurrence multi-portes |
 | P4-05 | M | Procédure dégradée, multi-connexions, observabilité temps réel et tests charges |
 
-**Gate G4 :** 2 portes/agents concurrents ne consomment jamais le même usage interdit ; accès isolé par zone/événement ; conditions réseau simulées ; aucune fausse admission validée offline.
+**Gate G4 :** tests QRU-01..08, jeton invité inutilisable comme session agent, confidentialité URL et révocation effectives ; 2 portes/agents concurrents ne consomment jamais le même usage interdit ; accès isolé par zone/événement ; conditions réseau simulées ; aucune fausse admission validée offline.
 
 ## P5 — Billetterie et opérations élargies
 
@@ -99,6 +99,8 @@ P0 -> P1 -> P2 -> P3 -> P4 -> P5 -> P6. Des tranches de P4 peuvent avancer aprè
 | P6-06 | M | Lancement limité par zone, type d'événement, moyen de paiement et feature flags |
 
 **Gate G6 :** zéro problème bloquant confirmé ; coûts/commissions constatés ; disponibilité terrain vérifiée ; go/no-go explicitement signé par propriétaire produit et responsables opérations.
+
+**Consigne de reprise (25/10/2026) :** gel de HappiGuest V1 jusqu'à clôture de la dot ; branche documentaire seulement. Après clôture, relire [25-PREPARATION-REPRISE-2026-10-25.md](25-PREPARATION-REPRISE-2026-10-25.md), revérifier HEAD et CI puis ouvrir **P1-01 uniquement**. Les autres validations externes demeurent des gates, pas des conditions déjà prouvées.
 
 ## Premier lot technique à ouvrir après acceptation P0
 
