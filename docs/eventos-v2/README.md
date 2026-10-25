@@ -38,6 +38,7 @@ Faire évoluer le socle propriétaire existant vers un système événementiel m
 23. [22 — Confidentialité et DPA](22-CONFIDENTIALITE-ET-DPA-BROUILLON.md) : brouillon juridique NON PUBLIABLE.
 24. [23 — Design system complémentaire](23-DESIGN-SYSTEM-NORMATIF.md) : composants, tokens et règles UX.
 25. [24 — GO/NO-GO commercial](24-GO-NOGO-COMMERCIAL.md) : conditions de mise en vente par offre.
+26. [25 — Revue de préparation et reprise post-événement](25-PREPARATION-REPRISE-2026-10-25.md) : audit, politique de gel de V1, sécurité du QR universel, inventaire des écarts et conditions de reprise.
 
 Les instructions permanentes pour les agents de développement sont dans [AGENTS.md](../../AGENTS.md) à la racine.
 
