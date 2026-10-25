@@ -1,5 +1,7 @@
 # 03 — Modèle économique, tarifs et conditions commerciales
 
+**Nomenclature canonique pour les futurs contrats/API V2 :** ce document emploie trois noms économiques de travail (`INVITE-DIGITAL-SELF`, `INVITE-DIGITAL-ASSISTED`, `INVITE-PHYSICAL-PREMIUM`). Leur correspondance respective est `HG-INV-SELF`, `HG-INV-ASSIST`, `HG-INV-PRINT` du [document 10](10-OFFRES-CONDITIONS-NORMATIVES.md), qui prime pour les SKU applicatifs. Ne pas créer six produits distincts en base. Tarifs tous provisoires et conditionnés aux validations économiques/juridiques.
+
 ## Principes financiers
 
 Tarifs initiaux exprimés par le porteur du produit, **à conserver provisoirement pour les invitations privées uniquement**. Ne pas les présenter comme prix universels pour billetterie ou grands événements. L'absence de coûts réellement mesurés interdit de promettre un taux de marge.
