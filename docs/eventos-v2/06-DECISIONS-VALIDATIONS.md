@@ -12,6 +12,8 @@
 | D-006 | Paiements et émissions gouvernés par preuves serveur, quotas et droits distincts | Retenue |
 | D-007 | Ne pas promettre admissions totalement offline sans arbitre ni tests | Retenue |
 | D-008 | P0 documentation isolée en PR ; P1 sécurité avant paiement et ticketing | Retenue |
+| D-009 | QR universel URL d'invitation pour les nouveaux flux V2 (navigation publique + résolution opérateur authentifiée), compatibilité QR opaques V1 | Orientation produit retenue ; garde-fous d'ADR-006 et tests QRU à valider avant activation |
+| D-010 | Pendant la préparation et l'exécution de la dot, gel des changements métier V1 ; EventOS V2 préparé uniquement dans une branche documentaire | Retenue jusqu'à clôture et accord explicite de reprise |
 
 Les choix ci-dessus sont des décisions de conception à formaliser dans des PR ; ils ne constituent pas un certificat de préparation de production.
 
@@ -27,6 +29,7 @@ Les choix ci-dessus sont des décisions de conception à formaliser dans des PR 
 | EXT-06 | Inventaire et backup de la production, preuve de restauration off-site et liaison alternative | Bloque GO opérationnel de déploiement augmenté |
 | EXT-07 | Mise à disposition de données anonymisées représentatives pour tester migration et charge | Bloque migration risquée vers production |
 | EXT-08 | Politique contractualisée no-show/RSVP DECLINED, duplicata, cession billets, annulation et remboursement | Bloque certains cas limites du moteur d'accès et des paiements |
+| EXT-09 | Validation produit et sécurité : URL universelle et exposition du jeton, RSVP facultatif, rotation/republication QR imprimés, identité nominative au check-in | Bloque activation du QR universel et annonces de suivi nominatif, mais pas P1-01 |
 
 ## Hypothèses révisables
 
