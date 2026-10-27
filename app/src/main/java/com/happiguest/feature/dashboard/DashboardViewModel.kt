@@ -18,7 +18,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class DashboardUiState(
-    val isLoading: Boolean = false,
+    val isStatisticsLoading: Boolean = false,
+    val isCheckInsLoading: Boolean = false,
     val eventInfo: EventInfo = EventInfo(),
     val statistics: Statistics = Statistics(),
     val recentCheckIns: List<CheckIn> = emptyList(),
@@ -27,6 +28,9 @@ data class DashboardUiState(
     val statisticsErrorMessage: String? = null,
     val checkInsErrorMessage: String? = null,
 ) {
+    val isLoading: Boolean
+        get() = isStatisticsLoading || isCheckInsLoading
+
     val errorMessage: String?
         get() = statisticsErrorMessage ?: checkInsErrorMessage
 }
@@ -84,14 +88,14 @@ class DashboardViewModel(
 
     private fun loadStatistics() {
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
+            _uiState.update { it.copy(isStatisticsLoading = true) }
             statisticsRepository.getStatistics().fold(
-                onSuccess = { _uiState.update { it.copy(statisticsErrorMessage = null, isLoading = false) } },
+                onSuccess = { _uiState.update { it.copy(statisticsErrorMessage = null, isStatisticsLoading = false) } },
                 onFailure = { error ->
                     _uiState.update {
                         it.copy(
                             statisticsErrorMessage = error.message ?: "Impossible de charger les statistiques.",
-                            isLoading = false,
+                            isStatisticsLoading = false,
                         )
                     }
                 },
@@ -101,14 +105,14 @@ class DashboardViewModel(
 
     private fun loadCheckIns() {
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
+            _uiState.update { it.copy(isCheckInsLoading = true) }
             checkInRepository.getCheckIns().fold(
-                onSuccess = { _uiState.update { it.copy(checkInsErrorMessage = null, isLoading = false) } },
+                onSuccess = { _uiState.update { it.copy(checkInsErrorMessage = null, isCheckInsLoading = false) } },
                 onFailure = { error ->
                     _uiState.update {
                         it.copy(
                             checkInsErrorMessage = error.message ?: "Impossible de charger l'historique.",
-                            isLoading = false,
+                            isCheckInsLoading = false,
                         )
                     }
                 },

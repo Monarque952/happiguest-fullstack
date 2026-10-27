@@ -19,7 +19,7 @@ class RemoteEventContextRepository(
 
     override fun observeSelectedEventId(): Flow<String?> = selectedEventId.asStateFlow()
 
-    override suspend fun refresh(): Result<List<EventMembership>> = runCatching {
+    override suspend fun refresh(): Result<List<EventMembership>> = runCatchingCancellable {
         val mapped = client.get<List<EventMembershipDto>>("api/v1/me/events").map { it.toDomain() }
         memberships.value = mapped
         val stored = settings.getSelectedEventId()
@@ -32,7 +32,7 @@ class RemoteEventContextRepository(
         mapped
     }
 
-    override suspend fun selectEvent(eventId: String): Result<Unit> = runCatching {
+    override suspend fun selectEvent(eventId: String): Result<Unit> = runCatchingCancellable {
         val membership = memberships.value.firstOrNull { it.eventId == eventId }
             ?: error("Événement introuvable pour ce compte.")
         check(membership.isOperational()) { "L'accès à cet événement n'est plus opérationnel." }

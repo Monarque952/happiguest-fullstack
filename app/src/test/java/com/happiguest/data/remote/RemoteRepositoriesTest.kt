@@ -14,6 +14,7 @@ import io.ktor.http.Headers
 import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -48,6 +49,25 @@ class RemoteRepositoriesTest {
 
         assertEquals(101, invitations.size)
         assertEquals(listOf("0", "1"), pages)
+    }
+
+    @Test
+    fun `manual check-in lookup uses one bounded page without replacing the full invitation cache`() = runTest {
+        val pages = mutableListOf<String?>()
+        val sizes = mutableListOf<String?>()
+        val repository = RemoteInvitationRepository(client { request ->
+            pages += request.url.parameters["page"]
+            sizes += request.url.parameters["size"]
+            respondJson(invitationPage(0..2))
+        })
+
+        val results = repository.searchInvitationsForCheckIn("Famille", limit = 3).getOrThrow()
+        repository.searchInvitationsForCheckIn("Famille", page = 4, limit = 3).getOrThrow()
+
+        assertEquals(3, results.size)
+        assertEquals(listOf("0", "4"), pages)
+        assertEquals(listOf("3", "3"), sizes)
+        assertEquals(emptyList<com.happiguest.domain.model.Invitation>(), repository.observeInvitations().first())
     }
 
     @Test

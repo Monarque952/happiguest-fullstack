@@ -30,7 +30,7 @@ class RemoteAuthRepository(
             currentUser.value = null
             return Result.success(null)
         }
-        return runCatching {
+        return runCatchingCancellable {
             val dto = client.get<ApiUserDto>("api/v1/auth/me")
             val user = dto.toDomain()
             sessionStore.saveCachedUser(user)
@@ -46,7 +46,7 @@ class RemoteAuthRepository(
         }
     }
 
-    override suspend fun login(username: String, password: String): Result<User> = runCatching {
+    override suspend fun login(username: String, password: String): Result<User> = runCatchingCancellable {
         val normalizedUsername = username.trim()
         val response = client.unauthenticatedPost<AuthResponseDto>(
             "api/v1/auth/login",
@@ -60,15 +60,15 @@ class RemoteAuthRepository(
         user
     }
 
-    override suspend fun logout(): Result<Unit> = runCatching {
+    override suspend fun logout(): Result<Unit> = runCatchingCancellable {
         sessionStore.loadSession()?.let { tokens ->
-            runCatching { client.unauthenticatedPostNoContent("api/v1/auth/logout", LogoutRequestDto(tokens.refreshToken)) }
+            runCatchingCancellable { client.unauthenticatedPostNoContent("api/v1/auth/logout", LogoutRequestDto(tokens.refreshToken)) }
         }
         sessionStore.clearSession()
         currentUser.value = null
     }
 
-    override suspend fun changePassword(currentPassword: String, newPassword: String): Result<User> = runCatching {
+    override suspend fun changePassword(currentPassword: String, newPassword: String): Result<User> = runCatchingCancellable {
         val response = client.post<AuthResponseDto>(
             "api/v1/auth/change-password",
             ChangePasswordRequestDto(currentPassword, newPassword),

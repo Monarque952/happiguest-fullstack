@@ -29,7 +29,7 @@ class RemoteAuditRepository(private val client: RemoteHttpClient) : AuditReposit
 
     override fun observeAuditLogs(): Flow<List<AuditLog>> = logs.asStateFlow()
 
-    override suspend fun getAuditLogs(): Result<List<AuditLog>> = runCatching {
+    override suspend fun getAuditLogs(): Result<List<AuditLog>> = runCatchingCancellable {
         fetchAllPages { page ->
             client.get("api/v1/audit", mapOf("page" to page.toString(), "size" to PAGE_SIZE.toString()))
         }.map { it.toDomain() }.also { logs.value = it }
@@ -92,7 +92,7 @@ class RemoteStatisticsRepository(private val client: RemoteHttpClient) : Statist
 
     override fun observeStatistics(): Flow<Statistics> = stats.asStateFlow()
 
-    override suspend fun getStatistics(): Result<Statistics> = runCatching {
+    override suspend fun getStatistics(): Result<Statistics> = runCatchingCancellable {
         client.get<DashboardDto>("api/v1/statistics/dashboard").toDomain().also { stats.value = it }
     }
 

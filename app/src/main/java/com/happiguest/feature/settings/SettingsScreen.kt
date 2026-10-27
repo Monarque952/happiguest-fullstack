@@ -217,13 +217,6 @@ fun SettingsScreen(
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "Backend HappiGuest connecté",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = HappiGuestBrand,
-                            fontWeight = FontWeight.Medium
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
                             text = "Le contexte événementiel est sélectionné dans cette page.",
                             style = MaterialTheme.typography.bodySmall,
                             color = CharcoalMuted

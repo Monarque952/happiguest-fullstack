@@ -111,7 +111,7 @@ class RemoteHttpClient(
             throw error
         }
         markConnected()
-        return runCatching { response.body<T>() }.getOrElse {
+        return runCatchingCancellable { response.body<T>() }.getOrElse {
             markServerUnavailable()
             throw RemoteNetworkException(it)
         }
@@ -128,7 +128,7 @@ class RemoteHttpClient(
         allowRefresh: Boolean,
         requestId: String,
     ): io.ktor.client.statement.HttpResponse {
-        val response = runCatching {
+        val response = runCatchingCancellable {
             httpClient.request {
                 this.method = method
                 url {
@@ -194,7 +194,7 @@ class RemoteHttpClient(
         if (failedAccessToken != null && current.accessToken != failedAccessToken) {
             return true
         }
-        val response = runCatching {
+        val response = runCatchingCancellable {
             httpClient.request {
                 method = HttpMethod.Post
                 url { takeFrom(baseUrlFor("api/v1/auth/refresh")) }
@@ -224,7 +224,7 @@ class RemoteHttpClient(
             }
             return false
         }
-        val refreshed = runCatching { response.body<AuthResponseDto>() }
+        val refreshed = runCatchingCancellable { response.body<AuthResponseDto>() }
             .getOrElse {
                 markServerUnavailable()
                 throw RemoteNetworkException(it)
@@ -260,7 +260,7 @@ class RemoteHttpClient(
 
     @PublishedApi
     internal suspend fun io.ktor.client.statement.HttpResponse.toApiException(): RemoteApiException {
-        val error = runCatching { body<ErrorEnvelopeDto>().error }.getOrNull()
+        val error = runCatchingCancellable { body<ErrorEnvelopeDto>().error }.getOrNull()
         val fallbackCode = when (status.value) {
             401 -> "UNAUTHORIZED"
             403 -> "FORBIDDEN"

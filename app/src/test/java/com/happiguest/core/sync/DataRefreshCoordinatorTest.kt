@@ -48,6 +48,34 @@ class DataRefreshCoordinatorTest {
     }
 
     @Test
+    fun `background lists refresh less often than foreground data`() = runTest {
+        val foregroundCalls = AtomicInteger(0)
+        val backgroundCalls = AtomicInteger(0)
+        val coordinator = DataRefreshCoordinator(
+            refreshActions = listOf<suspend () -> Result<*>> {
+                foregroundCalls.incrementAndGet(); Result.success(Unit)
+            },
+            backgroundRefreshActions = listOf<suspend () -> Result<*>> {
+                backgroundCalls.incrementAndGet(); Result.success(Unit)
+            },
+            intervalMillis = 15_000,
+            backgroundIntervalMillis = 60_000,
+        )
+
+        val job = async { coordinator.runWhileActive() }
+        advanceTimeBy(1)
+        assertEquals(1, foregroundCalls.get())
+        assertEquals(1, backgroundCalls.get())
+        advanceTimeBy(59_999)
+        assertEquals(4, foregroundCalls.get())
+        assertEquals(1, backgroundCalls.get())
+        advanceTimeBy(1)
+        assertEquals(5, foregroundCalls.get())
+        assertEquals(2, backgroundCalls.get())
+        job.cancel()
+    }
+
+    @Test
     fun `clears operational caches before the first refresh`() = runTest {
         val order = mutableListOf<String>()
         val coordinator = DataRefreshCoordinator(

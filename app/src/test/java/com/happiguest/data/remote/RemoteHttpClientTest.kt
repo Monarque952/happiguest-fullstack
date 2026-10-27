@@ -13,6 +13,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -20,9 +21,59 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import org.junit.Test
 
 class RemoteHttpClientTest {
+    @Test
+    fun `cancelled transport request propagates without marking a healthy connection unavailable`() = runTest {
+        var shouldCancel = false
+        val client = RemoteHttpClient(
+            sessionStore = MemorySessionStore(),
+            baseUrl = "https://example.test/",
+            httpClient = HttpClient(MockEngine {
+                if (shouldCancel) throw CancellationException("request cancelled")
+                respond(content = "", status = HttpStatusCode.OK)
+            }) { install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) } },
+        )
+        client.get<Unit>("health")
+        shouldCancel = true
+
+        val error = runCatching { client.get<Unit>("health") }.exceptionOrNull()
+
+        assertTrue(error is CancellationException)
+        assertEquals(ConnectionState.CONNECTED, client.connectionState.value)
+    }
+
+    @Test
+    fun `cancelled refresh request propagates and keeps connection state truthful`() = runTest {
+        val store = MemorySessionStore().apply {
+            saveSession(SessionTokens("expired-access", "refresh-1", "2026-09-18T12:15:00Z"))
+        }
+        val client = RemoteHttpClient(
+            sessionStore = store,
+            baseUrl = "https://example.test/",
+            httpClient = HttpClient(MockEngine { request ->
+                when (request.url.encodedPath) {
+                    "/api/v1/auth/refresh" -> throw CancellationException("refresh cancelled")
+                    "/health" -> respond(content = "", status = HttpStatusCode.OK)
+                    else -> respond(content = "", status = HttpStatusCode.Unauthorized)
+                }
+            }) { install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) } },
+        )
+        client.get<Unit>("health")
+
+        val error = withContext(NonCancellable) {
+            runCatching { client.get<Unit>("api/v1/auth/me") }.exceptionOrNull()
+        }
+
+        assertTrue(error is CancellationException)
+        assertEquals(ConnectionState.CONNECTED, client.connectionState.value)
+        assertEquals("expired-access", store.loadSession()?.accessToken)
+    }
+
     @Test
     fun `event scoped requests carry the selected event context`() = runTest {
         var receivedEventId: String? = null

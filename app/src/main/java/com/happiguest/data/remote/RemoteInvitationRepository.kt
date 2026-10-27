@@ -15,11 +15,11 @@ class RemoteInvitationRepository(private val client: RemoteHttpClient) : Invitat
     override fun observeInvitations(): Flow<List<Invitation>> = invitations.asStateFlow()
     override suspend fun getInvitations(): Result<List<Invitation>> = searchInvitations("")
 
-    override suspend fun getInvitationById(id: String): Result<Invitation> = runCatching {
+    override suspend fun getInvitationById(id: String): Result<Invitation> = runCatchingCancellable {
         client.get<InvitationDto>("api/v1/invitations/${id}").toDomainInvitation().also { replace(it) }
     }
 
-    override suspend fun findByQr(qrValue: String): Result<Invitation?> = runCatching {
+    override suspend fun findByQr(qrValue: String): Result<Invitation?> = runCatchingCancellable {
         client.post<InvitationDto>("api/v1/invitations/resolve", ResolveQrRequestDto(qrValue)).toDomainInvitation().also { replace(it) }
     }.recoverCatching { error ->
         if (error is RemoteApiException && error.code == "UNKNOWN_INVITATION") null else throw error
@@ -29,7 +29,7 @@ class RemoteInvitationRepository(private val client: RemoteHttpClient) : Invitat
         query: String,
         typeFilter: InvitationType?,
         statusFilter: InvitationStatus?,
-    ): Result<List<Invitation>> = runCatching {
+    ): Result<List<Invitation>> = runCatchingCancellable {
         fetchAllPages { page ->
             client.get(
                 "api/v1/invitations",
@@ -41,7 +41,18 @@ class RemoteInvitationRepository(private val client: RemoteHttpClient) : Invitat
         }.also { invitations.value = it }
     }
 
-    override suspend fun createInvitation(invitation: Invitation): Result<Invitation> = runCatching {
+    override suspend fun searchInvitationsForCheckIn(query: String, page: Int, limit: Int): Result<List<Invitation>> = runCatchingCancellable {
+        client.get<List<InvitationDto>>(
+            "api/v1/invitations",
+            mapOf(
+                "query" to query,
+                "page" to page.coerceAtLeast(0).toString(),
+                "size" to limit.coerceIn(1, PAGE_SIZE).toString(),
+            ),
+        ).map { it.toDomainInvitation() }
+    }
+
+    override suspend fun createInvitation(invitation: Invitation): Result<Invitation> = runCatchingCancellable {
         val body = InvitationRequestDto(
             qrValue = invitation.qrValue,
             displayName = invitation.displayName,
@@ -55,7 +66,7 @@ class RemoteInvitationRepository(private val client: RemoteHttpClient) : Invitat
         client.post<InvitationDto>("api/v1/invitations", body).toDomainInvitation().also { replace(it) }
     }
 
-    override suspend fun updateInvitation(invitation: Invitation): Result<Invitation> = runCatching {
+    override suspend fun updateInvitation(invitation: Invitation): Result<Invitation> = runCatchingCancellable {
         val body = InvitationRequestDto(
             displayName = invitation.displayName,
             type = invitation.type.name,
@@ -68,7 +79,7 @@ class RemoteInvitationRepository(private val client: RemoteHttpClient) : Invitat
         client.patch<InvitationDto>("api/v1/invitations/${invitation.id}", body).toDomainInvitation().also { replace(it) }
     }
 
-    override suspend fun updateStatus(id: String, newStatus: InvitationStatus, reason: String): Result<Invitation> = runCatching {
+    override suspend fun updateStatus(id: String, newStatus: InvitationStatus, reason: String): Result<Invitation> = runCatchingCancellable {
         val path = when (newStatus) {
             InvitationStatus.BLOCKED -> "api/v1/invitations/${id}/block"
             InvitationStatus.ACTIVE,

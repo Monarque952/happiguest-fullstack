@@ -93,8 +93,10 @@ class DefaultAppContainer(context: Context) : AppContainer {
             ),
             refreshActions = listOf(
                 { statisticsRepository.getStatistics() },
-                { invitationRepository.getInvitations() },
                 { checkInRepository.getCheckIns() },
+            ),
+            backgroundRefreshActions = listOf(
+                { invitationRepository.getInvitations() },
                 { tableRepository.getTables() },
                 { auditRepository.getAuditLogs() },
             ),

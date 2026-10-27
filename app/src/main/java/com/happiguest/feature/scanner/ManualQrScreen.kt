@@ -40,6 +40,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -232,6 +233,25 @@ fun ManualQrScreen(
                         invitation = inv,
                         onClick = { onInvitationSelected(inv) }
                     )
+                }
+                uiState.appendErrorMessage?.let { message ->
+                    item { Text(message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
+                }
+                val success = uiState.state as? ManualSearchState.Success
+                if (success?.hasMore == true || uiState.isLoadingMore) {
+                    item {
+                        TextButton(
+                            onClick = viewModel::loadMore,
+                            enabled = !uiState.isLoadingMore,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            if (uiState.isLoadingMore) {
+                                CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = HappiGuestBrand)
+                            } else {
+                                Text("Charger plus de résultats")
+                            }
+                        }
+                    }
                 }
             }
         }

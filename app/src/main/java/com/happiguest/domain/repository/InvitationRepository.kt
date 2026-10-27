@@ -15,6 +15,14 @@ interface InvitationRepository {
         typeFilter: InvitationType? = null,
         statusFilter: InvitationStatus? = null
     ): Result<List<Invitation>>
+    suspend fun searchInvitationsForCheckIn(
+        query: String,
+        page: Int = 0,
+        limit: Int = 20,
+    ): Result<List<Invitation>> = searchInvitations(query).map {
+        val safeLimit = limit.coerceAtLeast(1)
+        it.drop(page.coerceAtLeast(0) * safeLimit).take(safeLimit)
+    }
     suspend fun createInvitation(invitation: Invitation): Result<Invitation>
     suspend fun updateInvitation(invitation: Invitation): Result<Invitation>
     suspend fun updateStatus(id: String, newStatus: InvitationStatus, reason: String): Result<Invitation>

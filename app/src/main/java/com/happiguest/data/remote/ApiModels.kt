@@ -134,6 +134,19 @@ data class CheckInHistoryDto(
 )
 
 @Serializable
+data class AccessRefusalHistoryDto(
+    val id: String,
+    val invitationId: String? = null,
+    val eventId: String? = null,
+    val qrFingerprint: String? = null,
+    val reason: String,
+    val agentUserId: String,
+    val agentName: String? = null,
+    val deviceId: String? = null,
+    val createdAt: String,
+)
+
+@Serializable
 data class DashboardDto(
     val invitationsTotal: Int = 0,
     val peopleExpected: Int = 0,

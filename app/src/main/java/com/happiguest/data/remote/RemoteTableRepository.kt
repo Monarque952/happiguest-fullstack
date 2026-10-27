@@ -11,23 +11,23 @@ class RemoteTableRepository(private val client: RemoteHttpClient) : TableReposit
 
     override fun observeTables(): Flow<List<EventTable>> = tables.asStateFlow()
 
-    override suspend fun getTables(): Result<List<EventTable>> = runCatching {
+    override suspend fun getTables(): Result<List<EventTable>> = runCatchingCancellable {
         client.get<List<TableDto>>("api/v1/tables").map { it.toDomainTable() }.also { tables.value = it }
     }
 
-    override suspend fun getTableById(id: String): Result<EventTable> = runCatching {
+    override suspend fun getTableById(id: String): Result<EventTable> = runCatchingCancellable {
         client.get<TableDto>("api/v1/tables/${id}").toDomainTable().also { replace(it) }
     }
 
-    override suspend fun createTable(table: EventTable): Result<EventTable> = runCatching {
+    override suspend fun createTable(table: EventTable): Result<EventTable> = runCatchingCancellable {
         client.post<TableDto>("api/v1/tables", TableRequestDto(table.name, table.capacity, table.notes)).toDomainTable().also { replace(it) }
     }
 
-    override suspend fun updateTable(table: EventTable): Result<EventTable> = runCatching {
+    override suspend fun updateTable(table: EventTable): Result<EventTable> = runCatchingCancellable {
         client.patch<TableDto>("api/v1/tables/${table.id}", TableRequestDto(table.name, table.capacity, table.notes)).toDomainTable().also { replace(it) }
     }
 
-    override suspend fun deleteTable(id: String): Result<Unit> = runCatching {
+    override suspend fun deleteTable(id: String): Result<Unit> = runCatchingCancellable {
         client.delete<Unit>("api/v1/tables/${id}")
         tables.value = tables.value.filterNot { it.id == id }
     }

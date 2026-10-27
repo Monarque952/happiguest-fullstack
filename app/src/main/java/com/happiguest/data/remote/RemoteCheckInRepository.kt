@@ -8,6 +8,8 @@ import com.happiguest.domain.repository.InvitationRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 
 class RemoteCheckInRepository(
     private val client: RemoteHttpClient,
@@ -17,10 +19,28 @@ class RemoteCheckInRepository(
 
     override fun observeCheckIns(): Flow<List<CheckIn>> = checkIns.asStateFlow()
 
-    override suspend fun getCheckIns(): Result<List<CheckIn>> = runCatching {
-        fetchAllPages { page ->
-            client.get("api/v1/check-ins", mapOf("page" to page.toString(), "size" to PAGE_SIZE.toString()))
-        }.map { it.toDomain() }.also { checkIns.value = it }
+    override suspend fun getCheckIns(): Result<List<CheckIn>> = runCatchingCancellable {
+        coroutineScope {
+            val admissions = async {
+                fetchAllPages { page ->
+                    client.get<List<CheckInHistoryDto>>(
+                        "api/v1/check-ins",
+                        mapOf("page" to page.toString(), "size" to PAGE_SIZE.toString()),
+                    )
+                }.map { it.toDomain() }
+            }
+            val refusals = async {
+                fetchRefusalPages { page ->
+                    client.get<List<AccessRefusalHistoryDto>>(
+                        "api/v1/access-refusals",
+                        mapOf("page" to page.toString(), "size" to PAGE_SIZE.toString()),
+                    )
+                }.map { it.toDomain() }
+            }
+            (admissions.await() + refusals.await())
+                .sortedWith(compareByDescending<CheckIn> { it.timestamp }.thenByDescending { it.id })
+                .also { checkIns.value = it }
+        }
     }
 
     override suspend fun getCheckInsByInvitation(invitationId: String): Result<List<CheckIn>> =
@@ -60,7 +80,7 @@ class RemoteCheckInRepository(
         notes: String?,
     ): CheckInResult {
         val body = CheckInRequestDto(invitationId, count, deviceId = "android")
-        val response = runCatching {
+        val response = runCatchingCancellable {
             client.post<CheckInResponseDto>("api/v1/check-ins", body, idempotencyKey = idempotencyKey)
         }.recoverCatching { error ->
             if (error is RemoteNetworkException) {
@@ -95,7 +115,7 @@ class RemoteCheckInRepository(
         invitationName: String?,
     ): Result<CheckIn> {
         val body = RefusalRequestDto(invitationId, qrValue.takeIf(String::isNotBlank), reason, "android")
-        return runCatching {
+        return runCatchingCancellable {
             val response = client.post<RefusalResponseDto>("api/v1/access-refusals", body, idempotencyKey = idempotencyKey)
             CheckIn(
                 id = response.refusalId,
@@ -116,7 +136,7 @@ class RemoteCheckInRepository(
         reason: String,
         agentId: String,
         agentName: String,
-    ): Result<CheckIn> = runCatching {
+    ): Result<CheckIn> = runCatchingCancellable {
         client.post<Map<String, Boolean>>("api/v1/check-ins/${checkInId}/reverse", ReverseRequestDto(reason))
         val original = getCheckIns().getOrThrow().firstOrNull { it.id == checkInId }
             ?: CheckIn(checkInId, null, "", 0, "", agentName)
@@ -151,6 +171,18 @@ class RemoteCheckInRepository(
         notes = reverseReason,
     )
 
+    private fun AccessRefusalHistoryDto.toDomain(): CheckIn = CheckIn(
+        id = id,
+        invitationId = invitationId,
+        invitationName = if (invitationId == null) "Invitation non identifiée" else "Invitation associée",
+        countAdmitted = 0,
+        agentId = agentUserId,
+        agentName = agentName ?: agentUserId,
+        timestamp = createdAt.toEpochMillis(),
+        status = CheckInStatus.REFUSED,
+        refusalReason = reason,
+    )
+
     private fun Throwable.toCheckInResult(invitation: com.happiguest.domain.model.Invitation? = null): CheckInResult {
         return when (this) {
             is RemoteNetworkException -> CheckInResult.NetworkError(message ?: "Erreur réseau.")
@@ -171,6 +203,19 @@ class RemoteCheckInRepository(
         fetch: suspend (page: Int) -> List<CheckInHistoryDto>,
     ): List<CheckInHistoryDto> {
         val result = mutableListOf<CheckInHistoryDto>()
+        var page = 0
+        while (true) {
+            val current = fetch(page)
+            result += current
+            if (current.size < PAGE_SIZE) return result
+            page++
+        }
+    }
+
+    private suspend fun fetchRefusalPages(
+        fetch: suspend (page: Int) -> List<AccessRefusalHistoryDto>,
+    ): List<AccessRefusalHistoryDto> {
+        val result = mutableListOf<AccessRefusalHistoryDto>()
         var page = 0
         while (true) {
             val current = fetch(page)

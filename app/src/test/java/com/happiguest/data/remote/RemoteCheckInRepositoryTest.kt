@@ -14,12 +14,94 @@ import io.ktor.http.Headers
 import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RemoteCheckInRepositoryTest {
+    @Test
+    fun `cancelled history request escapes repository result instead of becoming an ordinary error`() = runTest {
+        val client = RemoteHttpClient(
+            sessionStore = MemorySessionStore(),
+            baseUrl = "https://example.test/",
+            httpClient = HttpClient(MockEngine { throw CancellationException("history cancelled") }) {
+                install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
+            },
+        )
+        val repository = RemoteCheckInRepository(client, FakeInvitationRepository(FakeTableRepository()))
+
+        val error = runCatching { repository.getCheckIns() }.exceptionOrNull()
+
+        assertTrue(error is CancellationException)
+    }
+
+    @Test
+    fun `history includes server refusals without exposing raw QR data and sorts newest first`() = runTest {
+        val engine = MockEngine { request ->
+            when (request.url.encodedPath) {
+                "/api/v1/check-ins" -> respondJson(
+                    """[{"id":"check-1","invitationId":"inv-1","persons":2,"agentUserId":"agent-1","createdAt":"2026-09-19T10:00:00Z","invitationName":"Famille A","agentName":"Agent A"}]""",
+                )
+                "/api/v1/access-refusals" -> respondJson(
+                    """[{"id":"refusal-1","invitationId":"inv-2","eventId":"event-1","qrFingerprint":"fingerprint-only","reason":"Invitation déjà utilisée","agentUserId":"agent-2","agentName":"Agent B","createdAt":"2026-09-19T10:05:00Z"}]""",
+                )
+                else -> error("Unexpected ${request.url.encodedPath}")
+            }
+        }
+        val client = RemoteHttpClient(
+            sessionStore = MemorySessionStore(),
+            baseUrl = "https://example.test/",
+            httpClient = HttpClient(engine) { install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) } },
+        )
+        val repository = RemoteCheckInRepository(client, FakeInvitationRepository(FakeTableRepository()))
+
+        val history = repository.getCheckIns().getOrThrow()
+
+        assertEquals(listOf("refusal-1", "check-1"), history.map { it.id })
+        assertEquals("Invitation associée", history.first().invitationName)
+        assertEquals("Agent B", history.first().agentName)
+        assertEquals("Invitation déjà utilisée", history.first().refusalReason)
+        assertEquals(com.happiguest.domain.model.CheckInStatus.REFUSED, history.first().status)
+        assertNull(history.first().notes)
+        assertFalse(history.toString().contains("QR-"))
+    }
+
+    @Test
+    fun `refusal history fetch is event scoped and follows API pagination`() = runTest {
+        val refusalPages = mutableListOf<String?>()
+        val fullPage = (1..100).joinToString(",") {
+            """{"id":"refusal-$it","reason":"reason","agentUserId":"agent","createdAt":"2026-09-19T10:00:00Z"}"""
+        }
+        val engine = MockEngine { request ->
+            when (request.url.encodedPath) {
+                "/api/v1/check-ins" -> respondJson("[]")
+                "/api/v1/access-refusals" -> {
+                    refusalPages += request.url.parameters["page"]
+                    assertEquals("event-42", request.headers["X-Event-ID"])
+                    if (request.url.parameters["page"] == "0") respondJson("[$fullPage]") else respondJson("[]")
+                }
+                else -> error("Unexpected ${request.url.encodedPath}")
+            }
+        }
+        val client = RemoteHttpClient(
+            sessionStore = MemorySessionStore(),
+            baseUrl = "https://example.test/",
+            httpClient = HttpClient(engine) { install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) } },
+        ).apply { setEventContext("event-42") }
+        val repository = RemoteCheckInRepository(client, FakeInvitationRepository(FakeTableRepository()))
+
+        val history = repository.getCheckIns().getOrThrow()
+
+        assertEquals(100, history.size)
+        assertEquals(listOf("0", "1"), refusalPages)
+    }
+
     @Test
     fun `check-in sends the caller supplied user intent key`() = runTest {
         val keys = mutableListOf<String?>()

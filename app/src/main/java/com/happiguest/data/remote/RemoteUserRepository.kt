@@ -46,29 +46,29 @@ private data class UpdateUserRequestDto(
 private data class ResetPasswordRequestDto(val password: String)
 
 class RemoteUserRepository(private val client: RemoteHttpClient) {
-    suspend fun listUsers(): Result<List<ManagedUser>> = runCatching {
+    suspend fun listUsers(): Result<List<ManagedUser>> = runCatchingCancellable {
         client.get<List<ApiUserDto>>(USERS_PATH).map { it.toManagedUser() }
     }
 
-    suspend fun createUser(input: CreateUserInput): Result<ManagedUser> = runCatching {
+    suspend fun createUser(input: CreateUserInput): Result<ManagedUser> = runCatchingCancellable {
         client.post<ApiUserDto>(
             USERS_PATH,
             CreateUserRequestDto(input.username, input.displayName, input.password, input.role.name),
         ).toManagedUser()
     }
 
-    suspend fun updateUser(id: String, input: UpdateUserInput): Result<ManagedUser> = runCatching {
+    suspend fun updateUser(id: String, input: UpdateUserInput): Result<ManagedUser> = runCatchingCancellable {
         client.patch<ApiUserDto>(
             "$USERS_PATH/$id",
             UpdateUserRequestDto(input.displayName, input.role.name),
         ).toManagedUser()
     }
 
-    suspend fun setActive(id: String, active: Boolean): Result<ManagedUser> = runCatching {
+    suspend fun setActive(id: String, active: Boolean): Result<ManagedUser> = runCatchingCancellable {
         client.post<ApiUserDto>("$USERS_PATH/$id/${if (active) "enable" else "disable"}").toManagedUser()
     }
 
-    suspend fun resetPassword(id: String, password: String): Result<ManagedUser> = runCatching {
+    suspend fun resetPassword(id: String, password: String): Result<ManagedUser> = runCatchingCancellable {
         client.post<ApiUserDto>("$USERS_PATH/$id/reset-password", ResetPasswordRequestDto(password)).toManagedUser()
     }
 

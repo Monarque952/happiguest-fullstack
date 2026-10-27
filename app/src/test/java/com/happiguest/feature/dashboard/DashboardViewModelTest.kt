@@ -15,12 +15,36 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.test.runCurrent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class DashboardViewModelTest {
+    @Test
+    fun `dashboard remains loading until both parallel requests finish`() = runTest {
+        Dispatchers.setMain(kotlinx.coroutines.test.StandardTestDispatcher(testScheduler))
+        val statisticsRequest = CompletableDeferred<Result<Statistics>>()
+        val statistics = StubStatisticsRepository(Result.success(Statistics()), Statistics(), statisticsRequest)
+        val checkIns = StubCheckInRepository(Result.success(emptyList()))
+        val viewModel = DashboardViewModel(
+            statisticsRepository = statistics,
+            checkInRepository = checkIns,
+            authRepository = FakeAuthRepository(com.happiguest.data.fake.FakeAuditRepository()),
+            connectionState = flowOf(ConnectionState.CONNECTED),
+        )
+
+        runCurrent()
+
+        assertTrue(viewModel.uiState.value.isLoading)
+        statisticsRequest.complete(Result.success(Statistics()))
+        runCurrent()
+        assertEquals(false, viewModel.uiState.value.isLoading)
+        Dispatchers.resetMain()
+    }
+
     @Test
     fun `one failed dashboard request remains visible when the other request succeeds`() = runTest {
         Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
@@ -67,12 +91,14 @@ class DashboardViewModelTest {
     private class StubStatisticsRepository(
         var nextResult: Result<Statistics>,
         initial: Statistics,
+        private val request: CompletableDeferred<Result<Statistics>>? = null,
     ) : StatisticsRepository {
         private val state = MutableStateFlow(initial)
 
         override fun observeStatistics(): Flow<Statistics> = state
 
         override suspend fun getStatistics(): Result<Statistics> {
+            request?.let { return it.await() }
             nextResult.getOrNull()?.let { statistics -> state.value = statistics }
             return nextResult
         }
