@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HappiGuest EventOS V2 — Concept UX organisateur</title>
+<style>
+:root{--violet:#5a45fe;--violet2:#4631e6;--soft:#eeeaff;--bg:#fbfaf8;--ink:#10182d;--muted:#667085;--line:#e5e7eb;--ok:#277a5b;--danger:#b33b4d;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
+*{box-sizing:border-box}body{margin:0;min-width:320px}button,input,select{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.5}
+:focus-visible{outline:3px solid #5a45fe55;outline-offset:3px}
+.demo{background:#10182d;color:white;font-size:12px;padding:10px 18px;text-align:center;line-height:1.5}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:calc(100vh - 37px)}
+aside{border-right:1px solid var(--line);background:#fff;padding:27px 16px;display:flex;flex-direction:column;gap:28px}
+.brand{display:flex;gap:10px;align-items:center;font-size:19px;letter-spacing:-.05em;font-weight:800;padding:0 12px}
+.mark{background:var(--violet);color:#fff;border-radius:11px;display:grid;place-items:center;width:34px;height:34px;font-weight:700}
+.brand span:nth-child(2){letter-spacing:-.035em}
+.side{display:grid;gap:5px}
+.nav{padding:12px;display:flex;align-items:center;gap:10px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--muted);text-align:left;width:100%;font-size:14px}
+.nav.active{color:var(--violet);background:var(--soft);font-weight:700}
+.bottom{margin-top:auto;font-size:12px;color:var(--muted);padding:12px;line-height:1.7;border-top:1px solid var(--line)}
+main{min-width:0;padding:30px clamp(18px,4vw,68px) 72px;max-width:1550px;width:100%;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:26px;border-bottom:1px solid var(--line)}
+.subtitle{font-size:12px;letter-spacing:.13em;color:var(--violet);font-weight:750;text-transform:uppercase}
+.title{font-size:clamp(30px,4vw,44px);letter-spacing:-.06em;margin:16px 0 10px;line-height:1.1}
+.lead{max-width:740px;color:var(--muted);line-height:1.6;margin:0 0 30px;font-size:15px}
+.tag{border:1px solid var(--line);padding:7px 10px;font-size:11px;border-radius:50px;color:var(--muted);background:#fff;white-space:nowrap}
+.btn{background:var(--violet);border:1px solid var(--violet);border-radius:10px;color:white;padding:11px 17px;min-height:44px;font-size:14px;font-weight:700}
+.btn:hover{background:var(--violet2)}.btn.secondary{color:var(--ink);background:#fff;border-color:var(--line)}.btn.secondary:hover{background:#f8f8fb}
+.btn.link{border:0;background:transparent;color:var(--violet);padding:4px 2px;min-height:36px}
+.mobile-nav{display:none}
+.frame{border-top:1px solid var(--line);padding:22px 0}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.metric{border:1px solid var(--line);background:#fff;border-radius:11px;padding:22px;min-width:0}
+.metric span{color:var(--muted);font-size:12px}.metric strong{display:block;margin:10px 0 2px;font-size:clamp(24px,3vw,34px);font-weight:730;letter-spacing:-.045em}
+.metric p{font-size:12px;color:var(--muted);margin:0}
+h2{font-size:20px;letter-spacing:-.03em;margin:30px 0 15px}
+.list-row{padding:16px 0;display:flex;justify-content:space-between;align-items:center;gap:20px;border-bottom:1px solid var(--line)}
+.list-row strong{display:block;font-size:14px}.list-row span{display:block;color:var(--muted);font-size:12px;margin-top:6px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.75fr);gap:34px;align-items:start}
+.form{display:grid;gap:20px}.field{display:grid;gap:8px;min-width:0}.field label{font-weight:700;font-size:13px}
+.field input,.field select{min-height:48px;width:100%;max-width:100%;border:1px solid #d7d9e2;border-radius:10px;background:#fff;padding:11px 13px;color:var(--ink);font-size:14px}
+.hint{font-size:12px;color:var(--muted);line-height:1.5}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.panel{border:1px solid var(--line);border-radius:12px;background:#fff;padding:24px}
+.panel h3{margin:0 0 12px;font-size:17px}
+.panel p{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 16px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.options{display:grid;gap:12px}
+.option{border:1px solid var(--line);padding:18px 20px;border-radius:12px;background:#fff;text-align:left;display:grid;gap:8px;width:100%;color:var(--ink)}
+.option.selected{border:2px solid var(--violet);padding:17px 19px;background:#f9f8ff}
+.option h3{margin:0;font-size:15px}.option p{color:var(--muted);font-size:12px;line-height:1.5;margin:0}
+.cost{font-size:22px;font-weight:800;letter-spacing:-.04em}.cost small{font-size:13px;font-weight:500;color:var(--muted)}
+.total{padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:15px}
+.total strong{font-size:26px;letter-spacing:-.04em}
+.notice{margin-top:18px;font-size:12px;line-height:1.6;padding:14px 16px;border-left:3px solid var(--violet);background:var(--soft);border-radius:0 8px 8px 0;color:#2e236b}
+.invite{background:#f8f6f2;min-height:390px;padding:26px;display:grid;place-items:center;text-align:center;border:1px solid #e1ddd8;border-radius:14px}
+.invite-inner{border:1px solid #cec5e3;padding:30px 22px;max-width:340px;width:100%;min-width:0;background:#fff}
+.eyebrow{letter-spacing:.19em;text-transform:uppercase;font-size:10px;font-weight:700;color:var(--violet)}
+.invite-name{font-family:Georgia,serif;font-size:30px;line-height:1.13;overflow-wrap:anywhere;margin:23px 0;letter-spacing:-.035em}
+.invite-date{color:var(--muted);font-size:13px;line-height:1.6}
+.qr{margin:20px auto 7px;width:86px;height:86px;border:2px dashed #a8a6b3;display:grid;place-items:center;color:var(--muted);font-size:10px;padding:6px}
+.placeholder{font-size:11px;color:var(--danger);line-height:1.4}
+.hidden{display:none!important}.chip{background:#f4f3ff;border:1px solid #ddd5ff;border-radius:100px;padding:6px 10px;font-size:11px;color:#4631e6;white-space:nowrap}
+@media(max-width:880px){.shell{display:block}aside{display:none}main{padding:20px 17px 70px}.mobile-nav{display:flex;overflow-x:auto;gap:7px;padding:12px 16px;background:#fff;border-bottom:1px solid var(--line)}.mobile-nav .nav{white-space:nowrap;width:auto;flex:0 0 auto;min-height:42px;padding:10px 12px}.layout{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}}
+@media(max-width:530px){.grid{grid-template-columns:1fr}.two{grid-template-columns:1fr}.panel{padding:18px}.title{font-size:34px}.top{padding-bottom:16px}.top .tag{max-width:140px;white-space:normal}.list-row{align-items:flex-start;flex-direction:column;gap:8px}.invite-inner{padding:23px 15px}.invite-name{font-size:27px}}
+</style></head>
+<body>
+<div class="demo" role="status">PROTOTYPE DOCUMENTAIRE V2 · Aucune inscription, commande, invitation ou transaction réelle n'est effectuée</div>
+<nav class="mobile-nav" aria-label="Navigation mobile">
+<button class="nav active" data-page="overview">Vue d'ensemble</button><button class="nav" data-page="create">Événement</button><button class="nav" data-page="offers">Tarifs</button><button class="nav" data-page="invite">Invitations</button>
+</nav>
+<div class="shell">
+<aside aria-label="Navigation principale"><div class="brand"><span class="mark">H</span><span>HappiGuest</span></div>
+<div class="side"><button class="nav active" data-page="overview">◫ &nbsp; Vue d'ensemble</button><button class="nav" data-page="create">✧ &nbsp; Créer un événement</button><button class="nav" data-page="offers">◈ &nbsp; Tarifs et devis</button><button class="nav" data-page="invite">✉ &nbsp; Invitations</button></div>
+<div class="bottom">EventOS V2 — Référence UX uniquement.<br>Conservation du backend et des clients réels prévue.</div></aside>
+<main>
+<div class="top"><div><strong style="font-size:14px;letter-spacing:-.02em">Espace organisateur</strong><div class="hint">Parcours de démonstration sans connexion</div></div><span class="tag">Prototype V2 · 2026</span></div>
+<section id="overview">
+<div class="subtitle" style="margin-top:35px">Votre espace</div><h1 class="title">Organisez votre événement, simplement.</h1>
+<p class="lead">Invitations, réponses, contrôle d'accès et prestations au même endroit. Configurez un brouillon et découvrez le fonctionnement du devis, sans intervention administrative.</p>
+<div class="row"><button class="btn" data-page="create">Créer un événement</button><button class="btn secondary" data-page="offers">Voir les offres</button></div>
+<h2>Vue d'ensemble</h2><div class="grid"><div class="metric"><span>Événements actifs</span><strong>—</strong><p>Aucune donnée connectée</p></div>
+<div class="metric"><span>Invitations émises</span><strong>—</strong><p>Les vrais quotas viendront du serveur</p></div>
+<div class="metric"><span>Entrées validées</span><strong>—</strong><p>Aucune admission simulée comme réelle</p></div></div>
+<h2>Prochaines étapes</h2><div class="list-row"><div><strong>01 · Préparer votre événement</strong><span>Un brouillon reste modifiable avant émission.</span></div><button class="btn link" data-page="create">Configurer →</button></div>
+<div class="list-row"><div><strong>02 · Vérifier les prix et prestations</strong><span>Les services terrain sont soumis à réservation.</span></div><button class="btn link" data-page="offers">Simuler →</button></div>
+<div class="list-row"><div><strong>03 · Prévisualiser votre invitation</strong><span>Les QR ne sont pas générés dans ce prototype.</span></div><button class="btn link" data-page="invite">Voir →</button></div></section>
+<section id="create" class="hidden">
+<div class="subtitle" style="margin-top:35px">Étape 1 · Brouillon</div><h1 class="title">Parlons de votre événement.</h1><p class="lead">Renseignez le minimum : les options de planification s'adapteront ensuite au type d'événement.</p>
+<div class="layout"><form class="form" id="eventForm">
+<div class="field"><label for="eventName">Nom de l'événement</label><input id="eventName" placeholder="Ex. Mariage de Lydie et Patrick" maxlength="100" required value="Notre célébration"></div>
+<div class="field"><label for="eventType">Mode d'accès</label><select id="eventType"><option>Sur invitation</option><option>Billetterie</option><option>Hybride</option></select><div class="hint">La billetterie n'est pas encore disponible commercialement.</div></div>
+<div class="two"><div class="field"><label for="eventDate">Date</label><input id="eventDate" type="date" required></div><div class="field"><label for="eventCity">Ville</label><input id="eventCity" maxlength="80" value="Kolwezi"></div></div>
+<div class="field"><label for="eventGuests">Participants estimés</label><input type="number" min="1" max="999999" value="100" id="eventGuests"></div>
+<div class="row"><button class="btn" type="submit">Prévisualiser le devis →</button><button class="btn secondary" type="button" data-page="overview">Retour</button></div>
+</form>
+<div class="panel"><h3>Un seul événement, plusieurs outils</h3><p>Le type d'accès détermine les modules proposés. Les invités, les documents, les capacités et les billets seront des objets distincts.</p>
+<div class="list-row"><strong>Invitations et RSVP</strong><span class="chip">Inclus dans l'offre</span></div>
+<div class="list-row"><strong>Équipe d'accueil</strong><span class="chip">Sur réservation</span></div>
+<div class="list-row"><strong>Zones et billets</strong><span class="chip">Phase future</span></div>
+<div class="notice">Ces données sont uniquement conservées en mémoire dans le navigateur durant cette démonstration.</div></div></div>
+</section>
+<section id="offers" class="hidden">
+<div class="subtitle" style="margin-top:35px">Étape 2 · Devis</div><h1 class="title">Choisissez une formule.</h1><p class="lead">Prix de référence des invitations privées. Tous les frais de prestataires, taxes et options devront être vérifiés avant un véritable paiement.</p>
+<div class="layout"><div class="options">
+<button class="option selected" data-sku="self"><h3>Numérique autonome</h3><div class="cost">1,30 $ <small>/ invitation</small></div><p>Modèle digital, gestion QR, RSVP et contrôle d'entrée standard. Sans équipe sur place.</p></button>
+<button class="option" data-sku="assist"><h3>Numérique avec accompagnement</h3><div class="cost">2,50 $ <small>/ invitation, prix de départ</small></div><p>Services digitaux avec intervention terrain selon disponibilité, volume, durée et devis complémentaire. Pas de personnel illimité.</p></button>
+<button class="option" data-sku="print"><h3>Physique standard + numérique</h3><div class="cost">5,00 $ <small>/ invitation, prix de départ</small></div><p>Modèle imprimé éligible et version numérique. Minimum, finition, BAT et livraison à définir.</p></button>
+</div>
+<div class="panel"><h3>Simulation de prix</h3><div class="field"><label for="quantity">Nombre d'invitations</label><input id="quantity" type="number" min="1" max="100000" value="100"></div>
+<div class="list-row"><span>Offre sélectionnée</span><strong id="chosen">Numérique autonome</strong></div>
+<div class="list-row"><span>Prix unitaire</span><strong id="unit">1,30 USD</strong></div>
+<div class="total"><span>Sous-total indicatif</span><strong id="sum">130,00 USD</strong></div>
+<p style="margin:13px 0">Hors taxes, frais PSP, interventions complémentaires, expédition et options.</p>
+<div class="notice" id="eligibility">Calcul de démonstration. Aucun prix final contractuel ni réservation de personnel.</div>
+<button class="btn" style="width:100%;margin-top:18px" id="quoteBtn" type="button">Voir le parcours invitation</button></div></div>
+</section>
+<section id="invite" class="hidden">
+<div class="subtitle" style="margin-top:35px">Étape 3 · Prévisualisation</div><h1 class="title">Une invitation à votre image.</h1><p class="lead">Aperçu conceptuel en mise en page stable. La création et l'émission réelles seront réalisées par le backend et soumises aux droits achetés.</p>
+<div class="layout"><div class="form">
+<div class="field"><label for="hostNames">Noms ou titre</label><input maxlength="120" id="hostNames" value="Lydie &amp; Patrick"></div>
+<div class="field"><label for="inviteMessage">Message court</label><input id="inviteMessage" maxlength="100" value="Vous invitent à partager leur bonheur"></div>
+<div class="panel"><h3>Avant une émission réelle</h3><p>La version finale vérifiera taille du texte, marges, capacité, état du paiement, quota et QR sécurisé. Une prévisualisation ne consomme aucune unité.</p><button class="btn secondary" type="button" data-page="offers">Revenir au devis</button></div>
+</div>
+<div class="invite"><div class="invite-inner"><span class="eyebrow">HappiGuest · Invitation</span><div class="invite-name" id="previewNames">Lydie &amp; Patrick</div><div class="invite-date" id="previewMsg">Vous invitent à partager leur bonheur</div><div class="invite-date" style="margin-top:15px" id="previewEvent">Notre célébration</div><div class="invite-date" id="previewDate">Date à définir · Kolwezi</div><div class="qr" aria-label="Emplacement QR non fonctionnel">ZONE QR</div><div class="placeholder">QR absent — maquette uniquement, aucun accès créé.</div></div></div>
+</div></section>
+</main></div>
+<script>
+(function(){
+var state={page:'overview',sku:'self',event:'Notre célébration',city:'Kolwezi',date:'',n:100,hosts:'Lydie & Patrick'};
+var price={self:1.3,assist:2.5,print:5},labels={self:'Numérique autonome',assist:'Accompagnement',print:'Physique standard'};
+function money(v){return new Intl.NumberFormat('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(v)+' USD'}
+function page(which){
+  state.page=which;
+  document.querySelectorAll('main > section').forEach(function(e){e.classList.toggle('hidden',e.id!==which)});
+  document.querySelectorAll('[data-page]').forEach(function(e){e.classList.toggle('active',e.getAttribute('data-page')===which)});
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function quote(){
+ var n=Number(document.getElementById('quantity').value);if(!Number.isFinite(n)||n<1)n=1;n=Math.min(100000,Math.round(n));
+ document.getElementById('quantity').value=n;state.n=n;
+ document.getElementById('chosen').textContent=labels[state.sku];document.getElementById('unit').textContent=money(price[state.sku]);document.getElementById('sum').textContent=money(n*price[state.sku]);
+ document.getElementById('eligibility').textContent=state.sku==='assist'?'Prix de départ seulement. L’accompagnement terrain dépend des créneaux, agents, heures, distances et équipements. Aucun achat ferme simulé.':state.sku==='print'?'Prix de départ sous réserve d’un modèle imprimé éligible, BAT validé et devis fournisseur. Frais de livraison distincts.':'Prix numérique indicatif. Le prix total et les éventuels frais seront calculés côté serveur en production.';
+}
+document.querySelectorAll('[data-page]').forEach(function(el){el.addEventListener('click',function(){page(el.getAttribute('data-page'))})});
+document.querySelectorAll('[data-sku]').forEach(function(el){el.addEventListener('click',function(){state.sku=el.getAttribute('data-sku');document.querySelectorAll('[data-sku]').forEach(function(e){e.classList.toggle('selected',e===el)});quote()})});
+document.getElementById('quantity').addEventListener('input',quote);
+document.getElementById('eventForm').addEventListener('submit',function(e){e.preventDefault();state.event=document.getElementById('eventName').value.trim()||'Notre célébration';state.city=document.getElementById('eventCity').value.trim()||'Ville à définir';state.date=document.getElementById('eventDate').value;document.getElementById('quantity').value=document.getElementById('eventGuests').value;quote();preview();page('offers')});
+document.getElementById('quoteBtn').addEventListener('click',function(){preview();page('invite')});
+function preview(){
+document.getElementById('previewNames').textContent=state.hosts||'Votre événement';
+document.getElementById('previewMsg').textContent=document.getElementById('inviteMessage').value||'Invitation';
+document.getElementById('previewEvent').textContent=state.event;
+var d=state.date?new Date(state.date+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):'Date à définir';
+document.getElementById('previewDate').textContent=d+' · '+state.city;
+}
+document.getElementById('hostNames').addEventListener('input',function(e){state.hosts=e.target.value;preview()});
+document.getElementById('inviteMessage').addEventListener('input',preview);
+quote();preview();page('overview');
+})();
+</script></body></html>
