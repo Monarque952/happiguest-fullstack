@@ -28,19 +28,19 @@ val HappiGuestInk = Color(0xFF10182D)
 val HappiGuestInkSoft = Color(0xFF172033)
 
 // Status Semantic Colors (Flat & High Contrast)
-val StatusActiveGreen = Color(0xFF1E6F3D)
-val StatusActiveGreenBg = Color(0xFFEAF5EC)
+val StatusActiveGreen = Color(0xFF277A5B)
+val StatusActiveGreenBg = Color(0xFFE8F5EF)
 val StatusActiveGreenBorder = Color(0xFFA6D7B4)
 
-val StatusPartialOrange = Color(0xFFB85D19)
-val StatusPartialOrangeBg = Color(0xFFFFF4EB)
+val StatusPartialOrange = Color(0xFF966019)
+val StatusPartialOrangeBg = Color(0xFFFFF3E0)
 val StatusPartialOrangeBorder = Color(0xFFF7C8A4)
 
-val StatusUsedGray = Color(0xFF5A5D55)
+val StatusUsedGray = Color(0xFF586173)
 val StatusUsedGrayBg = Color(0xFFEFEFEF)
 val StatusUsedGrayBorder = Color(0xFFD4D4D4)
 
-val StatusBlockedRed = Color(0xFFA91D22)
+val StatusBlockedRed = Color(0xFFB33B4D)
 val StatusBlockedRedBg = Color(0xFFFDECEE)
 val StatusBlockedRedBorder = Color(0xFFF4A8AD)
 

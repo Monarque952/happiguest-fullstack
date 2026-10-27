@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -66,11 +65,11 @@ import com.happiguest.core.designsystem.component.SecondaryButton
 import com.happiguest.core.designsystem.component.SectionHeader
 import com.happiguest.core.designsystem.component.StatusBadge
 import com.happiguest.core.designsystem.component.TableBadge
-import com.happiguest.core.designsystem.theme.BordeauxAccent
+import com.happiguest.core.designsystem.theme.HappiGuestInk
 import com.happiguest.core.designsystem.theme.BorderSubtle
 import com.happiguest.core.designsystem.theme.CharcoalMuted
 import com.happiguest.core.designsystem.theme.CharcoalText
-import com.happiguest.core.designsystem.theme.DeepOlive
+import com.happiguest.core.designsystem.theme.HappiGuestBrand
 import com.happiguest.core.designsystem.theme.IvoryBackground
 import com.happiguest.core.designsystem.theme.IvorySurface
 import com.happiguest.core.designsystem.theme.IvorySurfaceAlt
@@ -125,7 +124,7 @@ fun InvitationDetailScreen(
             )
         },
         containerColor = IvoryBackground,
-        contentWindowInsets = WindowInsets.navigationBars,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         modifier = modifier
     ) { innerPadding ->
         if (state.isLoading) {
@@ -143,8 +142,8 @@ fun InvitationDetailScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                    .padding(horizontal = 20.dp, vertical = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 state.errorMessage?.let { message ->
                     item {
@@ -217,7 +216,7 @@ fun InvitationDetailScreen(
                                     Icon(
                                         imageVector = Icons.Default.QrCode,
                                         contentDescription = null,
-                                        tint = DeepOlive,
+                                        tint = HappiGuestBrand,
                                         modifier = Modifier.size(20.dp)
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
@@ -251,7 +250,7 @@ fun InvitationDetailScreen(
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(6.dp))
+                                    .clip(RoundedCornerShape(12.dp))
                                     .background(IvorySurfaceAlt)
                                     .padding(horizontal = 12.dp, vertical = 10.dp)
                             ) {
@@ -261,7 +260,7 @@ fun InvitationDetailScreen(
                                         fontFamily = FontFamily.Monospace,
                                         fontWeight = FontWeight.SemiBold
                                     ),
-                                    color = DeepOlive
+                                    color = HappiGuestBrand
                                 )
                             }
                         }
@@ -431,7 +430,7 @@ private fun StatBox(label: String, value: String) {
         Text(
             text = value,
             style = MaterialTheme.typography.displayMedium.copy(fontSize = 22.sp),
-            color = DeepOlive
+            color = HappiGuestBrand
         )
         Text(
             text = label,

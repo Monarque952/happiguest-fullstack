@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -62,7 +61,7 @@ import com.happiguest.core.designsystem.theme.BorderStrong
 import com.happiguest.core.designsystem.theme.BorderSubtle
 import com.happiguest.core.designsystem.theme.CharcoalMuted
 import com.happiguest.core.designsystem.theme.CharcoalText
-import com.happiguest.core.designsystem.theme.DeepOlive
+import com.happiguest.core.designsystem.theme.HappiGuestBrand
 import com.happiguest.core.designsystem.theme.IvoryBackground
 import com.happiguest.core.designsystem.theme.IvorySurface
 import com.happiguest.core.designsystem.theme.IvorySurfaceAlt
@@ -152,20 +151,20 @@ fun InvitationFormScreen(
             )
         },
         containerColor = IvoryBackground,
-        contentWindowInsets = WindowInsets.navigationBars,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         modifier = modifier
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(horizontal = 20.dp, vertical = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             // QR Code Identifier Card
             item {
                 FlatContainer {
-                    Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
                         Text(
                             text = "QR Code Physique (Jeton opaque)",
                             style = MaterialTheme.typography.titleMedium,
@@ -188,9 +187,9 @@ fun InvitationFormScreen(
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(8.dp))
+                                    .clip(RoundedCornerShape(14.dp))
                                     .background(StatusActiveGreenBg)
-                                    .border(BorderStroke(1.dp, StatusActiveGreenBorder), RoundedCornerShape(8.dp))
+                                    .border(BorderStroke(1.dp, StatusActiveGreenBorder), RoundedCornerShape(14.dp))
                                     .padding(12.dp)
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -234,12 +233,12 @@ fun InvitationFormScreen(
                                     { Text(qrError ?: "", color = MaterialTheme.colorScheme.error) }
                                 } else null,
                                 colors = OutlinedTextFieldDefaults.colors(
-                                    focusedBorderColor = DeepOlive,
+                                    focusedBorderColor = HappiGuestBrand,
                                     unfocusedBorderColor = BorderStrong,
                                     focusedContainerColor = IvorySurface,
                                     unfocusedContainerColor = IvorySurface
                                 ),
-                                shape = RoundedCornerShape(8.dp)
+                                shape = RoundedCornerShape(14.dp)
                             )
                         }
                     }
@@ -249,7 +248,7 @@ fun InvitationFormScreen(
             // General Info Card
             item {
                 FlatContainer {
-                    Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
                         Text(
                             text = "Informations Générales",
                             style = MaterialTheme.typography.titleMedium,
@@ -275,12 +274,12 @@ fun InvitationFormScreen(
                                 { Text(displayNameError ?: "", color = MaterialTheme.colorScheme.error) }
                             } else null,
                             colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = DeepOlive,
+                                focusedBorderColor = HappiGuestBrand,
                                 unfocusedBorderColor = BorderStrong,
                                 focusedContainerColor = IvorySurface,
                                 unfocusedContainerColor = IvorySurface
                             ),
-                            shape = RoundedCornerShape(8.dp)
+                            shape = RoundedCornerShape(14.dp)
                         )
 
                         Spacer(modifier = Modifier.height(14.dp))
@@ -341,7 +340,7 @@ fun InvitationFormScreen(
                             Text(
                                 text = "Capacité fixe : 1 place",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = DeepOlive,
+                                color = HappiGuestBrand,
                                 fontWeight = FontWeight.SemiBold
                             )
                         }
@@ -352,7 +351,7 @@ fun InvitationFormScreen(
             // Guest Nominative Names Card (Requirement 4)
             item {
                 FlatContainer {
-                    Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
                         Text(
                             text = when (selectedType) {
                                 InvitationType.SINGLE -> "Nom de l'invité principal"
@@ -382,12 +381,12 @@ fun InvitationFormScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                     singleLine = true,
                                     colors = OutlinedTextFieldDefaults.colors(
-                                        focusedBorderColor = DeepOlive,
+                                        focusedBorderColor = HappiGuestBrand,
                                         unfocusedBorderColor = BorderStrong,
                                         focusedContainerColor = IvorySurface,
                                         unfocusedContainerColor = IvorySurface
                                     ),
-                                    shape = RoundedCornerShape(8.dp)
+                                    shape = RoundedCornerShape(14.dp)
                                 )
                                 Spacer(modifier = Modifier.height(10.dp))
                                 OutlinedTextField(
@@ -397,12 +396,12 @@ fun InvitationFormScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                     singleLine = true,
                                     colors = OutlinedTextFieldDefaults.colors(
-                                        focusedBorderColor = DeepOlive,
+                                        focusedBorderColor = HappiGuestBrand,
                                         unfocusedBorderColor = BorderStrong,
                                         focusedContainerColor = IvorySurface,
                                         unfocusedContainerColor = IvorySurface
                                     ),
-                                    shape = RoundedCornerShape(8.dp)
+                                    shape = RoundedCornerShape(14.dp)
                                 )
                             }
                             InvitationType.GROUP -> {
@@ -417,12 +416,12 @@ fun InvitationFormScreen(
                                         modifier = Modifier.weight(1f),
                                         singleLine = true,
                                         colors = OutlinedTextFieldDefaults.colors(
-                                            focusedBorderColor = DeepOlive,
+                                            focusedBorderColor = HappiGuestBrand,
                                             unfocusedBorderColor = BorderStrong,
                                             focusedContainerColor = IvorySurface,
                                             unfocusedContainerColor = IvorySurface
                                         ),
-                                        shape = RoundedCornerShape(8.dp)
+                                        shape = RoundedCornerShape(14.dp)
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
                                     IconButton(
@@ -434,8 +433,8 @@ fun InvitationFormScreen(
                                         },
                                         modifier = Modifier
                                             .size(50.dp)
-                                            .clip(RoundedCornerShape(8.dp))
-                                            .background(DeepOlive)
+                                            .clip(RoundedCornerShape(14.dp))
+                                            .background(HappiGuestBrand)
                                     ) {
                                         Icon(
                                             imageVector = Icons.Default.Add,
@@ -486,7 +485,7 @@ fun InvitationFormScreen(
             // Table Placement Card
             item {
                 FlatContainer {
-                    Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
                         Text(
                             text = "Attribution de la table",
                             style = MaterialTheme.typography.titleMedium,
@@ -536,7 +535,7 @@ fun InvitationFormScreen(
             // Contact & Notes
             item {
                 FlatContainer {
-                    Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
                         Text(
                             text = "Contact & Protocole",
                             style = MaterialTheme.typography.titleMedium,
@@ -555,12 +554,12 @@ fun InvitationFormScreen(
                                 .testTag("input_invitation_phone"),
                             singleLine = true,
                             colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = DeepOlive,
+                                focusedBorderColor = HappiGuestBrand,
                                 unfocusedBorderColor = BorderStrong,
                                 focusedContainerColor = IvorySurface,
                                 unfocusedContainerColor = IvorySurface
                             ),
-                            shape = RoundedCornerShape(8.dp)
+                            shape = RoundedCornerShape(14.dp)
                         )
 
                         Spacer(modifier = Modifier.height(12.dp))
@@ -575,12 +574,12 @@ fun InvitationFormScreen(
                             singleLine = false,
                             maxLines = 3,
                             colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = DeepOlive,
+                                focusedBorderColor = HappiGuestBrand,
                                 unfocusedBorderColor = BorderStrong,
                                 focusedContainerColor = IvorySurface,
                                 unfocusedContainerColor = IvorySurface
                             ),
-                            shape = RoundedCornerShape(8.dp)
+                            shape = RoundedCornerShape(14.dp)
                         )
                     }
                 }
@@ -687,15 +686,15 @@ private fun TypeSelectChip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val shape = RoundedCornerShape(8.dp)
+    val shape = RoundedCornerShape(14.dp)
     Box(
         modifier = modifier
             .clip(shape)
-            .background(if (isSelected) DeepOlive else IvorySurfaceAlt, shape)
+            .background(if (isSelected) HappiGuestBrand else IvorySurfaceAlt, shape)
             .border(
                 BorderStroke(
                     1.dp,
-                    if (isSelected) DeepOlive else BorderSubtle
+                    if (isSelected) HappiGuestBrand else BorderSubtle
                 ),
                 shape
             )
@@ -718,7 +717,7 @@ private fun TableSelectItem(
     isSelected: Boolean,
     onClick: () -> Unit
 ) {
-    val shape = RoundedCornerShape(8.dp)
+    val shape = RoundedCornerShape(14.dp)
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -755,7 +754,7 @@ private fun TableSelectItem(
                         color = CharcoalText
                     )
                     Text(
-                        text = "Capacité : ${table.capacity} places • ${table.assignedGuestsCount} assignés",
+                        text = "${table.capacity?.let { "Capacité : $it places" } ?: "Capacité non définie"} • ${table.assignedGuestsCount} assignés",
                         style = MaterialTheme.typography.bodySmall,
                         color = CharcoalMuted
                     )

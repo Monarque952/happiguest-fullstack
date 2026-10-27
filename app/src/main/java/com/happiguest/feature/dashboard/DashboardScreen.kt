@@ -1,76 +1,60 @@
 package com.happiguest.feature.dashboard
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.TableRestaurant
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material.icons.filled.TableRestaurant
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.happiguest.core.designsystem.component.ActiveEventBanner
+import com.happiguest.core.designsystem.component.BrandWordmark
 import com.happiguest.core.designsystem.component.ConnectionIndicator
 import com.happiguest.core.designsystem.component.FlatContainer
-import com.happiguest.core.designsystem.component.PrimaryButton
-import com.happiguest.core.designsystem.component.SectionHeader
 import com.happiguest.core.designsystem.component.RetryableErrorMessage
-import com.happiguest.core.designsystem.theme.BordeauxAccent
-import com.happiguest.core.designsystem.theme.BorderStrong
-import com.happiguest.core.designsystem.theme.BorderSubtle
 import com.happiguest.core.designsystem.theme.CharcoalMuted
-import com.happiguest.core.designsystem.theme.CharcoalSubtext
-import com.happiguest.core.designsystem.theme.CharcoalText
-import com.happiguest.core.designsystem.theme.DeepOlive
-import com.happiguest.core.designsystem.theme.DeepOliveDark
+import com.happiguest.core.designsystem.theme.HappiGuestBrand
+import com.happiguest.core.designsystem.theme.HappiGuestBrandSoft
+import com.happiguest.core.designsystem.theme.HappiGuestInk
 import com.happiguest.core.designsystem.theme.IvoryBackground
 import com.happiguest.core.designsystem.theme.IvorySurface
-import com.happiguest.core.designsystem.theme.IvorySurfaceAlt
-import com.happiguest.core.designsystem.theme.StatusActiveGreen
-import com.happiguest.core.designsystem.theme.StatusActiveGreenBg
-import com.happiguest.core.designsystem.theme.StatusBlockedRed
-import com.happiguest.core.designsystem.theme.StatusPartialOrange
-import com.happiguest.core.designsystem.theme.StatusUsedGray
 import com.happiguest.feature.checkin.CheckInListItem
 
 @Composable
@@ -86,490 +70,161 @@ fun DashboardScreen(
     onCheckInClick: (String) -> Unit,
     onNavigateToProfile: () -> Unit,
     onNavigateToSettings: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val stats = state.statistics
-
-    Scaffold(
-        topBar = {
-            DashboardHeader(
-                eventInfo = state.eventInfo.copy(
-                    title = activeEventName ?: "Événement actif",
-                    dateText = "Données en temps réel",
-                    venue = "",
-                ),
-                connectionState = state.connectionState,
-                currentUser = state.currentUser,
-                onProfileClick = onNavigateToProfile,
-                onSettingsClick = onNavigateToSettings
-            )
-        },
-        containerColor = IvoryBackground,
-        contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
-        modifier = modifier
-    ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier
-            .fillMaxSize()
-            .padding(innerPadding)
-            .padding(horizontal = 16.dp),
-            contentPadding = PaddingValues(bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            // Big HERO Scanner Action
-            item {
-                HeroScannerButton(
-                    onScanClick = onNavigateToScanner
-                )
-            }
-
-            state.errorMessage?.let { message ->
-                item {
-                    RetryableErrorMessage(message = message, onRetry = viewModel::retry)
-                }
-            }
-
-            // Main KPI Cards (2x2 Flat Grid)
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        KpiBox(
-                            title = "Invités Admis",
-                            value = "${stats.admittedGuests}",
-                            subtitle = "sur ${stats.expectedGuests} attendus",
-                            accentColor = StatusActiveGreen,
-                            modifier = Modifier.weight(1f)
-                        )
-                        KpiBox(
-                            title = "Restants à Entrer",
-                            value = "${stats.remainingGuests}",
-                            subtitle = "personnes en attente",
-                            accentColor = StatusPartialOrange,
-                            modifier = Modifier.weight(1f)
-                        )
+    LazyColumn(
+        modifier = modifier.fillMaxSize().background(IvoryBackground),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp),
+    ) {
+        item {
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val compact = maxWidth < 340.dp || LocalDensity.current.fontScale > 1.3f
+                if (compact) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        BrandWordmark()
+                        Row { HeaderAction(onNavigateToSettings, onNavigateToProfile) }
                     }
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        KpiBox(
-                            title = "Taux de Remplissage",
-                            value = "${stats.checkInPercentage.toInt()}%",
-                            subtitle = "de la salle",
-                            accentColor = DeepOlive,
-                            modifier = Modifier.weight(1f)
-                        )
-                        KpiBox(
-                            title = "Total Invitations",
-                            value = "${stats.totalInvitations}",
-                            subtitle = "${stats.usedInvitations} terminées",
-                            accentColor = BordeauxAccent,
-                            modifier = Modifier.weight(1f)
-                        )
+                } else {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        BrandWordmark(modifier = Modifier.weight(1f))
+                        HeaderAction(onNavigateToSettings, onNavigateToProfile)
                     }
                 }
-            }
-
-            // Real-Time Progress Bar
-            item {
-                FlatContainer {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = "Progression des Entrées",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = CharcoalText
-                            )
-                            Text(
-                                text = "${stats.admittedGuests} / ${stats.expectedGuests} personnes",
-                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                                color = DeepOlive
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(10.dp))
-
-                        val ratio = if (stats.expectedGuests > 0) stats.admittedGuests.toFloat() / stats.expectedGuests.toFloat() else 0f
-
-                        LinearProgressIndicator(
-                            progress = { ratio.coerceIn(0f, 1f) },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(10.dp)
-                                .clip(RoundedCornerShape(5.dp)),
-                            color = DeepOlive,
-                            trackColor = IvorySurfaceAlt
-                        )
-
-                        Spacer(modifier = Modifier.height(12.dp))
-
-                        // Status counts row
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            StatusCountText(label = "Actives", count = stats.activeInvitations, color = StatusActiveGreen)
-                            StatusCountText(label = "Partielles", count = stats.partiallyUsedInvitations, color = StatusPartialOrange)
-                            StatusCountText(label = "Complètes", count = stats.usedInvitations, color = StatusUsedGray)
-                            if (stats.blockedInvitations > 0) {
-                                StatusCountText(label = "Bloquées", count = stats.blockedInvitations, color = StatusBlockedRed)
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Quick Nav Hub
-            item {
-                SectionHeader(title = "Modules & Accès Rapide")
-            }
-
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    val role = state.currentUser?.role
-                    if (role?.canManageInvitations == true) {
-                        QuickNavRow(
-                            title = "Invitations nominatives",
-                            subtitle = "Recherche, filtres et ajout d'invités",
-                            icon = Icons.Default.People,
-                            onClick = onNavigateToInvitations
-                        )
-                    }
-                    if (role?.canManageTables == true) {
-                        QuickNavRow(
-                            title = "Plan de table",
-                            subtitle = "Occupation des tables et répartition",
-                            icon = Icons.Default.TableRestaurant,
-                            onClick = onNavigateToTables
-                        )
-                    }
-                    if (role?.canViewStatistics == true) {
-                        QuickNavRow(
-                            title = "Statistiques avancées",
-                            subtitle = "Métriques détaillées en temps réel",
-                            icon = Icons.Default.Assessment,
-                            onClick = onNavigateToStatistics
-                        )
-                    }
-                    if (role?.canViewAudit == true) {
-                        QuickNavRow(
-                            title = "Journal d'Audit & Sécurité",
-                            subtitle = "Traçabilité des scans et opérations",
-                            icon = Icons.Default.Security,
-                            onClick = onNavigateToAudit
-                        )
-                    }
-                }
-            }
-
-            // Recent Check-Ins
-            if (state.recentCheckIns.isNotEmpty()) {
-                item {
-                    SectionHeader(
-                        title = "Derniers Passages",
-                        subtitle = "Flux direct de la porte d'entrée",
-                        actionLabel = "Voir tout",
-                        onActionClick = onNavigateToCheckIns
-                    )
-                }
-
-                items(items = state.recentCheckIns, key = { it.id }) { checkIn ->
-                    CheckInListItem(
-                        checkIn = checkIn,
-                        onClick = { onCheckInClick(checkIn.id) }
-                    )
-                }
-            }
-
-            item {
-                Spacer(modifier = Modifier.height(24.dp))
             }
         }
-    }
-}
-
-@Composable
-private fun HeroScannerButton(
-    onScanClick: () -> Unit
-) {
-    val shape = RoundedCornerShape(12.dp)
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(DeepOlive, shape)
-            .border(BorderStroke(1.dp, DeepOliveDark), shape)
-            .clickable(onClick = onScanClick)
-            .padding(20.dp)
-            .testTag("btn_hero_scan")
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(52.dp)
-                    .clip(CircleShape)
-                    .background(IvoryBackground.copy(alpha = 0.15f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Default.QrCodeScanner,
-                    contentDescription = null,
-                    tint = IvoryBackground,
-                    modifier = Modifier.size(28.dp)
-                )
+        if (!activeEventName.isNullOrBlank()) item { ActiveEventBanner(eventName = activeEventName) }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Vue d’ensemble", style = MaterialTheme.typography.headlineLarge, color = HappiGuestInk)
+                Text("Votre événement, en temps réel", style = MaterialTheme.typography.bodyMedium, color = CharcoalMuted)
+                ConnectionIndicator(state = state.connectionState)
             }
-
-            Spacer(modifier = Modifier.width(16.dp))
-
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "CONTRÔLE D'ACCÈS",
-                    style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 1.sp),
-                    color = IvoryBackground.copy(alpha = 0.7f)
-                )
-                Text(
-                    text = "Scanner un invité",
-                    style = MaterialTheme.typography.headlineMedium.copy(color = IvoryBackground)
-                )
-                Text(
-                    text = "Caméra instantanée + validation rapide",
-                    style = MaterialTheme.typography.bodyMedium.copy(color = IvoryBackground.copy(alpha = 0.85f))
-                )
-            }
-
-            Icon(
-                imageVector = Icons.Default.ChevronRight,
-                contentDescription = null,
-                tint = IvoryBackground,
-                modifier = Modifier.size(24.dp)
-            )
         }
-    }
-}
-
-@Composable
-private fun KpiBox(
-    title: String,
-    value: String,
-    subtitle: String,
-    accentColor: Color,
-    modifier: Modifier = Modifier
-) {
-    Box(
-        modifier = modifier
-            .padding(vertical = 10.dp)
-    ) {
-        Column {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyMedium,
-                color = CharcoalMuted
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = value,
-                style = MaterialTheme.typography.displayMedium.copy(fontSize = 26.sp, fontWeight = FontWeight.Bold),
-                color = accentColor
-            )
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.labelMedium,
-                color = CharcoalSubtext
-            )
-        }
-    }
-}
-
-@Composable
-private fun StatusCountText(label: String, count: Int, color: Color) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            modifier = Modifier
-                .size(7.dp)
-                .clip(CircleShape)
-                .background(color)
-        )
-        Spacer(modifier = Modifier.width(5.dp))
-        Text(
-            text = "$label : $count",
-            style = MaterialTheme.typography.bodyMedium,
-            color = CharcoalSubtext
-        )
-    }
-}
-
-@Composable
-private fun QuickNavRow(
-    title: String,
-    subtitle: String,
-    icon: ImageVector,
-    onClick: () -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(38.dp)
-                    .clip(CircleShape)
-                    .background(IvorySurfaceAlt),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = DeepOlive,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
-
-            Spacer(modifier = Modifier.width(12.dp))
-
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = CharcoalText
-                )
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = CharcoalMuted
-                )
-            }
-
-            Icon(
-                imageVector = Icons.Default.ChevronRight,
-                contentDescription = null,
-                tint = CharcoalMuted,
-                modifier = Modifier.size(18.dp)
-            )
-        }
-        HorizontalDivider(color = BorderSubtle, thickness = 1.dp)
-    }
-}
-
-@Composable
-private fun DashboardHeader(
-    eventInfo: com.happiguest.domain.model.EventInfo,
-    connectionState: com.happiguest.domain.model.ConnectionState,
-    currentUser: com.happiguest.domain.model.User?,
-    onProfileClick: () -> Unit,
-    onSettingsClick: () -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(IvorySurface)
-            .statusBarsPadding()
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = eventInfo.title,
-                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                        color = DeepOliveDark
-                    )
-                    Text(
-                        text = listOf(eventInfo.dateText, eventInfo.venue)
-                            .filter(String::isNotBlank)
-                            .joinToString(" • "),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = CharcoalSubtext
-                    )
-                }
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    ConnectionIndicator(state = connectionState)
-
-                    androidx.compose.material3.IconButton(
-                        onClick = onSettingsClick,
-                        modifier = Modifier.size(36.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Settings,
-                            contentDescription = "Paramètres",
-                            tint = CharcoalMuted,
-                            modifier = Modifier.size(20.dp)
-                        )
+        item {
+            FlatContainer(backgroundColor = HappiGuestInk, borderColor = HappiGuestInk, padding = 24.dp,
+                onClick = onNavigateToScanner, modifier = Modifier.testTag("btn_hero_scan")) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("CONTRÔLE D’ACCÈS", style = MaterialTheme.typography.labelSmall, color = HappiGuestBrandSoft)
+                        Text("Scanner une invitation", style = MaterialTheme.typography.titleLarge, color = IvorySurface)
+                        Text("Vérifier le QR et accueillir les invités", style = MaterialTheme.typography.bodyMedium, color = IvorySurface.copy(alpha = .8f))
                     }
-
-                    androidx.compose.material3.IconButton(
-                        onClick = onProfileClick,
-                        modifier = Modifier.size(36.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.AccountCircle,
-                            contentDescription = "Profil",
-                            tint = DeepOlive,
-                            modifier = Modifier.size(24.dp)
-                        )
+                    Box(Modifier.size(48.dp).background(HappiGuestBrand, CircleShape), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Default.QrCodeScanner, null, tint = IvorySurface, modifier = Modifier.size(26.dp))
                     }
                 }
             }
-
-            if (currentUser != null) {
-                Spacer(modifier = Modifier.height(4.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth().clickable(onClick = onProfileClick),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "Opérateur : ${currentUser.displayName}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = CharcoalMuted
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
+        }
+        if (state.isLoading) item {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Actualisation des données…", style = MaterialTheme.typography.bodySmall, color = CharcoalMuted)
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = HappiGuestBrand, trackColor = HappiGuestBrandSoft)
+            }
+        }
+        state.errorMessage?.let { item { RetryableErrorMessage(message = it, onRetry = viewModel::retry) } }
+        item {
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                if (maxWidth < 320.dp || LocalDensity.current.fontScale > 1.3f) {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        KpiBox("Invités admis", "${stats.admittedGuests}", "sur ${stats.expectedGuests} attendus", HappiGuestInk)
+                        KpiBox("Restants", "${stats.remainingGuests}", "personnes à accueillir", HappiGuestBrand)
+                    }
+                } else Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    KpiBox("Invités admis", "${stats.admittedGuests}", "sur ${stats.expectedGuests} attendus", HappiGuestInk, Modifier.weight(1f))
+                    KpiBox("Restants", "${stats.remainingGuests}", "personnes à accueillir", HappiGuestBrand, Modifier.weight(1f))
+                }
+            }
+        }
+        item {
+            Column {
+                Text("Derniers passages", style = MaterialTheme.typography.titleLarge, color = HappiGuestInk)
+                TextButton(onClick = onNavigateToCheckIns) { Text("Voir tout l’historique") }
+            }
+        }
+        if (state.recentCheckIns.isEmpty() && !state.isLoading && state.checkInsErrorMessage == null) item {
+            FlatContainer { Text("Aucun passage enregistré pour le moment.", style = MaterialTheme.typography.bodyMedium, color = CharcoalMuted) }
+        }
+        items(state.recentCheckIns, key = { it.id }) { checkIn ->
+            CheckInListItem(checkIn = checkIn, onClick = { onCheckInClick(checkIn.id) })
+        }
+        item {
+            FlatContainer(padding = 20.dp) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("Progression des entrées", style = MaterialTheme.typography.titleLarge, color = HappiGuestInk)
+                    Text("${stats.checkInPercentage.toInt()} %", style = MaterialTheme.typography.headlineLarge, color = HappiGuestBrand)
+                    Text("${stats.admittedGuests} sur ${stats.expectedGuests} personnes attendues", style = MaterialTheme.typography.bodyMedium, color = CharcoalMuted)
+                    val progress = (stats.checkInPercentage / 100f).coerceIn(0f, 1f)
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(4.dp))
-                            .background(StatusActiveGreenBg)
-                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                            .fillMaxWidth()
+                            .height(8.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(HappiGuestBrandSoft)
                     ) {
-                        Text(
-                            text = currentUser.role.label,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = StatusActiveGreen
-                        )
+                        if (progress > 0f) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth(progress)
+                                    .fillMaxSize()
+                                    .clip(RoundedCornerShape(50))
+                                    .background(HappiGuestBrand)
+                            )
+                        }
                     }
+                    Text("${stats.totalInvitations} invitations", style = MaterialTheme.typography.titleMedium, color = HappiGuestInk)
+                    Text("${stats.activeInvitations} actives · ${stats.partiallyUsedInvitations} partielles\n${stats.usedInvitations} complètes · ${stats.blockedInvitations} bloquées",
+                        style = MaterialTheme.typography.bodyMedium, color = CharcoalMuted)
                 }
             }
         }
-        HorizontalDivider(color = BorderSubtle, thickness = 1.dp)
+        item { Text("Vos outils", style = MaterialTheme.typography.titleLarge, color = HappiGuestInk) }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                val role = state.currentUser?.role
+                if (role?.canManageInvitations == true) QuickNavRow("Invitations nominatives", "Recherche, filtres et ajout d’invités", Icons.Default.People, onNavigateToInvitations)
+                if (role?.canManageTables == true) QuickNavRow("Plan de tables", "Occupation et répartition", Icons.Default.TableRestaurant, onNavigateToTables)
+                if (role?.canViewStatistics == true) QuickNavRow("Statistiques avancées", "Tous les chiffres de votre événement", Icons.Default.Assessment, onNavigateToStatistics)
+                QuickNavRow("Historique des passages", "Admissions et contrôles d’accès", Icons.Default.History, onNavigateToCheckIns)
+                if (role?.canViewAudit == true) QuickNavRow("Journal d’audit et sécurité", "Traçabilité des scans et opérations", Icons.Default.Security, onNavigateToAudit)
+            }
+        }
+    }
+}
+
+@Composable
+private fun HeaderAction(onSettings: () -> Unit, onProfile: () -> Unit) {
+    IconButton(onClick = onSettings) { Icon(Icons.Default.Settings, "Paramètres", tint = CharcoalMuted) }
+    IconButton(onClick = onProfile, modifier = Modifier.background(HappiGuestBrandSoft, CircleShape)) {
+        Icon(Icons.Default.AccountCircle, "Profil", tint = HappiGuestBrand)
+    }
+}
+
+@Composable
+private fun KpiBox(title: String, value: String, subtitle: String, accent: Color, modifier: Modifier = Modifier) {
+    FlatContainer(modifier = modifier, padding = 20.dp) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(title, style = MaterialTheme.typography.labelLarge, color = CharcoalMuted)
+            Text(value, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, color = accent)
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = CharcoalMuted)
+        }
+    }
+}
+
+@Composable
+private fun QuickNavRow(title: String, subtitle: String, icon: ImageVector, onClick: () -> Unit) {
+    FlatContainer(onClick = onClick) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(Modifier.size(44.dp).background(HappiGuestBrandSoft, CircleShape), contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = HappiGuestBrand, modifier = Modifier.size(22.dp))
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(title, style = MaterialTheme.typography.titleMedium, color = HappiGuestInk)
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = CharcoalMuted)
+            }
+            Icon(Icons.Default.ChevronRight, null, tint = CharcoalMuted, modifier = Modifier.size(20.dp))
+        }
     }
 }

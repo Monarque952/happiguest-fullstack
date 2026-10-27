@@ -180,7 +180,7 @@ fun ScanOverlayView(
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(bottom = 90.dp, start = 24.dp, end = 24.dp),
+                .padding(bottom = 156.dp, start = 24.dp, end = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Box(

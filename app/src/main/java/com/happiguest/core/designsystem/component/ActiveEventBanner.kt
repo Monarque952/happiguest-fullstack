@@ -22,6 +22,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.happiguest.core.designsystem.theme.DeepOlive
 import com.happiguest.core.designsystem.theme.IvorySurfaceAlt
+import com.happiguest.core.designsystem.theme.CharcoalText
+import com.happiguest.core.designsystem.theme.CharcoalMuted
+import com.happiguest.core.designsystem.theme.IvorySurface
+import com.happiguest.core.designsystem.theme.BorderSubtle
+import androidx.compose.foundation.border
 
 @Composable
 fun ActiveEventBanner(
@@ -32,7 +37,8 @@ fun ActiveEventBanner(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(IvorySurfaceAlt, RoundedCornerShape(10.dp))
+            .background(IvorySurface, RoundedCornerShape(14.dp))
+            .border(1.dp, BorderSubtle, RoundedCornerShape(14.dp))
             .padding(horizontal = 12.dp, vertical = 10.dp)
             .testTag("active_event_banner"),
         verticalAlignment = Alignment.CenterVertically,
@@ -48,26 +54,17 @@ fun ActiveEventBanner(
             Text(
                 text = "Événement actif",
                 style = MaterialTheme.typography.labelMedium,
-                color = DeepOlive,
+                color = CharcoalMuted,
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
                 text = eventName,
                 style = MaterialTheme.typography.bodyMedium,
-                color = DeepOlive,
+                color = CharcoalText,
                 fontWeight = FontWeight.Bold,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (!role.isNullOrBlank()) {
-                Text(
-                    text = "Rôle : $role",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = DeepOlive.copy(alpha = 0.75f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
         }
     }
 }

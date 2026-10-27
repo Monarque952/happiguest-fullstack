@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -28,9 +30,11 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.QrCode
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.TableRestaurant
+import androidx.compose.material.icons.filled.QrCode
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -64,6 +68,9 @@ import com.happiguest.core.designsystem.theme.DeepOlive
 import com.happiguest.core.designsystem.theme.IvoryBackground
 import com.happiguest.core.designsystem.theme.IvorySurface
 import com.happiguest.core.designsystem.theme.IvorySurfaceAlt
+import com.happiguest.core.designsystem.theme.HappiGuestBrand
+import com.happiguest.core.designsystem.theme.HappiGuestBrandSoft
+import com.happiguest.core.designsystem.theme.HappiGuestInk
 import com.happiguest.domain.model.Invitation
 
 @Composable
@@ -83,8 +90,8 @@ fun ManualQrScreen(
     Scaffold(
         topBar = {
             AppTopBar(
-                title = "Recherche & Saisie manuelle",
-                subtitle = "Contrôle d'accès sans scan caméra",
+                title = "Saisie manuelle",
+                subtitle = "Retrouvez l’invitation ou vérifiez un QR",
                 onBackClick = onBackClick
             )
         },
@@ -96,15 +103,22 @@ fun ManualQrScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(horizontal = 20.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
                 FlatContainer {
-                    Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+                    Column(modifier = Modifier.fillMaxWidth().padding(20.dp)) {
+                        Box(
+                            modifier = Modifier.size(48.dp).clip(CircleShape).background(HappiGuestBrandSoft),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(Icons.Default.QrCode, contentDescription = null, tint = HappiGuestBrand)
+                        }
+                        Spacer(modifier = Modifier.height(16.dp))
                         Text(
-                            text = "Rechercher un invité ou saisir un code",
-                            style = MaterialTheme.typography.titleMedium,
+                            text = "Rechercher une invitation",
+                            style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             color = CharcoalText
                         )
@@ -112,7 +126,7 @@ fun ManualQrScreen(
                         Spacer(modifier = Modifier.height(4.dp))
 
                         Text(
-                            text = "Saisissez un nom, prénom, numéro de table, téléphone ou collez le token QR exact.",
+                            text = "Entrez un nom, une table ou un téléphone, ou collez le QR exact.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = CharcoalMuted
                         )
@@ -125,7 +139,7 @@ fun ManualQrScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("input_manual_search"),
-                            placeholder = { Text("Nom, table, tél. ou QR...") },
+                            placeholder = { Text("Nom, table, téléphone ou QR") },
                             singleLine = true,
                             leadingIcon = {
                                 Icon(
@@ -152,14 +166,21 @@ fun ManualQrScreen(
                         )
 
                         if (searchInput.trim().isNotEmpty()) {
-                            Spacer(modifier = Modifier.height(14.dp))
+                            Spacer(modifier = Modifier.height(16.dp))
                             PrimaryButton(
-                                 text = "Vérifier le code saisi",
+                                text = "Vérifier ce QR",
                                  onClick = { onQrSubmitted(searchInput) },
                                 icon = Icons.Default.QrCode,
                                 modifier = Modifier.fillMaxWidth(),
                                 testTag = "btn_submit_exact_qr"
                             )
+                        }
+                        if (isSearching) {
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = HappiGuestBrand)
+                                Text("Recherche en cours…", style = MaterialTheme.typography.bodySmall, color = CharcoalMuted)
+                            }
                         }
                     }
                 }
@@ -222,11 +243,11 @@ private fun ManualSearchResultItem(
     invitation: Invitation,
     onClick: () -> Unit
 ) {
-    Box(
+                    FlatContainer(
         modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(vertical = 16.dp)
+                            .fillMaxWidth(),
+                        padding = 16.dp,
+                        onClick = onClick
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(
@@ -288,8 +309,8 @@ private fun ManualSearchResultItem(
                 }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
-            HorizontalDivider(color = BorderSubtle, thickness = 0.5.dp)
+                            Spacer(modifier = Modifier.height(8.dp))
+                            HorizontalDivider(color = BorderSubtle, thickness = 1.dp)
             Spacer(modifier = Modifier.height(6.dp))
 
             Row(
@@ -318,6 +339,5 @@ private fun ManualSearchResultItem(
                 )
             }
         }
-        HorizontalDivider(color = BorderSubtle, thickness = 1.dp)
     }
 }

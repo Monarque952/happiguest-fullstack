@@ -39,14 +39,19 @@ class AuditViewModel(
     fun loadLogs() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            auditRepository.getAuditLogs().onFailure { error ->
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        errorMessage = error.message ?: "Impossible de charger l'audit."
-                    )
+            auditRepository.getAuditLogs().fold(
+                onSuccess = { logs ->
+                    filterAndEmit(logs, _uiState.value.searchQuery, _uiState.value.selectedActionFilter)
+                },
+                onFailure = { error ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            errorMessage = error.message ?: "Impossible de charger l'audit."
+                        )
+                    }
                 }
-            }
+            )
         }
     }
 

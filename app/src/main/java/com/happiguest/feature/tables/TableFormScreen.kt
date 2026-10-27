@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -37,7 +36,7 @@ import com.happiguest.core.designsystem.component.PrimaryButton
 import com.happiguest.core.designsystem.theme.BorderStrong
 import com.happiguest.core.designsystem.theme.CharcoalSubtext
 import com.happiguest.core.designsystem.theme.CharcoalText
-import com.happiguest.core.designsystem.theme.DeepOlive
+import com.happiguest.core.designsystem.theme.HappiGuestBrand
 import com.happiguest.core.designsystem.theme.IvoryBackground
 import com.happiguest.core.designsystem.theme.IvorySurface
 
@@ -81,7 +80,7 @@ fun TableFormScreen(
             )
         },
         containerColor = IvoryBackground,
-        contentWindowInsets = WindowInsets.navigationBars,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         modifier = modifier
     ) { innerPadding ->
         Column(
@@ -89,8 +88,8 @@ fun TableFormScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(horizontal = 20.dp, vertical = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             FlatContainer {
                 Column(modifier = Modifier.fillMaxWidth()) {
@@ -118,12 +117,12 @@ fun TableFormScreen(
                             { Text(nameError ?: "", color = MaterialTheme.colorScheme.error) }
                         } else null,
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = DeepOlive,
+                            focusedBorderColor = HappiGuestBrand,
                             unfocusedBorderColor = BorderStrong,
                             focusedContainerColor = IvorySurface,
                             unfocusedContainerColor = IvorySurface
                         ),
-                        shape = RoundedCornerShape(8.dp)
+                        shape = RoundedCornerShape(14.dp)
                     )
 
                     Spacer(modifier = Modifier.height(16.dp))
@@ -155,12 +154,12 @@ fun TableFormScreen(
                         singleLine = false,
                         maxLines = 3,
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = DeepOlive,
+                            focusedBorderColor = HappiGuestBrand,
                             unfocusedBorderColor = BorderStrong,
                             focusedContainerColor = IvorySurface,
                             unfocusedContainerColor = IvorySurface
                         ),
-                        shape = RoundedCornerShape(8.dp)
+                        shape = RoundedCornerShape(14.dp)
                     )
                 }
             }

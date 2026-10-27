@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -23,8 +22,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Block
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.ChevronRight
@@ -55,7 +52,7 @@ import com.happiguest.core.designsystem.component.TableBadge
 import com.happiguest.core.designsystem.theme.BorderSubtle
 import com.happiguest.core.designsystem.theme.CharcoalMuted
 import com.happiguest.core.designsystem.theme.CharcoalText
-import com.happiguest.core.designsystem.theme.DeepOlive
+import com.happiguest.core.designsystem.theme.HappiGuestBrand
 import com.happiguest.core.designsystem.theme.IvoryBackground
 import com.happiguest.core.designsystem.theme.IvorySurface
 import com.happiguest.core.designsystem.theme.IvorySurfaceAlt
@@ -90,7 +87,7 @@ fun CheckInListScreen(
             )
         },
         containerColor = IvoryBackground,
-        contentWindowInsets = WindowInsets.navigationBars,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         modifier = modifier
     ) { innerPadding ->
         Column(

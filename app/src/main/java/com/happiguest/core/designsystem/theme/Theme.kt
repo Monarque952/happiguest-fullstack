@@ -37,7 +37,7 @@ fun HappiGuestTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
-    // Luxury event management app with crisp, flat high-contrast palette
+    // Fixed brand colors: device wallpaper must not change operational semantics.
     val colorScheme = LightColorScheme
 
     val view = LocalView.current

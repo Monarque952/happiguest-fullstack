@@ -41,7 +41,7 @@ fun SecondaryButton(
             .height(52.dp)
             .testTag(testTag),
         enabled = enabled,
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(16.dp),
         border = BorderStroke(1.dp, BorderStrong),
         colors = ButtonDefaults.outlinedButtonColors(
             containerColor = IvorySurface,

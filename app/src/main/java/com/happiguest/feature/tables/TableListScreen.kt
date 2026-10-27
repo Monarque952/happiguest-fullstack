@@ -25,10 +25,10 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.TableBar
 import androidx.compose.material.icons.filled.TableRestaurant
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -47,12 +47,12 @@ import com.happiguest.core.designsystem.component.EmptyState
 import com.happiguest.core.designsystem.component.LoadingState
 import com.happiguest.core.designsystem.component.RetryableErrorMessage
 import com.happiguest.core.designsystem.component.SearchField
-import com.happiguest.core.designsystem.theme.BordeauxAccent
+import com.happiguest.core.designsystem.theme.HappiGuestInk
 import com.happiguest.core.designsystem.theme.BorderSubtle
 import com.happiguest.core.designsystem.theme.CharcoalMuted
 import com.happiguest.core.designsystem.theme.CharcoalSubtext
 import com.happiguest.core.designsystem.theme.CharcoalText
-import com.happiguest.core.designsystem.theme.DeepOlive
+import com.happiguest.core.designsystem.theme.HappiGuestBrand
 import com.happiguest.core.designsystem.theme.IvoryBackground
 import com.happiguest.core.designsystem.theme.IvorySurface
 import com.happiguest.core.designsystem.theme.IvorySurfaceAlt
@@ -71,24 +71,20 @@ fun TableListScreen(
         topBar = {
             AppTopBar(
                 title = "Plan de Table",
-                subtitle = "${state.tables.size} table(s) enregistrée(s)"
+                subtitle = "${state.tables.size} table(s) enregistrée(s)",
+                actions = {
+                    IconButton(
+                        onClick = onCreateTableClick,
+                        modifier = Modifier.testTag("fab_create_table"),
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = HappiGuestBrand,
+                            contentColor = IvoryBackground
+                        )
+                    ) {
+                        Icon(Icons.Default.Add, contentDescription = "Ajouter une table")
+                    }
+                }
             )
-        },
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = onCreateTableClick,
-                containerColor = DeepOlive,
-                contentColor = IvoryBackground,
-                shape = CircleShape,
-                elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
-                modifier = Modifier.testTag("fab_create_table")
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = "Ajouter une table",
-                    modifier = Modifier.size(24.dp)
-                )
-            }
         },
         containerColor = IvoryBackground,
         contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
@@ -140,7 +136,7 @@ fun TableListScreen(
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(horizontal = 16.dp),
+                            .padding(horizontal = 20.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         items(
@@ -154,7 +150,7 @@ fun TableListScreen(
                         }
 
                         item {
-                            Spacer(modifier = Modifier.height(16.dp))
+                            Spacer(modifier = Modifier.height(24.dp))
                         }
                     }
                 }
@@ -190,13 +186,13 @@ fun TableListItem(
                         modifier = Modifier
                             .size(36.dp)
                             .clip(CircleShape)
-                            .background(BordeauxAccent.copy(alpha = 0.1f)),
+                            .background(HappiGuestInk.copy(alpha = 0.1f)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Default.TableRestaurant,
                             contentDescription = null,
-                            tint = BordeauxAccent,
+                            tint = HappiGuestInk,
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -245,7 +241,7 @@ fun TableListItem(
                     Text(
                         text = "${(progress * 100).toInt()}%",
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                        color = if (progress >= 1f) BordeauxAccent else DeepOlive
+                        color = if (progress >= 1f) HappiGuestInk else HappiGuestBrand
                     )
                 }
 
@@ -257,7 +253,7 @@ fun TableListItem(
                         .fillMaxWidth()
                         .height(6.dp)
                         .clip(RoundedCornerShape(3.dp)),
-                    color = if (progress >= 1f) BordeauxAccent else DeepOlive,
+                    color = if (progress >= 1f) HappiGuestInk else HappiGuestBrand,
                     trackColor = IvorySurfaceAlt
                 )
             }

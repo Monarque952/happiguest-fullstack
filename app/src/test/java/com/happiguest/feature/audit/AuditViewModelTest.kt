@@ -11,6 +11,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
@@ -20,10 +21,12 @@ class AuditViewModelTest {
         Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
         val repository = CountingAuditRepository()
 
-        AuditViewModel(repository)
+        val viewModel = AuditViewModel(repository)
         advanceUntilIdle()
 
         assertEquals(1, repository.fetches)
+        assertFalse(viewModel.uiState.value.isLoading)
+        assertEquals(null, viewModel.uiState.value.errorMessage)
         Dispatchers.resetMain()
     }
 

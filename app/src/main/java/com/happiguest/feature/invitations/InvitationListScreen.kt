@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -25,10 +24,10 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.PersonSearch
 import androidx.compose.material.icons.filled.QrCode
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -55,7 +54,7 @@ import com.happiguest.core.designsystem.theme.BorderSubtle
 import com.happiguest.core.designsystem.theme.CharcoalMuted
 import com.happiguest.core.designsystem.theme.CharcoalSubtext
 import com.happiguest.core.designsystem.theme.CharcoalText
-import com.happiguest.core.designsystem.theme.DeepOlive
+import com.happiguest.core.designsystem.theme.HappiGuestBrand
 import com.happiguest.core.designsystem.theme.IvoryBackground
 import com.happiguest.core.designsystem.theme.IvorySurface
 import com.happiguest.core.designsystem.theme.IvorySurfaceAlt
@@ -76,24 +75,20 @@ fun InvitationListScreen(
         topBar = {
             AppTopBar(
                 title = "Invitations",
-                subtitle = "${state.invitations.size} invitation(s) trouvée(s)"
+                subtitle = "${state.invitations.size} invitation(s) trouvée(s)",
+                actions = {
+                    IconButton(
+                        onClick = onCreateInvitationClick,
+                        modifier = Modifier.testTag("fab_create_invitation"),
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = HappiGuestBrand,
+                            contentColor = IvoryBackground
+                        )
+                    ) {
+                        Icon(Icons.Default.Add, contentDescription = "Ajouter une invitation")
+                    }
+                }
             )
-        },
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = onCreateInvitationClick,
-                containerColor = DeepOlive,
-                contentColor = IvoryBackground,
-                shape = CircleShape,
-                elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
-                modifier = Modifier.testTag("fab_create_invitation")
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = "Ajouter une invitation",
-                    modifier = Modifier.size(24.dp)
-                )
-            }
         },
         containerColor = IvoryBackground,
         contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
@@ -165,7 +160,7 @@ fun InvitationListScreen(
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(horizontal = 16.dp),
+                            .padding(horizontal = 20.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         items(
@@ -179,7 +174,7 @@ fun InvitationListScreen(
                         }
 
                         item {
-                            Spacer(modifier = Modifier.height(88.dp))
+                            Spacer(modifier = Modifier.height(24.dp))
                         }
                     }
                 }
@@ -254,7 +249,7 @@ fun InvitationListItem(
                         Text(
                             text = " (${invitation.remainingCount} restant)",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = DeepOlive
+                            color = HappiGuestBrand
                         )
                     }
                 }

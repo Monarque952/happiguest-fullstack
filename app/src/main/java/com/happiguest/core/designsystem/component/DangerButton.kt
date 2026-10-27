@@ -40,7 +40,7 @@ fun DangerButton(
             .height(52.dp)
             .testTag(testTag),
         enabled = enabled && !loading,
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = StatusBlockedRed,
             contentColor = IvorySurface,

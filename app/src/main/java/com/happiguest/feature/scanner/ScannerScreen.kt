@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -58,6 +57,7 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.happiguest.core.designsystem.component.FlatContainer
+import com.happiguest.core.designsystem.component.BrandWordmark
 import com.happiguest.core.designsystem.component.PrimaryButton
 import com.happiguest.core.designsystem.component.SecondaryButton
 import com.happiguest.core.designsystem.theme.BorderSubtle
@@ -147,9 +147,22 @@ fun ScannerScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .statusBarsPadding()
                     .padding(horizontal = 16.dp, vertical = 8.dp)
             ) {
+                BrandWordmark(inverted = true)
+                Spacer(modifier = Modifier.height(18.dp))
+                Text(
+                    text = "Scanner une invitation",
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                )
+                Text(
+                    text = "Présentez le QR code dans le viseur",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.White.copy(alpha = 0.82f),
+                )
+                Spacer(modifier = Modifier.height(16.dp))
                 // Mode Toggle
                 Row(
                     modifier = Modifier
@@ -336,7 +349,6 @@ fun ScannerScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(IvoryBackground)
-                    .statusBarsPadding()
                     .padding(horizontal = 24.dp, vertical = 16.dp),
                 contentAlignment = Alignment.Center
             ) {

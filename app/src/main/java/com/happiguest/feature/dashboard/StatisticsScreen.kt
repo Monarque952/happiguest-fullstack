@@ -1,8 +1,6 @@
 package com.happiguest.feature.dashboard
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,17 +12,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Assessment
-import androidx.compose.material.icons.filled.Group
-import androidx.compose.material.icons.filled.People
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Security
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -41,10 +31,8 @@ import androidx.compose.ui.unit.sp
 import com.happiguest.core.designsystem.component.AppTopBar
 import com.happiguest.core.designsystem.component.FlatContainer
 import com.happiguest.core.designsystem.component.SectionHeader
-import com.happiguest.core.designsystem.theme.BordeauxAccent
 import com.happiguest.core.designsystem.theme.BorderSubtle
 import com.happiguest.core.designsystem.theme.CharcoalMuted
-import com.happiguest.core.designsystem.theme.CharcoalSubtext
 import com.happiguest.core.designsystem.theme.CharcoalText
 import com.happiguest.core.designsystem.theme.DeepOlive
 import com.happiguest.core.designsystem.theme.IvoryBackground
@@ -114,15 +102,7 @@ fun StatisticsScreen(
 
                         val ratio = if (stats.expectedGuests > 0) stats.admittedGuests.toFloat() / stats.expectedGuests.toFloat() else 0f
 
-                        LinearProgressIndicator(
-                            progress = { ratio.coerceIn(0f, 1f) },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(8.dp)
-                                .clip(RoundedCornerShape(4.dp)),
-                            color = DeepOlive,
-                            trackColor = IvorySurfaceAlt
-                        )
+                        StatisticsProgressTrack(progress = ratio, color = DeepOlive, height = 8.dp)
 
                         Spacer(modifier = Modifier.height(16.dp))
                         HorizontalDivider(color = BorderSubtle, thickness = 1.dp)
@@ -180,36 +160,18 @@ fun StatisticsScreen(
                 }
             }
 
-            // Category type breakdown
-            item {
-                SectionHeader(
-                    title = "Répartition par Type de Billet",
-                    subtitle = "Single, Couple et Famille/Groupe"
-                )
-            }
-
             item {
                 FlatContainer {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        TypeBreakdownRow(
-                            label = "Invitations Individuelles (Single)",
-                            invitationsCount = 12,
-                            guestsCount = 12
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            text = "Répartition par type d’invitation indisponible",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = CharcoalText
                         )
-                        HorizontalDivider(color = BorderSubtle, thickness = 1.dp)
-                        TypeBreakdownRow(
-                            label = "Invitations Couple",
-                            invitationsCount = 15,
-                            guestsCount = 30
-                        )
-                        HorizontalDivider(color = BorderSubtle, thickness = 1.dp)
-                        TypeBreakdownRow(
-                            label = "Invitations Famille / Groupe",
-                            invitationsCount = 6,
-                            guestsCount = 26
+                        Text(
+                            text = "L’API ne fournit pas encore ce détail. Les totaux ci-dessus reflètent les données réelles de l’événement.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = CharcoalMuted
                         )
                     }
                 }
@@ -277,45 +239,32 @@ private fun ProgressBarItem(
 
         Spacer(modifier = Modifier.height(4.dp))
 
-        LinearProgressIndicator(
-            progress = { progress.coerceIn(0f, 1f) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(6.dp)
-                .clip(RoundedCornerShape(3.dp)),
-            color = color,
-            trackColor = IvorySurfaceAlt
-        )
+        StatisticsProgressTrack(progress = progress, color = color, height = 6.dp)
     }
 }
 
 @Composable
-private fun TypeBreakdownRow(
-    label: String,
-    invitationsCount: Int,
-    guestsCount: Int
+private fun StatisticsProgressTrack(
+    progress: Float,
+    color: Color,
+    height: androidx.compose.ui.unit.Dp
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+    val fraction = progress.coerceIn(0f, 1f)
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(height)
+            .clip(RoundedCornerShape(height / 2))
+            .background(IvorySurfaceAlt)
     ) {
-        Column {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.titleMedium,
-                color = CharcoalText
-            )
-            Text(
-                text = "$invitationsCount invitation(s)",
-                style = MaterialTheme.typography.bodyMedium,
-                color = CharcoalMuted
+        if (fraction > 0f) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(fraction)
+                    .fillMaxSize()
+                    .clip(RoundedCornerShape(height / 2))
+                    .background(color)
             )
         }
-        Text(
-            text = "$guestsCount places",
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-            color = DeepOlive
-        )
     }
 }

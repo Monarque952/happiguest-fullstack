@@ -38,7 +38,8 @@ android {
       signingConfig = signingConfigs.getByName("release")
     }
     debug {
-      // Standard Android debug signing behavior
+      // Keep the visual-review build isolated from the installed production app.
+      applicationIdSuffix = ".preview"
     }
   }
   compileOptions {

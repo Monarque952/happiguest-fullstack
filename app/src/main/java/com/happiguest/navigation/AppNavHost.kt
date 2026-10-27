@@ -1,14 +1,22 @@
 package com.happiguest.navigation
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.toArgb
+import androidx.activity.ComponentActivity
+import androidx.core.view.WindowCompat
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -21,7 +29,6 @@ import androidx.navigation.navArgument
 import com.happiguest.HappiGuestApplication
 import com.happiguest.core.designsystem.theme.IvoryBackground
 import com.happiguest.core.designsystem.component.LoadingState
-import com.happiguest.core.designsystem.component.ActiveEventBanner
 import com.happiguest.core.designsystem.component.NoActiveEventState
 import com.happiguest.core.di.AppViewModelFactory
 import com.happiguest.domain.model.UserRole
@@ -80,6 +87,15 @@ fun AppNavHost(
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
+    val immersiveBrandSurface = currentRoute == Screen.Login.route || currentRoute == Screen.Scanner.route
+    SideEffect {
+        val activity = context as? ComponentActivity
+        activity?.window?.let { window ->
+            val systemBarColor = if (immersiveBrandSurface) com.happiguest.core.designsystem.theme.HappiGuestInk else IvoryBackground
+            window.statusBarColor = systemBarColor.toArgb()
+            WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = !immersiveBrandSurface
+        }
+    }
 
     val dashboardViewModel: DashboardViewModel = viewModel(factory = factory)
     val scannerViewModel: ScannerViewModel = viewModel(factory = factory)
@@ -156,6 +172,8 @@ fun AppNavHost(
         containerColor = IvoryBackground,
         contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
         modifier = modifier
+            .background(if (immersiveBrandSurface) com.happiguest.core.designsystem.theme.HappiGuestInk else IvoryBackground)
+            .windowInsetsPadding(WindowInsets.safeDrawing)
         ) { innerPadding ->
         val needsEventContext = currentUser != null && currentRoute.isOperationalRoute()
         if (needsEventContext && activeEvent == null) {
@@ -169,13 +187,6 @@ fun AppNavHost(
                     .fillMaxSize()
                     .padding(innerPadding),
             ) {
-                if (needsEventContext && activeEvent != null) {
-                    ActiveEventBanner(
-                        eventName = activeEvent.eventName,
-                        role = activeEvent.role,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                    )
-                }
                 NavHost(
                     navController = navController,
                     startDestination = if (authState.sessionState is com.happiguest.feature.auth.SessionState.Authenticated) {

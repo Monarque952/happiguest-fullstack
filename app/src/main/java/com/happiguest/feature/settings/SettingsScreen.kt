@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -57,7 +56,7 @@ import com.happiguest.core.designsystem.component.SecondaryButton
 import com.happiguest.core.designsystem.theme.BorderSubtle
 import com.happiguest.core.designsystem.theme.CharcoalMuted
 import com.happiguest.core.designsystem.theme.CharcoalText
-import com.happiguest.core.designsystem.theme.DeepOlive
+import com.happiguest.core.designsystem.theme.HappiGuestBrand
 import com.happiguest.core.designsystem.theme.IvoryBackground
 import com.happiguest.core.designsystem.theme.IvorySurface
 import com.happiguest.core.designsystem.theme.StatusActiveGreen
@@ -85,24 +84,24 @@ fun SettingsScreen(
             )
         },
         containerColor = IvoryBackground,
-        contentWindowInsets = WindowInsets.navigationBars,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         modifier = modifier
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(horizontal = 20.dp, vertical = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             if (uiState.message != null) {
                 item {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(14.dp))
                             .background(StatusActiveGreenBg)
-                            .border(BorderStroke(1.dp, StatusActiveGreenBorder), RoundedCornerShape(8.dp))
+                            .border(BorderStroke(1.dp, StatusActiveGreenBorder), RoundedCornerShape(14.dp))
                             .padding(12.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -138,7 +137,7 @@ fun SettingsScreen(
             // Hardware & Scanning Preferences
             item {
                 FlatContainer {
-                    Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
                         Text(
                             text = "Retour sensoriel & Caméra",
                             style = MaterialTheme.typography.titleMedium,
@@ -182,7 +181,7 @@ fun SettingsScreen(
             // Operational & Network Status
             item {
                 FlatContainer {
-                    Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
                         Text(
                             text = "Mode Opérationnel",
                             style = MaterialTheme.typography.titleMedium,
@@ -207,7 +206,7 @@ fun SettingsScreen(
             item {
                 FlatContainer {
                     Column(
-                        modifier = Modifier.fillMaxWidth().padding(16.dp),
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
@@ -220,7 +219,7 @@ fun SettingsScreen(
                         Text(
                             text = "Backend HappiGuest connecté",
                             style = MaterialTheme.typography.bodySmall,
-                            color = DeepOlive,
+                            color = HappiGuestBrand,
                             fontWeight = FontWeight.Medium
                         )
                         Spacer(modifier = Modifier.height(2.dp))
@@ -246,9 +245,9 @@ private fun EventContextSettingsSection(
     onRetry: () -> Unit,
 ) {
     FlatContainer {
-        Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.Event, contentDescription = null, tint = DeepOlive, modifier = Modifier.size(22.dp))
+                Icon(Icons.Default.Event, contentDescription = null, tint = HappiGuestBrand, modifier = Modifier.size(22.dp))
                 Spacer(modifier = Modifier.width(8.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text("Événement actif", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = CharcoalText)
@@ -305,7 +304,7 @@ private fun EventSettingRow(
         Icon(
             imageVector = if (selected) Icons.Default.Check else Icons.Default.Event,
             contentDescription = if (selected) "Événement sélectionné" else "Sélectionner l’événement",
-            tint = if (selected) StatusActiveGreen else DeepOlive,
+            tint = if (selected) StatusActiveGreen else HappiGuestBrand,
             modifier = Modifier.size(20.dp),
         )
         Spacer(modifier = Modifier.width(10.dp))
@@ -339,13 +338,13 @@ private fun SettingToggleRow(
                 modifier = Modifier
                     .size(36.dp)
                     .clip(CircleShape)
-                    .background(DeepOlive.copy(alpha = 0.1f)),
+                    .background(HappiGuestBrand.copy(alpha = 0.1f)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = DeepOlive,
+                    tint = HappiGuestBrand,
                     modifier = Modifier.size(20.dp)
                 )
             }
@@ -372,7 +371,7 @@ private fun SettingToggleRow(
             onCheckedChange = onCheckedChange,
             colors = SwitchDefaults.colors(
                 checkedThumbColor = IvoryBackground,
-                checkedTrackColor = DeepOlive,
+                checkedTrackColor = HappiGuestBrand,
                 uncheckedThumbColor = IvoryBackground,
                 uncheckedTrackColor = BorderSubtle
             )

@@ -1,5 +1,8 @@
 package com.happiguest.navigation
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -11,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -22,14 +26,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role as SemanticsRole
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.happiguest.core.designsystem.theme.BorderSubtle
 import com.happiguest.core.designsystem.theme.CharcoalMuted
 import com.happiguest.core.designsystem.theme.DeepOlive
+import com.happiguest.core.designsystem.theme.HappiGuestBrand
 import com.happiguest.core.designsystem.theme.IvorySurface
-import com.happiguest.core.designsystem.theme.IvorySurfaceAlt
+import com.happiguest.core.designsystem.theme.HappiGuestBrandSoft
 import com.happiguest.domain.model.UserRole
 
 @Composable
@@ -67,12 +74,21 @@ fun AppBottomNavigationBar(
         ) {
             visibleItems.forEach { item ->
                 val isSelected = currentRoute == item.screen.route
+                val selectedProgress = animateFloatAsState(
+                    targetValue = if (isSelected) 1f else 0f,
+                    animationSpec = spring(stiffness = 520f),
+                    label = "bottom-nav-selection",
+                )
 
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .clickable { onNavigateToRoute(item.screen.route) }
-                        .padding(vertical = 8.dp)
+                        .heightIn(min = 56.dp)
+                        .clip(androidx.compose.foundation.shape.RoundedCornerShape(18.dp))
+                        .background(HappiGuestBrandSoft.copy(alpha = 0.72f * selectedProgress.value))
+                        .clickable(role = SemanticsRole.Tab, onClick = { onNavigateToRoute(item.screen.route) })
+                        .padding(horizontal = 2.dp, vertical = 7.dp)
+                        .animateContentSize()
                         .testTag(item.testTag),
                     contentAlignment = Alignment.Center
                 ) {
@@ -83,7 +99,7 @@ fun AppBottomNavigationBar(
                         Icon(
                             imageVector = item.icon,
                             contentDescription = item.title,
-                            tint = if (isSelected) DeepOlive else CharcoalMuted,
+                            tint = if (isSelected) HappiGuestBrand else CharcoalMuted,
                             modifier = Modifier.size(22.dp)
                         )
 
@@ -91,11 +107,12 @@ fun AppBottomNavigationBar(
 
                         Text(
                             text = item.title,
+                            maxLines = 1,
                             style = MaterialTheme.typography.labelMedium.copy(
                                 fontSize = 11.sp,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                             ),
-                            color = if (isSelected) DeepOlive else CharcoalMuted
+                            color = if (isSelected) HappiGuestBrand else CharcoalMuted
                         )
                     }
                 }

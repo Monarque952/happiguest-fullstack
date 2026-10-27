@@ -32,8 +32,38 @@ fun InformationRow(
     valueContent: (@Composable () -> Unit)? = null,
     showDivider: Boolean = true
 ) {
+    val stackValue = valueContent == null && (value.length > 28 || label.length + value.length > 40)
+
     Column(modifier = modifier.fillMaxWidth()) {
-        Row(
+        if (stackValue) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (icon != null) {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            tint = CharcoalMuted,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                    }
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = CharcoalMuted
+                    )
+                }
+                Text(
+                    text = value,
+                    modifier = Modifier.fillMaxWidth().padding(start = if (icon != null) 26.dp else 0.dp),
+                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                    color = CharcoalText
+                )
+            }
+        } else Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 10.dp),

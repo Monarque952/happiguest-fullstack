@@ -1,6 +1,5 @@
 package com.happiguest.core.designsystem.component
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -41,7 +40,7 @@ fun PrimaryButton(
             .height(52.dp)
             .testTag(testTag),
         enabled = enabled && !loading,
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = DeepOlive,
             contentColor = IvoryBackground,

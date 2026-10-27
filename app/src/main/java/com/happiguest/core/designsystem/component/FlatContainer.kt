@@ -14,23 +14,25 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import com.happiguest.core.designsystem.theme.IvorySurface
+import com.happiguest.core.designsystem.theme.BorderSubtle
 
 /**
- * Flat layout primitive for the HappiGuest design system.
- *
- * This is intentionally not a card: it has no fill, elevation, border or
- * clipping. It only provides consistent spacing and an optional click target.
+ * Quiet raised surface shared by detail panels, list rows and forms.
  */
 @Composable
 fun FlatContainer(
     modifier: Modifier = Modifier,
-    backgroundColor: Color = Color.Transparent,
-    borderColor: Color = Color.Transparent,
-    borderWidth: Dp = 0.dp,
-    padding: Dp = 0.dp,
+    backgroundColor: Color = IvorySurface,
+    borderColor: Color = BorderSubtle,
+    borderWidth: Dp = 1.dp,
+    padding: Dp = 16.dp,
     onClick: (() -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit
 ) {
+    val shape = RoundedCornerShape(16.dp)
     val clickableModifier = if (onClick != null) {
         Modifier.clickable(onClick = onClick)
     } else {
@@ -38,15 +40,16 @@ fun FlatContainer(
     }
 
     val surfaceModifier = Modifier
-        .then(if (backgroundColor != Color.Transparent) Modifier.background(backgroundColor) else Modifier)
-        .then(if (borderWidth > 0.dp) Modifier.border(BorderStroke(borderWidth, borderColor)) else Modifier)
+        .then(if (backgroundColor != Color.Transparent) Modifier.background(backgroundColor, shape) else Modifier)
+        .then(if (borderWidth > 0.dp) Modifier.border(BorderStroke(borderWidth, borderColor), shape) else Modifier)
 
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .then(clickableModifier)
             .animateContentSize()
             .then(surfaceModifier)
+            .clip(shape)
+            .then(clickableModifier)
             .padding(padding),
         content = content
     )

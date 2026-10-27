@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -50,11 +49,11 @@ import com.happiguest.core.designsystem.component.FilterChipRow
 import com.happiguest.core.designsystem.component.LoadingState
 import com.happiguest.core.designsystem.component.RetryableErrorMessage
 import com.happiguest.core.designsystem.component.SearchField
-import com.happiguest.core.designsystem.theme.BordeauxAccent
+import com.happiguest.core.designsystem.theme.HappiGuestInk
 import com.happiguest.core.designsystem.theme.BorderSubtle
 import com.happiguest.core.designsystem.theme.CharcoalMuted
 import com.happiguest.core.designsystem.theme.CharcoalText
-import com.happiguest.core.designsystem.theme.DeepOlive
+import com.happiguest.core.designsystem.theme.HappiGuestBrand
 import com.happiguest.core.designsystem.theme.IvoryBackground
 import com.happiguest.core.designsystem.theme.IvorySurface
 import com.happiguest.core.designsystem.theme.IvorySurfaceAlt
@@ -139,7 +138,7 @@ fun AuditLogScreen(
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(horizontal = 16.dp),
+                            .padding(horizontal = 20.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         items(
@@ -167,9 +166,9 @@ private fun AuditLogItem(log: AuditLog) {
         AuditAction.INVITATION_BLOCKED -> Triple(Icons.Default.Block, StatusBlockedRed.copy(alpha = 0.12f), StatusBlockedRed)
         AuditAction.INVITATION_UNBLOCKED -> Triple(Icons.Default.LockOpen, StatusActiveGreen.copy(alpha = 0.12f), StatusActiveGreen)
         AuditAction.INVITATION_CREATED,
-        AuditAction.INVITATION_UPDATED -> Triple(Icons.Default.Edit, DeepOlive.copy(alpha = 0.12f), DeepOlive)
+        AuditAction.INVITATION_UPDATED -> Triple(Icons.Default.Edit, HappiGuestBrand.copy(alpha = 0.12f), HappiGuestBrand)
         AuditAction.UNKNOWN_QR_SCANNED -> Triple(Icons.Default.ReportProblem, StatusPartialOrange.copy(alpha = 0.12f), StatusPartialOrange)
-        AuditAction.LOGIN -> Triple(Icons.Default.Security, BordeauxAccent.copy(alpha = 0.12f), BordeauxAccent)
+        AuditAction.LOGIN -> Triple(Icons.Default.Security, HappiGuestInk.copy(alpha = 0.12f), HappiGuestInk)
         else -> Triple(Icons.Default.Info, CharcoalMuted.copy(alpha = 0.12f), CharcoalMuted)
     }
 
