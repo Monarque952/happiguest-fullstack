@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 1.1.3 — 2026-10-28
+
+- Verrouillage de l’application en orientation portrait, y compris en mode auto-rotation.
+- Conservation de l’orientation portrait sur Android 16 pour les grands écrans via le mode de compatibilité documenté.
+
 ## Prochaine release — Guest Web RSVP
 
 - Ajout du portail public invité/PWA sur `invite.happinesskolwezi.com`.

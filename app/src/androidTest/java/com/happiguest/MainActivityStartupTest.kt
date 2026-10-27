@@ -1,8 +1,10 @@
 package com.happiguest
 
 import android.app.Activity
+import android.content.pm.ActivityInfo
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Test
@@ -16,6 +18,15 @@ class MainActivityStartupTest {
             scenario.onActivity { activity: Activity ->
                 assertNotNull(activity.window)
                 assertFalse(activity.isFinishing)
+            }
+        }
+    }
+
+    @Test
+    fun mainActivityRequestsPortraitOrientation() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { activity: Activity ->
+                assertEquals(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT, activity.requestedOrientation)
             }
         }
     }
