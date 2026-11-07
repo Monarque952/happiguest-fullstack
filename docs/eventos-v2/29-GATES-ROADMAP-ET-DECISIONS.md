@@ -15,7 +15,7 @@
 - OPT-09 : brouillon + aperçu avant achat, paiement vérifié avant émission payante, partage non confondu avec envoi effectif.
 - OPT-10 : sécurité/online-first et architecture propriétaire conservées, sans prétention d'offline anti-duplicata.
 - OPT-11 : interdiction absolue de fichier d'invitation/ticket/badge généré côté serveur ; **client-only local render & save**, voir [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md).
-- OPT-12 : catalogue de **30 masters Figma** / 11 catégories / 78 frames numériques et impression, voir [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md).
+- OPT-12 : catalogue de **30 masters Figma** / 11 catégories / 77 frames numériques et impression, voir [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md).
 
 ## Ordre des lots et placement
 

@@ -79,7 +79,7 @@
 | Autres événements / générique | **3** |
 | **Total** | **30** |
 
-**Méthode de livraison** : 30 **masters** Figma, chacun avec **un frame numérique principal** (D1 pour INVITATION/ANNOUNCEMENT, D2 pour TICKET/ACCREDITATION/ACCESS_PASS), et le **frame alternatif** D2 ou D3 lorsque précisé dans la ligne. Chaque master inclut également un **frame de référence papier** P1/P2/T1/B1/P3. Cela représente **30 frames numériques principaux + 18 variantes numériques secondaires + 30 frames papier = 78 frames de référence** au total. Les frames ne sont pas 78 modèles différents : seules les 30 compositions maîtresses sont des entrées catalogue. Le moteur client peut exporter plusieurs formats PNG/JPEG/WebP/PDF à partir de ces compositions validées sans rendre de nouveaux fichiers Figma spécifiques à chaque MIME.
+**Méthode de livraison** : 30 **masters** Figma, chacun avec **un frame numérique principal** (D1 pour INVITATION/ANNOUNCEMENT, D2 pour TICKET/ACCREDITATION/ACCESS_PASS), et le **frame alternatif** D2 ou D3 lorsque précisé dans la ligne. Chaque master inclut également un **frame de référence papier** P1/P2/T1/B1/P3. Cela représente **30 frames numériques principaux + 17 variantes numériques secondaires + 30 frames papier = 77 frames de référence** au total. Les frames ne sont pas 78 modèles différents : seules les 30 compositions maîtresses sont des entrées catalogue. Le moteur client peut exporter plusieurs formats PNG/JPEG/WebP/PDF à partir de ces compositions validées sans rendre de nouveaux fichiers Figma spécifiques à chaque MIME.
 
 ## Règles par `documentKind` et données variables
 
