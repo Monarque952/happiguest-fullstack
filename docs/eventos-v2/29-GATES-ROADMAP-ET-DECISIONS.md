@@ -7,13 +7,15 @@
 - OPT-01 : EventKind, AdmissionMode, DocumentKind sont trois concepts distincts. Un template ne crée jamais un droit.
 - OPT-02 : groupe/famille : capacité, RSVP partiel et consommations d'accès atomiques.
 - OPT-03 : cérémonie/session et lieu sont des entités réutilisables, validées pour compatibilité V1.
-- OPT-04 : un document logique émis possède plusieurs **renditions** PDF numérique, PDF impression, PNG, JPEG et WebP ; le choix de format ne crée pas plusieurs droits ou paiements.
+- OPT-04 : une émission logique peut donner plusieurs **rendus créés et enregistrés localement** PDF/PNG/JPEG/WebP ; aucun fichier généré ou conservé sur serveur ; aucun droit/achat additionnel par format.
 - OPT-05 : profils 9:16, 4:5, 1:1 prévus avec reflow, qualité QR contrôlée et fallback de partage.
 - OPT-06 : accès d'agence délégué et accepté par propriétaire avec expiration et révocation, jamais accès global.
 - OPT-07 : invitation, billet, accréditation, pass et annonce suivent des origines et cycles de vie distincts ; service de rendu partagé, contrôle d'accès central.
 - OPT-08 : programme et liens d'itinéraire par lieu sans credential dans les liens.
 - OPT-09 : brouillon + aperçu avant achat, paiement vérifié avant émission payante, partage non confondu avec envoi effectif.
-- OPT-10 : sécurité/online-first et architecture propriétaire existantes préservées ; aucune prétention d'offline anti-duplicata.
+- OPT-10 : sécurité/online-first et architecture propriétaire conservées, sans prétention d'offline anti-duplicata.
+- OPT-11 : interdiction absolue de fichier d'invitation/ticket/badge généré côté serveur ; **client-only local render & save**, voir [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md).
+- OPT-12 : catalogue de **30 masters Figma** / 11 catégories / 78 frames numériques et impression, voir [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md).
 
 ## Ordre des lots et placement
 
@@ -22,11 +24,11 @@
 | P0-DOC | Revoir 25..29, confirmer les champs/états, identifier les conflits avec 00..24 et archiver les décisions | Revue documentaire PR ; pas de CI code présumée |
 | P1 | Aucun changement de scope : isolation, publication, tables, RSVP, exploitation et tests ; préparer invariants de groupe/session sans migrations spéculatives | G1 inchangé |
 | P2 | Profil événement, sessions/lieux, délégation agence limitée, brouillons/quotas/offres et paiements vérifiés ; schéma évolutif | G2 + DOM-01/02/03 |
-| P3-A | Catalogue réduit et validé, moteur de rendu unique, PDF digital/print + images et preview ; reflow par ratio | G3 + MEDIA-01/02/04/06 |
+| P3-A | Modèles livrés par designer depuis Figma ; moteur **local Web/Android** PDF/images, aperçu inactif ; reflow par ratio et aucune sortie binaire serveur | G3 + MEDIA-01/02/04/06 + NS-01/06 + CAT-01/03 |
 | P3-B/C/D/E | QR cryptographique, groupes, émissions, RSVP, partage/retours, impression et BAT | G3 + TAX-01/04/08, MEDIA-03/05/07/09 |
 | P4 | Politiques sessions/zones/portes, scan groupé, concurrence, continuité online-first | G4 + TAX-02/05/09 |
 | P5 | Ticketing, accréditations, passes et hybride, planification/logistique, approbations, rapports ; réutiliser rendu P3 | G5 + TAX-03/06, MEDIA-10 |
-| P6 | Pilotes multi-cérémonies, conférence, ticketing, compression de partage et impression ; coût, sécurité, juridique, SLA | G6 + l'ensemble des tests de non-régression |
+| P6 | Tests événements, canaux de partage, QR, impression, **zéro artefact serveur**, validation catalogue Figma, fiscalité/PSP et opérations | G6 + NS-01..10 + CAT-01..07 + régressions |
 
 Un petit projet pilote d'invitation privée peut être ouvert en GO limité seulement après gates applicables, PSP/contrats et vraie preuve de contribution. Le registre 24 garde le statut NO-GO jusqu'à nouvelle preuve signée ; ne pas annoncer « prêt à vendre » à partir de la présence de ces textes.
 
@@ -34,7 +36,7 @@ Un petit projet pilote d'invitation privée peut être ouvert en GO limité seul
 
 1. **Statique** : même documentKind, session, venue et droit à travers UI/API/renderer ; interdiction de générer QR pour ANNOUNCEMENT.
 2. **Transactionnelle** : ADM-01/02 et TAX-04 avec 2, 10 et 50 scanners ; tests de groupe partiellement consommé.
-3. **Rendu** : MEDIA-01..12 sur profils numériques et PDF ; reflow, compression, QR réel, formats et licences.
+3. **Rendu local seulement** : MEDIA-01..12, **NS-01..10**, CAT-01..07, tests appareils Web/Android, compression, PDF/QR, cadres Figma, aucun artefact serveur.
 4. **Permissions** : TEN-01..06 + DOM-01..10 sur rendus, agence, sessions, billetterie et partage.
 5. **Paiements** : PAY-01..06 sur tickets + autres commandes ; impossible d'émettre un ticket payé non rapproché.
 6. **UX** : UX-C01..10, longueurs et écrans 320/360 px, zoom 200%, clavier et lecteur d'écran.

@@ -43,22 +43,24 @@ Ces noms sont de travail. Les motifs doivent être originaux ou licenciés. Évi
 - Pour un modèle numérique 9:16, viser haute résolution adaptable (ex. 1080 × 1920) sans texte rasterisé flou, proposer partage WhatsApp avec taille/compression mesurées.
 - Contrôles automatiques min/max lignes, taille minimale de typo pour date/lieu, truncation visible interdite, libellé complet via variant layout, tests noms longs et français/anglais.
 
-## 4. Pipeline de génération côté serveur
+## 4. Pipeline : données et émission serveur, rendu sur l'appareil uniquement
 
-1. **PREVIEW** : prévisualiser avec données de démonstration/copie, sans QR émis ni consommation quota.
-2. **VALIDATE** : schéma JSON, dates/zone, capacité, modèle permis, sources d'images licence, zones, débordements et lieu.
-3. **RESERVE** : réserver quota de document et référence événement, transaction et idempotence.
-4. **ISSUE** : génération cryptographique du credential unique, binding invitation/entitlement, état ISSUED, version immuable.
-5. **RENDER** : produire digital/export print et vérifier intégrité QR, taille, empreinte fichier ; service asynchrone observable et relançable sans seconde consommation.
-6. **DELIVER** : mise à disposition via lien authentifié à validité contrôlée, envoi via fournisseur optionnel après consentement, pas de QR sensible dans URL analytique.
-7. **REISSUE** : rotation/révocation selon règle métier, journal et effets sur admissions.
-8. **FULFILL PHYSICAL** : BAT -> APPROVED -> IN_PRODUCTION -> QA -> DISPATCHED -> DELIVERED ; jamais marquer livré sur simple génération.
+1. PREVIEW : le client réalise un aperçu local non valable pour accès, sans quota.
+2. VALIDATE : l'API valide données, état d'événement, offre, capacités, permissions, sans produire de PDF/image.
+3. ISSUE : transaction métier côté serveur créant credential/droit et consommation éventuelle du quota, idempotente.
+4. RENDER PAYLOAD : JSON métier/version/credential transmis seulement à un client autorisé sous HTTPS no-store, sans fichier.
+5. RENDER CLIENT : génération PDF/PNG/JPEG/WebP **sur appareil**, vérification QR/dimensions et sauvegarde dans l'emplacement choisi par l'utilisateur.
+6. SHARE : partage manuel depuis l'appareil ; les statuts d'envoi fournisseur/lecture ne sont jamais déduits du clic Partager.
+7. REISSUE : révocation/rotation du QR côté backend, sans possibilité de supprimer les fichiers déjà envoyés.
+8. PRINT : PDF imprimable produit localement, envoyé à l'imprimeur par une action volontaire du client. Aucune invitation PDF/image personnelle n'est conservée sur serveur.
+
+Conformité obligatoire [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md).
 
 ## 5. Fichiers du catalogue et séparation des secrets
 
-- Schéma template/version dans dépôt ; contenu spécifique de clients stocké en base/stockage privé par événement.
+- Schéma template/version et assets statiques non personnels provenant des modèles Figma validés ; contenu métier client en base uniquement comme données structurées autorisées, pas de fichier final rendu.
 - Images modèles et motifs originaux sous `assets/templates/` ou stockage approuvé, avec manifeste de licence, alt-text, hash et tailles contrôlées.
-- Rendus invités/QR individuels non committés dans Git ; URL signées courtes et permissions strictes.
+- Rendus invités/QR individuels **jamais en Git ni sur serveur/stockage objet/CDN/backup** ; générés exclusivement sur l'appareil client depuis payload structuré autorisé.
 - Si asset externe obligatoire à obtenir, fallback typographique neutre local, jamais page cassée.
 - Prévisualisation image et PDF imprimé portent watermark explicite **APERÇU** et pas de QR réellement scannable.
 
@@ -85,6 +87,6 @@ Le tarif 5 USD ne sera proposé sur une variante physique que si un imprimeur a 
 
 ## Sorties images / typologie documentaire — 7 novembre 2026
 
-Les douze modèles listés demeurent des **concepts**. Le renderer futur doit proposer PDF numérique, PDF impression et PNG/JPEG/WebP pour partage, avec composition native selon 9:16 (1080×1920), 4:5 (1080×1350), 1:1 (1080×1080) — tailles candidates à tester par canal. On ne rogne pas mécaniquement un QR pour passer de portrait à carré.
+Les douze références historiques listées dans ce document sont des **pistes conceptuelles non livrées** ; la **liste de production Figma initiale exhaustive de 30 masters** et leurs tailles est dans [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md). Le renderer futur doit proposer PDF numérique, PDF impression et PNG/JPEG/WebP pour partage, avec composition native selon 9:16 (1080×1920), 4:5 (1080×1350), 1:1 (1080×1080) — tailles candidates à tester par canal. On ne rogne pas mécaniquement un QR pour passer de portrait à carré.
 
 Le template a un schéma par documentKind (INVITATION, TICKET, ACCREDITATION, ACCESS_PASS, ANNOUNCEMENT). PREVIEW ne produit aucun QR actif ; une émission peut donner plusieurs rendus sans multiplier droits ou quotas. Contrôler la lisibilité QR après compression, accents, longs noms, BAT et licences. Pour les détails normatifs, [26](26-RENDU-PDF-IMAGE-PARTAGE.md) prévaut sur la seule logique de format de ce catalogue.

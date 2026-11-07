@@ -13,30 +13,28 @@
 - Accreditation : eventId, personne/entité, rôle autorisé, scope de session/zone, dates, approbation/révocation auditée ; jamais une commande payée par défaut.
 - AccessPass : usageMax et fenêtres de réentrée, source de droit, consommations et révocation.
 - AccessEntitlement : autorisation tenant/event/session/zone/capacité/usage, issu d'une source métier explicite. Credential : secret opaque associé et révocable. Admission : consommation transactionnelle distincte.
-- DocumentDefinition : documentKind, objet source, état émission, template version, révision, locale et champ de schéma. DocumentArtifact : format/profil/hash/état de rendu du document.
+- DocumentDefinition : documentKind, source métier, état émission, template version/révision/locale en base. Aucun DocumentArtifact binaire côté serveur ; état, format et hash de fichier restent locaux sur l'appareil.
 - AgencyDelegation : agencyOrgId, clientOrgId, event scope/permissions, début/expiration, émetteur/acceptation, révocation/audit. Une agence ne possède pas les données de son client et ne peut pas s'octroyer un scope via le seul client.
 - ServiceBooking, Quote, Order, PaymentAttempt, CommercialEntitlement restent distincts des droits d'admission.
 
-## Règles API (routes illustratives — non garanties)
+## Règles API candidates compatibles V1 — données uniquement
 
-Avant création d'API, inventorier les endpoints déjà livrés ; conserver /api/v1 compatible avec V1 et SDK. Les routes suivantes sont **candidates**, noms exacts à arbitrer en ADR et OpenAPI :
-- CRUD contrôlé sessions/venues depuis événement et délégations d'agence acceptées.
-- Invitation group draft + RSVP partiel + émission idempotente avec sessions autorisées.
-- POST /api/v1/events/{eventId}/documents/{documentId}/render-requests : corps (format, profileId, locale, revision) ; retourne jobId/status PENDING/READY/FAILED. Pas de documentId accessible inter-tenant.
-- GET /api/v1/events/{eventId}/render-jobs/{jobId} : statut sans credential ni données non autorisées.
-- GET /api/v1/events/{eventId}/artifacts/{artifactId}/download : vérification auth, droits, expiration, réponse stream/redirection URL signée courte après autorisation ; jamais secret QR dans URL.
-- POST /api/v1/events/{eventId}/documents/{documentId}/reissue : motif, effet explicite sur credential, tests idempotents.
-- Ticket purchase/allocation et accreditation issuance sont des routes **séparées**, non un « emit-any-document » contournant la validation de paiement.
-- Agent : endpoint de décision unique sur entitlement + session/gate, les permissions sont vérifiées côté backend.
+Conserver /api/v1 et réconcilier le contrat OpenAPI existant. Routes de conception à valider :
+- CRUD contrôlé de sessions/lieux, invitations de groupe, délégations et droits.
+- POST d'émission métier idempotente : droit/credential et document logique, **aucun fichier produit**.
+- GET /api/v1/events/{eventId}/documents/{documentId}/render-payload?revision=... : renvoie **JSON** des champs autorisés, template/version et credential uniquement si accès permis ; HTTPS + Cache-Control: no-store, sans rendu binaire.
+- POST de réémission/révocation : effets sur droits/credential auditables.
+- Endpoints séparés pour paiement/attribution Ticket et Accreditation, sans passer par une route d'invitation permettant de contourner la preuve de paiement.
+- **Interdit** : POST /render-requests serveur, /render-jobs serveur, GET /artifacts/{id}/download, stockage de fichiers PDF/image, worker ou cache de rendus.
 
-Exigences transversales : idempotence scindée par opération ; If-Match/version sur mutations de brouillon ; erreurs cohérentes ; 202 pour rendu asynchrone ; job d'outbox et retries bornés ; protections anti-énumération ; validation MIME des uploads et limite payload ; vérification RGPD/RDC applicable avant traitement de données client ; observations sans secret.
+Toute progression de rendu PDF/PNG/JPEG/WebP, contrôle du QR et sauvegarde sont **dans le client Web/Android** ; erreurs et reprises locales ne modifient pas quota commercial ni paiement. Schéma et protocole complets en [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md).
 
 ## Machines d'états à ne pas confondre
 
 | Domaine | États (proposition) | Transition sensible |
 |---|---|---|
 | Document | DRAFT, READY, ISSUED, REVISED, REVOKED, EXPIRED | ISSUE consomme éventuellement quota commercial ; RENDER non |
-| Rendu | QUEUED, PROCESSING, READY, FAILED, EXPIRED | Retry d'une même variante sans doublon |
+| Rendu (local, non persistant au serveur) | QUEUED, PROCESSING, READY, FAILED, SAVED | Réessai local sans nouvel accès ou débit |
 | Credential | ACTIVE, ROTATED, REVOKED, EXPIRED | ROTATE invalide ancien secret |
 | RSVP | PENDING, ACCEPTED, PARTIAL, DECLINED, REVOKED | Ne crédite pas paiement ni admission |
 | Ticket | RESERVED, ISSUED, USED, CANCELED, REFUNDED | Payé vérifié ou allocation gratuite autorisée |
@@ -54,7 +52,7 @@ Un ticket vendu n'est ni livré ni admis lorsque seul le paiement est en cours ;
 4. RSVP groupe et admission groupe ont des plafonds distincts, transitions atomiques, aucune admission négative/double.
 5. Ticket paid => proof PSP or free allocation autorisée ; refund/chargeback => effet sur statut d'accès audité même après utilisation.
 6. AgencyDelegation tenant A -> tenant B : pas d'accès sans acceptation et scope, compte de service limité, révocation immédiate testée ; éviter rôle global trop permissif.
-7. Fichiers d'images et PDFs protégés en stockage privé, URL temporaires, contrôles pour ressources de clients distincts.
+7. Aucun fichier PDF/image d'invitation, ticket, badge, pass ou annonce n'est conservé/généré sur le serveur, même temporairement ; seules les données métier structurées et credentials protégés sont servis aux appareils habilités.
 8. Migration expand/migrate/contract forward-only, snapshot backup vérifié avant promotion, prise en compte des données V1 et QR externes ; aucune édition de Flyway V1..V11. Pas de duplicata de moteur d'admission.
 9. Toutes les décisions sur versions / droits appliquées côté backend ; interfaces et exports dérivent des snapshots métier.
 10. Pas d'identification biométrique, de stockage de paiement carte ou d'envoi commercial tiers sans ADR et audit spécifiques.
@@ -64,9 +62,9 @@ Un ticket vendu n'est ni livré ni admis lorsque seul le paiement est en cours ;
 - La création de sessions/venues doit être conçue en P2 avec compatibilité V1 ; aucun code de gestion multi-portes n'est prétendu opérationnel avant P4.
 - Le mode agence exige étude des memberships existants et tests BOLA sur lecture, écriture, export, téléchargement et révocation ; pilotage manuel autorisé seulement si légitime et audité.
 - Les transactions de billetterie ont leurs propres règlements, remboursements et obligations juridiques : ne pas réutiliser un paiement d'invitation comme paiement d'un ticket.
-- Le stockage et les moteurs de PDF/images doivent faire l'objet d'une décision d'implémentation après prototype, avec calcul des coûts de rendu et d'archivage. Pas de nouvelle dépendance lourde automatiquement imposée.
+- Les moteurs de génération PDF/images seront exclusivement des moteurs **clients Web/Android** ; les assets sources non personnels viennent de Figma ; aucun moteur de rendu serveur. Vérifier les licences, contraintes mémoire et la sauvegarde locale.
 - La sémantique « changement de session après émission » est à arbitrer explicitement entre correction de document, réémission et remboursement.
 
 ## Tests DOM
 
-DOM-01 inter-tenant de chaque nouvelle route ; DOM-02 lien d'agence expiré / refusé ; DOM-03 session d'un autre événement ; DOM-04 render job rejoué ; DOM-05 même QR PDF/image ; DOM-06 paiement ticket en attente => zéro droit ; DOM-07 changement de session et révocation ; DOM-08 export d'artefact interdit après révocation permission ; DOM-09 groupe sous concurrence ; DOM-10 rétrocompatibilité événements V1 sans EventSession physique.
+DOM-01 isolation nouvelle API ; DOM-02 mandat agence expiré ; DOM-03 session d'un autre événement ; DOM-04 rendu **local** répété sans fichier serveur ; DOM-05 même QR sur PDF/image ; DOM-06 ticket impayé sans droit ; DOM-07 session modifiée et credential révoqué ; DOM-08 récupération payload interdite après révocation permission ; DOM-09 admission groupe concurrente ; DOM-10 V1 sans EventSession. Ajouter NS-01..10 et CAT-01..07.

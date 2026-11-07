@@ -1,7 +1,7 @@
 # 26 — Rendu d'invitations, billets et accréditations en PDF et en image
 
 **Statut : spécification normative de conception, 7 novembre 2026 ; aucun moteur de rendu V2 livré.**
-**Décision demandée : le choix de support est indépendant du type de pièce, du paiement et du droit d'accès.**
+**Décision impérative : génération et sauvegarde 100 % sur appareil ; zéro fichier individuel rendu, temporaire ou archivé sur serveur, conformément à [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md).**
 
 ## Matrice de sorties
 
@@ -17,18 +17,16 @@ Profils initiaux de référence : 1080×1920 (story vertical), 1080×1350 (4:5) 
 
 Aucune vidéo animée, GIF, auto-publication sur réseau social ou distribution WhatsApp automatisée n'est incluse dans ce lot. Ces canaux nécessitent des fournisseurs, coûts et validations distincts. L'envoi manuel ne peut jamais être marqué « livré » sans confirmation d'un prestataire.
 
-## Pipeline commun, peu importe INVITATION/TICKET/ACCREDITATION/PASS
+## Pipeline obligatoire : émission serveur, fichier généré exclusivement sur l'appareil
 
-1. Construire une source sémantique immuable et versionnée : DocumentDefinition, templateVersion, event/session/venue snapshots, destinataire autorisé, droit d'accès/credential associé et statut.
-2. Prévisualiser (PREVIEW) sans émission, sans quota consommé et sans QR actif. Watermark visible ou QR volontairement non exploitable.
-3. Valider contenu, date/fuseau, schéma, droit, crédits, dimensions, zone de QR et licence des assets.
-4. Émettre (ISSUE) le document logique **une seule fois**, idempotence + transaction créant les droits et le credential nécessaires.
-5. Déclencher RENDER_VARIANT en asynchrone si utile : type MIME, profil, langue, template, numéro de révision, source hash. Plusieurs exports du **même document émis** ne consomment pas plusieurs quotas d'émission, sauf option commerciale distincte clairement commandée.
-6. Valider automatiquement fichiers + décodeur QR, dimensions, zones sûres et empreintes ; échec de rendu n'annule pas silencieusement le droit déjà émis et n'induit pas un nouveau débit.
-7. Fournir téléchargement autorisé (lien signé court si nécessaire) et métadonnées de téléchargement sans secret QR dans l'URL ; stockage privé par organisation/événement.
-8. Révision/réémission : distinguer correction de graphisme/texte sans changement de droit, changement d'identité ou session, et rotation de Credential. Les anciens artefacts sont marqués périmés lorsque les règles d'accès changent ; seule la décision serveur fait foi.
+1. Le backend valide les droits, quotas, états de paiement éventuels et émet **uniquement des enregistrements métier et le credential** ; aucun PDF ou image généré côté API.
+2. Le backend fournit à une session autorisée un **payload JSON métier** versionné et minimisé avec template/version, événement, session, destinataire et secret QR si dûment autorisé. Réponse HTTPS no-store, pas de fichiers, secrets jamais journalisés.
+3. Le **client Web/Android** génère en mémoire le PDF/PNG/JPEG/WebP depuis ses ressources Figma statiques et un moteur local ; les aperçus n'ont pas de QR actif.
+4. Le **client enregistre le fichier sur l'appareil** via téléchargement ou sélecteur natif et peut le partager lui-même ; le serveur ne voit et ne conserve aucun binaire généré.
+5. Des exports différents d'une émission ne consomment pas plusieurs droits. Après révocation, l'ancien fichier peut encore exister chez un tiers, mais son QR sera refusé par le backend.
+6. Pour régénérer depuis un autre appareil, nouveau contrôle d'autorisation et nouveau rendu local depuis les données structurées ; pas de bibliothèque d'artefacts serveur. Politique d'accès aux credentials et de rotation explicite.
 
-La même source logique doit rendre le PDF et les images ; aucun deuxième générateur autonome en UI ne réinterprète les droits, prix ou noms.
+**Cette politique prévaut sur toute suggestion de rendu asynchrone, job serveur, stockage privé, URL d'artefact ou CDN en documentation antérieure.** Détails et interdits en [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md). Formats Figma en [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md).
 
 ## Sûreté du QR dans les fichiers partageables
 
@@ -38,7 +36,7 @@ La même source logique doit rendre le PDF et les images ; aucun deuxième gén�
 - Tester décodage après export direct ET après compression/transmission de plusieurs applications cibles sur appareils réels. La version JPEG peut être refusée par validation si le QR dégradé devient illisible ; offrir PNG/PDF.
 - Une invitation, un billet et une accréditation affichent des métadonnées différentes : billets : catégorie, session, conditions et référence non secrète ; invitations : hôtes, cérémonie(s), groupe, RSVP ; accréditations : rôle/zone/durée et visibilité minimale.
 - Pour les images publiques promotionnelles sans accès : aucun QR d'admission réel. Si un QR d'information existe, il ne doit pas être confondu avec le credential.
-- Le fichier peut être nominatif si la politique l'exige ; accès au téléchargement protégé avec vérification du destinataire et durée adaptée ; pas d'indexation de fichiers nominaux.
+- Le fichier nominatif n'est créé que sur un appareil habilité. L'API contrôle le droit de récupérer le payload JSON et, si nécessaire, le credential ; aucune URL publique de fichier généré ne doit exister.
 
 ## Qualité visuelle et canaux
 
@@ -47,12 +45,14 @@ La même source logique doit rendre le PDF et les images ; aucun deuxième gén�
 - Contrôles nom long, accents, langages directionnels si activés, plusieurs cérémonies, nombreuses sessions, groupes. Export impression et partage peuvent utiliser des compositions différentes mais garder les mêmes faits.
 - Interdire la transformation automatique en PDF raster flou si le moteur sait rendre textes et QR vectoriels ; image raster en sRGB et vérification d'orientation.
 - Budget de poids recommandé : paramétrable par canal, mesuré en pilote. Aucune limite ferme en Mo ne peut être prétendue universelle à WhatsApp/Email.
-- UI mobile/Web : « Télécharger PDF », « Télécharger PNG », « Télécharger JPEG », « Partager » (API native si disponible ; fallback téléchargement et copie du lien approuvé). Jamais de bouton donnant à tort le statut « envoyé ».
+- UI mobile/Web : « Enregistrer PDF », « Enregistrer PNG », « Enregistrer JPEG/WebP », « Partager le fichier » depuis l'appareil ; aucun lien d'artefact serveur. Jamais de bouton donnant à tort le statut « envoyé ».
 - Les prévisualisations gratuites peuvent être enregistrées uniquement avec watermark/QR inactif et une politique anti-abus ; elles ne constituent pas un fichier d'accès final.
 
-## Sécurité, stockage et conservation
+## Sécurité : zéro fichier généré sur serveur
 
-Chaque variante : artifactId, documentId, documentRevision, templateVersion, format, profile, pixelWidth/Height si image, fileSize, contentHash, createdAt, status, storageKey privé, expiresAt et renderedFromHash. Ne pas conserver les rendus contenant PII au-delà d'une durée contractuelle justifiée ; séparer conservation d'audit non nominatif et suppression des artefacts. Re-rendu idempotent : clé (documentRevision, renderProfile, locale, format). Autorisation serveur à chaque récupération ; rate-limit/quotas d'export et antivirus/validation de toute image client uploadée.
+Aucun DocumentArtifact binaire, storageKey, lien serveur de téléchargement d'image/PDF, cache CDN, worker de rendu, fichier temporaire, archive ou backup contenant des fichiers d'invitation n'est autorisé en production. Le backend conserve uniquement les données métier structurées et les droits/credentials protégés. Métadonnées et état du rendu peuvent être conservés **localement sur appareil** ; les captures et pièces jointes automatiques de télémétrie sont interdites. L'utilisateur est informé que les fichiers enregistrés sur son appareil ne peuvent pas être restaurés par le serveur ; une réédition passe par nouveau rendu local autorisé.
+
+Référence exhaustive [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md).
 
 ## Cas d'acceptation MEDIA
 
@@ -60,15 +60,15 @@ Chaque variante : artifactId, documentId, documentRevision, templateVersion, for
 - MEDIA-02 : portraits 9:16, 4:5, carré : aucun recadrage de QR, lieu, date ou nom, aucune superposition.
 - MEDIA-03 : QR lisible sur trois téléphones après export direct, et essais de partage/compression représentatifs ; noter toute incompatibilité.
 - MEDIA-04 : prévisualisation sans QR actif, même en utilisant un téléchargement direct de l'aperçu.
-- MEDIA-05 : dix replays asynchrones d'un rendu => un droit, un seul artifact logique par variante, aucune duplication de paiement/quota.
+- MEDIA-05 : dix exports locaux du même document, même sur deux appareils autorisés : aucun nouveau droit, aucun rendu/fichier serveur, aucun débit additionnel.
 - MEDIA-06 : JPEG trop compressé => échec contrôlé avec PNG proposé, pas d'image dangereusement « livrée ».
 - MEDIA-07 : révocation/rotation de credential => anciens fichiers ne donnent plus accès, historique inchangé.
-- MEDIA-08 : URL, logs, EXIF et analytics ne révèlent ni secret QR ni contact personnel.
+- MEDIA-08 : aucun PDF/image généré dans API, logs, caches, traces, backups ou CDN ; secret QR absent des URL, métadonnées et analytics.
 - MEDIA-09 : print A6 et format fourni par imprimeur avec fond perdu et BAT ; rendu stable sur sortie réelle.
 - MEDIA-10 : billet, invitation, accréditation et annonce exportés avec champs obligatoires distincts.
-- MEDIA-11 : erreur asynchrone et retry sûrs, téléchargement soumis au rôle/membership, liens expirés rejetés.
+- MEDIA-11 : erreur, annulation, réessai et sauvegarde locale sûrs ; payload JSON autorisé, aucun téléchargement d'artefact serveur.
 - MEDIA-12 : langues/accentuation/longs noms testés sur toutes les proportions.
 
 ## Découpage
 
-P3-A : moteur sémantique + profils de rendu + previews PDF/PNG avant émission ; P3-B/P3-C : credential serveur et émission atomique ; P3-D : partage manuel et RSVP ; P3-E : impression/BAT. Réutiliser en P5 pour les billets et accréditations, pas de second moteur de rendu. P6 : tests canaux réels et charge.
+P3-A : moteur de rendu **local** Web/Android à partir des modèles **fournis dans Figma**, previews PDF/images sans QR actif ; P3-B/C : émission métier/credential côté serveur sans fichier ; P3-D : partage manuel ; P3-E : PDF physique généré sur appareil et transmis volontairement à l'imprimeur ; P5 : même moteur local pour tickets et accréditations. P6 : NS-01..10 et CAT-01..07 plus tests MEDIA.
