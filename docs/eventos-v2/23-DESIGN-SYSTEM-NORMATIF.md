@@ -84,3 +84,7 @@ Les maquettes doivent être des artefacts de conception ou prototypes isolés av
 Réutiliser les tokens existants et harmoniser les composants les plus fréquents. Faire une tranche UI complète de l'onboarding et de la facturation P2 avant de multiplier des écrans vides ; P3 ajoute éditeur et templates, P4 opère scanner et dashboard, P5 ajoute billetterie et logistique.
 
 Les dessins/maquettes produits devront distinguer explicitement « concept » et « implémenté », et ne doivent pas contenir de faux contacts, prix contractuels ou logos tiers.
+
+## Composants et rendu multi-format — 7 novembre 2026
+
+Ajouter EventSessionsEditor, RecipientGroupEditor, DocumentKindPicker, RenderPreviewSwitcher, AgencyDelegationPanel, TicketCheckoutStatus, AccreditationApproval, ImpactReviewDialog et ScanGroupDecision ; les parcours sont définis dans [28](28-PARCOURS-METIER-COMPLETS.md). Les variantes PDF/images utilisent le même contenu sémantique et les mêmes droits, mais chaque profil 9:16/4:5/1:1 exige un reflow réel et des zones QR intactes. Prévoir aperçus, sélection des formats, export, statut QUEUED/READY/FAILED, lien expiré, mode clavier et lecteur d'écran. Aucun nouveau design system ni remplacement de charte n'est autorisé par cette spécification.

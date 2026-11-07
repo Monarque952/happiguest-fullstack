@@ -25,3 +25,7 @@ La correction d'un problème de données inter-tenant évite que les nouveaux pa
 - Dossier EventOS V2 présent sur la branche de travail choisie et lisible.
 - Branche de travail propre depuis main ; vérifier si P0 est fusionné et si des commits non prévus ont changé le schéma.
 - La CI peut être indisponible pour quotas ; le travail local testé reste possible, mais aucune qualification finale CI/production avant son rétablissement.
+
+## Note de compatibilité P1-01 — 7 novembre 2026
+
+Les documents 25..29 ajoutent des règles de documents PDF/image, sessions, groupes et agences, **sans changer l'instruction principale de ce fichier**. Codex doit les lire pour éviter les régressions futures mais sa première PR reste strictement P1-01 : isolation, autorisations et tests. Aucune livraison P3 ou P5, aucun changement de flux de paiement, et aucune déclaration de tests verts sans exécution.

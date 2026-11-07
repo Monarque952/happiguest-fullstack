@@ -105,3 +105,7 @@ Une commande conserve l'identifiant de version des conditions et de la politique
 [ ] PSP marchand/receipts opérationnels  
 [ ] Interface de consentement versionné intégrée  
 [ ] URL, archivage des versions, exports client vérifiés
+
+## Points contractuels nouveaux à faire valider (non publiables) — 7 novembre 2026
+
+Un client doit pouvoir distinguer le droit d'émission, la capacité admise et les variantes PDF/PNG/JPEG/WebP sans facturation cachée ; les options d'impression et de diffusion restent distinctes. Les contrats préciseront la réémission ou correction après émission, la copie possible d'images portant QR, le partage manuel sans preuve de livraison, les documents d'annonce sans droit d'entrée, les billets et leurs remboursements, les accréditations et le mandat des agences. Cette note ne modifie pas le statut de **brouillon NON PUBLIABLE** et exige revue juridique/fiscale RDC avant vente.

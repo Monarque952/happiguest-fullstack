@@ -98,3 +98,7 @@ Définir circuit d'alerte, délais réalistes juridiquement requis, niveau d'inf
 [ ] Canaux fournisseurs, DPA et localisation documentés  
 [ ] Pas de QR bruts ni identités d'autres événements dans logs et analytics  
 [ ] Juriste RDC a approuvé version finale et délais légaux
+
+## Protection des rendus et mandats d'agence — 7 novembre 2026 (brouillon)
+
+Les PDF/PNG/JPEG/WebP nominatifs, QR et liens de téléchargement doivent avoir des règles explicites de conservation/purge, permissions, expiry, prestataires de stockage/rendu et traitement des demandes d'accès/suppression. Le transfert d'une image peut être réalisé par l'organisateur et ne constitue pas une livraison vérifiée par HappiGuest. Les agences ne disposent d'aucune autorité sur toutes les données clients : mandat accepté, scope et révocation immédiate à définir. Les lieux des cérémonies privées doivent rester non indexés lorsqu'ils ne sont destinés qu'aux invités. Ces clauses restent **NON PUBLIABLES** sans validation locale ; voir [26](26-RENDU-PDF-IMAGE-PARTAGE.md) et [27](27-CONTRATS-DONNEES-POLITIQUES.md).
