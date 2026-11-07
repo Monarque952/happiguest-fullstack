@@ -11,7 +11,7 @@ Chaque template possède :
 - Variantes `digitalPortrait`, `digitalSquare`, `A6`, `A5` ou format imprimeur approuvé ; responsive avec dispositions propres, pas compression du même PNG.
 - **Référence graphique** : logo officiel disponible sous brand/happiguest-mark.svg ; les thèmes d'événement sont personnalisables et ne doivent pas forcer le violet de l'administration sur chaque faire-part.
 
-## 2. Catalogue des douze modèles d'amorçage
+## 2. Pistes stylistiques historiques — 12 concepts supersédés par le catalogue Figma de 30 masters
 
 | Code | Nom du modèle | Cible | Direction / espace QR |
 |---|---|---|---|
@@ -90,3 +90,7 @@ Le tarif 5 USD ne sera proposé sur une variante physique que si un imprimeur a 
 Les douze références historiques listées dans ce document sont des **pistes conceptuelles non livrées** ; la **liste de production Figma initiale exhaustive de 30 masters** et leurs tailles est dans [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md). Le renderer futur doit proposer PDF numérique, PDF impression et PNG/JPEG/WebP pour partage, avec composition native selon 9:16 (1080×1920), 4:5 (1080×1350), 1:1 (1080×1080) — tailles candidates à tester par canal. On ne rogne pas mécaniquement un QR pour passer de portrait à carré.
 
 Le template a un schéma par documentKind (INVITATION, TICKET, ACCREDITATION, ACCESS_PASS, ANNOUNCEMENT). PREVIEW ne produit aucun QR actif ; une émission peut donner plusieurs rendus sans multiplier droits ou quotas. Contrôler la lisibilité QR après compression, accents, longs noms, BAT et licences. Pour les détails normatifs, [26](26-RENDU-PDF-IMAGE-PARTAGE.md) prévaut sur la seule logique de format de ce catalogue.
+
+## Catalogue de création Figma prioritaire
+
+Le designer doit livrer **30 masters / 78 frames numériques et imprimées**, exactement selon [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md), et non simplement les 12 intitulés historiques ci-dessus. Les fichiers finaux personnalisés sont **rendus et sauvegardés sur l'appareil client** selon [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md), jamais stockés sur l'infrastructure HappiGuest. Le modèle Figma fournit des ressources statiques et variables, pas un fichier d'invitation généré et hébergé.

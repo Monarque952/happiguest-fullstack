@@ -97,4 +97,8 @@ Avant d'accepter paiements réels et livraisons accompagnées :
 
 Aux cas déjà définis ajouter **TAX-01..10** (cérémonies, groupes, droits par session et nature du document), **MEDIA-01..12** (PDF/images, ratios, QR après compression, preview inactif, pas de double facturation), **DOM-01..10** (API, sessions, délégations, idempotence) et **UX-C01..10** (parcours). Ce sont des tests à développer, **pas des tests exécutés**.
 
-Exiger contrôles inter-tenant sur chaque téléchargement de DocumentArtifact ; les images nominatives et QR restent en stockage privé, sans secret dans URLs, logs, analytics, EXIF ni nom de fichier. Révocation/rotation d'accès effective même si l'image a déjà été partagée. Admission partielle groupe protégée transactionnellement sur deux scanners. Ne jamais annoncer contrôle offline global fiable sans arbitre prouvé. Voir [26](26-RENDU-PDF-IMAGE-PARTAGE.md), [29](29-GATES-ROADMAP-ET-DECISIONS.md).
+Exiger contrôles inter-tenant sur chaque récupération de **payload JSON de rendu**. Les images nominatives et QR ne sont générés/enregistrés que sur appareil ; le serveur ne doit conserver ni fichier, ni preview, ni EXIF, ni trace binaire, ni URL d'artefact. Révocation/rotation d'accès effective même si l'image a déjà été partagée. Admission partielle groupe protégée transactionnellement sur deux scanners. Ne jamais annoncer contrôle offline global fiable sans arbitre prouvé. Voir [26](26-RENDU-PDF-IMAGE-PARTAGE.md), [29](29-GATES-ROADMAP-ET-DECISIONS.md).
+
+## Gate supplémentaire obligatoire — zéro fichier serveur / Figma
+
+Avant de déclarer P3/G3 puis P6/G6 validés : **NS-01..10** de [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md) (rendu et sauvegarde locaux Web/Android, jamais de fichiers dans les serveurs/objets/CDN/logs/backups) et **CAT-01..07** de [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md) (30 masters, 78 frames de référence, sources Figma validées et dimensions) ; aucun test n'est réputé exécuté par ce texte.

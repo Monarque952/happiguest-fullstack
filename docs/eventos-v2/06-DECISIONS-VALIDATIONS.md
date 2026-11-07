@@ -65,4 +65,7 @@ Les choix ci-dessus sont des décisions de conception à formaliser dans des PR 
 - D-014 : aperçu gratuit sans QR actif, partage manuel distinct d'une livraison confirmée.
 - D-015 : cycles séparés pour invitations, billets, accréditations et passes ; P1/gates conservés.
 
-Arbitrages futurs : choix de moteur de rendu et stockage privé, coûts canal/format, politiques groupe et ré-émission, méthodes ticketing et remboursement, mandat agence, fiscalité/PSP et licences. Les détails figurent dans [29](29-GATES-ROADMAP-ET-DECISIONS.md).
+Arbitrages futurs : choix du **moteur local Web/Android** de rendu et de sauvegarde utilisateur (**stockage serveur interdit**), coût de maintenance/support des formats, politiques de groupe/réémission, méthodes ticketing/remboursement, mandat agence, fiscalité/PSP et licences des modèles Figma. Les détails figurent dans [29](29-GATES-ROADMAP-ET-DECISIONS.md).
+
+- **D-016 (adoptée)** : aucun fichier PDF/image/miniature/zip d'invitation ou ticket généré sur serveur, worker, cache, CDN, backup ; génération et sauvegarde uniquement sur appareil du client ; serveur réservé aux données métier structurées, credentials et contrôles. Norme [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md).
+- **D-017 (adoptée pour cadrage)** : 30 modèles éditoriaux initiaux, 11 catégories, 15 invitations / 8 billets / 4 accréditations / 1 pass / 2 annonces, fournis dans Figma (non livrés à ce jour), 78 frames de référence et spécifications dimensions. Norme [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md).

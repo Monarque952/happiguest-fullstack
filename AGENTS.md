@@ -39,3 +39,7 @@ Le propriétaire a indiqué le 21/10/2026 que l'échec GitHub Actions de PR #67 
 ## Complément EventOS V2 — 7 novembre 2026
 
 Avant tout lot V2, lire les nouvelles spécifications [25](docs/eventos-v2/25-TAXONOMIE-EVENEMENTS-DROITS.md) à [29](docs/eventos-v2/29-GATES-ROADMAP-ET-DECISIONS.md). **Commencer toujours par P1-01** tant que ce gate n'est pas clos. Ne jamais considérer un export PDF/PNG/JPEG/WebP comme une émission de nouveau droit. INVITATION, TICKET, ACCREDITATION, ACCESS_PASS et ANNOUNCEMENT ne partagent ni leurs règles commerciales ni leurs droits d'admission ; seul le moteur de rendu doit être commun. Les concepts nouveaux sont des plans, pas des capacités livrées.
+
+## Invariants nouveaux et prioritaires — 7 novembre 2026
+
+**Obligatoire pour Codex :** lire [30](docs/eventos-v2/30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md) et [31](docs/eventos-v2/31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md) avant toute PR. **Interdit de créer des PDF/images finaux sur un serveur HappiGuest**, même temporairement (worker, S3/bucket, CDN, dump, cache, backup). Les documents finaux sont générés et enregistrés exclusivement **sur l'appareil de l'utilisateur**, depuis payload métier JSON autorisé ; aucun endpoint de téléchargement d'artefact. Les modèles source non personnels doivent provenir de Figma et respecter 30 masters/11 catégories/78 frames ; ne pas inventer de templates substitutifs. Tous les anciens passages contradictoires sur rendu/stockage serveur sont supersédés par 30. P1-01 demeure la première PR de code et ne comprend aucune refonte UI.

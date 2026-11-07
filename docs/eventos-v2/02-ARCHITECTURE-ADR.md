@@ -115,8 +115,12 @@ Architecture moins rapide à amorcer qu'un simple CRUD, mais elle préserve la s
 ## Décisions de conception additionnelles — 7 novembre 2026
 
 - **ADR-009 :** eventKind, admissionMode et documentKind sont indépendants ; EventSession et Venue composent un événement multi-cérémonies. Pas de rôle ou droit implicitement créé par type d'événement.
-- **ADR-010 :** un DocumentDefinition versionné émis une fois produit plusieurs DocumentArtifact PDF/PNG/JPEG/WebP ; seul AccessEntitlement/Credential gouverne l'accès. Une annonce ne reçoit pas de QR d'admission. Rendu/retry ne consomme pas un nouveau quota.
+- **ADR-010 (rectifié) :** DocumentDefinition émis une fois, payload métier contrôlé par le backend ; les clients Web/Android produisent localement les PDF/PNG/JPEG/WebP, sans DocumentArtifact binaire serveur. Seul AccessEntitlement/Credential gouverne l'accès, une annonce n'a pas de QR d'admission, les exports ne reconsomment aucun quota. Voir [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md).
 - **ADR-011 :** AgencyDelegation exige consentement du client, portée, expiration, révocation et audit ; aucune lecture inter-tenant implicite.
 - **ADR-012 :** migrations uniquement additives et compatibles V1 ; respecter les QR externes historiques, l'OpenAPI actuel et les protections transactionnelles. Aucune route/table candidate de [27](27-CONTRATS-DONNEES-POLITIQUES.md) ne devient obligatoire sans inventaire et ADR d'implémentation.
 
 Voir [25](25-TAXONOMIE-EVENEMENTS-DROITS.md) et [26](26-RENDU-PDF-IMAGE-PARTAGE.md).
+
+## ADR-013 — Source Figma uniquement et politique sans fichier serveur
+
+Le catalogue initial de **30 masters** est décrit en [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md) ; seuls les assets non personnels et manifests validés sont déployés côté clients. Aucun document nominatif final ne transite sous forme de fichier par backend, worker, CDN, stockage ou backup. QR/droits restent sous contrôle serveur, les données de rendu sont retournées en JSON minimal sous autorisation. Cette décision prévaut sur toute mention antérieure de DocumentArtifact serveur ou rendu asynchrone backend. Référence [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md).

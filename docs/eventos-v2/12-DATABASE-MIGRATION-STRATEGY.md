@@ -84,6 +84,10 @@ Pas de DROP/truncate en production, pas de reset des check-ins, pas de suppressi
 
 ## Schéma cible complémentaire (non migré) — 7 novembre 2026
 
-Avant de créer de nouvelles tables, rapprocher les entités présentes et le modèle de [27](27-CONTRATS-DONNEES-POLITIQUES.md). Prévoir une évolution additive des sessions/lieux, groupes et RSVP partiel, sources d'AccessEntitlement par documentKind, versions DocumentDefinition, variantes DocumentArtifact/RenderJob et délégations d'agence. Un Event historique doit rester lisible même sans nouvelle EventSession physique. Les documents rendus ne sont jamais une nouvelle invitation ou un nouvel accès ; le solde de quotas ne change pas avec l'export.
+Avant de créer de nouvelles tables, rapprocher les entités présentes et le modèle de [27](27-CONTRATS-DONNEES-POLITIQUES.md). Prévoir une évolution additive des sessions/lieux, groupes et RSVP partiel, sources d'AccessEntitlement par documentKind, versions DocumentDefinition et délégations d'agence ; **ne pas créer de tables DocumentArtifact/RenderJob contenant fichiers ou de moteur de rendu côté serveur**. Un Event historique doit rester lisible même sans nouvelle EventSession physique. Les documents rendus ne sont jamais une nouvelle invitation ou un nouvel accès ; le solde de quotas ne change pas avec l'export.
 
 Même protocole forward-only : inventaire des données héritées, contraintes cohérentes tenant/event, migration sur clone, sauvegarde et rollback applicatif préparés, aucun changement aux migrations V1..V11. Aucun SQL de production modifié par ce cadrage.
+
+## Règle de schéma : données métier, pas d'artefact binaire
+
+Le backend pourra conserver event/session, quotas, propriétés de document, templateId/revision, credential protégé et opérations transactionnelles ; **aucune table, colonne blob, storageKey, URL de téléchargement ou file de rendu ne stocke un fichier final**. La sauvegarde client de PDF/image ne crée aucune ligne métier de nouvelle émission. Norme [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md).
