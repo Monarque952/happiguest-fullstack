@@ -78,3 +78,7 @@ Aucune promesse de délais chiffrés d'intervention 24/7 sans équipe, astreinte
 Avant chaque événement, vérifier le fichier **réellement distribué** (PDF/image) et le scanner sur appareils représentatifs ; contrôler les dates/lieux de chaque cérémonie, le nombre de bénéficiaires et les accès par session. Un fichier retransmis peut contenir un QR valide : vérifier le droit serveur et les annulations avant de laisser entrer. La perte réseau n'autorise jamais une fausse admission confirmée.
 
 En échec de rendu, relancer le job idempotent sans nouvelle émission ou paiement ; en erreur d'adresse/salle, produire révision/notification et traiter les anciens artefacts suivant politique ; en groupe partiellement admis, afficher et mettre à jour le solde transactionnel ; en révocation d'agence, interrompre tous les nouveaux téléchargements du client. Ne pas exposer les QR en clair dans incidents ou captures diffusées.
+
+## Règles complémentaires prioritaires — 7 novembre 2026
+
+**Procédure support** : les agents HappiGuest ne recherchent jamais une copie d'invitation/ticket dans un serveur : aucune n'y existe. En cas de perte de fichier, organiser une **nouvelle génération sur l'appareil habilité** après permission et vérification du credential ; le support ne reçoit ni QR ni copie de PDF par ticket de support automatique. Pour impression, l'utilisateur donne volontairement un fichier local à son fournisseur. Interdire tout backup serveur de fichiers personnalisés.

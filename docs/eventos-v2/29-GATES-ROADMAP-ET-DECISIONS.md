@@ -73,3 +73,7 @@ Pas de marketplace nationale, pas de gestion de plan de salle 3D, pas de génér
 ## Instruction de passation
 
 Avant P1-01, Codex lit AGENTS.md, 00..24, ce complément et 25..28 ; il ne code **que P1-01** sur branche dédiée et en PR propre. P2-P5 sont divisés en lots verticaux, chaque nouveau concept obtient ADR/contrat/tests avant migration. Ne jamais avancer automatiquement après un gate non prouvé.
+
+## Règles complémentaires prioritaires — 7 novembre 2026
+
+**Normes prioritaires ajoutées par décision utilisateur** : [30 — aucun fichier final généré/conservé côté serveur](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md) et [31 — inventaire des 30 masters Figma](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md). En cas de conflit avec le texte des spécifications historiques, 30/31 prévalent pour la génération et le catalogue. Les preuves NS/CAT sont obligatoires avant GO P3 et P6 ; la première PR de code demeure P1-01.

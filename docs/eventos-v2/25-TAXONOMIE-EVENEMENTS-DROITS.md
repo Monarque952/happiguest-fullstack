@@ -79,3 +79,7 @@ Toute émission crée ou référence un AccessEntitlement distinct du Credential
 - TAX-10 : événements de catégorie OTHER utilisent les mêmes garde-fous.
 
 **Dépendances :** règles métier dès P0 ; fondation session/venue minimale introduite de façon compatible en P2/P3 selon revue SQL ; tickets et accréditations enrichies en P4/P5. Aucune modification implicite des admissions V1.
+
+## Règles complémentaires prioritaires — 7 novembre 2026
+
+La nature de l'événement et le type de document déterminent uniquement **les données, les champs et les droits** ; l'export PDF/image est une mise en page **locale** sur l'appareil, et non un fichier détenu par la plateforme. Les gabarits initiaux Figma sont catalogués dans [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md) ; rendu local strict dans [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md).

@@ -70,3 +70,7 @@ Le propriétaire du dépôt a indiqué le 21/10/2026 que les échecs actuels de 
 Lot A : si les exports image sont annoncés, PDF et variante image partageable doivent être testés sur appareils/canaux, sans altérer le QR, avec quota d'émission unique et gestion des groupes/sessions selon l'offre activée. Lot D : les billets payants, gratuits et accréditations nécessitent leur propre validation de droit, règlement, remboursement/révocation et conditions, non héritées des invitations. Prestations d'agence : mandat, périmètre et révocation testés.
 
 **Statut maintenu : NO-GO V2.** Les documents 25..29 n'autorisent ni vente ni déploiement. Les nouveaux critères renforcent, sans remplacer, les preuves GO-01..10 existantes.
+
+## Règles complémentaires prioritaires — 7 novembre 2026
+
+**Gate supplémentaire obligatoire** : lot A/B/C/D **NO-GO** si des fichiers personnalisés sont générés, stockés, archivés ou cachés côté serveur ; tests NS-01..10 et QA Figma CAT-01..07 doivent être réussis pour les fonctionnalités réellement vendues. Les 30 masters sont **des demandes de design**, pas des créations déjà livrées. Un format inaccessible sur un client est désactivé, sans fallback serveur. Le verdict V2 reste NO-GO sans preuves des autres gates.

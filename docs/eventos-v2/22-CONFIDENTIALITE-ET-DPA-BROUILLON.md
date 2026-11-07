@@ -102,3 +102,7 @@ Définir circuit d'alerte, délais réalistes juridiquement requis, niveau d'inf
 ## Protection des rendus et mandats d'agence — 7 novembre 2026 (brouillon)
 
 Les PDF/PNG/JPEG/WebP nominatifs, QR et liens de téléchargement doivent avoir des règles explicites de conservation/purge, permissions, expiry, prestataires de stockage/rendu et traitement des demandes d'accès/suppression. Le transfert d'une image peut être réalisé par l'organisateur et ne constitue pas une livraison vérifiée par HappiGuest. Les agences ne disposent d'aucune autorité sur toutes les données clients : mandat accepté, scope et révocation immédiate à définir. Les lieux des cérémonies privées doivent rester non indexés lorsqu'ils ne sont destinés qu'aux invités. Ces clauses restent **NON PUBLIABLES** sans validation locale ; voir [26](26-RENDU-PDF-IMAGE-PARTAGE.md) et [27](27-CONTRATS-DONNEES-POLITIQUES.md).
+
+## Règles complémentaires prioritaires — 7 novembre 2026
+
+**Décision non négociable pour les fichiers générés :** aucun serveur, sous-traitant de rendu, stockage, sauvegarde, cache ou CDN HappiGuest ne conserve PDF/PNG/JPEG/WebP personnalisés ; ils sont créés sur appareil uniquement. Cela ne supprime pas les obligations de protection des **données métier** en base et des credentials nécessaires au scan/rendu. Évaluer diffusion volontaire vers messagerie, imprimier, stockage personnel de l'utilisateur et protection des sources Figma. Revue juridique locale avant publication.

@@ -29,3 +29,7 @@ La correction d'un problème de données inter-tenant évite que les nouveaux pa
 ## Note de compatibilité P1-01 — 7 novembre 2026
 
 Les documents 25..29 ajoutent des règles de documents PDF/image, sessions, groupes et agences, **sans changer l'instruction principale de ce fichier**. Codex doit les lire pour éviter les régressions futures mais sa première PR reste strictement P1-01 : isolation, autorisations et tests. Aucune livraison P3 ou P5, aucun changement de flux de paiement, et aucune déclaration de tests verts sans exécution.
+
+## Règles complémentaires prioritaires — 7 novembre 2026
+
+**Lecture additionnelle obligatoire** : [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md) et [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md). Aucune génération PDF/image sur serveur ni nouveau code de catalogue dans P1-01 ; l'ajout de normes ne change pas la mission initiale d'isolation tenant.

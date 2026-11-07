@@ -81,3 +81,7 @@ Chaque composant nécessite états LOADING, EMPTY, READY, FAILED, FORBIDDEN, CON
 ## Tests UX-C
 
 UX-C01 : un organisateur mariages réalise le parcours invitation image et PDF depuis brouillon sans savoir ce qu'est un UUID. UX-C02 : le destinataire ne voit que ses sessions. UX-C03 : image non rognée sur trois ratios. UX-C04 : parcours billet attend preuve PSP. UX-C05 : agence révoquée ne télécharge pas des fichiers du client. UX-C06 : un billet remboursé est refusé au scanner. UX-C07 : lien de partage manuel n'est pas abusivement « reçu ». UX-C08 : erreur réseau réessayée sans double émission. UX-C09 : bascule de mode INVITATION_ONLY à HYBRID affiche impacts et exige décision explicite. UX-C10 : chaque écran est utilisable aux petites largeurs et au clavier.
+
+## Règles complémentaires prioritaires — 7 novembre 2026
+
+**Règle de navigation :** lorsque le parcours indique « télécharger PDF/image », la fonction doit **fabriquer le fichier sur l'appareil** depuis le payload métier puis proposer une sauvegarde/partage local(e), et **jamais** télécharger un document binaire généré côté serveur. Les 30 modèles de départ sont fournis dans Figma selon [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md), mais ne sont pas encore livrés. Les tests NS-01..10 sont obligatoires.
