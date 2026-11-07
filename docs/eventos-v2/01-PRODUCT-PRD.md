@@ -112,3 +112,8 @@ Règles détaillées : [25](25-TAXONOMIE-EVENEMENTS-DROITS.md), [26](26-RENDU-PD
 ## Décision impérative : génération locale et catalogue Figma — 7 novembre 2026
 
 **PRD-33 (obligatoire) :** fichiers PDF/PNG/JPEG/WebP de documents personnels générés et enregistrés **exclusivement sur appareil Web/Android** ; backend métier uniquement, sans document binaire, rendu serveur ni stockage/cache/backup d'artefact. **PRD-34 :** les premiers designs proviennent des **30 masters Figma / 11 catégories** du catalogue [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md), aucun template déclaré opérationnel avant réception. Norme technique [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md).
+
+
+## QR unifié RSVP / accès — norme prioritaire du 7 novembre 2026
+
+**PRD-35 :** les invitations V2 donnant accès avec RSVP doivent afficher un **QR unique encodant une URL HTTPS canonique à token opaque**. Caméra standard → page RSVP/informations ; scanner HappiGuest authentifié → vérification des droits, du RSVP, des sessions, quotas et admission sur décision serveur. Le même QR est réutilisé sur tous formats locaux. La page publique n'effectue aucun check-in. **PRD-36 :** rétrocompatibilité des deux mécanismes V1, révocation explicite, délai RSVP différent du droit d'entrée. Voir [32](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md).

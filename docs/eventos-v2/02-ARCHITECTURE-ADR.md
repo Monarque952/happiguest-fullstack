@@ -124,3 +124,8 @@ Voir [25](25-TAXONOMIE-EVENEMENTS-DROITS.md) et [26](26-RENDU-PDF-IMAGE-PARTAGE.
 ## ADR-013 — Source Figma uniquement et politique sans fichier serveur
 
 Le catalogue initial de **30 masters** est décrit en [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md) ; seuls les assets non personnels et manifests validés sont déployés côté clients. Aucun document nominatif final ne transite sous forme de fichier par backend, worker, CDN, stockage ou backup. QR/droits restent sous contrôle serveur, les données de rendu sont retournées en JSON minimal sous autorisation. Cette décision prévaut sur toute mention antérieure de DocumentArtifact serveur ou rendu asynchrone backend. Référence [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md).
+
+
+## QR unifié RSVP / accès — norme prioritaire du 7 novembre 2026
+
+**ADR-014 — QR URL unifié à deux contextes de lecture :** URL HTTPS token opaque, origine allowlist, page publique RSVP à droits limités et resolveur d'admission exclusivement authentifié/autorisé. Le backend est autorité pour le check-in ; QR et document visuel sont rendus sur appareil. Modèle migratoire versionné : QR V1 brut et token RSVP V1 continuent leurs comportements historiques ; QR V2 unique pour les deux usages. Récupération inter-appareils : token chiffré au repos avec contrôles ou rotation explicite, jamais reconstitution depuis hash. Norme [32](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md).

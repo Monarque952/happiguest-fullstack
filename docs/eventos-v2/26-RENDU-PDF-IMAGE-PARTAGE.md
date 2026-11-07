@@ -30,7 +30,7 @@ Aucune vidéo animée, GIF, auto-publication sur réseau social ou distribution 
 
 ## Sûreté du QR dans les fichiers partageables
 
-- Le QR de contrôle d'accès reste un credential sensible : ne jamais l'exposer dans un URL, nom de fichier, analytics, exif, journal ou métadonnée publique. Toute image envoyée peut être copiée, recadrée ou retransmise.
+- Le QR unifié d'une invitation RSVP **encode intentionnellement une URL HTTPS tokenisée** qui sert au portail invité et au contrôle sécurisé : c'est un **secret porteur**. Ne pas révéler l'URL/son token en nom de fichier, logs/proxy, analytics, Referer, EXIF ni métadonnées publiques ; empêcher indexation/cache/tiers sur la page invitée. Une image envoyée peut être copiée, recadrée ou retransmise. Voir [32](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md).
 - Préserver zone de silence et contraste ; ne jamais superposer décoration, logo ou texte au-dessus des modules QR.
 - Réserver une zone minimale vérifiée par essais papier et téléphones ; privilégier une tuile QR à fond clair dans les templates sombres.
 - Tester décodage après export direct ET après compression/transmission de plusieurs applications cibles sur appareils réels. La version JPEG peut être refusée par validation si le QR dégradé devient illisible ; offrir PNG/PDF.
@@ -72,3 +72,8 @@ Référence exhaustive [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md).
 ## Découpage
 
 P3-A : moteur de rendu **local** Web/Android à partir des modèles **fournis dans Figma**, previews PDF/images sans QR actif ; P3-B/C : émission métier/credential côté serveur sans fichier ; P3-D : partage manuel ; P3-E : PDF physique généré sur appareil et transmis volontairement à l'imprimeur ; P5 : même moteur local pour tickets et accréditations. P6 : NS-01..10 et CAT-01..07 plus tests MEDIA.
+
+
+## QR unifié RSVP / accès — norme prioritaire du 7 novembre 2026
+
+**QR unifié :** le renderer sur l'appareil encode **l'URL HTTPS canonique et tokenisée** exactement une fois par invitation RSVP donnant accès ; **même valeur** dans PDF/PNG/JPEG/WebP/print. L'URL portant un token est un **secret sensible** : exclure contenu URL/chemin tokenisé des logs, caches, analytics, Referer et télémétrie ; ne jamais placer ce secret en nom de fichier ou métadonnées. Aucun QR distinct RSVP vs entrée, aucun fichier rendu sur serveur. [32](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md).

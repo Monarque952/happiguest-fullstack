@@ -89,3 +89,8 @@ Lire maintenant [25](25-TAXONOMIE-EVENEMENTS-DROITS.md), [26](26-RENDU-PDF-IMAGE
 ## Décision impérative : génération locale et catalogue Figma — 7 novembre 2026
 
 **Directive P3 et ultérieure impérative :** consulter [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md) et [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md). Ne jamais implémenter de générateur PDF/image serveur, stockage privé d'invitations, worker renderJob, CDN d'artefacts, ou endpoint d'artefact. Générer/sauvegarder seulement dans client Web/Android ; backend renvoie données/credential sous droits. Les modèles Figma sont les seules sources de gabarits initiaux, **pas encore fournis**. P1-01 demeure le seul premier lot de code, aucun nouveau périmètre.
+
+
+## QR unifié RSVP / accès — norme prioritaire du 7 novembre 2026
+
+**Contrainte Codex P2/P3/P4 :** respecter [32](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md) : le QR d'une invitation RSVP est une URL HTTPS canonique commune aux lecteurs standards et au scanner Android. **Ne pas créer deux QR ni faire suivre l'URL par l'application de contrôle** ; les APIs RSVP et admissions restent séparées. En P3 fournir le rendu local stable et page RSVP, en P4 parser strictement URL, protéger l'accès, tester V1/legacy et UQR-01..16. P1-01 reste inchangé.

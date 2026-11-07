@@ -107,3 +107,8 @@ Chaque ajout REST suit séquence : modèles -> OpenAPI -> backend -> test contra
 Voir [27](27-CONTRATS-DONNEES-POLITIQUES.md) pour EventSession, Venue, RecipientGroup, DocumentDefinition, AgencyDelegation et la séparation Ticket/Accreditation/Invitation. **Aucun DocumentArtifact binaire ni RenderJob serveur** conformément à [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md). Les routes de 27 sont **indicatives**, à confronter à l'OpenAPI V1 avant développement.
 
 Après émission métier unique, **GET render-payload renvoie uniquement JSON** (template/version, profils, champs sémantiques minimisés, credential à l'acteur habilité) sous HTTPS/no-store ; tout rendu PDF/PNG/JPEG/WebP et sauvegarde s'effectue **sur appareil client**. Aucun job/rendu/téléchargement de fichier côté serveur. Le réexport local ne modifie ni quota, ni paiement, ni AccessEntitlement/Credential. Billet payant bloqué jusqu'à preuve serveur ; preview sans QR actif. Voir [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md).
+
+
+## QR unifié RSVP / accès — norme prioritaire du 7 novembre 2026
+
+**Contrat UQR candidat :** URI canonique HTTPS `/i/{opaqueToken}` transmise via `unifiedQrUrl` au renderer local par payload JSON autorisé ; GET/PUT publics RSVP restent distincts du **POST protégé de résolution de QR** en contexte agent/event/session/gate, puis de l'opération transactionnelle d'admission. Réconcilier avec `/api/v1/invitations/resolve` et `/api/v1/check-ins` V1 ; aucun `GET /i/...` ne doit déclencher de check-in. Origines allowlist, tokens jamais en logs ; aucun fichier généré sur serveur. Norme [32](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md).

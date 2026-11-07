@@ -102,3 +102,8 @@ Exiger contrôles inter-tenant sur chaque récupération de **payload JSON de re
 ## Gate supplémentaire obligatoire — zéro fichier serveur / Figma
 
 Avant de déclarer P3/G3 puis P6/G6 validés : **NS-01..10** de [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md) (rendu et sauvegarde locaux Web/Android, jamais de fichiers dans les serveurs/objets/CDN/logs/backups) et **CAT-01..07** de [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md) (30 masters, 77 frames de référence, sources Figma validées et dimensions) ; aucun test n'est réputé exécuté par ce texte.
+
+
+## QR unifié RSVP / accès — norme prioritaire du 7 novembre 2026
+
+**QA UQR obligatoire :** UQR-01..16 prouve un QR exact sur PDF/PNG/JPEG/WebP et une page RSVP à lecteur normal ; l'app scanner reconnait le **même** lien sans ouvrir de navigateur, puis backend valide agent/event/session/droits et idempotence. Token dans URL = secret porteur ; exclure chemins tokenisés des journaux/proxy/APM/Referer et scripts tiers, no-store/noindex/no-referrer. Scanner refuse hôtes étrangers et ne confirme jamais hors ligne. Le QR n'identifie pas à lui seul physiquement le porteur. Voir [32](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md).

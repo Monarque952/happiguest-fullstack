@@ -134,3 +134,8 @@ Tests additionnels TAX/MEDIA/DOM/UX-C de [29](29-GATES-ROADMAP-ET-DECISIONS.md).
 ## Décision impérative : génération locale et catalogue Figma — 7 novembre 2026
 
 **Amendement P3/P6** : tous les PDF/images sont **rendus et sauvegardés sur l'appareil client** à partir de modèles Figma livrés et du payload JSON métier autorisé, zéro fichier généré côté API, worker, bucket, cache ou backup. P3 réceptionne le catalogue de [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md) (30 masters, 77 frames) et construit un rendu local ; P6 ajoute les validations **NS-01..10** et **CAT-01..07**. Voir [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md). P1 et tous les gates restent inchangés.
+
+
+## QR unifié RSVP / accès — norme prioritaire du 7 novembre 2026
+
+**Gate UQR transversal :** P2/P3 incluent émission du token/URL canonique, portail invité RSVP et rendus locaux d'un QR identique sur PDF/images ; **P4 doit adapter le scanner Android** pour URL → contrôle d'accès serveur sous authentification. Ne pas vendre les nouvelles invitations RSVP V2 avant l'intégration P3+P4 et réussite de **UQR-01..16** ; les QR legacy restent admis selon leurs règles. P6 inclut tests appareils/compression, sessions, RSVP partiel, révocation et protection des tokens. Norme [32](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md).

@@ -10,7 +10,7 @@
 - **UX-03** Afficher la progression du parcours client et une reprise de brouillon ; préserver les modifications avant paiement/émission. Ne pas faire ressaisir tout le formulaire après erreur de paiement.
 - **UX-04** Ne jamais afficher « payé », « envoyé », « imprimé » ou « admis » sur simple action de l'utilisateur : chacun exige l'état serveur autoritatif.
 - **UX-05** Les opérations irréversibles sont précédées d'une prévisualisation explicite de leurs effets (émission quota, révocation, annulation, paiement).
-- **UX-06** Liens d'invité/RSVP et accès scanner ne se confondent pas ; QR d'accès confidentiel masqué hors contexte prévu.
+- **UX-06 (rectifié par 32)** Le **QR unique** d'une invitation RSVP est une URL HTTPS opaque ouvrant la page invité dans un lecteur ordinaire et déclenchant la résolution d'accès protégée dans l'app scanner ; les **permissions et APIs restent distinctes**, aucune admission publique.
 - **UX-07** Aucune opération métier ne dépend uniquement d'une saisie de champ technique type qrValue ou UUID. Les identifiants sont gérés par le système.
 - **UX-08** Tous les formulaires utilisent validation accessible (erreur sous champ, focus pertinent) ; états vide/chargement/retry/succès/échec cohérents.
 - **UX-09** Français par défaut et architecture i18n, dates en fuseau événement, devise d'encaissement explicite, taux de change calculé côté serveur.
@@ -112,3 +112,8 @@ Montrer explicitement les états « prêt à partager », « soumis à un fourni
 ## Décision impérative : génération locale et catalogue Figma — 7 novembre 2026
 
 **États obligatoires du rendu local :** « aperçu local », « génération sur cet appareil », « choisir un dossier/enregistrer », « fichier enregistré », « échec local », « partager ce fichier », sans faux état « téléchargé du serveur ». Les maquettes Figma initiales sont définies **par les 30 IDs du catalogue [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md)**, avec variantes D1/D2/D3/print. Les écrans restent conçus dans le design system, mais la sauvegarde de PDF/images doit être effectuée sur appareil selon [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md).
+
+
+## QR unifié RSVP / accès — norme prioritaire du 7 novembre 2026
+
+**UX-QR-01 :** une invitation RSVP avec droit affiche un **unique QR** ; caméra téléphone → consultation/RSVP, scanner Android HappiGuest → décision d'admission sur API authentifiée. Le formulaire RSVP ne valide pas automatiquement une présence physique. Après date limite RSVP, page lecture seule autorisée et QR conservé ; groupe partiellement confirmé/consommé et droits par cérémonie clairement indiqués. Tests UQR-01..16 et [32](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md).

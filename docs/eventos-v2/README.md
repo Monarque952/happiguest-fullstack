@@ -96,3 +96,8 @@ L'extension ajoute, **sans réécrire le code ni valider le lancement commercial
 ## Décision ferme : aucun fichier généré sur le serveur
 
 Les PDF/images d'invitation, billet, accréditation, pass et annonce ne sont **jamais** produits, mis en cache, archivés ni sauvegardés côté serveur en production. Le backend conserve **seulement des données métier structurées et droits/credentials protégés** ; les fichiers sont générés, enregistrés et partagés **uniquement depuis l'appareil client**. Voir [30 — Rendu local, zéro fichier serveur](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md). Les modèles de départ **proviennent exclusivement de Figma** et suivent [31 — Catalogue initial de 30 modèles / 11 catégories et dimensions](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md). Les 12 noms historiques de 15 ne sont plus le catalogue à produire. Priorité normative 30 et 31 sur toute instruction contradictoire dans 00..29. Ce changement documentaire n'implémente pas un générateur et ne valide aucune mise en production.
+
+
+## QR unifié RSVP / accès — norme prioritaire du 7 novembre 2026
+
+**Norme UQR ajoutée le 7 novembre 2026 :** [32 — QR unifié à double usage RSVP et admission](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md). Pour toute invitation avec droit d'accès/RSVP, **un seul QR URL HTTPS opaque** ouvre le RSVP sur un lecteur ordinaire et le contrôle d'accès transactionnel sur le scanner HappiGuest authentifié ; pas de QR séparé et aucune admission par la page publique. Valeur strictement identique sur toutes variantes PDF/images imprimées et générées localement ; héritage V1 conservé, tokens protégés et aucun fichier final serveur. Tests bloquants **UQR-01..16** avant offre commerciale.

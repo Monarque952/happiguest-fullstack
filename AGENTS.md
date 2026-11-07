@@ -43,3 +43,8 @@ Avant tout lot V2, lire les nouvelles spécifications [25](docs/eventos-v2/25-TA
 ## Invariants nouveaux et prioritaires — 7 novembre 2026
 
 **Obligatoire pour Codex :** lire [30](docs/eventos-v2/30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md) et [31](docs/eventos-v2/31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md) avant toute PR. **Interdit de créer des PDF/images finaux sur un serveur HappiGuest**, même temporairement (worker, S3/bucket, CDN, dump, cache, backup). Les documents finaux sont générés et enregistrés exclusivement **sur l'appareil de l'utilisateur**, depuis payload métier JSON autorisé ; aucun endpoint de téléchargement d'artefact. Les modèles source non personnels doivent provenir de Figma et respecter 30 masters/11 catégories/77 frames ; ne pas inventer de templates substitutifs. Tous les anciens passages contradictoires sur rendu/stockage serveur sont supersédés par 30. P1-01 demeure la première PR de code et ne comprend aucune refonte UI.
+
+
+## QR unifié RSVP / accès — norme prioritaire du 7 novembre 2026
+
+**Norme de première importance :** lire `docs/eventos-v2/32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md` après 30/31. Pour une invitation RSVP avec droit d'entrée, **UN QR canonique HTTPS** sert à la page RSVP avec lecteur standard et à la résolution protégée par l'app Android HappiGuest. Le scanner ne doit pas suivre l'URL avec un navigateur ; l'agent doit être authentifié. Un seul token/droit logique, pas deux QR ni rotation au RSVP/réexport. Garantir compatibilité avec QR V1 et tests UQR-01..16. Respecter rendu uniquement sur appareil et aucun fichier serveur.

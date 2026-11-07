@@ -85,3 +85,8 @@ UX-C01 : un organisateur mariages réalise le parcours invitation image et PDF d
 ## Règles complémentaires prioritaires — 7 novembre 2026
 
 **Règle de navigation :** lorsque le parcours indique « télécharger PDF/image », la fonction doit **fabriquer le fichier sur l'appareil** depuis le payload métier puis proposer une sauvegarde/partage local(e), et **jamais** télécharger un document binaire généré côté serveur. Les 30 modèles de départ sont fournis dans Figma selon [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md), mais ne sont pas encore livrés. Les tests NS-01..10 sont obligatoires.
+
+
+## QR unifié RSVP / accès — norme prioritaire du 7 novembre 2026
+
+**Parcours UQR :** invitation familiale avec RSVP : aperçu sans QR actif, émission unique du lien opaque, plusieurs rendus locaux avec QR identique, scan ordinaire → RSVP (ou lecture seule après deadline), scanner HappiGuest → décision d'accès vérifiant les personnes confirmées et la session. Le clic RSVP n'est pas une admission ; un ancien QR révoqué n'ouvre plus le droit. Voir [32](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md) et cas UQR-01..16.

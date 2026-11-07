@@ -68,3 +68,8 @@ Un ticket vendu n'est ni livré ni admis lorsque seul le paiement est en cours ;
 ## Tests DOM
 
 DOM-01 isolation nouvelle API ; DOM-02 mandat agence expiré ; DOM-03 session d'un autre événement ; DOM-04 rendu **local** répété sans fichier serveur ; DOM-05 même QR sur PDF/image ; DOM-06 ticket impayé sans droit ; DOM-07 session modifiée et credential révoqué ; DOM-08 récupération payload interdite après révocation permission ; DOM-09 admission groupe concurrente ; DOM-10 V1 sans EventSession. Ajouter NS-01..10 et CAT-01..07.
+
+
+## QR unifié RSVP / accès — norme prioritaire du 7 novembre 2026
+
+**Contrat UQR :** un `UnifiedInvitationCredential` logique versionné (nom à rapprocher des entités SQL V1), token opaque hashé pour vérification et, si nécessaire pour re-rendu, chiffré au repos sous contrôle ; `render-payload` donne `unifiedQrUrl` seulement à client habilité. Scanner Android transmet URL intégrale à une route **authentifiée** avec event/session/gate et ne navigue pas. Le site invité résout le même token sans pouvoir admettre. Règles rétrocompatibles : QR brut V1 et token RSVP V1 continuent ; aucun double QR en V2. [32](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md).

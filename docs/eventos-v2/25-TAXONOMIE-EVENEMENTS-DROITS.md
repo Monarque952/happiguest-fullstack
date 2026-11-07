@@ -63,7 +63,7 @@ N'ajouter des champs sensibles (religion, santé, biométrie, etc.) ni des attri
 
 AccessPolicy versionnée : EVENT/SESSION/ZONE/GATE, fenêtres horaires avec timezone, one-time/multi-use, réentrée, capacité, catégories, identité requise ou non, statut RSVP applicable, no-show, transfert, contrôle d'âge uniquement lorsque justifié. Refus motivé sans fuite de PII.
 
-Toute émission crée ou référence un AccessEntitlement distinct du Credential (QR) et du DocumentArtifact (PDF/image). La décision ADMIT/DENY/REVIEW vient du serveur, en transaction ; le rendu graphique n'attribue aucun droit. Un QR partagé hors de son contexte reste un secret porteur potentiellement transmissible : prévoir révocation et vérification de politique, ne pas promettre l'impossibilité de toute fraude.
+Toute émission crée ou référence un AccessEntitlement distinct du Credential (QR) et du **fichier PDF/image généré localement sur l'appareil** ; aucun DocumentArtifact binaire côté serveur. La décision ADMIT/DENY/REVIEW vient du serveur, en transaction ; le rendu graphique n'attribue aucun droit. Un QR partagé hors de son contexte reste un secret porteur potentiellement transmissible : prévoir révocation et vérification de politique, ne pas promettre l'impossibilité de toute fraude.
 
 ## Contrôles d'acceptation TAX
 
@@ -83,3 +83,8 @@ Toute émission crée ou référence un AccessEntitlement distinct du Credential
 ## Règles complémentaires prioritaires — 7 novembre 2026
 
 La nature de l'événement et le type de document déterminent uniquement **les données, les champs et les droits** ; l'export PDF/image est une mise en page **locale** sur l'appareil, et non un fichier détenu par la plateforme. Les gabarits initiaux Figma sont catalogués dans [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md) ; rendu local strict dans [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md).
+
+
+## QR unifié RSVP / accès — norme prioritaire du 7 novembre 2026
+
+**UQR :** sur invitation RSVP donnant accès, le **même QR URL** sert à l'ouverture d'une page RSVP publique **sans privilège d'admission** et au contrôle par lecteur HappiGuest authentifié. Chaque session autorisée est vérifiée côté serveur ; un groupe peut confirmer partiellement et n'est admis que dans ses limites transactionnelles. Billets, badges et passes peuvent partager le principe URL, mais conservent leurs cycles propres ; annonce sans admission n'a pas de QR d'accès. [32](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md).

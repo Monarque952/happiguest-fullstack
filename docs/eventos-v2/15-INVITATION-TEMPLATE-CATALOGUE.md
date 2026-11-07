@@ -34,7 +34,7 @@ Ces noms sont de travail. Les motifs doivent être originaux ou licenciés. Évi
 
 - QR avec zone de silence conforme au générateur et au niveau de correction d'erreur documenté ; fond clair uniforme, premier plan très sombre, pas de dégradé, logo ni texture dans la matrice.
 - Taille physique recommandée pour prototype : **au moins 25 × 25 mm** (à confirmer par tests réels de caméra, papier, finition et distance), avec calme visuel autour.
-- Séparer `credential` / `accessToken` du lien RSVP ; la valeur de scan ne doit pas être publiée comme ressource web accessible par énumération.
+- **QR unique à double usage** : une URL HTTPS canonique opaque est encodée dans le QR d'invitation RSVP ; la page publique et le contrôle par scanner authentifié **restent séparés par leurs API/permissions**, et le token URL doit demeurer non énumérable, confidentiel et absent des journaux. Norme [32](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md).
 - Format imprimé **A6 105 × 148 mm** avec **3 mm de fond perdu** par bord comme valeur de travail, si validée par imprimeur ; dimensions export avec bleed 111 × 154 mm. Adaptation à specs imprimeur obligatoire.
 - Rasterisation à **300 ppp** pour les images imprimées, vectoriel/PDF pour textes, lignes, QR si possible ; 105 mm ≈ 1240 pixels et 148 mm ≈ 1748 pixels pour le cadre fini à 300 ppp, données indicatives.
 - Zone de sécurité typographique initiale **5 mm** à l'intérieur du format fini, plus si besoin selon modèle ; aucune coordonnée critique entre coupe et bord perdu.
@@ -94,3 +94,8 @@ Le template a un schéma par documentKind (INVITATION, TICKET, ACCREDITATION, AC
 ## Catalogue de création Figma prioritaire
 
 Le designer doit livrer **30 masters / 77 frames numériques et imprimées**, exactement selon [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md), et non simplement les 12 intitulés historiques ci-dessus. Les fichiers finaux personnalisés sont **rendus et sauvegardés sur l'appareil client** selon [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md), jamais stockés sur l'infrastructure HappiGuest. Le modèle Figma fournit des ressources statiques et variables, pas un fichier d'invitation généré et hébergé.
+
+
+## QR unifié RSVP / accès — norme prioritaire du 7 novembre 2026
+
+**Politique Figma UQR :** les modèles d'invitation donnant accès et comportant RSVP ont **UN slot** `{{credential.unifiedQrUrl}}`, qui encode une URL HTTPS opaque unique réutilisée sur toutes variantes PDF/image/print. Pas de pictogramme QR d'admission séparé du QR RSVP. Le token URL est **secret porteur** ; pas de logs, analytics, indexation ou métadonnées ; le scanner doit rester sous autorisation. [32](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md).
