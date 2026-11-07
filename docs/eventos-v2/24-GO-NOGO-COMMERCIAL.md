@@ -74,3 +74,8 @@ Lot A : si les exports image sont annoncés, PDF et variante image partageable d
 ## Règles complémentaires prioritaires — 7 novembre 2026
 
 **Gate supplémentaire obligatoire** : lot A/B/C/D **NO-GO** si des fichiers personnalisés sont générés, stockés, archivés ou cachés côté serveur ; tests NS-01..10 et QA Figma CAT-01..07 doivent être réussis pour les fonctionnalités réellement vendues. Les 30 masters sont **des demandes de design**, pas des créations déjà livrées. Un format inaccessible sur un client est désactivé, sans fallback serveur. Le verdict V2 reste NO-GO sans preuves des autres gates.
+
+
+## Exigence prioritaire de QR unifié à double usage — 7 novembre 2026
+
+**Gate UQR bloquant :** ne pas vendre/activer en V2 une invitation annoncée « un QR = RSVP + entrée » tant que les comportements sur lecteur standard **et** scanner Android autorisé ne sont pas démontrés sur le même QR exact, avec 16 tests UQR-01..16, statuts RSVP, groupes/sessions, révocation et héritage V1. Un backend RSVP isolé, un QR image non exploitable par l'app ou une app qui ouvre un navigateur donnent **NO-GO** ; le statut V2 global reste NO-GO. [32](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md).

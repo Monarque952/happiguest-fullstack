@@ -82,3 +82,8 @@ En échec de rendu, relancer le job idempotent sans nouvelle émission ou paieme
 ## Règles complémentaires prioritaires — 7 novembre 2026
 
 **Procédure support** : les agents HappiGuest ne recherchent jamais une copie d'invitation/ticket dans un serveur : aucune n'y existe. En cas de perte de fichier, organiser une **nouvelle génération sur l'appareil habilité** après permission et vérification du credential ; le support ne reçoit ni QR ni copie de PDF par ticket de support automatique. Pour impression, l'utilisateur donne volontairement un fichier local à son fournisseur. Interdire tout backup serveur de fichiers personnalisés.
+
+
+## Exigence prioritaire de QR unifié à double usage — 7 novembre 2026
+
+Procédure agents : QR unique RSVP/contrôle, un appareil photo personnel ouvre uniquement l'invitation et la réponse, **l'application HappiGuest et une session agent autorisée** sont nécessaires pour décider/admettre. Scanner authentifié ne doit pas ouvrir les URLs QR dans un navigateur. En cas de refus RSVP, dépassement de places ou QR révoqué : supervision auditée, pas d'override local muet. En cas de vol/lien divulgué : révocation/rotation, réexport **sur appareil**, ancien QR refusé. Ne pas considérer l'ouverture du lien comme un check-in. [32](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md).

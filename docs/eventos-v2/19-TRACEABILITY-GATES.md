@@ -56,3 +56,10 @@ Les IDs ne prouvent pas que ces tests existent. Les gates de sécurité et NO-GO
 | 30 masters Figma, 11 catégories, 77 frames exactes | [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md) | P3/P6 | CAT-01..07 | G3/G6 |
 
 **Contrat de sortie :** si un format nécessite un fichier temporaire côté serveur, ce format est **bloqué**, jamais dégradé vers rendu serveur. Aucun test NS/CAT n'est exécuté par cette documentation.
+
+
+## Exigence prioritaire de QR unifié à double usage — 7 novembre 2026
+
+| QR V2 unique URL pour RSVP public et admission protégée | [32](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md) | P2/P3 + P4 + P6 | **UQR-01..16** + tests appareil, compat V1, aucune admission publique | **G3/G4/G6 et commercial NO-GO** |
+
+L'existence du QR URL ou d'une page RSVP, sans app Android compatible et tests UQR, **ne suffit pas** pour déclarer une offre prête. Aucune des 16 preuves n'est présumée exécutée.

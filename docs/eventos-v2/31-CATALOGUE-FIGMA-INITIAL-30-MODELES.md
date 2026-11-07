@@ -121,3 +121,8 @@ Les 30 modèles constituent le **catalogue initial visé** ; une entrée Figma v
 - CAT-05 : accents FR, prénoms longs, plusieurs cérémonies et RSVP/places sans chevauchement.
 - CAT-06 : export assets source légal, manifest de composants, version stable ; pas de rasterisation totale d'un texte modifiable.
 - CAT-07 : saisie local-only et comparaison visuelle des rendus sur plusieurs appareils, sans fichier serveur.
+
+
+## Exigence prioritaire de QR unifié à double usage — 7 novembre 2026
+
+**Politique QR commune aux 30 masters Figma :** sur chaque invitation émise avec RSVP et droit d'entrée, un **unique QR dynamique** `{{credential.unifiedQrUrl}}` porte la même valeur URL sur tous les profils D1/D2/D3/P1/P2. Aucun QR « RSVP » secondaire ; les tickets/badges/passes gardent leurs champs/flux propres, annonces sans droit ne reçoivent pas de QR d'admission. Le designer ne dessine jamais un vrai QR à token dans une maquette Figma, mais un placeholder inactif. QA UQR-01..16. [32](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md).

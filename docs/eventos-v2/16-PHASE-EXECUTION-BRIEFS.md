@@ -86,3 +86,8 @@ Références [25](25-TAXONOMIE-EVENEMENTS-DROITS.md) à [29](29-GATES-ROADMAP-ET
 ## Décision impérative : génération locale et catalogue Figma — 7 novembre 2026
 
 **Règle P3-A/P3-B/C/P5** : tout moteur de rendu PDF/image reste **sur appareil Web/Android** ; les templates sources sont reçus dans Figma, manifestés/versionnés sans données personnelles ; seules émission/QR/paiement/autorisation sont côté serveur. P3-0 doit réceptionner les **30 masters/77 frames**, les règles d'import d'assets et leur licence avant implémentation. Le critère additionnel de P6 est NS-01..10 (zéro fichier sur serveur) et CAT-01..07 (Figma). Voir [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md), [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md).
+
+
+## Exigence prioritaire de QR unifié à double usage — 7 novembre 2026
+
+P2/P3 : émettre un seul token logique et une URL HTTPS canonique pour toute invitation RSVP avec entrée, puis réaliser localement le QR dans tous les formats PDF/image. Portail invité /i/{token} pour la réponse, sans admission. **P4** : parser cette même URL dans l'app Android et vérifier via API **authentifiée** avec contexte événement/session/porte, avant check-in transactionnel. Ne pas activer la vente des QR V2 RSVP sans P3+P4+UQR-01..16. P5 réutilise un résolveur pour tickets/badges mais conserve leurs règles métier. [32](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md).

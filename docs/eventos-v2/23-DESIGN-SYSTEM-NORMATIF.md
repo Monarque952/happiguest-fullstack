@@ -92,3 +92,8 @@ Ajouter EventSessionsEditor, RecipientGroupEditor, DocumentKindPicker, RenderPre
 ## Règles complémentaires prioritaires — 7 novembre 2026
 
 **Nouveaux masters Figma répertoriés** en [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md) : 30 designs distincts, 15 invitation / 8 billet / 4 badge / 1 pass / 2 annonce, 11 catégories ; frames D1 1080×1920, D2 1080×1350, D3 1080×1080, papier A5/A6, ticket, badge, pass. Rendu et enregistrement client seulement [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md). Ne pas modifier une maquette Figma existante ni remplacer les assets fournis par des générateurs arbitraires.
+
+
+## Exigence prioritaire de QR unifié à double usage — 7 novembre 2026
+
+L'emplacement du QR de chaque invitation RSVP donnant droit d'accès doit être **unique** et référencé par `{{credential.unifiedQrUrl}}`. Un lecteur ordinaire lance la page d'invitation/RSVP ; l'app terrain lit le même URL pour contrôle serveur. Aucun second QR « RSVP », aucune donnée PII supplémentaire dans l'URL. Les données variables/rendus restent locaux sur l'appareil, même valeur sur 77 frames de référence pertinentes (non sur ANNOUNCEMENT sans accès). Contrôle visuel/QR UQR-01..16. [32](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md).

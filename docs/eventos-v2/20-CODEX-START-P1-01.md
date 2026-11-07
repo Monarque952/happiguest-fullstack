@@ -33,3 +33,8 @@ Les documents 25..29 ajoutent des règles de documents PDF/image, sessions, grou
 ## Règles complémentaires prioritaires — 7 novembre 2026
 
 **Lecture additionnelle obligatoire** : [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md) et [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md). Aucune génération PDF/image sur serveur ni nouveau code de catalogue dans P1-01 ; l'ajout de normes ne change pas la mission initiale d'isolation tenant.
+
+
+## Exigence prioritaire de QR unifié à double usage — 7 novembre 2026
+
+Lire [32](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md) pour connaître la cible double usage, tout en gardant **P1-01 inchangé** et sans coder le QR dans cette première PR. P3/P4 devront conserver le comportement des QR importés V1 et des anciens liens RSVP, et produire les preuves UQR-01..16 avant commercialisation.

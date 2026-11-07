@@ -106,3 +106,8 @@ Les PDF/PNG/JPEG/WebP nominatifs, QR et liens de téléchargement doivent avoir 
 ## Règles complémentaires prioritaires — 7 novembre 2026
 
 **Décision non négociable pour les fichiers générés :** aucun serveur, sous-traitant de rendu, stockage, sauvegarde, cache ou CDN HappiGuest ne conserve PDF/PNG/JPEG/WebP personnalisés ; ils sont créés sur appareil uniquement. Cela ne supprime pas les obligations de protection des **données métier** en base et des credentials nécessaires au scan/rendu. Évaluer diffusion volontaire vers messagerie, imprimier, stockage personnel de l'utilisateur et protection des sources Figma. Revue juridique locale avant publication.
+
+
+## Exigence prioritaire de QR unifié à double usage — 7 novembre 2026
+
+Le lien HTTPS encodé dans le QR unifié est une **capacité porteuse secrète**, pouvant être partagé/copier ; les pages invitées doivent limiter les données de tiers, éviter tracking et indexation, imposer no-store/no-referrer et supprimer le chemin tokenisé de journaux/proxy/APM. L'app scanner garde une authentification forte/permissions ; le simple RSVP n'est pas une admission. Les fichiers demeurent exclusivement locaux. Clauses toujours NON PUBLIABLES sans revue juridique. [32](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md).

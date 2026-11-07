@@ -15,7 +15,7 @@ Cette interdiction porte sur les **artefacts générés**. Le backend conserve n
 1. L'organisateur prépare données, modèle, catégories, groupes et brouillon ; le backend valide autorisations/quotas/permissions et renvoie une vue métier minimale. **Aucun PDF/PNG n'est produit.**
 2. Le client Web/Android, muni de ressources locales du modèle, réalise un **aperçu local** sans credential valide ni débit commercial.
 3. À ISSUE, le backend vérifie droits et paiement applicables, puis crée **uniquement** l'enregistrement logique versionné, les droits d'admission et le credential selon transaction/idempotence.
-4. Un client habilité demande un **payload de rendu structuré**, versionné et minimisé : schéma de données, templateId/version, sessions/lieux autorisés, documentId/revision, credential autorisé si applicable. Réponse HTTPS no-store, permissions vérifiées, protections contre journaux ou cache partagés. Aucun fichier généré transmis par l'API.
+4. Un client habilité demande un **payload de rendu structuré**, versionné et minimisé : schéma de données, templateId/version, sessions/lieux autorisés, documentId/revision, **unifiedQrUrl canonique tokenisée** si invitation RSVP donnant accès, credential autorisé si applicable. Réponse HTTPS no-store, permissions vérifiées, protections contre journaux ou cache partagés. Aucun fichier généré transmis par l'API.
 5. Le client rend **localement** SVG/Canvas/PDF/image selon le contrat du template ; vérifie les dimensions, champs obligatoires, zone QR et décodabilité. Le rendu ne touche pas aux quotas ni au statut financier.
 6. Le client écrit le document seulement sur **le support choisi par l'utilisateur** ; peut lancer un partage natif local, sans envoi automatique côté serveur. Le cache de travail local transitoire est effacé à la fin de l'opération selon politique ; l'enregistrement utilisateur reste sous sa responsabilité.
 7. Pour une réédition depuis un autre appareil, l'utilisateur autorisé récupère de nouveau le **payload métier** après nouvelle vérification serveur et régénère sur cet appareil. Le serveur ne propose pas de bibliothèque de PDF antérieurs.
@@ -59,3 +59,8 @@ Les photographies privées fournies au client pour personnalisation restent **lo
 - NS-10 : asset Figma statique autorisé côté client, mais aucun document nominatif déguisé en « template » ou mis dans un cache partagé.
 
 **Go/No-Go :** NS-01 à NS-10, tests QR/compression et sécurité inter-tenant requis avant mise à disposition du premier export. Si le runtime ciblé ne permet pas un rendu local sûr, désactiver le format dans ce client plutôt que le produire sur serveur.
+
+
+## Exigence prioritaire de QR unifié à double usage — 7 novembre 2026
+
+**Rendu QR unifié :** le payload JSON autorisé fournit l'**URL canonique HTTPS à token opaque** une fois l'émission métier validée ; le client compose **localement** la matrice du seul QR RSVP+entrée, identique sur PDF/PNG/JPEG/WebP. Le token dans l'URL est sensible et ne doit pas apparaître dans logs, captures, Referer ou télémétrie ; les PDFs/images ne sont jamais produits/storés sur serveur. Scanner Android vérifie l'URL sous authentification, le portail invité RSVP ne crée aucun check-in. La résolution V1 du QR brut et les anciens liens RSVP doivent rester compatibles. [32](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md).
