@@ -81,3 +81,9 @@ Avant promotion : backup offsite restauré, RPO/RTO vérifié, smoke staging pui
 ## 7. Tests destructifs interdits sans cadre
 
 Pas de DROP/truncate en production, pas de reset des check-ins, pas de suppression d'invitations historiques ni reprise non validée de membership. Les diagnostics doivent traiter les données réelles avec permission et anonymisation. Si un invariant ne peut pas être appliqué sans downtime, produire étude d'impact et decision gate.
+
+## Schéma cible complémentaire (non migré) — 7 novembre 2026
+
+Avant de créer de nouvelles tables, rapprocher les entités présentes et le modèle de [27](27-CONTRATS-DONNEES-POLITIQUES.md). Prévoir une évolution additive des sessions/lieux, groupes et RSVP partiel, sources d'AccessEntitlement par documentKind, versions DocumentDefinition, variantes DocumentArtifact/RenderJob et délégations d'agence. Un Event historique doit rester lisible même sans nouvelle EventSession physique. Les documents rendus ne sont jamais une nouvelle invitation ou un nouvel accès ; le solde de quotas ne change pas avec l'export.
+
+Même protocole forward-only : inventaire des données héritées, contraintes cohérentes tenant/event, migration sur clone, sauvegarde et rollback applicatif préparés, aucun changement aux migrations V1..V11. Aucun SQL de production modifié par ce cadrage.

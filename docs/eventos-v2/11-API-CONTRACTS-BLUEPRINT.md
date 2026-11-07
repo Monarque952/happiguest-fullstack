@@ -101,3 +101,9 @@ La session/zone est validée serveur et incluse dans la résolution ; pas d'usag
 Chaque ajout REST suit séquence : modèles -> OpenAPI -> backend -> test contractuel -> TypeScript/Kotlin SDK -> UI -> E2E. Les schémas manquants ne sont pas devinés ; les routes existantes et leurs rôles doivent être inventoriés d'abord.
 
 **Interdiction :** traiter le présent blueprint comme un endpoint disponible, ou demander à un front de contourner le backend pour avancer visuellement.
+
+## Contrats supplémentaires proposés — 7 novembre 2026
+
+Voir [27](27-CONTRATS-DONNEES-POLITIQUES.md) pour EventSession, Venue, RecipientGroup, DocumentDefinition, DocumentArtifact, RenderJob, AgencyDelegation et la séparation Ticket/Accreditation/Invitation. Les routes de 27 sont **indicatives**, à confronter à l'OpenAPI V1 avant développement.
+
+Après émission unique, la demande de rendu précise format MIME (PDF/PNG/JPEG/WebP), profil, révision, langue et idempotency key. Un job peut répondre 202/PENDING puis READY ou FAILED ; télécharger exige permission et contrôle de durée. Le retry/re-rendu ne modifie ni quota, ni paiement, ni AccessEntitlement/Credential. Un billet payant reste bloqué en l'absence de preuve serveur du règlement ; les endpoints d'invitation ne contournent pas ce gate. Les prévisualisations ne portent aucun QR actif.

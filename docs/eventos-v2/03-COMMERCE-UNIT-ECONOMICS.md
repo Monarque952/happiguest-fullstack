@@ -80,3 +80,9 @@ Sans jeux de données réels, toute hypothèse de coût ou commission est explic
 - Eventbrite, modèle tickets gratuits et barème par pays : https://www.eventbrite.com/organizer/pricing/ ; https://www.eventbrite.com/help/fr/articles/755615/combien-coute-aux-organisateurs-l-utilisation-d-eventbrite/ . **Les barèmes US ne sont pas des tarifs RDC.**
 - Ticket Tailor, crédits par ticket, paiement et frais distincts : https://www.tickettailor.com/en-us/pricing . Également non transposable sans adaptation.
 - Ces comparaisons soutiennent la séparation du tarif billetterie, des frais de paiement et des services terrain ; elles ne prouvent ni la demande locale ni la rentabilité propre de HappiGuest.
+
+## Coûts et unités PDF/image — 7 novembre 2026
+
+Une invitation émise est distincte de son nombre de bénéficiaires, de ses admissions et du **nombre de fichiers** exportés. Pour une même émission et version, les rendus PDF/PNG/JPEG/WebP ne sont pas de nouvelles unités à facturer ; une option commerciale payante (impression, personnalisation premium, distribution, équipe terrain) doit être explicitement visible dans le devis. Les billets ont leur prix et cycle de paiement propres ; accréditations et annonces ne sont pas des billets déguisés.
+
+Ajouter aux marges : temps machine de rendu, stockage privé/egress, essais de compression et support client, retouches, droits des médias, coûts de suppression/archivage. Aucune marge ni tarif d'export n'est présumé. Voir [25](25-TAXONOMIE-EVENEMENTS-DROITS.md), [26](26-RENDU-PDF-IMAGE-PARTAGE.md).

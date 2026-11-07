@@ -92,3 +92,9 @@ Avant d'accepter paiements réels et livraisons accompagnées :
 - Portails Web : utiliser les commandes et lockfiles propres à chaque client, plus CI correspondantes.
 - Contrat : contrôler le fichier backend/src/main/resources/openapi/happiguest.yaml et ses consommateurs.
 - Toute preuve d'exécution doit contenir commit SHA, commande, environnement et résultat. **Aucune de ces commandes n'a été exécutée pendant cette phase documentaire.**
+
+## Matrice de sécurité / QA étendue — 7 novembre 2026
+
+Aux cas déjà définis ajouter **TAX-01..10** (cérémonies, groupes, droits par session et nature du document), **MEDIA-01..12** (PDF/images, ratios, QR après compression, preview inactif, pas de double facturation), **DOM-01..10** (API, sessions, délégations, idempotence) et **UX-C01..10** (parcours). Ce sont des tests à développer, **pas des tests exécutés**.
+
+Exiger contrôles inter-tenant sur chaque téléchargement de DocumentArtifact ; les images nominatives et QR restent en stockage privé, sans secret dans URLs, logs, analytics, EXIF ni nom de fichier. Révocation/rotation d'accès effective même si l'image a déjà été partagée. Admission partielle groupe protégée transactionnellement sur deux scanners. Ne jamais annoncer contrôle offline global fiable sans arbitre prouvé. Voir [26](26-RENDU-PDF-IMAGE-PARTAGE.md), [29](29-GATES-ROADMAP-ET-DECISIONS.md).

@@ -71,3 +71,14 @@ Chaque PR contient : référence ID et ADR, nouveaux contrats, migration/compati
 ## Délégation à Codex
 
 Donner à Codex seulement le briefing de phase/lot en cours. Un prompt maître de cadrage est dans 07-CODEX-HANDOFF.md. Si une dépendance externe n'est pas disponible, implémenter interface et fake **sandbox**, déclarer la fonction bloquée en production et ne jamais laisser de fake PSP actif avec données réelles.
+
+## Complément lots d'implémentation — 7 novembre 2026
+
+- **P2** : profils d'événement, sessions/lieux, groupes, délégation agence autorisée, devis et paiement vérifié.
+- **P3-A** : renderer sémantique partagé avec PDF numérique/print + PNG/JPEG/WebP, ratios et previews inactifs ; aucune deuxième émission par format.
+- **P3-B/C/D/E** : génération QR, invitations groupe et capacités, RSVP partiel, partage honnête, impression/BAT.
+- **P4** : contrôle de session/zone/porte, scan/admission de groupe en concurrence, idempotence centrale.
+- **P5** : billets, accréditations, passes et hybride avec cycles commerciaux spécifiques, renderer réutilisé.
+- **P6** : charge et essais QR après compression/partage, permissions agence, coût de stockage/rendu et gates juridiques.
+
+Références [25](25-TAXONOMIE-EVENEMENTS-DROITS.md) à [29](29-GATES-ROADMAP-ET-DECISIONS.md). Ne jamais commencer un lot futur avant la validation du gate précédent ; première mission P1-01 toujours limitée.

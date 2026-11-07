@@ -68,3 +68,7 @@ L'exploitant HappiGuest facture sa prestation. L'intégration PSP collecte le pr
 ## Exigences de validation
 
 Le dossier est « prêt pour développement conditionnel » mais **pas « prêt pour production commerciale »** tant que LEG-01..10 applicables n'ont pas de preuves. La validation légale ne doit ni être simulée ni déduite d'un test technique.
+
+## Risques complémentaires avec les images — 7 novembre 2026
+
+Ajouter au dossier de revue : permissions des photos, logos, polices et modèles utilisés dans les images/PDF ; qualité des mandats agences ; règles de conservation/effacement des documents nominatifs et QR, hébergement privé, liens éphémères, droit des destinataires et sous-traitants de rendu ; distinction billetterie/remboursement vs invitation/accréditation ; informations de localisation éventuellement sensibles des cérémonies privées. Les images peuvent être copiées ou retransmises, ne pas garantir l'impossibilité de fraude. CGV, DPA et conformité fiscale restent à valider localement. Voir [25](25-TAXONOMIE-EVENEMENTS-DROITS.md) et [26](26-RENDU-PDF-IMAGE-PARTAGE.md).

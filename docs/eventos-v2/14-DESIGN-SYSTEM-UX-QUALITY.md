@@ -92,3 +92,7 @@ Polices déclarées : Plus Jakarta Sans pour UI et Outfit pour titres (avec fall
 - Ne pas exposer en UI de configurations réservées aux administrateurs plateforme aux organisateurs finaux.
 - Aucun mock ou capture vendu comme interface fonctionnelle.
 - Les templates privés des clients (photo/couple/nom) doivent rester des données événement, pas des exemples publics exposés.
+
+## Extension design : documents et profils de partage — 7 novembre 2026
+
+Prévoir un atelier qui distingue INVITATION, TICKET, ACCREDITATION, ACCESS_PASS et ANNOUNCEMENT, sans forcer un schéma de champs commun. Chaque document doit disposer de compositions natives PDF digital/print et PNG/JPEG/WebP aux ratios 9:16, 4:5, 1:1, reflow contrôlé, QR à zone de silence non rognable, noms longs, langues et tailles typographiques testées. L'image compressée par une messagerie doit être évaluée sur téléphones réels ; offrir PNG/PDF en secours si JPEG dégrade le QR. Les statuts de scanner utilisent toujours les tokens sémantiques, pas la palette d'une invitation. Voir [26](26-RENDU-PDF-IMAGE-PARTAGE.md).

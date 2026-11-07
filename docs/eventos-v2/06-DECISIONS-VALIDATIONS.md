@@ -54,3 +54,15 @@ Les choix ci-dessus sont des décisions de conception à formaliser dans des PR 
 3. Instrumenter dès P1 les signaux de migration, accès inter-tenant et stabilité admission.
 4. Éviter d'engager des dépenses PSP, imprimeur, agents ou marketing tant que rentabilité réelle et obligations contractuelles sont incertaines.
 5. Les décisions changées sont consignées dans ce fichier avec date, motif, propriétaire, impact et lien PR.
+
+## Décisions de cadrage complémentaires — 7 novembre 2026
+
+- D-009 : trois concepts indépendants eventKind/admissionMode/documentKind.
+- D-010 : événements multi-cérémonies/sessions et multi-lieux, itinéraires contextualisés.
+- D-011 : invitation groupe avec RSVP partiel et admission partielle atomique.
+- D-012 : PDF et PNG/JPEG/WebP partageables à profils multiples depuis une seule émission, pas de quota supplémentaire par format.
+- D-013 : mode agence par délégation explicitement consentie, bornée et révoquée.
+- D-014 : aperçu gratuit sans QR actif, partage manuel distinct d'une livraison confirmée.
+- D-015 : cycles séparés pour invitations, billets, accréditations et passes ; P1/gates conservés.
+
+Arbitrages futurs : choix de moteur de rendu et stockage privé, coûts canal/format, politiques groupe et ré-émission, méthodes ticketing et remboursement, mandat agence, fiscalité/PSP et licences. Les détails figurent dans [29](29-GATES-ROADMAP-ET-DECISIONS.md).
