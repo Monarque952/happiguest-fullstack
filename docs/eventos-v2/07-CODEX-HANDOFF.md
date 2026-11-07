@@ -85,3 +85,7 @@ La PR #67 (commit c1ba9e76c828a9ccfed33372f676340c42871b03) a déclenché le 21 
 ## Passation complémentaire — 7 novembre 2026
 
 Lire maintenant [25](25-TAXONOMIE-EVENEMENTS-DROITS.md), [26](26-RENDU-PDF-IMAGE-PARTAGE.md), [27](27-CONTRATS-DONNEES-POLITIQUES.md), [28](28-PARCOURS-METIER-COMPLETS.md), [29](29-GATES-ROADMAP-ET-DECISIONS.md) **avant** la conception des lots P2-P5. Le premier travail reste exclusivement **P1-01** ; ne pas construire les nouveaux exports, tickets ou interfaces dans cette PR. Les cas TAX/MEDIA/DOM/UX-C sont des exigences non exécutées. Une nouvelle fonction requiert ADR, OpenAPI, schéma compatible, tests positifs/négatifs et preuve de revue.
+
+## Décision impérative : génération locale et catalogue Figma — 7 novembre 2026
+
+**Directive P3 et ultérieure impérative :** consulter [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md) et [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md). Ne jamais implémenter de générateur PDF/image serveur, stockage privé d'invitations, worker renderJob, CDN d'artefacts, ou endpoint d'artefact. Générer/sauvegarder seulement dans client Web/Android ; backend renvoie données/credential sous droits. Les modèles Figma sont les seules sources de gabarits initiaux, **pas encore fournis**. P1-01 demeure le seul premier lot de code, aucun nouveau périmètre.

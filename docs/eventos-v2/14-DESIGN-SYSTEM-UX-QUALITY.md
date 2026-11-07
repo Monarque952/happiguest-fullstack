@@ -96,3 +96,7 @@ Polices déclarées : Plus Jakarta Sans pour UI et Outfit pour titres (avec fall
 ## Extension design : documents et profils de partage — 7 novembre 2026
 
 Prévoir un atelier qui distingue INVITATION, TICKET, ACCREDITATION, ACCESS_PASS et ANNOUNCEMENT, sans forcer un schéma de champs commun. Chaque document doit disposer de compositions natives PDF digital/print et PNG/JPEG/WebP aux ratios 9:16, 4:5, 1:1, reflow contrôlé, QR à zone de silence non rognable, noms longs, langues et tailles typographiques testées. L'image compressée par une messagerie doit être évaluée sur téléphones réels ; offrir PNG/PDF en secours si JPEG dégrade le QR. Les statuts de scanner utilisent toujours les tokens sémantiques, pas la palette d'une invitation. Voir [26](26-RENDU-PDF-IMAGE-PARTAGE.md).
+
+## Décision impérative : génération locale et catalogue Figma — 7 novembre 2026
+
+**Spécification Figma imposée pour les premiers templates :** [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md) détaille exactement **30 compositions maîtresses**, 11 types d'événement, 78 frames de référence D1/D2/D3/P1/P2/T1/B1/P3. Elles seront **fournies par le designer dans Figma** et non créées arbitrairement par l'implémenteur. Les exports PDF/PNG/JPEG/WebP sont réalisés **localement sur appareil**, sans service de rendu ou stockage de fichier côté serveur ([30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md)).

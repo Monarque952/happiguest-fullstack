@@ -108,3 +108,7 @@ Codex doit implémenter **une tranche fonctionnelle et testable à la fois**, co
 Conserver les 24 écrans comme inventaire racine ; les composants et scénarios spécifiques sont définis dans [28](28-PARCOURS-METIER-COMPLETS.md). Wizard : d'abord l'objectif (inviter/vendre/accréditer/informer), ensuite les cérémonies, lieux, zones et personnes ; brouillon et aperçu avant la consommation de quota. Dans l'atelier, sélecteur PDF digital/print, PNG, JPEG, WebP et profils 9:16, 4:5, carré, avec reflow sans QR rogné.
 
 Montrer explicitement les états « prêt à partager », « soumis à un fournisseur », « livré confirmé », « lien expiré », « rendu en erreur », « RSVP partiel », « billet en attente de règlement » et « accréditation révoquée ». Une agence doit voir exactement à quel client elle agit. Les permissions et montants proviennent exclusivement du backend. Tests UX-C01..10 et MEDIA-01..12.
+
+## Décision impérative : génération locale et catalogue Figma — 7 novembre 2026
+
+**États obligatoires du rendu local :** « aperçu local », « génération sur cet appareil », « choisir un dossier/enregistrer », « fichier enregistré », « échec local », « partager ce fichier », sans faux état « téléchargé du serveur ». Les maquettes Figma initiales sont définies **par les 30 IDs du catalogue [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md)**, avec variantes D1/D2/D3/print. Les écrans restent conçus dans le design system, mais la sauvegarde de PDF/images doit être effectuée sur appareil selon [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md).

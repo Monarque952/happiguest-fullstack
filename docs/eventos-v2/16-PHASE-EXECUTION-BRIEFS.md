@@ -82,3 +82,7 @@ Donner à Codex seulement le briefing de phase/lot en cours. Un prompt maître d
 - **P6** : charge et essais QR après compression/partage, permissions agence, coût de stockage/rendu et gates juridiques.
 
 Références [25](25-TAXONOMIE-EVENEMENTS-DROITS.md) à [29](29-GATES-ROADMAP-ET-DECISIONS.md). Ne jamais commencer un lot futur avant la validation du gate précédent ; première mission P1-01 toujours limitée.
+
+## Décision impérative : génération locale et catalogue Figma — 7 novembre 2026
+
+**Règle P3-A/P3-B/C/P5** : tout moteur de rendu PDF/image reste **sur appareil Web/Android** ; les templates sources sont reçus dans Figma, manifestés/versionnés sans données personnelles ; seules émission/QR/paiement/autorisation sont côté serveur. P3-0 doit réceptionner les **30 masters/78 frames**, les règles d'import d'assets et leur licence avant implémentation. Le critère additionnel de P6 est NS-01..10 (zéro fichier sur serveur) et CAT-01..07 (Figma). Voir [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md), [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md).

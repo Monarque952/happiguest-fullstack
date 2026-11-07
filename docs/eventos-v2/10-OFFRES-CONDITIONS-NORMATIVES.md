@@ -92,3 +92,7 @@ Eventbrite applique des frais variables selon pays/devise et sépare frais de se
 ## Précision sur la facturation et les pièces — 7 novembre 2026
 
 L'émission d'un document, son nombre de bénéficiaires et ses téléchargements PDF/PNG/JPEG/WebP sont trois quantités distinctes. Plusieurs variantes du même document émis ne consomment pas de nouveau crédit, sauf service payant expressément accepté et tracé au devis. Les règles de vente des tickets et des prestations de tiers ne doivent jamais être dérivées des offres d'invitations privées. Les quotas groupe, tarifs d'envoi, impression et services d'agence restent à chiffrer et contractualiser. Ne pas afficher comme disponible un format non testé ou un opérateur de messagerie non validé. Voir [25](25-TAXONOMIE-EVENEMENTS-DROITS.md), [26](26-RENDU-PDF-IMAGE-PARTAGE.md).
+
+## Décision impérative : génération locale et catalogue Figma — 7 novembre 2026
+
+**Hypothèse contractuelle nouvelle** : HappiGuest ne conserve **aucune copie** du document PDF/image émis, même à titre de re-téléchargement. Le client doit conserver ses fichiers sur son appareil ou régénérer localement après authentification et contrôle du droit ; cette limitation doit figurer dans conditions de service avant vente. Aucun supplément de quota par format local. Norme [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md). Les styles proposés sont des gabarits Figma (non livrés à ce jour), voir [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md).

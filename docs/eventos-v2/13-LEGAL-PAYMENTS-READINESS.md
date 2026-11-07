@@ -72,3 +72,7 @@ Le dossier est « prêt pour développement conditionnel » mais **pas « prêt 
 ## Risques complémentaires avec les images — 7 novembre 2026
 
 Ajouter au dossier de revue : permissions des photos, logos, polices et modèles utilisés dans les images/PDF ; qualité des mandats agences ; règles de conservation/effacement des documents nominatifs et QR, hébergement privé, liens éphémères, droit des destinataires et sous-traitants de rendu ; distinction billetterie/remboursement vs invitation/accréditation ; informations de localisation éventuellement sensibles des cérémonies privées. Les images peuvent être copiées ou retransmises, ne pas garantir l'impossibilité de fraude. CGV, DPA et conformité fiscale restent à valider localement. Voir [25](25-TAXONOMIE-EVENEMENTS-DROITS.md) et [26](26-RENDU-PDF-IMAGE-PARTAGE.md).
+
+## Décision impérative : génération locale et catalogue Figma — 7 novembre 2026
+
+**Politique de stockage local imposée** : les PDF/images d'invitation/ticket/badge/pass/annonce ne sont ni générés ni hébergés par HappiGuest ; vérifier les mentions contractuelles de conservation locale, la sécurité du credential délivré au client, les risques de partage vers WhatsApp/imprimeurs choisis par le client, et les droits de licence des fichiers sources Figma. La base conserve les données métier seulement ; ne pas confondre absence de fichiers et absence de données personnelles. Voir [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md) et [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md).

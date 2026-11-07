@@ -108,3 +108,7 @@ Place de marché publique nationale, messagerie gratuite illimitée, moteur de p
 - PRD-32 : vente de billets et allocation d'accréditations avec cycles de vie, remboursements et droits propres.
 
 Règles détaillées : [25](25-TAXONOMIE-EVENEMENTS-DROITS.md), [26](26-RENDU-PDF-IMAGE-PARTAGE.md), [28](28-PARCOURS-METIER-COMPLETS.md). Ces fonctions sont **à construire**, pas disponibles dans la V1.
+
+## Décision impérative : génération locale et catalogue Figma — 7 novembre 2026
+
+**PRD-33 (obligatoire) :** fichiers PDF/PNG/JPEG/WebP de documents personnels générés et enregistrés **exclusivement sur appareil Web/Android** ; backend métier uniquement, sans document binaire, rendu serveur ni stockage/cache/backup d'artefact. **PRD-34 :** les premiers designs proviennent des **30 masters Figma / 11 catégories** du catalogue [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md), aucun template déclaré opérationnel avant réception. Norme technique [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md).
