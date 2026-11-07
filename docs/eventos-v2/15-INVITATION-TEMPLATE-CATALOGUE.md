@@ -93,4 +93,4 @@ Le template a un schéma par documentKind (INVITATION, TICKET, ACCREDITATION, AC
 
 ## Catalogue de création Figma prioritaire
 
-Le designer doit livrer **30 masters / 78 frames numériques et imprimées**, exactement selon [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md), et non simplement les 12 intitulés historiques ci-dessus. Les fichiers finaux personnalisés sont **rendus et sauvegardés sur l'appareil client** selon [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md), jamais stockés sur l'infrastructure HappiGuest. Le modèle Figma fournit des ressources statiques et variables, pas un fichier d'invitation généré et hébergé.
+Le designer doit livrer **30 masters / 77 frames numériques et imprimées**, exactement selon [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md), et non simplement les 12 intitulés historiques ci-dessus. Les fichiers finaux personnalisés sont **rendus et sauvegardés sur l'appareil client** selon [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md), jamais stockés sur l'infrastructure HappiGuest. Le modèle Figma fournit des ressources statiques et variables, pas un fichier d'invitation généré et hébergé.

@@ -101,4 +101,4 @@ Exiger contrôles inter-tenant sur chaque récupération de **payload JSON de re
 
 ## Gate supplémentaire obligatoire — zéro fichier serveur / Figma
 
-Avant de déclarer P3/G3 puis P6/G6 validés : **NS-01..10** de [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md) (rendu et sauvegarde locaux Web/Android, jamais de fichiers dans les serveurs/objets/CDN/logs/backups) et **CAT-01..07** de [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md) (30 masters, 78 frames de référence, sources Figma validées et dimensions) ; aucun test n'est réputé exécuté par ce texte.
+Avant de déclarer P3/G3 puis P6/G6 validés : **NS-01..10** de [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md) (rendu et sauvegarde locaux Web/Android, jamais de fichiers dans les serveurs/objets/CDN/logs/backups) et **CAT-01..07** de [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md) (30 masters, 77 frames de référence, sources Figma validées et dimensions) ; aucun test n'est réputé exécuté par ce texte.

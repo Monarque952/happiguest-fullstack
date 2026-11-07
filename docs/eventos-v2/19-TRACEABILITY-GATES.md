@@ -53,6 +53,6 @@ Les IDs ne prouvent pas que ces tests existent. Les gates de sécurité et NO-GO
 ## Règles complémentaires prioritaires — 7 novembre 2026
 
 | Aucun PDF/image sur serveur ; génération et sauvegarde sur client | [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md) | P3/P6 | NS-01..10 | G3/G6 |
-| 30 masters Figma, 11 catégories, 78 frames exactes | [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md) | P3/P6 | CAT-01..07 | G3/G6 |
+| 30 masters Figma, 11 catégories, 77 frames exactes | [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md) | P3/P6 | CAT-01..07 | G3/G6 |
 
 **Contrat de sortie :** si un format nécessite un fichier temporaire côté serveur, ce format est **bloqué**, jamais dégradé vers rendu serveur. Aucun test NS/CAT n'est exécuté par cette documentation.

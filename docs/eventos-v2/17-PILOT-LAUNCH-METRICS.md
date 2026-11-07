@@ -66,4 +66,4 @@ Qualifier aussi : mariage multi-cérémonies avec deux lieux, invitation famille
 
 ## Règles complémentaires prioritaires — 7 novembre 2026
 
-**Pilotes NS/CAT obligatoires** : tests sur vrais appareils (Android, navigateur mobile/desktop) de génération et sauvegarde locale PDF/PNG/JPEG/WebP ; sélecteur de dossier et partage natif ; zéro fichier final dans API, logs, proxy, files workers, stockage objet, CDN ou backup ; perte du fichier et re-rendu local depuis payload autorisé. Revue de **30 masters Figma et 78 frames** avec tests CAT-01..07. Aucune métrique de succès n'est présumée constatée.
+**Pilotes NS/CAT obligatoires** : tests sur vrais appareils (Android, navigateur mobile/desktop) de génération et sauvegarde locale PDF/PNG/JPEG/WebP ; sélecteur de dossier et partage natif ; zéro fichier final dans API, logs, proxy, files workers, stockage objet, CDN ou backup ; perte du fichier et re-rendu local depuis payload autorisé. Revue de **30 masters Figma et 77 frames** avec tests CAT-01..07. Aucune métrique de succès n'est présumée constatée.
