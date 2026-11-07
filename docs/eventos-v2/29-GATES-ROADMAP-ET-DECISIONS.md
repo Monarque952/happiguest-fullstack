@@ -66,13 +66,13 @@ Pas de marketplace nationale, pas de gestion de plan de salle 3D, pas de génér
 - Politique des sessions : QR unitaire multi-sessions ou credentials scindés par session selon risque et contrat.
 - Définition des révisions post-émission et notifications de changement ; seuil de reissue.
 - Formats de rendu et qualité/budget après essais appareils et applications de partage à Lubumbashi.
-- Choix des fournisseurs de renderer et stockage privé après étude licences, coût, charge et sécurité.
+- Choix d'un **moteur de rendu local Web/Android** et du mode de livraison de **ressources statiques non personnelles des gabarits Figma** après études des licences, compatibilité, mémoire des appareils et sécurité. **Stockage serveur des fichiers finaux interdit.**
 - Offres et coûts des agences/événements accompagnés, PSP contractuel, tarifs et droits d'auteur.
 - Conformité contractuelle, fiscalité RDC et durées de conservation à valider localement.
 
 ## Instruction de passation
 
-Avant P1-01, Codex lit AGENTS.md, 00..24, ce complément et 25..28 ; il ne code **que P1-01** sur branche dédiée et en PR propre. P2-P5 sont divisés en lots verticaux, chaque nouveau concept obtient ADR/contrat/tests avant migration. Ne jamais avancer automatiquement après un gate non prouvé.
+Avant P1-01, Codex lit AGENTS.md, 00..24, ce complément et 25..28 ainsi que 30/31 ; il ne code **que P1-01** sur branche dédiée et en PR propre. P2-P5 sont divisés en lots verticaux, chaque nouveau concept obtient ADR/contrat/tests avant migration. Ne jamais avancer automatiquement après un gate non prouvé.
 
 ## Règles complémentaires prioritaires — 7 novembre 2026
 
