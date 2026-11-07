@@ -82,3 +82,9 @@ Ces noms sont de travail. Les motifs doivent être originaux ou licenciés. Évi
 ## 7. Condition de mise en vente
 
 Le tarif 5 USD ne sera proposé sur une variante physique que si un imprimeur a accepté une fiche d'épreuve, un délai, un prix ferme et la politique de rebut ; les variantes hors coût validé restent « sur devis ».
+
+## Sorties images / typologie documentaire — 7 novembre 2026
+
+Les douze modèles listés demeurent des **concepts**. Le renderer futur doit proposer PDF numérique, PDF impression et PNG/JPEG/WebP pour partage, avec composition native selon 9:16 (1080×1920), 4:5 (1080×1350), 1:1 (1080×1080) — tailles candidates à tester par canal. On ne rogne pas mécaniquement un QR pour passer de portrait à carré.
+
+Le template a un schéma par documentKind (INVITATION, TICKET, ACCREDITATION, ACCESS_PASS, ANNOUNCEMENT). PREVIEW ne produit aucun QR actif ; une émission peut donner plusieurs rendus sans multiplier droits ou quotas. Contrôler la lisibilité QR après compression, accents, longs noms, BAT et licences. Pour les détails normatifs, [26](26-RENDU-PDF-IMAGE-PARTAGE.md) prévaut sur la seule logique de format de ce catalogue.

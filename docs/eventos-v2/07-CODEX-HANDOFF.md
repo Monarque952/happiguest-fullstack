@@ -81,3 +81,7 @@ La PR #67 (commit c1ba9e76c828a9ccfed33372f676340c42871b03) a déclenché le 21 
 - CI : dispense documentaire explicitée par le propriétaire (quota déclaré), mais requalification et exécution obligatoire avant tout GO de code ; ne pas déclarer les builds verts.
 - Documentation 00..24 accessible sur branche fusionnée ou branch de travail de Codex.
 - Préférence : commencer un lot technique à la fois, et ne pas donner une instruction unique « implémenter tout EventOS ».
+
+## Passation complémentaire — 7 novembre 2026
+
+Lire maintenant [25](25-TAXONOMIE-EVENEMENTS-DROITS.md), [26](26-RENDU-PDF-IMAGE-PARTAGE.md), [27](27-CONTRATS-DONNEES-POLITIQUES.md), [28](28-PARCOURS-METIER-COMPLETS.md), [29](29-GATES-ROADMAP-ET-DECISIONS.md) **avant** la conception des lots P2-P5. Le premier travail reste exclusivement **P1-01** ; ne pas construire les nouveaux exports, tickets ou interfaces dans cette PR. Les cas TAX/MEDIA/DOM/UX-C sont des exigences non exécutées. Une nouvelle fonction requiert ADR, OpenAPI, schéma compatible, tests positifs/négatifs et preuve de revue.

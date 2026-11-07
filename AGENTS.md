@@ -35,3 +35,7 @@ Le propriétaire a indiqué le 21/10/2026 que l'échec GitHub Actions de PR #67 
 - Résumer les constats vérifiés, les fichiers modifiés, l'API/DB/SDK impactés, les tests lancés et leur résultat réel.
 - Inclure contrôle sécurité inter-tenant et tests négatifs, limites, rollback et état exact READY_FOR_REVIEW/BLOCKED.
 - Ne jamais signaler « production prête » sans preuves de sauvegarde indépendante/restauration, PSP légal, marge et validation juridique.
+
+## Complément EventOS V2 — 7 novembre 2026
+
+Avant tout lot V2, lire les nouvelles spécifications [25](docs/eventos-v2/25-TAXONOMIE-EVENEMENTS-DROITS.md) à [29](docs/eventos-v2/29-GATES-ROADMAP-ET-DECISIONS.md). **Commencer toujours par P1-01** tant que ce gate n'est pas clos. Ne jamais considérer un export PDF/PNG/JPEG/WebP comme une émission de nouveau droit. INVITATION, TICKET, ACCREDITATION, ACCESS_PASS et ANNOUNCEMENT ne partagent ni leurs règles commerciales ni leurs droits d'admission ; seul le moteur de rendu doit être commun. Les concepts nouveaux sont des plans, pas des capacités livrées.

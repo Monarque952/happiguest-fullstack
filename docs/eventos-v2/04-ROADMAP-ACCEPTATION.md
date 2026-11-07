@@ -119,3 +119,14 @@ P0 -> P1 -> P2 -> P3 -> P4 -> P5 -> P6. Des tranches de P4 peuvent avancer aprè
 - Aucun secret ni donnée personnelle introduits dans le dépôt, journaux ou captures.
 - Mesure du succès/failure et capture des erreurs.
 - Pas de nouvelle déclaration de complétude sans preuves d'intégration.
+
+## Extension de la roadmap sans changement des gates — 7 novembre 2026
+
+- **P1** inchangée : P1-01 isolation avant tout ajout produit.
+- **P2** : eventKind/admissionMode, sessions/lieux, groupes, délégations agence sous contrôle tenant et devis/paiements.
+- **P3** : parcours invitation complet avec preview inactif, QR serveur, PDF/image multi-profil, RSVP, groupes/admissions partielles et partage manuel, impression selon BAT.
+- **P4** : règles par session/zone/porte, contrôle groupe et multi-scanners sans double usage.
+- **P5** : billet payé/gratuit, accréditation, pass et événement hybride, réutilisant le renderer P3 mais pas les cycles commerciaux d'invitation.
+- **P6** : tests de compression images, impression, QR, permissions agence, coûts, juridiction, continuité et plusieurs catégories événements.
+
+Tests additionnels TAX/MEDIA/DOM/UX-C de [29](29-GATES-ROADMAP-ET-DECISIONS.md). Un livrable graphique n'est pas une fonctionnalité validée : conserver preuves par PR et gates existants.

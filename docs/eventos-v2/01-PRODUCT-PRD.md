@@ -96,3 +96,15 @@ Place de marché publique nationale, messagerie gratuite illimitée, moteur de p
 - Interface plate/minimaliste cohérente ; affichage du prix final et de ses composantes, sans frais surprises.
 - Accessibilité clavier/étiquettes/sémantique des erreurs et contraste vérifiés.
 - Français prioritaire, architecture de traduction extensible ; heures et devises explicites.
+
+## Complément PRD — 7 novembre 2026
+
+- PRD-26 : distinguer eventKind, admissionMode et documentKind ; invitation, ticket, accréditation, pass et annonce ne sont pas interchangeables.
+- PRD-27 : événement multi-cérémonies/sessions/lieux et itinéraires associés avec droits distincts.
+- PRD-28 : couples/familles/groupes : capacité autorisée, RSVP partiel, admissions partielles atomiques.
+- PRD-29 : exports PDF numériques/print et PNG/JPEG/WebP (9:16, 4:5, 1:1) d'un document émis, **sans dupliquer droit, QR ou consommation**.
+- PRD-30 : agences partenaires avec délégation client explicite, révocable et auditée.
+- PRD-31 : aperçu avant paiement sans QR actif ; distinction préparation de partage, envoi prestataire et livraison confirmée.
+- PRD-32 : vente de billets et allocation d'accréditations avec cycles de vie, remboursements et droits propres.
+
+Règles détaillées : [25](25-TAXONOMIE-EVENEMENTS-DROITS.md), [26](26-RENDU-PDF-IMAGE-PARTAGE.md), [28](28-PARCOURS-METIER-COMPLETS.md). Ces fonctions sont **à construire**, pas disponibles dans la V1.

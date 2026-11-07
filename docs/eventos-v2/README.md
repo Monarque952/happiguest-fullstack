@@ -1,6 +1,6 @@
 # HappiGuest EventOS V2 — Dossier directeur
 
-**Version documentaire :** 0.3.0 — 21 octobre 2026  
+**Version documentaire :** 0.4.0 — 7 novembre 2026 (baseline de code : 21 octobre)  
 **Statut :** Phase 0, dossier de conception autorisé pour préparation du développement ; aucune implémentation V2 livrée  
 **Périmètre :** HappiGuest, invitations privées, contrôle d'accès, billetterie et gestion événementielle  
 **Référence de code analysée :** main @ 78e75f7de3d87478bc8bd74b53bf86a181fd163a (6 octobre 2026)
@@ -79,3 +79,16 @@ Respecter le fichier LICENSE et les documents légaux du dépôt existant. La pl
 ## Prototype UX de référence
 
 - [Concept interactif autonome : organisateur V2](./prototypes/organizer-v2-concept.html) — HTML/CSS/JS autonome, sans API, données réelles, QR ou paiement. La maquette illustre accueil, création de brouillon, tarifs et preview d'invitation. **Ne pas déployer comme produit.** Ouvrir localement dans un navigateur depuis le fichier exporté pour le prévisualiser.
+
+## Actualisation du cadrage au 7 novembre 2026
+
+L'extension ajoute, **sans réécrire le code ni valider le lancement commercial**, un support de divers événements et de pièces distinctes, avec exports PDF numériques et d'impression, PNG, JPEG et WebP pour le partage. Le périmètre des QR historiques, l'architecture Ktor/PostgreSQL/Android/Next.js, l'isolation tenant, le online-first et la priorité P1 restent inchangés.
+
+**Documents complémentaires à consulter :**
+26. [25 — Taxonomie événements, sessions, invitations, billets, accréditations et droits](25-TAXONOMIE-EVENEMENTS-DROITS.md)
+27. [26 — Rendus PDF, images et partage](26-RENDU-PDF-IMAGE-PARTAGE.md)
+28. [27 — Contrats domaines/API/DB et compatibilité](27-CONTRATS-DONNEES-POLITIQUES.md)
+29. [28 — Parcours UX par type d'événement](28-PARCOURS-METIER-COMPLETS.md)
+30. [29 — Phasage, décisions, tests et gates](29-GATES-ROADMAP-ET-DECISIONS.md)
+
+**Précédence :** 25 gouverne la taxonomie et les droits ; 26 les rendus/partages ; 27 les contrats candidats ; 28 les scénarios UX ; 29 les critères additionnels. 04/05/19/24 gardent leur autorité sur sécurité et commercialisation. Aucun prix, test, rendu final ou déploiement n'est validé par ces textes.

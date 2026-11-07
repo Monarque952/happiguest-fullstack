@@ -102,3 +102,9 @@ Pour chaque écran : **loading, empty, success, validation error, conflict/stale
 ## Guide de réalisation
 
 Codex doit implémenter **une tranche fonctionnelle et testable à la fois**, commençant par correction socle P1, puis onboarding/checkout P2, invitations P3, moteur d'accès P4, billets/opérations P5. Ne pas créer toutes les 24 pages en coquilles vides ; chaque écran livré doit être connecté au backend et doté de ses états d'erreur et tests.
+
+## UX différenciée par document et partage — 7 novembre 2026
+
+Conserver les 24 écrans comme inventaire racine ; les composants et scénarios spécifiques sont définis dans [28](28-PARCOURS-METIER-COMPLETS.md). Wizard : d'abord l'objectif (inviter/vendre/accréditer/informer), ensuite les cérémonies, lieux, zones et personnes ; brouillon et aperçu avant la consommation de quota. Dans l'atelier, sélecteur PDF digital/print, PNG, JPEG, WebP et profils 9:16, 4:5, carré, avec reflow sans QR rogné.
+
+Montrer explicitement les états « prêt à partager », « soumis à un fournisseur », « livré confirmé », « lien expiré », « rendu en erreur », « RSVP partiel », « billet en attente de règlement » et « accréditation révoquée ». Une agence doit voir exactement à quel client elle agit. Les permissions et montants proviennent exclusivement du backend. Tests UX-C01..10 et MEDIA-01..12.

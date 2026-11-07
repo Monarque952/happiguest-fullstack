@@ -37,3 +37,15 @@ Le propriétaire du dépôt indique le 21/10/2026 que les échecs des workflows 
 Les documents 00..24 sont présents et lisibles ; branche de code P1 fondée sur main après fusion du dossier ; P1-01 identifié et tests existants localisés ; anomalie CI notée comme non résolue ; accès production non requis pour démarrer les tests d'isolement sur Testcontainers.
 
 **Actuellement :** prêt pour passation documentaire vers Codex, non qualifié pour lancement commercial de V2. Toute revendication contraire requiert preuves.
+
+## Traçabilité supplémentaire — 7 novembre 2026
+
+| Sujet | Norme | Phases | Tests à implémenter | Gate existant |
+|---|---|---|---|---|
+| Événements multi-sessions et groupes | 25, 27 | P2-P4 | TAX-01/02/04/08/09 | G2/G3/G4 |
+| Formats PDF + PNG/JPEG/WebP et partage | 26 | P3/P6 | MEDIA-01..12, UX-C03 | G3/G6 |
+| Billet, accréditation, pass, annonce distincts | 25, 27 | P3/P5 | TAX-03/05/06, DOM-06 | G3/G5 |
+| Agences et exports privés | 27, 28 | P2/P6 | DOM-01/02/08, UX-C05 | G2/G6 |
+| UX et cas d'erreur | 28 | P2-P6 | UX-C01..10 | G2-G6 |
+
+Les IDs ne prouvent pas que ces tests existent. Les gates de sécurité et NO-GO commercial demeurent inchangés. Voir [29](29-GATES-ROADMAP-ET-DECISIONS.md).

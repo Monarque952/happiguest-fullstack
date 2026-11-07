@@ -111,3 +111,12 @@ Online-first central pour décisions finales. Réseau mobile de secours, disposi
 ## Conséquences
 
 Architecture moins rapide à amorcer qu'un simple CRUD, mais elle préserve la sécurité d'accès et la capacité de vendre des produits distincts. L'unification des droits d'accès constitue le pivot technique de P4/P5, non une obligation de réécrire tous les modules dès P1.
+
+## Décisions de conception additionnelles — 7 novembre 2026
+
+- **ADR-009 :** eventKind, admissionMode et documentKind sont indépendants ; EventSession et Venue composent un événement multi-cérémonies. Pas de rôle ou droit implicitement créé par type d'événement.
+- **ADR-010 :** un DocumentDefinition versionné émis une fois produit plusieurs DocumentArtifact PDF/PNG/JPEG/WebP ; seul AccessEntitlement/Credential gouverne l'accès. Une annonce ne reçoit pas de QR d'admission. Rendu/retry ne consomme pas un nouveau quota.
+- **ADR-011 :** AgencyDelegation exige consentement du client, portée, expiration, révocation et audit ; aucune lecture inter-tenant implicite.
+- **ADR-012 :** migrations uniquement additives et compatibles V1 ; respecter les QR externes historiques, l'OpenAPI actuel et les protections transactionnelles. Aucune route/table candidate de [27](27-CONTRATS-DONNEES-POLITIQUES.md) ne devient obligatoire sans inventaire et ADR d'implémentation.
+
+Voir [25](25-TAXONOMIE-EVENEMENTS-DROITS.md) et [26](26-RENDU-PDF-IMAGE-PARTAGE.md).
