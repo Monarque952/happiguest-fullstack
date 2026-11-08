@@ -101,3 +101,20 @@ Les PDF/images d'invitation, billet, accréditation, pass et annonce ne sont **j
 ## QR unifié RSVP / accès — norme prioritaire du 7 novembre 2026
 
 **Norme UQR ajoutée le 7 novembre 2026 :** [32 — QR unifié à double usage RSVP et admission](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md). Pour toute invitation avec droit d'accès/RSVP, **un seul QR URL HTTPS opaque** ouvre le RSVP sur un lecteur ordinaire et le contrôle d'accès transactionnel sur le scanner HappiGuest authentifié ; pas de QR séparé et aucune admission par la page publique. Valeur strictement identique sur toutes variantes PDF/images imprimées et générées localement ; héritage V1 conservé, tokens protégés et aucun fichier final serveur. Tests bloquants **UQR-01..16** avant offre commerciale.
+
+
+## Index Figma EventOS pour l'implémentation — 8 novembre 2026
+
+**Fichier maître :** https://www.figma.com/design/T6c2zDOQW0mgk2AiegP3kt
+
+Le projet Figma contient 30 pages, dont les parcours métier, les états d'erreur/reprise, les dialogues CRUD, les formats de documents et les cas particuliers Android/QR. Les documents suivants constituent la **passation de conception** :
+
+| Document | Contenu |
+|---|---|
+| [33](33-FIGMA-ECRANS-CODEX.md) | 343 maquettes métier des pages 01–19 et IDs d'origine |
+| [34](34-FIGMA-ETATS-CRUD-ET-PROTO.md) | 212 états UX et 160 dialogues CRUD |
+| [35](35-FIGMA-TEMPLATES-MANIFEST.md) | 30 masters et 77 cadres documentaires |
+| [36](36-FIGMA-RECONCILIATION-API-QR-MEDIA.md) | 76 variantes complémentaires : largeur 320/360, API actuelle, terrain Android et QR V2 |
+| [37](37-CODEX-CONTRATS-UX-ET-RECETTE.md) | Parcours, contrats conceptuels, règles d'autorité, cas limites et tests de réception |
+
+**Niveau de maturité : conception seulement.** Les écrans ne sont pas des fonctions implémentées. Un QR de maquette n'est pas un token réel, les boutons Figma ne produisent aucune admission ni paiement, et les formats Figma ne sont pas un moteur de rendu local. L'OpenAPI/code existant et les normes 30/32 doivent être vérifiés. **Ne pas interpréter cette livraison comme levée des gates P1 ou feu vert commercial.**
