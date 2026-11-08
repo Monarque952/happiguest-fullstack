@@ -94,3 +94,16 @@ Lire maintenant [25](25-TAXONOMIE-EVENEMENTS-DROITS.md), [26](26-RENDU-PDF-IMAGE
 ## QR unifié RSVP / accès — norme prioritaire du 7 novembre 2026
 
 **Contrainte Codex P2/P3/P4 :** respecter [32](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md) : le QR d'une invitation RSVP est une URL HTTPS canonique commune aux lecteurs standards et au scanner Android. **Ne pas créer deux QR ni faire suivre l'URL par l'application de contrôle** ; les APIs RSVP et admissions restent séparées. En P3 fournir le rendu local stable et page RSVP, en P4 parser strictement URL, protéger l'accès, tester V1/legacy et UQR-01..16. P1-01 reste inchangé.
+
+
+## Complément de passation Figma — 8 novembre 2026
+
+Le fichier Figma EventOS actuel dispose maintenant de maquettes natives et de manifestes d'IDs exploitables. **Le premier lot de code reste P1-01 et tous les gates P1 précédents restent bloquants.** L'inventaire UX n'autorise pas l'implémentation anticipée des phases P2–P5.
+
+- [33 — écrans métier vérifiés](33-FIGMA-ECRANS-CODEX.md) : 343 écrans de base, liens directs vers les frames Figma.
+- [34 — états UX et CRUD](34-FIGMA-ETATS-CRUD-ET-PROTO.md) : 212 états de parcours et 160 dialogues desktop/mobile.
+- [35 — modèles de documents Figma](35-FIGMA-TEMPLATES-MANIFEST.md) : **30 masters et 77 références de format existent désormais dans Figma**. Ils ne constituent pas un moteur PDF/PNG opérationnel ni une validation des tests CAT/NS.
+- [36 — réconciliation API, Android, QR et responsive](36-FIGMA-RECONCILIATION-API-QR-MEDIA.md) : 76 écrans complémentaires, pages 25/26/27/29.
+- [37 — contrat Codex et recette](37-CODEX-CONTRATS-UX-ET-RECETTE.md) : données conceptuelles, transitions sécurisées, autorité et critères de tests.
+
+**Fichier source :** https://www.figma.com/design/T6c2zDOQW0mgk2AiegP3kt. Les frames Figma restent des maquettes et non une preuve de disponibilité des APIs. Éviter toute reconstruction graphique libre ; signaler et valider les écarts Figma↔contrats API. QR des invitations RSVP à accès unique (norme UQR), rendus personnalisés strictement locaux (norme NS). Ne pas altérer les flux V1 sans stratégie approuvée de migration.
