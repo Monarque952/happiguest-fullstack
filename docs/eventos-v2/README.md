@@ -116,5 +116,6 @@ Le projet Figma contient 30 pages, dont les parcours métier, les états d'erreu
 | [35](35-FIGMA-TEMPLATES-MANIFEST.md) | 30 masters et 77 cadres documentaires |
 | [36](36-FIGMA-RECONCILIATION-API-QR-MEDIA.md) | 76 variantes complémentaires : largeur 320/360, API actuelle, terrain Android et QR V2 |
 | [37](37-CODEX-CONTRATS-UX-ET-RECETTE.md) | Parcours, contrats conceptuels, règles d'autorité, cas limites et tests de réception |
+| [38](38-AUDIT-COUVERTURE-FIGMA.md) | Audit de couverture des 791 frames et limites des validations statiques |
 
 **Niveau de maturité : conception seulement.** Les écrans ne sont pas des fonctions implémentées. Un QR de maquette n'est pas un token réel, les boutons Figma ne produisent aucune admission ni paiement, et les formats Figma ne sont pas un moteur de rendu local. L'OpenAPI/code existant et les normes 30/32 doivent être vérifiés. **Ne pas interpréter cette livraison comme levée des gates P1 ou feu vert commercial.**
