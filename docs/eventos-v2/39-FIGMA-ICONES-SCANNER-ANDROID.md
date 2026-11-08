@@ -6,7 +6,7 @@
 ## Couverture vérifiée
 
 - 66 composants d'icônes vectorielles 24 × 24 px, bibliothèque HappiGuest page 30.
-- 29 écrans Android natifs détaillés, page 31.
+- 35 écrans Android natifs détaillés, page 31, incluant variantes caméra, préférences et quantités.
 - Écrans scanner existants des pages 11 et 27 mis à niveau en conservant les IDs Figma des parcours historiques.
 - Navigations et états iconographiques déployés dans les parcours métier, l'atlas d'états UX, les dialogues CRUD, et les variantes 320/360 px.
 - Des liens prototypes relient les actions non destructives et les états en attente ; ils ne déclenchent aucune entrée ni mutation réelle.
@@ -23,7 +23,7 @@
 8. L'interface doit préserver les éléments tactiles accessibles, l'usage à une main, la lisibilité en faible lumière, les repères caméra et un retour visuel/haptique distinct pour ADMIT/DENY/REVIEW.
 9. Utiliser la page 31 comme cible visuelle **prioritaire** pour le scanner moderne ; les frames 11C/27B ont été rafraîchies pour conserver les références historiques, mais leurs flux restent subordonnés aux tests Android et API.
 
-## 29 écrans Android conçus
+## 35 écrans Android conçus
 
 | Code | Écran natif | Figma |
 |---|---|---|
@@ -56,6 +56,13 @@
 | `31AA` | Bien utiliser le scanner | [188:1146](https://www.figma.com/design/T6c2zDOQW0mgk2AiegP3kt?node-id=188-1146) |
 | `31AB` | Choisir la caméra | [188:1230](https://www.figma.com/design/T6c2zDOQW0mgk2AiegP3kt?node-id=188-1230) |
 | `31AC` | Lecture caméra interrompue | [188:1351](https://www.figma.com/design/T6c2zDOQW0mgk2AiegP3kt?node-id=188-1351) |
+
+| `31AD` | Réglages · Torche par défaut activée | [208:1101](https://www.figma.com/design/T6c2zDOQW0mgk2AiegP3kt?node-id=208-1101) |
+| `31AE` | Réglages · Retour haptique désactivé | [208:1205](https://www.figma.com/design/T6c2zDOQW0mgk2AiegP3kt?node-id=208-1205) |
+| `31AF` | Caméra frontale sélectionnée | [208:1312](https://www.figma.com/design/T6c2zDOQW0mgk2AiegP3kt?node-id=208-1312) |
+| `31AG` | Admission familiale · 1 sur 3 | [208:1414](https://www.figma.com/design/T6c2zDOQW0mgk2AiegP3kt?node-id=208-1414) |
+| `31AH` | Admission familiale · 2 sur 3 | [208:1539](https://www.figma.com/design/T6c2zDOQW0mgk2AiegP3kt?node-id=208-1539) |
+| `31AI` | Admission familiale · 3 sur 3 | [208:1664](https://www.figma.com/design/T6c2zDOQW0mgk2AiegP3kt?node-id=208-1664) |
 
 ## Bibliothèque des composants d'icônes
 
@@ -130,7 +137,7 @@
 
 ## Garde-fous QA et recette
 
-- Contrôles Figma exécutés sur la page 31 : 29 frames, 413 instances d'icônes et 170 interactions de navigation, sans texte hors cadre dans le contrôle structurel.
+- Dernier contrôle statique Figma sur la page 31 : 35 frames, 509 instances d'icônes et 219 interactions de navigation, sans texte hors cadre dans le contrôle structurel.
 - Les commandes affichées dans Figma sont des prototypes. Tests Android réels requis : disponibilité caméra, permissions runtime, focus, lecture petit QR, torche, changement de caméra, perte de réseau et échecs TLS.
 - Contrôle de cadrage sur téléphone 360–412 px, tailles de police Android augmentées, zoom, rotation, gestes, navigation système, TalkBack et état clavier.
 - Tester les 16 exigences UQR et les scénarios ADMIT/DENY/REVIEW de la documentation 32 avant lancement du scanner V2.
@@ -144,3 +151,7 @@
 - [Réconciliation de l'API et Android](36-FIGMA-RECONCILIATION-API-QR-MEDIA.md)
 - [Contrat d'implémentation Codex](37-CODEX-CONTRATS-UX-ET-RECETTE.md)
 - [Audit de couverture antérieur, hors nouveaux écrans](38-AUDIT-COUVERTURE-FIGMA.md)
+
+## Variantes interactives complémentaires
+
+Les contrôles de réglages possèdent des représentations de torche activée/désactivée, vibration activée/désactivée et sélection de la caméra arrière/frontale. Le sélecteur de groupe possède les états 1, 2 et 3 personnes, avec boutons +/− visuellement désactivés aux bornes de capacité. Les liens Figma permettent de naviguer entre ces états de présentation uniquement ; les contraintes de quota et la transaction réelle doivent rester calculées côté serveur.
