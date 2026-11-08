@@ -107,3 +107,6 @@ Le fichier Figma EventOS actuel dispose maintenant de maquettes natives et de ma
 - [37 — contrat Codex et recette](37-CODEX-CONTRATS-UX-ET-RECETTE.md) : données conceptuelles, transitions sécurisées, autorité et critères de tests.
 
 **Fichier source :** https://www.figma.com/design/T6c2zDOQW0mgk2AiegP3kt. Les frames Figma restent des maquettes et non une preuve de disponibilité des APIs. Éviter toute reconstruction graphique libre ; signaler et valider les écarts Figma↔contrats API. QR des invitations RSVP à accès unique (norme UQR), rendus personnalisés strictement locaux (norme NS). Ne pas altérer les flux V1 sans stratégie approuvée de migration.
+
+
+**Extension UX du 8 novembre — scanner Android et icônes :** consulter [39 — Iconographie et parcours scanner](39-FIGMA-ICONES-SCANNER-ANDROID.md), ainsi que la page Figma 31 pour les interfaces natives CameraX/ADMIT/DENY/REVIEW et la page 30 pour les 66 icônes vectorielles. Les écrans principaux 11 et 27 ont été actualisés en conservant les identifiants. Les prototypes Figma ne sont pas des transactions d'admission et ne remplacent aucun gate P1/UQR/NS.
