@@ -29,4 +29,12 @@ La sauvegarde/restauration et les autres preuves P1-05 restent indispensables av
 
 ## État
 
-**Préparation documentaire en revue. P1-01 non commencé. Aucun test applicatif exécuté. Aucun fichier de code modifié. Cette consolidation ne devient normative pour `main` qu'après revue et fusion.**
+**État au commit de préparation `f28b367` :** dossier documentaire prêt à la revue ; P1-01 non commencé ; aucun test applicatif local exécuté ; aucun fichier de code modifié. À ce moment, les décisions consolidées n'étaient pas encore intégrées à `main`.
+
+## Clôture de la préparation — mise à jour après fusion
+
+- La PR #69, contenant cette consolidation, a été fusionnée dans `main` le 10 novembre 2026 à `10:25:54Z`, sous le commit `2528c2ec3669460539f067d7d1bc0ef06a8a5659`. La PR #68 a été fermée comme remplacée par la #69 à `10:26:30Z`.
+- La CI Android de `main` a réussi (run `42799090414`) : tests unitaires, lint et build debug sous JDK 21.
+- Le workflow Backend CI a été déclenché sur `main` (run `42800486612`) et a réussi : tests backend et contrôles statiques, puis construction de l'image Docker.
+- Ces résultats GitHub lèvent le doute de capacité du runner backend observé avant la fusion. Ils ne prouvent pas une validation Android sur appareil, un déploiement production, une sauvegarde/restauration ou une acceptation commerciale/légale.
+- P1-01 demeure non commencé. Il peut maintenant démarrer sur une branche dédiée issue du `main` fusionné, avec les tests d'autorisation négatifs listés plus haut comme premier travail. La protection de branche reste non vérifiée en raison du HTTP 403 GitHub consigné ci-dessus.
