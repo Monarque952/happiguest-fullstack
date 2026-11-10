@@ -9,7 +9,7 @@
 | Multi-tenant / DB | ARCH-01..05, ADR-002 | P1-01/03 | TEN-01..06 | G1 |
 | Quotes / prix | PRD-04/05, COM-N01..04 | P2-03 | COM-01, UX-T03 | G2 |
 | Paiements | PRD-05/06, ARCH-06..10 | P2-04/05 | PAY-01..06, COM-02 | G2 |
-| Invitation QR / scan | PRD-10/13, ADR-006 | P3-01/03 | QR-01..04, TMP-05/08 | G3 |
+| Invitation QR / scan | PRD-10/13/35/36, ADR-006/014 | P3-01/03 + P4-03 | QR-01..04, UQR-01..16, TMP-05/08 | G3/G4 |
 | Templates | PRD-11, UX-01..10 | P3-02/05 | TMP-01..04, UX-T06 | G3 |
 | Guests + RSVP | PRD-12/14/15/16 | P1-06, P3-03/04 | RSVP-01/02, UX-T05 | G3 |
 | Contrôle d'accès | PRD-19..22, ADR-003/008 | P4-01..05 | ADM-01..04, UX-T08 | G4 |
@@ -34,9 +34,9 @@ Le propriétaire du dépôt indique le 21/10/2026 que les échecs des workflows 
 
 ## Définition de « transfert prêt »
 
-Les documents 00..24 sont présents et lisibles ; branche de code P1 fondée sur main après fusion du dossier ; P1-01 identifié et tests existants localisés ; anomalie CI notée comme non résolue ; accès production non requis pour démarrer les tests d'isolement sur Testcontainers.
+Le dossier 00..33 doit être accessible et cohérent ; la branche de code P1 doit partir du `main` autoritatif après revue/acceptation des documents ; P1-01 et ses tests sont identifiés. Les tests d'isolement n'exigent pas l'accès production ; ils exigent toutefois une base PostgreSQL de test (Testcontainers ou équivalent).
 
-**Actuellement :** prêt pour passation documentaire vers Codex, non qualifié pour lancement commercial de V2. Toute revendication contraire requiert preuves.
+**État historique au 21 octobre 2026 :** prêt pour passation documentaire, non qualifié pour lancement commercial. La situation de préparation au 10 novembre est consignée dans [33](33-PREPARATION-P1-2026-11-10.md) ; elle ne constitue pas une validation des tests ni un GO commercial.
 
 ## Traçabilité supplémentaire — 7 novembre 2026
 

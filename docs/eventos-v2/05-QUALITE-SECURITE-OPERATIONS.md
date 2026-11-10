@@ -31,7 +31,7 @@
 | QR-01 | Générer 100k QR au banc d'essai | Pas de collision observée ; génération cryptographique et contrainte DB |
 | QR-02 | QR révoqué ou remplacé | Refus immédiat aux portiques |
 | QR-03 | QR d'un tenant dans autre événement | Refus sans fuite d'informations |
-| QR-04 | QR brut dans URL ou analytics | Zéro occurrence |
+| QR-04 | QR V2 : URL tokenisée absente des logs, analytics, Referer, erreurs, traces et paramètres de requête ; seul le QR prévu la transporte | Zéro fuite hors du QR autorisé ; tests UQR-11 et UQR-15 |
 | RSVP-01 | Invité DECLINED scanné | Refus selon politique PRD-15 |
 | RSVP-02 | Invitation groupe RSVP partiel | Capacité et participants cohérents |
 | ADM-01 | Deux scanners arrivent au même instant | Une seule consommation quand usage unique |

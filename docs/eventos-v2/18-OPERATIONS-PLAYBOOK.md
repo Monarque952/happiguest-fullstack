@@ -77,7 +77,7 @@ Aucune promesse de délais chiffrés d'intervention 24/7 sans équipe, astreinte
 
 Avant chaque événement, vérifier le fichier **réellement distribué** (PDF/image) et le scanner sur appareils représentatifs ; contrôler les dates/lieux de chaque cérémonie, le nombre de bénéficiaires et les accès par session. Un fichier retransmis peut contenir un QR valide : vérifier le droit serveur et les annulations avant de laisser entrer. La perte réseau n'autorise jamais une fausse admission confirmée.
 
-En échec de rendu, relancer le job idempotent sans nouvelle émission ou paiement ; en erreur d'adresse/salle, produire révision/notification et traiter les anciens artefacts suivant politique ; en groupe partiellement admis, afficher et mettre à jour le solde transactionnel ; en révocation d'agence, interrompre tous les nouveaux téléchargements du client. Ne pas exposer les QR en clair dans incidents ou captures diffusées.
+En échec de rendu local, réessayer sur l'appareil sans nouvelle émission ni paiement ; aucun job serveur ni artefact personnalisé n'existe. En erreur d'adresse/salle, produire une révision à partir du payload métier autorisé et demander au client de régénérer son fichier ; appliquer la politique de révocation aux anciens credentials sans chercher une copie serveur. En groupe partiellement admis, afficher et mettre à jour le solde transactionnel ; en révocation d'agence, interrompre tout nouvel accès au payload. Ne pas exposer URL tokenisée, QR ou fichier personnel dans les incidents ou captures diffusées.
 
 ## Règles complémentaires prioritaires — 7 novembre 2026
 

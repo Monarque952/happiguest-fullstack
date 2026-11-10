@@ -6,7 +6,7 @@
 
 - JSON UTF-8 ; timestamps RFC3339 timezone-aware en UTC sur fil, fuseau IANA propre à l'événement conservé pour affichage.
 - Auth backend, tenant résolu depuis membership actif, pas depuis un paramètre arbitraire. Routes publiques séparées des routes organisateur.
-- Identifiants serveur UUID non séquentiels. Aucun QR secret dans query params, metrics ou logs.
+- Identifiants serveur UUID non séquentiels. Le QR V2 prévu contient une URL HTTPS à token opaque ; ne jamais recopier cette URL dans les paramètres d'API, métriques, logs, traces, erreurs ou Referer. Voir [32](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md).
 - Error envelope cohérent avec le backend V1 : status HTTP, code stable, message sûr, requestId, fieldErrors facultatifs ; adapter les noms à l'enveloppe existante.
 - Idempotency-Key sur mutations créant paiement, commande, droits, invitation/billet ou admission ; scope (principal, opération, tenant, payload canonicalisé) et TTL documentés.
 - Concurrence optimiste sur modifications via version/If-Match lorsque pertinent, pas overwrites silencieux.

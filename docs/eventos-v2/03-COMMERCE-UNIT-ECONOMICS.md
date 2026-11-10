@@ -12,6 +12,8 @@ Tarifs initiaux exprimés par le porteur du produit, **à conserver provisoireme
 | TICKET-STANDARD | À définir | billet payant émis/vendu | Commission service (pourcentage + fixe ou crédit par billet), frais PSP séparés et barème pays ; publication seulement après calcul de marge et conformité |
 | ENTERPRISE-EVENT | Devis | projet/prestation | Multi-gate, forte affluence, service spécial, matériel, sécurité/production et contrat avec jalons |
 
+**Correspondance des identifiants :** les noms économiques des trois offres d'invitation ci-dessus sont des libellés de cadrage. Leurs SKU applicatifs proposés pour les futurs contrats sont `HG-INV-SELF`, `HG-INV-ASSIST` et `HG-INV-PRINT`, respectivement définis dans [10](10-OFFRES-CONDITIONS-NORMATIVES.md). Ne pas créer un produit distinct par alias. Ces prix et SKU restent soumis aux validations économiques, juridiques et PSP.
+
 **Règle COM-01 :** définir précisément « invitation » (un document émis), « personne autorisée » (un access entitlement) et « ticket vendu » (unité commerciale distincte). Une invitation groupe doit avoir capacité maximum et politique d'accès par forfait ; sinon arbitrage commercial et risques de marge.
 
 **Règle COM-02 :** la quantité facturée est irréversible après émission sauf avoir autorisé ; prévisualisation non facturée et brouillon non consommateur. Avoir/remboursement gère explicitement les entitlements déjà émis.

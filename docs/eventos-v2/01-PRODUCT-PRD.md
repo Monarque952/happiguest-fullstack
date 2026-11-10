@@ -48,7 +48,7 @@ La propriété de compte plateforme est distincte de la propriété d'organisati
 
 ## 4. Invitations, invités et communication
 
-**PRD-10** Génération serveur d'un identifiant d'accès non prédictible et unique ; cryptographie sécurisée, au moins 128 bits d'entropie ; absence de QR en logs, URLs publiques non destinées à cet usage ou analytics. Les QR issus d'organisateurs historiques sont acceptés via un chemin d'import distinct, vérifié et sans collision.
+**PRD-10** Génération serveur d'un identifiant d'accès non prédictible et unique ; cryptographie sécurisée, au moins 128 bits d'entropie. Les QR V1 importés restent compatibles selon un chemin vérifié. En V2, l'URL canonique tokenisée n'est permise que comme contenu du QR d'invitation prévu par PRD-35 ; elle est un secret porteur et ne doit jamais apparaître dans les journaux, analytics, Referer, erreurs ou traces. Voir [32](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md).
 
 **PRD-11** Modèles paramétrables de carte digitale et physique, avec zones éditables sécurisées (noms, heures, lieu, message, thème, logo, codes), aperçu et rendu stable en export ; zéro superposition imprévue et prise en charge des petits écrans.
 

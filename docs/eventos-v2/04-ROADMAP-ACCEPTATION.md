@@ -53,7 +53,7 @@ P0 -> P1 -> P2 -> P3 -> P4 -> P5 -> P6. Des tranches de P4 peuvent avancer aprè
 
 | ID | Taille | Livraison vérifiable |
 |---|---|---|
-| P3-01 | M | Générateur de QR secrets opaques, rotation/révocation, coexistence avec QR historiques |
+| P3-01 | M | Émission idempotente du QR V2 unique contenant l'URL HTTPS canonique tokenisée, révocation/rotation explicites, protection contre les fuites et compatibilité QR/lien V1 ; critères UQR-01..16 |
 | P3-02 | L | Catalogue modèles numériques, aperçu/export stable, rendu responsive, personnalisation sûre |
 | P3-03 | M | Émission, import CSV, déduplication, quotas et droits de groupe |
 | P3-04 | M | RSVP, réponse invite, capacité, communications et consentements |

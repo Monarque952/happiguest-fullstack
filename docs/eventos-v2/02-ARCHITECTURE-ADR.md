@@ -86,7 +86,7 @@ Noms de tables et migrations finaux restent sujets à revue ; ne pas créer ces 
 
 - Secret opaque aléatoire avec entropie >=128 bits ; unique et non réutilisable ; pas de séquence/incrément susceptible d'énumération.
 - Évaluation sécurité du stockage : empreinte/lookup avec pepper si compatible aux contraintes d'index et de résolution, ou secret chiffré ; pas de migration sauvage du qr_value historique.
-- QR de scanner réservé à la décision d'accès. Lien public RSVP séparé et tokenisé ; aucun QR brut dans URL, télémétrie ou analytics.
+- Pour V1, conserver le QR opaque de contrôle et le lien RSVP distincts. Pour V2, appliquer ADR-014 : le QR unique encode l'URL HTTPS canonique prévue pour l'invitation ; son token est un secret porteur. Ne jamais le divulguer dans logs, télémétrie, analytics, Referer, erreurs ou paramètres de requête. Les pages RSVP et la décision d'accès restent des opérations distinctes.
 - Rotation/révocation atomique ; émission liée à l'entitlement ; une admission vérifie le droit courant côté serveur.
 - Pour les anciennes invitations QR externe, maintenir l'import et les lectures de compatibilité jusqu'à plan de retrait explicitement approuvé.
 

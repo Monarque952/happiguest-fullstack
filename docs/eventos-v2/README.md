@@ -1,8 +1,10 @@
 # HappiGuest EventOS V2 — Dossier directeur
 
-**Version documentaire :** 0.5.0 — 7 novembre 2026 (baseline de code : 21 octobre)  
-**Statut :** Phase 0, dossier de conception autorisé pour préparation du développement ; aucune implémentation V2 livrée  
-**Périmètre :** HappiGuest, invitations privées, contrôle d'accès, billetterie et gestion événementielle  
+**Version documentaire :** 0.5.0 — 7 novembre 2026 (baseline de code : 21 octobre)
+
+**Statut :** Phase 0, dossier de conception autorisé pour préparation du développement ; aucune implémentation V2 livrée
+
+**Périmètre :** HappiGuest, invitations privées, contrôle d'accès, billetterie et gestion événementielle
 **Référence de code analysée :** main @ 78e75f7de3d87478bc8bd74b53bf86a181fd163a (6 octobre 2026)
 
 ## Décision directrice
@@ -90,6 +92,10 @@ L'extension ajoute, **sans réécrire le code ni valider le lancement commercial
 28. [27 — Contrats domaines/API/DB et compatibilité](27-CONTRATS-DONNEES-POLITIQUES.md)
 29. [28 — Parcours UX par type d'événement](28-PARCOURS-METIER-COMPLETS.md)
 30. [29 — Phasage, décisions, tests et gates](29-GATES-ROADMAP-ET-DECISIONS.md)
+31. [30 — Rendu local, zéro fichier serveur](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md)
+32. [31 — Catalogue Figma initial](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md)
+33. [32 — QR unifié RSVP et accès](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md)
+34. [33 — Rapport de préparation P1 du 10 novembre 2026](33-PREPARATION-P1-2026-11-10.md)
 
 **Précédence :** 25 gouverne la taxonomie et les droits ; 26 les rendus/partages ; 27 les contrats candidats ; 28 les scénarios UX ; 29 les critères additionnels. 04/05/19/24 gardent leur autorité sur sécurité et commercialisation. Aucun prix, test, rendu final ou déploiement n'est validé par ces textes.
 
