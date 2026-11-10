@@ -1,8 +1,8 @@
 # 07 — Passation technique à Codex : protocole d'exécution
 
-**Édition :** 21 octobre 2026. Document de travail, non ordre de déploiement.
+**Édition initiale :** 21 octobre 2026. Addenda documentaires jusqu'au 10 novembre 2026. Document de travail, non ordre de déploiement.
 **Entrée de référence :** PR #67, branche planning/eventos-v2-phase0-20261021.
-**État :** documentation disponible ; code V2 non implémenté ; première phase de code autorisable seulement après revue du dossier.
+**État initial :** documentation disponible ; code V2 non implémenté sur le `main` de référence ; première phase de code seulement après revue du dossier et vérification du HEAD courant. Voir le rapport de préparation [33](33-PREPARATION-P1-2026-11-10.md) pour le dernier état vérifié.
 
 ## But de la mission de Codex
 
@@ -15,7 +15,7 @@ Implémenter HappiGuest EventOS V2 **incrémentalement**, à partir du système 
 3. docs/eventos-v2/01-PRODUCT-PRD.md et 02-ARCHITECTURE-ADR.md.
 4. docs/eventos-v2/03-COMMERCE-UNIT-ECONOMICS.md (NE PAS transformer les hypothèses en barème contractuel).
 5. docs/eventos-v2/04-ROADMAP-ACCEPTATION.md et 05-QUALITE-SECURITE-OPERATIONS.md.
-6. docs/eventos-v2/06-DECISIONS-VALIDATIONS.md, 08-BACKLOG-P1.md et l'ensemble des documents 10 à 24.
+6. docs/eventos-v2/06-DECISIONS-VALIDATIONS.md, 08-BACKLOG-P1.md, 09-UX-FLOWS.md et les documents 10 à 33, en respectant leurs règles de précédence.
 7. Scripts, migrations, OpenAPI, CI et tests existants : vérifier effectivement l'état courant avant toute modification.
 
 ## Contrat de modification
@@ -25,7 +25,7 @@ Implémenter HappiGuest EventOS V2 **incrémentalement**, à partir du système 
 - **Ne jamais modifier les fichiers Flyway V1..V11 historiques** ; créer des versions additives numérotées après inventaire des migrations présentes au moment de coder.
 - **Ne pas accélérer vers P2/P3/P5** avant gate P1 de sécurité et d'intégrité ; le support commercial ne peut masquer les défauts multi-tenant.
 - **Ne pas supprimer l'authentification, le contrôle de capacité, l'idempotence et le SELECT FOR UPDATE** sous prétexte de refactoriser.
-- **Ne pas stocker** QR brut dans logs/analytics/URL publique ; ne pas introduire Firebase ou dépendance cloud obligatoire.
+- Le QR V2 contient l'URL canonique à token opaque prévue par le document 32 ; traiter cette URL comme secret porteur et ne jamais l'exposer dans logs, analytics, Referer, erreurs, traces ou paramètres de requête. Conserver les formats QR V1 ; ne pas introduire Firebase ou dépendance cloud obligatoire.
 - **Ne pas interpréter un retour navigateur comme paiement réussi** ; attendre preuve PSP serveur signée/rapprochée.
 - **Ne pas traiter les envois de messages, tickets et prestations terrain comme illimités**.
 - **Ne pas déclarer les tests verts** sans logs de la commande exécutée ; signaler tout test bloqué et son motif.
@@ -63,7 +63,7 @@ Implémenter HappiGuest EventOS V2 **incrémentalement**, à partir du système 
 
 ## Qualification initiale CI : vigilance
 
-La PR #67 (commit c1ba9e76c828a9ccfed33372f676340c42871b03) a déclenché le 21 octobre 2026 le workflow Android CI n° 39642488428, conclu en échec : https://github.com/jupi-z/happiguest-fullstack/actions/runs/39642488428 . Le job affichait une liste d'étapes vide dans l'API et le téléchargement des logs renvoyait un 404 BlobNotFound ; **la cause n'a pas pu être établie par les logs disponibles ; le propriétaire indique un blocage de quotas GitHub Actions, qu'il réglera lui-même**. Le workflow Android CI de main au 6 octobre 2026 était noté successful dans GitHub Actions, ce qui n'établit pas l'état présent des dépendances/runner. Ne pas relancer les workflows avant résolution du quota par le propriétaire. Les tests de code P1 devront ensuite être exécutés ; la revue documentaire peut progresser malgré le blocage sans déclarer CI verte.
+La PR #67 a déclenché le 21 octobre 2026 des workflows Android en échec, sans étapes/logs récupérables ; le propriétaire a rapporté un problème de quota, mais cette cause n'a pas été confirmée par les journaux. Cet historique ne prouve pas l'état actuel de GitHub Actions. Au 10 novembre, le workflow Android de la PR #69 (documentation) est réussi, tandis que la #68 échoue sans logs ; aucun de ces résultats ne qualifie le backend. Contrôler le workflow Backend CI sur toute PR de code P1 et consigner le run réel ; ne pas interpréter l'échec sans logs comme une cause racine établie.
 
 ## Format imposé pour la restitution de chaque lot
 
@@ -78,6 +78,19 @@ La PR #67 (commit c1ba9e76c828a9ccfed33372f676340c42871b03) a déclenché le 21 
 ## Critère de transfert effectif à Codex
 
 - Revue du dossier PR #67.
-- CI : dispense documentaire explicitée par le propriétaire (quota déclaré), mais requalification et exécution obligatoire avant tout GO de code ; ne pas déclarer les builds verts.
-- Documentation 00..24 accessible sur branche fusionnée ou branch de travail de Codex.
+- CI : les anciennes erreurs sans logs ne prouvent pas une cause de quota ; un Android CI ultérieur a réussi, mais le backend reste à qualifier. Exécuter les workflows pertinents et citer leurs résultats avant de déclarer un lot validé.
+- Documentation 00..33 accessible sur la branche de travail, avec le cadrage #69 et le rapport de préparation 33 consolidés et relus.
 - Préférence : commencer un lot technique à la fois, et ne pas donner une instruction unique « implémenter tout EventOS ».
+
+## Passation complémentaire — 7 novembre 2026
+
+Lire maintenant [25](25-TAXONOMIE-EVENEMENTS-DROITS.md), [26](26-RENDU-PDF-IMAGE-PARTAGE.md), [27](27-CONTRATS-DONNEES-POLITIQUES.md), [28](28-PARCOURS-METIER-COMPLETS.md), [29](29-GATES-ROADMAP-ET-DECISIONS.md) **avant** la conception des lots P2-P5. Le premier travail reste exclusivement **P1-01** ; ne pas construire les nouveaux exports, tickets ou interfaces dans cette PR. Les cas TAX/MEDIA/DOM/UX-C sont des exigences non exécutées. Une nouvelle fonction requiert ADR, OpenAPI, schéma compatible, tests positifs/négatifs et preuve de revue.
+
+## Décision impérative : génération locale et catalogue Figma — 7 novembre 2026
+
+**Directive P3 et ultérieure impérative :** consulter [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md) et [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md). Ne jamais implémenter de générateur PDF/image serveur, stockage privé d'invitations, worker renderJob, CDN d'artefacts, ou endpoint d'artefact. Générer/sauvegarder seulement dans client Web/Android ; backend renvoie données/credential sous droits. Les modèles Figma sont les seules sources de gabarits initiaux, **pas encore fournis**. P1-01 demeure le seul premier lot de code, aucun nouveau périmètre.
+
+
+## QR unifié RSVP / accès — norme prioritaire du 7 novembre 2026
+
+**Contrainte Codex P2/P3/P4 :** respecter [32](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md) : le QR d'une invitation RSVP est une URL HTTPS canonique commune aux lecteurs standards et au scanner Android. **Ne pas créer deux QR ni faire suivre l'URL par l'application de contrôle** ; les APIs RSVP et admissions restent séparées. En P3 fournir le rendu local stable et page RSVP, en P4 parser strictement URL, protéger l'accès, tester V1/legacy et UQR-01..16. P1-01 reste inchangé.

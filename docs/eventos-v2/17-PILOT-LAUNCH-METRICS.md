@@ -59,3 +59,16 @@ Avant chaque pilote, produire feuille de coûts remplie à partir de devis réel
 ## 6. Décision de mise à l'échelle
 
 Élargir progressivement ville/type/volume seulement après revue des résultats pilotes, réclamations, incidents de passage et coûts unitaires. Les métriques exigent cohorte/date de calcul et exclusion des démonstrations internes.
+
+## Pilotes additionnels — 7 novembre 2026
+
+Qualifier aussi : mariage multi-cérémonies avec deux lieux, invitation famille avec RSVP et admissions partielles ; conférence multi-sessions ; événement hybride billet payant/invitation gratuite ; agence dont le mandat est retiré ; rendu PDF/PNG/JPEG/WebP en 9:16, 4:5 et carré puis partage via applications réelles sur des appareils représentatifs. Mesurer erreurs de rendu, capacité admise, temps de téléchargement, QR illisible après compression, confusion entre émission et livraison, coût d'export/stockage et incidents d'accès. Aucun taux de succès ni rentabilité n'est réputé mesuré au 7 novembre. Voir [26](26-RENDU-PDF-IMAGE-PARTAGE.md), [29](29-GATES-ROADMAP-ET-DECISIONS.md).
+
+## Règles complémentaires prioritaires — 7 novembre 2026
+
+**Pilotes NS/CAT obligatoires** : tests sur vrais appareils (Android, navigateur mobile/desktop) de génération et sauvegarde locale PDF/PNG/JPEG/WebP ; sélecteur de dossier et partage natif ; zéro fichier final dans API, logs, proxy, files workers, stockage objet, CDN ou backup ; perte du fichier et re-rendu local depuis payload autorisé. Revue de **30 masters Figma et 77 frames** avec tests CAT-01..07. Aucune métrique de succès n'est présumée constatée.
+
+
+## Exigence prioritaire de QR unifié à double usage — 7 novembre 2026
+
+Pilotes UQR obligatoires sur deux smartphones et appareils réels : **un même QR** doit ouvrir le RSVP avec caméra standard, puis permettre le contrôle avec app HappiGuest sans ouvrir la page publique. Vérifier RSVP après délai, confirmation partielle, sessions, QR révoqué, scan concurrent, lecteurs tiers, PDF/image après partage/compression, origine HTTPS, liens non tracés et héritage V1. Capturer UQR-01..16 en preuves de test ; aucune métrique réelle supposée. [32](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md).

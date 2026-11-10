@@ -53,7 +53,7 @@ P0 -> P1 -> P2 -> P3 -> P4 -> P5 -> P6. Des tranches de P4 peuvent avancer aprè
 
 | ID | Taille | Livraison vérifiable |
 |---|---|---|
-| P3-01 | M | Générateur de QR secrets opaques, rotation/révocation, coexistence avec QR historiques |
+| P3-01 | M | Émission idempotente du QR V2 unique contenant l'URL HTTPS canonique tokenisée, révocation/rotation explicites, protection contre les fuites et compatibilité QR/lien V1 ; critères UQR-01..16 |
 | P3-02 | L | Catalogue modèles numériques, aperçu/export stable, rendu responsive, personnalisation sûre |
 | P3-03 | M | Émission, import CSV, déduplication, quotas et droits de groupe |
 | P3-04 | M | RSVP, réponse invite, capacité, communications et consentements |
@@ -119,3 +119,23 @@ P0 -> P1 -> P2 -> P3 -> P4 -> P5 -> P6. Des tranches de P4 peuvent avancer aprè
 - Aucun secret ni donnée personnelle introduits dans le dépôt, journaux ou captures.
 - Mesure du succès/failure et capture des erreurs.
 - Pas de nouvelle déclaration de complétude sans preuves d'intégration.
+
+## Extension de la roadmap sans changement des gates — 7 novembre 2026
+
+- **P1** inchangée : P1-01 isolation avant tout ajout produit.
+- **P2** : eventKind/admissionMode, sessions/lieux, groupes, délégations agence sous contrôle tenant et devis/paiements.
+- **P3** : parcours invitation complet avec preview inactif, QR serveur, PDF/image multi-profil, RSVP, groupes/admissions partielles et partage manuel, impression selon BAT.
+- **P4** : règles par session/zone/porte, contrôle groupe et multi-scanners sans double usage.
+- **P5** : billet payé/gratuit, accréditation, pass et événement hybride, réutilisant le renderer P3 mais pas les cycles commerciaux d'invitation.
+- **P6** : tests de compression images, impression, QR, permissions agence, coûts, juridiction, continuité et plusieurs catégories événements.
+
+Tests additionnels TAX/MEDIA/DOM/UX-C de [29](29-GATES-ROADMAP-ET-DECISIONS.md). Un livrable graphique n'est pas une fonctionnalité validée : conserver preuves par PR et gates existants.
+
+## Décision impérative : génération locale et catalogue Figma — 7 novembre 2026
+
+**Amendement P3/P6** : tous les PDF/images sont **rendus et sauvegardés sur l'appareil client** à partir de modèles Figma livrés et du payload JSON métier autorisé, zéro fichier généré côté API, worker, bucket, cache ou backup. P3 réceptionne le catalogue de [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md) (30 masters, 77 frames) et construit un rendu local ; P6 ajoute les validations **NS-01..10** et **CAT-01..07**. Voir [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md). P1 et tous les gates restent inchangés.
+
+
+## QR unifié RSVP / accès — norme prioritaire du 7 novembre 2026
+
+**Gate UQR transversal :** P2/P3 incluent émission du token/URL canonique, portail invité RSVP et rendus locaux d'un QR identique sur PDF/images ; **P4 doit adapter le scanner Android** pour URL → contrôle d'accès serveur sous authentification. Ne pas vendre les nouvelles invitations RSVP V2 avant l'intégration P3+P4 et réussite de **UQR-01..16** ; les QR legacy restent admis selon leurs règles. P6 inclut tests appareils/compression, sessions, RSVP partiel, révocation et protection des tokens. Norme [32](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md).

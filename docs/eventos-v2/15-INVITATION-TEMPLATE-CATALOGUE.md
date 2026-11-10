@@ -11,7 +11,7 @@ Chaque template possède :
 - Variantes `digitalPortrait`, `digitalSquare`, `A6`, `A5` ou format imprimeur approuvé ; responsive avec dispositions propres, pas compression du même PNG.
 - **Référence graphique** : logo officiel disponible sous brand/happiguest-mark.svg ; les thèmes d'événement sont personnalisables et ne doivent pas forcer le violet de l'administration sur chaque faire-part.
 
-## 2. Catalogue des douze modèles d'amorçage
+## 2. Pistes stylistiques historiques — 12 concepts supersédés par le catalogue Figma de 30 masters
 
 | Code | Nom du modèle | Cible | Direction / espace QR |
 |---|---|---|---|
@@ -34,7 +34,7 @@ Ces noms sont de travail. Les motifs doivent être originaux ou licenciés. Évi
 
 - QR avec zone de silence conforme au générateur et au niveau de correction d'erreur documenté ; fond clair uniforme, premier plan très sombre, pas de dégradé, logo ni texture dans la matrice.
 - Taille physique recommandée pour prototype : **au moins 25 × 25 mm** (à confirmer par tests réels de caméra, papier, finition et distance), avec calme visuel autour.
-- Séparer `credential` / `accessToken` du lien RSVP ; la valeur de scan ne doit pas être publiée comme ressource web accessible par énumération.
+- **QR unique à double usage** : une URL HTTPS canonique opaque est encodée dans le QR d'invitation RSVP ; la page publique et le contrôle par scanner authentifié **restent séparés par leurs API/permissions**, et le token URL doit demeurer non énumérable, confidentiel et absent des journaux. Norme [32](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md).
 - Format imprimé **A6 105 × 148 mm** avec **3 mm de fond perdu** par bord comme valeur de travail, si validée par imprimeur ; dimensions export avec bleed 111 × 154 mm. Adaptation à specs imprimeur obligatoire.
 - Rasterisation à **300 ppp** pour les images imprimées, vectoriel/PDF pour textes, lignes, QR si possible ; 105 mm ≈ 1240 pixels et 148 mm ≈ 1748 pixels pour le cadre fini à 300 ppp, données indicatives.
 - Zone de sécurité typographique initiale **5 mm** à l'intérieur du format fini, plus si besoin selon modèle ; aucune coordonnée critique entre coupe et bord perdu.
@@ -43,22 +43,24 @@ Ces noms sont de travail. Les motifs doivent être originaux ou licenciés. Évi
 - Pour un modèle numérique 9:16, viser haute résolution adaptable (ex. 1080 × 1920) sans texte rasterisé flou, proposer partage WhatsApp avec taille/compression mesurées.
 - Contrôles automatiques min/max lignes, taille minimale de typo pour date/lieu, truncation visible interdite, libellé complet via variant layout, tests noms longs et français/anglais.
 
-## 4. Pipeline de génération côté serveur
+## 4. Pipeline : données et émission serveur, rendu sur l'appareil uniquement
 
-1. **PREVIEW** : prévisualiser avec données de démonstration/copie, sans QR émis ni consommation quota.
-2. **VALIDATE** : schéma JSON, dates/zone, capacité, modèle permis, sources d'images licence, zones, débordements et lieu.
-3. **RESERVE** : réserver quota de document et référence événement, transaction et idempotence.
-4. **ISSUE** : génération cryptographique du credential unique, binding invitation/entitlement, état ISSUED, version immuable.
-5. **RENDER** : produire digital/export print et vérifier intégrité QR, taille, empreinte fichier ; service asynchrone observable et relançable sans seconde consommation.
-6. **DELIVER** : mise à disposition via lien authentifié à validité contrôlée, envoi via fournisseur optionnel après consentement, pas de QR sensible dans URL analytique.
-7. **REISSUE** : rotation/révocation selon règle métier, journal et effets sur admissions.
-8. **FULFILL PHYSICAL** : BAT -> APPROVED -> IN_PRODUCTION -> QA -> DISPATCHED -> DELIVERED ; jamais marquer livré sur simple génération.
+1. PREVIEW : le client réalise un aperçu local non valable pour accès, sans quota.
+2. VALIDATE : l'API valide données, état d'événement, offre, capacités, permissions, sans produire de PDF/image.
+3. ISSUE : transaction métier côté serveur créant credential/droit et consommation éventuelle du quota, idempotente.
+4. RENDER PAYLOAD : JSON métier/version/credential transmis seulement à un client autorisé sous HTTPS no-store, sans fichier.
+5. RENDER CLIENT : génération PDF/PNG/JPEG/WebP **sur appareil**, vérification QR/dimensions et sauvegarde dans l'emplacement choisi par l'utilisateur.
+6. SHARE : partage manuel depuis l'appareil ; les statuts d'envoi fournisseur/lecture ne sont jamais déduits du clic Partager.
+7. REISSUE : révocation/rotation du QR côté backend, sans possibilité de supprimer les fichiers déjà envoyés.
+8. PRINT : PDF imprimable produit localement, envoyé à l'imprimeur par une action volontaire du client. Aucune invitation PDF/image personnelle n'est conservée sur serveur.
+
+Conformité obligatoire [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md).
 
 ## 5. Fichiers du catalogue et séparation des secrets
 
-- Schéma template/version dans dépôt ; contenu spécifique de clients stocké en base/stockage privé par événement.
+- Schéma template/version et assets statiques non personnels provenant des modèles Figma validés ; contenu métier client en base uniquement comme données structurées autorisées, pas de fichier final rendu.
 - Images modèles et motifs originaux sous `assets/templates/` ou stockage approuvé, avec manifeste de licence, alt-text, hash et tailles contrôlées.
-- Rendus invités/QR individuels non committés dans Git ; URL signées courtes et permissions strictes.
+- Rendus invités/QR individuels **jamais en Git ni sur serveur/stockage objet/CDN/backup** ; générés exclusivement sur l'appareil client depuis payload structuré autorisé.
 - Si asset externe obligatoire à obtenir, fallback typographique neutre local, jamais page cassée.
 - Prévisualisation image et PDF imprimé portent watermark explicite **APERÇU** et pas de QR réellement scannable.
 
@@ -82,3 +84,18 @@ Ces noms sont de travail. Les motifs doivent être originaux ou licenciés. Évi
 ## 7. Condition de mise en vente
 
 Le tarif 5 USD ne sera proposé sur une variante physique que si un imprimeur a accepté une fiche d'épreuve, un délai, un prix ferme et la politique de rebut ; les variantes hors coût validé restent « sur devis ».
+
+## Sorties images / typologie documentaire — 7 novembre 2026
+
+Les douze références historiques listées dans ce document sont des **pistes conceptuelles non livrées** ; la **liste de production Figma initiale exhaustive de 30 masters** et leurs tailles est dans [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md). Le renderer futur doit proposer PDF numérique, PDF impression et PNG/JPEG/WebP pour partage, avec composition native selon 9:16 (1080×1920), 4:5 (1080×1350), 1:1 (1080×1080) — tailles candidates à tester par canal. On ne rogne pas mécaniquement un QR pour passer de portrait à carré.
+
+Le template a un schéma par documentKind (INVITATION, TICKET, ACCREDITATION, ACCESS_PASS, ANNOUNCEMENT). PREVIEW ne produit aucun QR actif ; une émission peut donner plusieurs rendus sans multiplier droits ou quotas. Contrôler la lisibilité QR après compression, accents, longs noms, BAT et licences. Pour les détails normatifs, [26](26-RENDU-PDF-IMAGE-PARTAGE.md) prévaut sur la seule logique de format de ce catalogue.
+
+## Catalogue de création Figma prioritaire
+
+Le designer doit livrer **30 masters / 77 frames numériques et imprimées**, exactement selon [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md), et non simplement les 12 intitulés historiques ci-dessus. Les fichiers finaux personnalisés sont **rendus et sauvegardés sur l'appareil client** selon [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md), jamais stockés sur l'infrastructure HappiGuest. Le modèle Figma fournit des ressources statiques et variables, pas un fichier d'invitation généré et hébergé.
+
+
+## QR unifié RSVP / accès — norme prioritaire du 7 novembre 2026
+
+**Politique Figma UQR :** les modèles d'invitation donnant accès et comportant RSVP ont **UN slot** `{{credential.unifiedQrUrl}}`, qui encode une URL HTTPS opaque unique réutilisée sur toutes variantes PDF/image/print. Pas de pictogramme QR d'admission séparé du QR RSVP. Le token URL est **secret porteur** ; pas de logs, analytics, indexation ou métadonnées ; le scanner doit rester sous autorisation. [32](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md).

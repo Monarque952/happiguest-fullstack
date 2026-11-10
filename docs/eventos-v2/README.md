@@ -1,8 +1,10 @@
 # HappiGuest EventOS V2 — Dossier directeur
 
-**Version documentaire :** 0.3.0 — 21 octobre 2026  
-**Statut :** Phase 0, dossier de conception autorisé pour préparation du développement ; aucune implémentation V2 livrée  
-**Périmètre :** HappiGuest, invitations privées, contrôle d'accès, billetterie et gestion événementielle  
+**Version documentaire :** 0.5.0 — 7 novembre 2026 (baseline de code : 21 octobre)
+
+**Statut :** Phase 0, dossier de conception autorisé pour préparation du développement ; aucune implémentation V2 livrée
+
+**Périmètre :** HappiGuest, invitations privées, contrôle d'accès, billetterie et gestion événementielle
 **Référence de code analysée :** main @ 78e75f7de3d87478bc8bd74b53bf86a181fd163a (6 octobre 2026)
 
 ## Décision directrice
@@ -79,3 +81,29 @@ Respecter le fichier LICENSE et les documents légaux du dépôt existant. La pl
 ## Prototype UX de référence
 
 - [Concept interactif autonome : organisateur V2](./prototypes/organizer-v2-concept.html) — HTML/CSS/JS autonome, sans API, données réelles, QR ou paiement. La maquette illustre accueil, création de brouillon, tarifs et preview d'invitation. **Ne pas déployer comme produit.** Ouvrir localement dans un navigateur depuis le fichier exporté pour le prévisualiser.
+
+## Actualisation du cadrage au 7 novembre 2026
+
+L'extension ajoute, **sans réécrire le code ni valider le lancement commercial**, un support de divers événements et de pièces distinctes, avec exports PDF numériques et d'impression, PNG, JPEG et WebP pour le partage. Le périmètre des QR historiques, l'architecture Ktor/PostgreSQL/Android/Next.js, l'isolation tenant, le online-first et la priorité P1 restent inchangés.
+
+**Documents complémentaires à consulter :**
+26. [25 — Taxonomie événements, sessions, invitations, billets, accréditations et droits](25-TAXONOMIE-EVENEMENTS-DROITS.md)
+27. [26 — Rendus PDF, images et partage](26-RENDU-PDF-IMAGE-PARTAGE.md)
+28. [27 — Contrats domaines/API/DB et compatibilité](27-CONTRATS-DONNEES-POLITIQUES.md)
+29. [28 — Parcours UX par type d'événement](28-PARCOURS-METIER-COMPLETS.md)
+30. [29 — Phasage, décisions, tests et gates](29-GATES-ROADMAP-ET-DECISIONS.md)
+31. [30 — Rendu local, zéro fichier serveur](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md)
+32. [31 — Catalogue Figma initial](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md)
+33. [32 — QR unifié RSVP et accès](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md)
+34. [33 — Rapport de préparation P1 du 10 novembre 2026](33-PREPARATION-P1-2026-11-10.md)
+
+**Précédence :** 25 gouverne la taxonomie et les droits ; 26 les rendus/partages ; 27 les contrats candidats ; 28 les scénarios UX ; 29 les critères additionnels. 04/05/19/24 gardent leur autorité sur sécurité et commercialisation. Aucun prix, test, rendu final ou déploiement n'est validé par ces textes.
+
+## Décision ferme : aucun fichier généré sur le serveur
+
+Les PDF/images d'invitation, billet, accréditation, pass et annonce ne sont **jamais** produits, mis en cache, archivés ni sauvegardés côté serveur en production. Le backend conserve **seulement des données métier structurées et droits/credentials protégés** ; les fichiers sont générés, enregistrés et partagés **uniquement depuis l'appareil client**. Voir [30 — Rendu local, zéro fichier serveur](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md). Les modèles de départ **proviennent exclusivement de Figma** et suivent [31 — Catalogue initial de 30 modèles / 11 catégories et dimensions](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md). Les 12 noms historiques de 15 ne sont plus le catalogue à produire. Priorité normative 30 et 31 sur toute instruction contradictoire dans 00..29. Ce changement documentaire n'implémente pas un générateur et ne valide aucune mise en production.
+
+
+## QR unifié RSVP / accès — norme prioritaire du 7 novembre 2026
+
+**Norme UQR ajoutée le 7 novembre 2026 :** [32 — QR unifié à double usage RSVP et admission](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md). Pour toute invitation avec droit d'accès/RSVP, **un seul QR URL HTTPS opaque** ouvre le RSVP sur un lecteur ordinaire et le contrôle d'accès transactionnel sur le scanner HappiGuest authentifié ; pas de QR séparé et aucune admission par la page publique. Valeur strictement identique sur toutes variantes PDF/images imprimées et générées localement ; héritage V1 conservé, tokens protégés et aucun fichier final serveur. Tests bloquants **UQR-01..16** avant offre commerciale.

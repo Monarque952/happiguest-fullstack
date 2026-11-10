@@ -84,3 +84,16 @@ Les maquettes doivent être des artefacts de conception ou prototypes isolés av
 Réutiliser les tokens existants et harmoniser les composants les plus fréquents. Faire une tranche UI complète de l'onboarding et de la facturation P2 avant de multiplier des écrans vides ; P3 ajoute éditeur et templates, P4 opère scanner et dashboard, P5 ajoute billetterie et logistique.
 
 Les dessins/maquettes produits devront distinguer explicitement « concept » et « implémenté », et ne doivent pas contenir de faux contacts, prix contractuels ou logos tiers.
+
+## Composants et rendu multi-format — 7 novembre 2026
+
+Ajouter EventSessionsEditor, RecipientGroupEditor, DocumentKindPicker, RenderPreviewSwitcher, AgencyDelegationPanel, TicketCheckoutStatus, AccreditationApproval, ImpactReviewDialog et ScanGroupDecision ; les parcours sont définis dans [28](28-PARCOURS-METIER-COMPLETS.md). Les variantes PDF/images utilisent le même contenu sémantique et les mêmes droits, mais chaque profil 9:16/4:5/1:1 exige un reflow réel et des zones QR intactes. Prévoir aperçus, sélection des formats, export, statut QUEUED/READY/FAILED, lien expiré, mode clavier et lecteur d'écran. Aucun nouveau design system ni remplacement de charte n'est autorisé par cette spécification.
+
+## Règles complémentaires prioritaires — 7 novembre 2026
+
+**Nouveaux masters Figma répertoriés** en [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md) : 30 designs distincts, 15 invitation / 8 billet / 4 badge / 1 pass / 2 annonce, 11 catégories ; frames D1 1080×1920, D2 1080×1350, D3 1080×1080, papier A5/A6, ticket, badge, pass. Rendu et enregistrement client seulement [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md). Ne pas modifier une maquette Figma existante ni remplacer les assets fournis par des générateurs arbitraires.
+
+
+## Exigence prioritaire de QR unifié à double usage — 7 novembre 2026
+
+L'emplacement du QR de chaque invitation RSVP donnant droit d'accès doit être **unique** et référencé par `{{credential.unifiedQrUrl}}`. Un lecteur ordinaire lance la page d'invitation/RSVP ; l'app terrain lit le même URL pour contrôle serveur. Aucun second QR « RSVP », aucune donnée PII supplémentaire dans l'URL. Les données variables/rendus restent locaux sur l'appareil, même valeur sur 77 frames de référence pertinentes (non sur ANNOUNCEMENT sans accès). Contrôle visuel/QR UQR-01..16. [32](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md).

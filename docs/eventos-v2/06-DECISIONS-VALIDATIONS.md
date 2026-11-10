@@ -54,3 +54,23 @@ Les choix ci-dessus sont des décisions de conception à formaliser dans des PR 
 3. Instrumenter dès P1 les signaux de migration, accès inter-tenant et stabilité admission.
 4. Éviter d'engager des dépenses PSP, imprimeur, agents ou marketing tant que rentabilité réelle et obligations contractuelles sont incertaines.
 5. Les décisions changées sont consignées dans ce fichier avec date, motif, propriétaire, impact et lien PR.
+
+## Décisions de cadrage complémentaires — 7 novembre 2026
+
+- D-009 : trois concepts indépendants eventKind/admissionMode/documentKind.
+- D-010 : événements multi-cérémonies/sessions et multi-lieux, itinéraires contextualisés.
+- D-011 : invitation groupe avec RSVP partiel et admission partielle atomique.
+- D-012 : PDF et PNG/JPEG/WebP partageables à profils multiples depuis une seule émission, pas de quota supplémentaire par format.
+- D-013 : mode agence par délégation explicitement consentie, bornée et révoquée.
+- D-014 : aperçu gratuit sans QR actif, partage manuel distinct d'une livraison confirmée.
+- D-015 : cycles séparés pour invitations, billets, accréditations et passes ; P1/gates conservés.
+
+Arbitrages futurs : choix du **moteur local Web/Android** de rendu et de sauvegarde utilisateur (**stockage serveur interdit**), coût de maintenance/support des formats, politiques de groupe/réémission, méthodes ticketing/remboursement, mandat agence, fiscalité/PSP et licences des modèles Figma. Les détails figurent dans [29](29-GATES-ROADMAP-ET-DECISIONS.md).
+
+- **D-016 (adoptée)** : aucun fichier PDF/image/miniature/zip d'invitation ou ticket généré sur serveur, worker, cache, CDN, backup ; génération et sauvegarde uniquement sur appareil du client ; serveur réservé aux données métier structurées, credentials et contrôles. Norme [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md).
+- **D-017 (adoptée pour cadrage)** : 30 modèles éditoriaux initiaux, 11 catégories, 15 invitations / 8 billets / 4 accréditations / 1 pass / 2 annonces, fournis dans Figma (non livrés à ce jour), 77 frames de référence et spécifications dimensions. Norme [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md).
+
+
+## QR unifié RSVP / accès — norme prioritaire du 7 novembre 2026
+
+**D-018 (adoptée) :** invitation RSVP donnant droit d'accès = **un seul QR identique sur tous les fichiers/exports**. Le lecteur ordinaire ouvre le portail RSVP, HappiGuest scanner authentifié lit le même URL et demande vérification d'entrée ; deux interfaces/API séparées ; refus d'entrée en absence de droit. Token opaque HTTPS sensible avec rotation explicite et préservation V1. Critères [32](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md), UQR-01..16.

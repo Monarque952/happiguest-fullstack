@@ -72,3 +72,18 @@ Aucune promesse de délais chiffrés d'intervention 24/7 sans équipe, astreinte
 - Erreur d'impression après BAT, test de reprint contrôlé.
 - Perte d'un serveur et lecture du runbook ; ne pas déclencher réelle destruction.
 - Restauration backup hors site en environnement isolé et revue des métriques RPO/RTO.
+
+## Procédures complémentaires terrain et fichiers — 7 novembre 2026
+
+Avant chaque événement, vérifier le fichier **réellement distribué** (PDF/image) et le scanner sur appareils représentatifs ; contrôler les dates/lieux de chaque cérémonie, le nombre de bénéficiaires et les accès par session. Un fichier retransmis peut contenir un QR valide : vérifier le droit serveur et les annulations avant de laisser entrer. La perte réseau n'autorise jamais une fausse admission confirmée.
+
+En échec de rendu local, réessayer sur l'appareil sans nouvelle émission ni paiement ; aucun job serveur ni artefact personnalisé n'existe. En erreur d'adresse/salle, produire une révision à partir du payload métier autorisé et demander au client de régénérer son fichier ; appliquer la politique de révocation aux anciens credentials sans chercher une copie serveur. En groupe partiellement admis, afficher et mettre à jour le solde transactionnel ; en révocation d'agence, interrompre tout nouvel accès au payload. Ne pas exposer URL tokenisée, QR ou fichier personnel dans les incidents ou captures diffusées.
+
+## Règles complémentaires prioritaires — 7 novembre 2026
+
+**Procédure support** : les agents HappiGuest ne recherchent jamais une copie d'invitation/ticket dans un serveur : aucune n'y existe. En cas de perte de fichier, organiser une **nouvelle génération sur l'appareil habilité** après permission et vérification du credential ; le support ne reçoit ni QR ni copie de PDF par ticket de support automatique. Pour impression, l'utilisateur donne volontairement un fichier local à son fournisseur. Interdire tout backup serveur de fichiers personnalisés.
+
+
+## Exigence prioritaire de QR unifié à double usage — 7 novembre 2026
+
+Procédure agents : QR unique RSVP/contrôle, un appareil photo personnel ouvre uniquement l'invitation et la réponse, **l'application HappiGuest et une session agent autorisée** sont nécessaires pour décider/admettre. Scanner authentifié ne doit pas ouvrir les URLs QR dans un navigateur. En cas de refus RSVP, dépassement de places ou QR révoqué : supervision auditée, pas d'override local muet. En cas de vol/lien divulgué : révocation/rotation, réexport **sur appareil**, ancien QR refusé. Ne pas considérer l'ouverture du lien comme un check-in. [32](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md).

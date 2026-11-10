@@ -86,7 +86,7 @@ Noms de tables et migrations finaux restent sujets à revue ; ne pas créer ces 
 
 - Secret opaque aléatoire avec entropie >=128 bits ; unique et non réutilisable ; pas de séquence/incrément susceptible d'énumération.
 - Évaluation sécurité du stockage : empreinte/lookup avec pepper si compatible aux contraintes d'index et de résolution, ou secret chiffré ; pas de migration sauvage du qr_value historique.
-- QR de scanner réservé à la décision d'accès. Lien public RSVP séparé et tokenisé ; aucun QR brut dans URL, télémétrie ou analytics.
+- Pour V1, conserver le QR opaque de contrôle et le lien RSVP distincts. Pour V2, appliquer ADR-014 : le QR unique encode l'URL HTTPS canonique prévue pour l'invitation ; son token est un secret porteur. Ne jamais le divulguer dans logs, télémétrie, analytics, Referer, erreurs ou paramètres de requête. Les pages RSVP et la décision d'accès restent des opérations distinctes.
 - Rotation/révocation atomique ; émission liée à l'entitlement ; une admission vérifie le droit courant côté serveur.
 - Pour les anciennes invitations QR externe, maintenir l'import et les lectures de compatibilité jusqu'à plan de retrait explicitement approuvé.
 
@@ -111,3 +111,21 @@ Online-first central pour décisions finales. Réseau mobile de secours, disposi
 ## Conséquences
 
 Architecture moins rapide à amorcer qu'un simple CRUD, mais elle préserve la sécurité d'accès et la capacité de vendre des produits distincts. L'unification des droits d'accès constitue le pivot technique de P4/P5, non une obligation de réécrire tous les modules dès P1.
+
+## Décisions de conception additionnelles — 7 novembre 2026
+
+- **ADR-009 :** eventKind, admissionMode et documentKind sont indépendants ; EventSession et Venue composent un événement multi-cérémonies. Pas de rôle ou droit implicitement créé par type d'événement.
+- **ADR-010 (rectifié) :** DocumentDefinition émis une fois, payload métier contrôlé par le backend ; les clients Web/Android produisent localement les PDF/PNG/JPEG/WebP, sans DocumentArtifact binaire serveur. Seul AccessEntitlement/Credential gouverne l'accès, une annonce n'a pas de QR d'admission, les exports ne reconsomment aucun quota. Voir [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md).
+- **ADR-011 :** AgencyDelegation exige consentement du client, portée, expiration, révocation et audit ; aucune lecture inter-tenant implicite.
+- **ADR-012 :** migrations uniquement additives et compatibles V1 ; respecter les QR externes historiques, l'OpenAPI actuel et les protections transactionnelles. Aucune route/table candidate de [27](27-CONTRATS-DONNEES-POLITIQUES.md) ne devient obligatoire sans inventaire et ADR d'implémentation.
+
+Voir [25](25-TAXONOMIE-EVENEMENTS-DROITS.md) et [26](26-RENDU-PDF-IMAGE-PARTAGE.md).
+
+## ADR-013 — Source Figma uniquement et politique sans fichier serveur
+
+Le catalogue initial de **30 masters** est décrit en [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md) ; seuls les assets non personnels et manifests validés sont déployés côté clients. Aucun document nominatif final ne transite sous forme de fichier par backend, worker, CDN, stockage ou backup. QR/droits restent sous contrôle serveur, les données de rendu sont retournées en JSON minimal sous autorisation. Cette décision prévaut sur toute mention antérieure de DocumentArtifact serveur ou rendu asynchrone backend. Référence [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md).
+
+
+## QR unifié RSVP / accès — norme prioritaire du 7 novembre 2026
+
+**ADR-014 — QR URL unifié à deux contextes de lecture :** URL HTTPS token opaque, origine allowlist, page publique RSVP à droits limités et resolveur d'admission exclusivement authentifié/autorisé. Le backend est autorité pour le check-in ; QR et document visuel sont rendus sur appareil. Modèle migratoire versionné : QR V1 brut et token RSVP V1 continuent leurs comportements historiques ; QR V2 unique pour les deux usages. Récupération inter-appareils : token chiffré au repos avec contrôles ou rotation explicite, jamais reconstitution depuis hash. Norme [32](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md).

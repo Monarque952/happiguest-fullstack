@@ -77,3 +77,7 @@
 ## Définition de terminé d'un ticket
 
 Tests négatifs et positifs, migration adaptée (si nécessaire), contrat mis à jour, PR revues, zéro secret, preuves d'exécution datées, étape suivante connue. Les statuts sont TODO -> IN PROGRESS -> REVIEW -> VALIDATED / BLOCKED, pas des pourcentages déclaratifs.
+
+## Note de compatibilité — 7 novembre 2026
+
+Le nouveau cadrage 25..29 ne modifie ni l'ordre ni les critères **P1-01**. Au fil des correctifs P1-03/04/06, conserver la possibilité de sessions, droits de groupes et RSVP partiel sans migration spéculative. La génération PDF/image multi-format, les modes agence et billetterie relèvent des phases ultérieures. Les nouveaux tests sont exigibles aux lots correspondants, non à une PR de sécurité isolée.

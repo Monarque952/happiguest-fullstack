@@ -48,7 +48,7 @@ La propriété de compte plateforme est distincte de la propriété d'organisati
 
 ## 4. Invitations, invités et communication
 
-**PRD-10** Génération serveur d'un identifiant d'accès non prédictible et unique ; cryptographie sécurisée, au moins 128 bits d'entropie ; absence de QR en logs, URLs publiques non destinées à cet usage ou analytics. Les QR issus d'organisateurs historiques sont acceptés via un chemin d'import distinct, vérifié et sans collision.
+**PRD-10** Génération serveur d'un identifiant d'accès non prédictible et unique ; cryptographie sécurisée, au moins 128 bits d'entropie. Les QR V1 importés restent compatibles selon un chemin vérifié. En V2, l'URL canonique tokenisée n'est permise que comme contenu du QR d'invitation prévu par PRD-35 ; elle est un secret porteur et ne doit jamais apparaître dans les journaux, analytics, Referer, erreurs ou traces. Voir [32](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md).
 
 **PRD-11** Modèles paramétrables de carte digitale et physique, avec zones éditables sécurisées (noms, heures, lieu, message, thème, logo, codes), aperçu et rendu stable en export ; zéro superposition imprévue et prise en charge des petits écrans.
 
@@ -96,3 +96,24 @@ Place de marché publique nationale, messagerie gratuite illimitée, moteur de p
 - Interface plate/minimaliste cohérente ; affichage du prix final et de ses composantes, sans frais surprises.
 - Accessibilité clavier/étiquettes/sémantique des erreurs et contraste vérifiés.
 - Français prioritaire, architecture de traduction extensible ; heures et devises explicites.
+
+## Complément PRD — 7 novembre 2026
+
+- PRD-26 : distinguer eventKind, admissionMode et documentKind ; invitation, ticket, accréditation, pass et annonce ne sont pas interchangeables.
+- PRD-27 : événement multi-cérémonies/sessions/lieux et itinéraires associés avec droits distincts.
+- PRD-28 : couples/familles/groupes : capacité autorisée, RSVP partiel, admissions partielles atomiques.
+- PRD-29 : exports PDF numériques/print et PNG/JPEG/WebP (9:16, 4:5, 1:1) d'un document émis, **sans dupliquer droit, QR ou consommation**.
+- PRD-30 : agences partenaires avec délégation client explicite, révocable et auditée.
+- PRD-31 : aperçu avant paiement sans QR actif ; distinction préparation de partage, envoi prestataire et livraison confirmée.
+- PRD-32 : vente de billets et allocation d'accréditations avec cycles de vie, remboursements et droits propres.
+
+Règles détaillées : [25](25-TAXONOMIE-EVENEMENTS-DROITS.md), [26](26-RENDU-PDF-IMAGE-PARTAGE.md), [28](28-PARCOURS-METIER-COMPLETS.md). Ces fonctions sont **à construire**, pas disponibles dans la V1.
+
+## Décision impérative : génération locale et catalogue Figma — 7 novembre 2026
+
+**PRD-33 (obligatoire) :** fichiers PDF/PNG/JPEG/WebP de documents personnels générés et enregistrés **exclusivement sur appareil Web/Android** ; backend métier uniquement, sans document binaire, rendu serveur ni stockage/cache/backup d'artefact. **PRD-34 :** les premiers designs proviennent des **30 masters Figma / 11 catégories** du catalogue [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md), aucun template déclaré opérationnel avant réception. Norme technique [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md).
+
+
+## QR unifié RSVP / accès — norme prioritaire du 7 novembre 2026
+
+**PRD-35 :** les invitations V2 donnant accès avec RSVP doivent afficher un **QR unique encodant une URL HTTPS canonique à token opaque**. Caméra standard → page RSVP/informations ; scanner HappiGuest authentifié → vérification des droits, du RSVP, des sessions, quotas et admission sur décision serveur. Le même QR est réutilisé sur tous formats locaux. La page publique n'effectue aucun check-in. **PRD-36 :** rétrocompatibilité des deux mécanismes V1, révocation explicite, délai RSVP différent du droit d'entrée. Voir [32](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md).

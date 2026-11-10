@@ -31,7 +31,7 @@
 | QR-01 | Générer 100k QR au banc d'essai | Pas de collision observée ; génération cryptographique et contrainte DB |
 | QR-02 | QR révoqué ou remplacé | Refus immédiat aux portiques |
 | QR-03 | QR d'un tenant dans autre événement | Refus sans fuite d'informations |
-| QR-04 | QR brut dans URL ou analytics | Zéro occurrence |
+| QR-04 | QR V2 : URL tokenisée absente des logs, analytics, Referer, erreurs, traces et paramètres de requête ; seul le QR prévu la transporte | Zéro fuite hors du QR autorisé ; tests UQR-11 et UQR-15 |
 | RSVP-01 | Invité DECLINED scanné | Refus selon politique PRD-15 |
 | RSVP-02 | Invitation groupe RSVP partiel | Capacité et participants cohérents |
 | ADM-01 | Deux scanners arrivent au même instant | Une seule consommation quand usage unique |
@@ -92,3 +92,18 @@ Avant d'accepter paiements réels et livraisons accompagnées :
 - Portails Web : utiliser les commandes et lockfiles propres à chaque client, plus CI correspondantes.
 - Contrat : contrôler le fichier backend/src/main/resources/openapi/happiguest.yaml et ses consommateurs.
 - Toute preuve d'exécution doit contenir commit SHA, commande, environnement et résultat. **Aucune de ces commandes n'a été exécutée pendant cette phase documentaire.**
+
+## Matrice de sécurité / QA étendue — 7 novembre 2026
+
+Aux cas déjà définis ajouter **TAX-01..10** (cérémonies, groupes, droits par session et nature du document), **MEDIA-01..12** (PDF/images, ratios, QR après compression, preview inactif, pas de double facturation), **DOM-01..10** (API, sessions, délégations, idempotence) et **UX-C01..10** (parcours). Ce sont des tests à développer, **pas des tests exécutés**.
+
+Exiger contrôles inter-tenant sur chaque récupération de **payload JSON de rendu**. Les images nominatives et QR ne sont générés/enregistrés que sur appareil ; le serveur ne doit conserver ni fichier, ni preview, ni EXIF, ni trace binaire, ni URL d'artefact. Révocation/rotation d'accès effective même si l'image a déjà été partagée. Admission partielle groupe protégée transactionnellement sur deux scanners. Ne jamais annoncer contrôle offline global fiable sans arbitre prouvé. Voir [26](26-RENDU-PDF-IMAGE-PARTAGE.md), [29](29-GATES-ROADMAP-ET-DECISIONS.md).
+
+## Gate supplémentaire obligatoire — zéro fichier serveur / Figma
+
+Avant de déclarer P3/G3 puis P6/G6 validés : **NS-01..10** de [30](30-RENDU-LOCAL-ZERO-FICHIER-SERVEUR.md) (rendu et sauvegarde locaux Web/Android, jamais de fichiers dans les serveurs/objets/CDN/logs/backups) et **CAT-01..07** de [31](31-CATALOGUE-FIGMA-INITIAL-30-MODELES.md) (30 masters, 77 frames de référence, sources Figma validées et dimensions) ; aucun test n'est réputé exécuté par ce texte.
+
+
+## QR unifié RSVP / accès — norme prioritaire du 7 novembre 2026
+
+**QA UQR obligatoire :** UQR-01..16 prouve un QR exact sur PDF/PNG/JPEG/WebP et une page RSVP à lecteur normal ; l'app scanner reconnait le **même** lien sans ouvrir de navigateur, puis backend valide agent/event/session/droits et idempotence. Token dans URL = secret porteur ; exclure chemins tokenisés des journaux/proxy/APM/Referer et scripts tiers, no-store/noindex/no-referrer. Scanner refuse hôtes étrangers et ne confirme jamais hors ligne. Le QR n'identifie pas à lui seul physiquement le porteur. Voir [32](32-QR-UNIFIE-DOUBLE-USAGE-RSVP-ACCES.md).

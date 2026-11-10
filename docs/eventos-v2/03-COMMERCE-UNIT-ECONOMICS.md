@@ -12,6 +12,8 @@ Tarifs initiaux exprimés par le porteur du produit, **à conserver provisoireme
 | TICKET-STANDARD | À définir | billet payant émis/vendu | Commission service (pourcentage + fixe ou crédit par billet), frais PSP séparés et barème pays ; publication seulement après calcul de marge et conformité |
 | ENTERPRISE-EVENT | Devis | projet/prestation | Multi-gate, forte affluence, service spécial, matériel, sécurité/production et contrat avec jalons |
 
+**Correspondance des identifiants :** les noms économiques des trois offres d'invitation ci-dessus sont des libellés de cadrage. Leurs SKU applicatifs proposés pour les futurs contrats sont `HG-INV-SELF`, `HG-INV-ASSIST` et `HG-INV-PRINT`, respectivement définis dans [10](10-OFFRES-CONDITIONS-NORMATIVES.md). Ne pas créer un produit distinct par alias. Ces prix et SKU restent soumis aux validations économiques, juridiques et PSP.
+
 **Règle COM-01 :** définir précisément « invitation » (un document émis), « personne autorisée » (un access entitlement) et « ticket vendu » (unité commerciale distincte). Une invitation groupe doit avoir capacité maximum et politique d'accès par forfait ; sinon arbitrage commercial et risques de marge.
 
 **Règle COM-02 :** la quantité facturée est irréversible après émission sauf avoir autorisé ; prévisualisation non facturée et brouillon non consommateur. Avoir/remboursement gère explicitement les entitlements déjà émis.
@@ -80,3 +82,9 @@ Sans jeux de données réels, toute hypothèse de coût ou commission est explic
 - Eventbrite, modèle tickets gratuits et barème par pays : https://www.eventbrite.com/organizer/pricing/ ; https://www.eventbrite.com/help/fr/articles/755615/combien-coute-aux-organisateurs-l-utilisation-d-eventbrite/ . **Les barèmes US ne sont pas des tarifs RDC.**
 - Ticket Tailor, crédits par ticket, paiement et frais distincts : https://www.tickettailor.com/en-us/pricing . Également non transposable sans adaptation.
 - Ces comparaisons soutiennent la séparation du tarif billetterie, des frais de paiement et des services terrain ; elles ne prouvent ni la demande locale ni la rentabilité propre de HappiGuest.
+
+## Coûts et unités PDF/image — 7 novembre 2026
+
+Une invitation émise est distincte de son nombre de bénéficiaires, de ses admissions et du **nombre de fichiers** exportés. Pour une même émission et version, les rendus PDF/PNG/JPEG/WebP ne sont pas de nouvelles unités à facturer ; une option commerciale payante (impression, personnalisation premium, distribution, équipe terrain) doit être explicitement visible dans le devis. Les billets ont leur prix et cycle de paiement propres ; accréditations et annonces ne sont pas des billets déguisés.
+
+Ajouter aux marges : maintenance du moteur client de rendu, ressources Figma statiques, essais de compression et support client, retouches, droits des médias, coûts de re-génération locale et accompagnement des utilisateurs. **Aucun coût d'hébergement de documents générés côté serveur** puisque leur stockage est interdit. Aucune marge ni tarif d'export n'est présumé. Voir [25](25-TAXONOMIE-EVENEMENTS-DROITS.md), [26](26-RENDU-PDF-IMAGE-PARTAGE.md).
