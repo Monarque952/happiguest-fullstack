@@ -76,7 +76,7 @@ Dossier cohérent et traçable ; risques P1 priorisés ; dépendances, tests et 
 
 ## Propriété intellectuelle
 
-Respecter le fichier LICENSE et les documents légaux du dépôt existant. La planification ne cède aucun droit du titulaire du code ; toute exploitation par MonarQue Group S.A.S. via son pôle LTEX doit respecter la licence d'exploitation distincte prévue par le dépôt.
+Respecter le fichier LICENSE et les documents légaux du dépôt existant. La planification ne cède aucun droit du titulaire du code ; toute exploitation commerciale éventuelle relève d'un accord distinct consigné dans Ameno-IP-Vault; aucun accord n'est créé par cette planification.
 
 ## Prototype UX de référence
 

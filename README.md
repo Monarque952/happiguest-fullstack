@@ -1,5 +1,9 @@
 # HappiGuest
 
+« HappiGuest est la propriété intellectuelle exclusive d'Ameno Kizele Mwine. Copyright © 2026 Ameno Kizele Mwine. Tous droits réservés. »
+
+HappiGuest est le produit événementiel de l’écosystème Connect. Monarque Connect est le Core partagé de référence pour les capacités transversales appropriées; aucune intégration runtime n’est déclarée par cette mention. Les éléments tiers restent soumis à leurs licences. Les documents de propriété et accords sont centralisés dans le dépôt privé Ameno-IP-Vault.
+
 HappiGuest est une **plateforme propriétaire de gestion d’invitations et de contrôle d’accès événementiel**. Elle réunit une application Android native pour les opérations terrain, un backend central Kotlin/Ktor + PostgreSQL, un portail Web d’administration et de contrôle d’accès, ainsi qu’un portail Web destiné aux organisateurs.
 
 Le backend constitue l’unique source de vérité pour les utilisateurs, les rôles, les événements, les invitations, les tables, les admissions, les refus, l’audit et les statistiques.
@@ -274,7 +278,7 @@ Le code source, la logique métier, l’application Android, le backend, les cli
 
 Les droits sur le code original HappiGuest restent détenus par **KIZELE MWINE Ameno**.
 
-Toute exploitation ou commercialisation par MonarQue Group S.A.S., à travers LTEX, doit être régie par une licence d’exploitation écrite distincte accordée par le titulaire des droits. Le dépôt n’opère aucune cession de propriété intellectuelle ni de code source.
+HappiGuest est un produit spécialisé dans l’événementiel au sein de l’écosystème Connect. Monarque Connect est le Core partagé de référence pour les capacités transversales appropriées; aucune intégration runtime avec le Core n’est déclarée ici sans preuve. Les notices, contrats d’exploitation et éléments de provenance sont centralisés dans le dépôt privé Ameno-IP-Vault. Les droits historiques valablement accordés aux anciennes distributions restent inchangés.
 
 Les dépendances et composants tiers conservent leurs propres licences et ne sont pas relicenciés par la licence propriétaire HappiGuest. Les obligations connues sont documentées dans [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) et [`docs/legal/OPEN_SOURCE_POLICY.md`](docs/legal/OPEN_SOURCE_POLICY.md).
 

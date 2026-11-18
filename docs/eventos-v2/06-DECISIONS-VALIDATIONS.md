@@ -21,7 +21,7 @@ Les choix ci-dessus sont des décisions de conception à formaliser dans des PR 
 |---|---|---|
 | EXT-01 | Merchant onboarding confirmé (M-Pesa/Airtel/Orange ou agrégateur), frais par moyen/pays, API/webhooks sandbox, délais de reversement, remboursements | Bloque commercialisation de paiements réels ; pilotage interne sans émission marchande possible |
 | EXT-02 | Conditions juridiques fiscales/conformité RDC : CGV/CGU, données personnelles, factures, billetterie, rôle de marchand/encaisseur | Bloque lancement public de produits réglementés |
-| EXT-03 | Contrat/licence d'exploitation des droits HappiGuest par MonarQue Group SAS/LTEX | Bloque exploitation non couverte par licence |
+| EXT-03 | Accord distinct éventuel d'exploitation des créations originales HappiGuest | Bloque exploitation non couverte par licence |
 | EXT-04 | Coût terrain observé : agent/h, vacation minimum, porte, distance, matériel, urgence, dimanche/nuit | Bloque prix ferme « accompagnement sur site illimité » |
 | EXT-05 | Devis et épreuves d'impression, consommables, pertes, packaging, livraison, délais | Bloque marge validée du forfait physique à 5 USD |
 | EXT-06 | Inventaire et backup de la production, preuve de restauration off-site et liaison alternative | Bloque GO opérationnel de déploiement augmenté |
