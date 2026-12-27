@@ -95,7 +95,7 @@ fun Application.module(
         mdc("requestId") { applicationCall -> applicationCall.requestId() }
         format { call ->
             val status = call.response.status()?.value ?: 0
-            "${call.request.httpMethod.value} ${call.request.path()} $status requestId=${call.requestId()}"
+            "${call.request.httpMethod.value} $status requestId=${call.requestId()}"
         }
     }
     install(CORS) {
@@ -147,9 +147,9 @@ fun Application.module(
                 ErrorBody(ErrorPayload("VALIDATION_ERROR", "Le corps de la requête est invalide.", id)),
             )
         }
-        exception<Throwable> { call, error ->
+        exception<Throwable> { call, _ ->
             val id = call.requestId()
-            call.application.log.error("Unhandled request failure requestId=$id", error)
+            call.application.log.error("Unhandled request failure requestId=$id")
             call.respond(
                 HttpStatusCode.InternalServerError,
                 ErrorBody(ErrorPayload("INTERNAL_ERROR", "Une erreur interne est survenue.", id)),
