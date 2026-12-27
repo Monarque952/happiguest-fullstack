@@ -22,6 +22,7 @@ interface MembershipService {
         role: String,
         expiresAt: String?,
         actor: CurrentUser,
+        requestId: String = "internal",
     ): EventMembership
 
     fun revoke(

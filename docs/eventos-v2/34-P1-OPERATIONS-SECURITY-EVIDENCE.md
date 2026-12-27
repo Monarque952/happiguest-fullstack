@@ -13,6 +13,10 @@ Les accès événementiels exigent une appartenance active. Les comptes ADMIN ga
 | OPS-03 | Déployer un build de test puis revenir au build précédent compatible avec le schéma | Non exécuté |
 | OPS-04 | Révoquer un secret fictif et vérifier la rotation et les alertes | Non exécuté |
 
+Deux exercices locaux ont réussi avec des données synthétiques dans Docker. Une restauration de 100 lignes a pris 801 ms. Une seconde restauration du schéma PostgreSQL issu des 12 migrations a pris 1 935 ms et a retrouvé une table de test et les deux déclencheurs d’intégrité. Ces mesures locales ne qualifient ni RPO/RTO réels ni une sauvegarde indépendante. OPS-01 à OPS-04 restent ouverts.
+
+La suite backend locale a exécuté 58 tests sans échec ni exclusion, avec ktlint et build réussis. GitHub a refusé de démarrer les jobs de la PR #72 en signalant un problème de paiement ou de plafond de dépenses. Les résultats distants restent à obtenir après résolution de la facturation.
+
 Avant une migration réelle, exécuter l’inventaire SQL P1-03 sur un clone et vérifier la restauration indépendante. Les données ambiguës arrêtent V12. Conserver les preuves dans un espace restreint, sans données personnelles ni secrets. Aucun GO production ou commercial ne découle des seuls tests locaux.
 
 ## P1-07 — contrôle de livraison

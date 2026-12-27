@@ -73,9 +73,18 @@ class JdbcMembershipService(
         role: String,
         expiresAt: String?,
         actor: CurrentUser,
+        requestId: String,
     ): EventMembership =
         database.transaction {
-            requireManager(this, eventId, actor)
+            // Platform administrators may explicitly provision an event membership.
+            // Business reads and other mutations still require an active membership.
+            if (actor.role.name != "ADMIN") requireManager(this, eventId, actor)
+            prepareStatement("SELECT 1 FROM events WHERE id = ?").use {
+                it.setObject(1, eventId)
+                it.executeQuery().use { rows ->
+                    if (!rows.next()) throw ApiException(404, ErrorCode.NOT_FOUND, "Événement introuvable. introuvable.")
+                }
+            }
             val normalizedRole = role.trim().uppercase()
             if (normalizedRole !in EVENT_ROLES) {
                 throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Rôle événementiel invalide.")
@@ -102,6 +111,7 @@ class JdbcMembershipService(
                 }
                 throw error
             }
+            writeAudit(actor.id, "MEMBERSHIP_CREATED", "MEMBERSHIP", membershipId, requestId = requestId, eventId = eventId)
             findMembership(this, eventId, membershipId)!!
         }
 
@@ -152,7 +162,7 @@ class JdbcMembershipService(
                 statement.setObject(4, eventId)
                 statement.executeUpdate()
             }
-            writeAudit(actor.id, "MEMBERSHIP_UPDATED", "MEMBERSHIP", membershipId, requestId = requestId)
+            writeAudit(actor.id, "MEMBERSHIP_UPDATED", "MEMBERSHIP", membershipId, requestId = requestId, eventId = eventId)
             findMembership(this, eventId, membershipId)!!
         }
 
@@ -173,7 +183,7 @@ class JdbcMembershipService(
                 statement.setObject(2, eventId)
                 statement.executeUpdate()
             }
-            writeAudit(actor.id, "MEMBERSHIP_RESTORED", "MEMBERSHIP", membershipId, requestId = requestId)
+            writeAudit(actor.id, "MEMBERSHIP_RESTORED", "MEMBERSHIP", membershipId, requestId = requestId, eventId = eventId)
             findMembership(this, eventId, membershipId)!!
         }
 

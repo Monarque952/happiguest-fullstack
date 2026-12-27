@@ -60,6 +60,39 @@ class MembershipLifecyclePostgresTest {
     }
 
     @Test
+    fun `platform admin provisions explicit membership without implicit business access`() {
+        val database = database()
+        database.connect()
+        try {
+            val organizationId = UUID.randomUUID()
+            val eventId = UUID.randomUUID()
+            val adminId = UUID.randomUUID()
+            database.transaction {
+                insertUser(adminId, "bootstrap-$adminId")
+                insertOrganization(organizationId)
+                insertEvent(eventId, organizationId)
+            }
+            val service = JdbcMembershipService(database)
+            val admin = CurrentUser(adminId, "bootstrap", "Admin", Role.ADMIN, false)
+            assertFailsWith<ApiException> { service.requireActive(adminId, eventId) }
+            assertFailsWith<ApiException> { service.listForEvent(eventId, admin) }
+            service.create(eventId, adminId, "EVENT_OWNER", null, admin, "bootstrap-test")
+            assertEquals("EVENT_OWNER", service.requireActive(adminId, eventId).role)
+            database.transaction {
+                prepareStatement("SELECT count(*) FROM audit_logs WHERE event_id = ? AND action = 'MEMBERSHIP_CREATED' AND request_id = 'bootstrap-test'").use {
+                    it.setObject(1, eventId)
+                    it.executeQuery().use { rows ->
+                        rows.next()
+                        assertEquals(1, rows.getInt(1))
+                    }
+                }
+            }
+        } finally {
+            database.close()
+        }
+    }
+
+    @Test
     fun `manager cannot revoke or update own membership`() {
         val database = database()
         database.connect()

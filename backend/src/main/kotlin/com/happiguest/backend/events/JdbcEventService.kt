@@ -217,7 +217,7 @@ class JdbcEventService(
         eventId: UUID,
     ): Boolean =
         prepareStatement(
-            "SELECT 1 FROM event_memberships WHERE event_id = ? AND user_id = ? AND role IN ('PLATFORM_ADMIN', 'ORG_ADMIN', 'EVENT_OWNER') AND status = 'ACTIVE' AND (expires_at IS NULL OR expires_at > CURRENT_TIMESTAMP)",
+            "SELECT 1 FROM event_memberships WHERE event_id = ? AND user_id = ? AND role IN ('PLATFORM_ADMIN', 'ORG_ADMIN', 'EVENT_OWNER', 'EVENT_MANAGER') AND status = 'ACTIVE' AND (expires_at IS NULL OR expires_at > CURRENT_TIMESTAMP)",
         ).use { statement ->
             statement.setObject(1, eventId)
             statement.setObject(2, actor.id)

@@ -249,6 +249,10 @@ class CheckInService(
     ): RefusalResponse =
         database.transaction {
             if (body.reason.isBlank()) throw ApiException(400, ErrorCode.VALIDATION_ERROR, "La raison du refus est obligatoire.")
+            val invitationId = body.invitationId?.let { parseUuidOrThrow(it, "invitationId") }
+            if (invitationId != null && eventId != null && lockInvitation(invitationId, eventId) == null) {
+                throw ApiException(404, ErrorCode.NOT_FOUND, "Invitation introuvable pour cet Invitation introuvable pour cet événement..")
+            }
             val key = body.clientRequestId
             val requestHash = requestHash(body)
             if (key != null) {
@@ -257,7 +261,6 @@ class CheckInService(
                 }
             }
             val id = UUID.randomUUID()
-            val invitationId = body.invitationId?.let { parseUuidOrThrow(it, "invitationId") }
             val fingerprint = body.qrValue?.let(::sha256)
             prepareStatement(
                 "INSERT INTO access_refusals(id, invitation_id, qr_fingerprint, reason, agent_user_id, device_id, client_request_id, event_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
