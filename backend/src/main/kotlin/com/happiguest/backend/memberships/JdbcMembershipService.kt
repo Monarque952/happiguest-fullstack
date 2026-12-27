@@ -222,7 +222,6 @@ class JdbcMembershipService(
         eventId: UUID,
         actor: CurrentUser,
     ) {
-        if (actor.role.name == "ADMIN") return
         connection
             .prepareStatement(
                 """

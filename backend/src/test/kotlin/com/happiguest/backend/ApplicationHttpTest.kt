@@ -49,6 +49,8 @@ class ApplicationHttpTest {
             val supervisorId = UUID.randomUUID()
             val adminId = UUID.randomUUID()
             val invitationId = UUID.randomUUID()
+            val eventId = UUID.randomUUID()
+            val orgId = UUID.randomUUID()
             val tableId = UUID.randomUUID()
             val checkInId = UUID.randomUUID()
             val qr = "I1.yCOwiaPXkVxmnoUpqAK-V9kN48_U5IsAoKoyGO0l3Q4"
@@ -67,20 +69,41 @@ class ApplicationHttpTest {
                     statement.setString(9, "Admin")
                     statement.executeUpdate()
                 }
-                prepareStatement("INSERT INTO event_tables(id, name) VALUES (?, 'HTTP Table')").use { statement ->
+                prepareStatement("INSERT INTO organizations(id, name, slug) VALUES (?, 'HTTP Org', ?)").use {
+                    it.setObject(1, orgId)
+                    it.setString(2, "http-$orgId")
+                    it.executeUpdate()
+                }
+                prepareStatement("INSERT INTO events(id, organization_id, name, status) VALUES (?, ?, 'HTTP Event', 'ACTIVE')").use {
+                    it.setObject(1, eventId)
+                    it.setObject(2, orgId)
+                    it.executeUpdate()
+                }
+                prepareStatement("INSERT INTO event_memberships(id, event_id, user_id, role, status) VALUES (?, ?, ?, 'CHECKIN_AGENT', 'ACTIVE'), (?, ?, ?, 'SUPERVISOR', 'ACTIVE'), (?, ?, ?, 'PLATFORM_ADMIN', 'ACTIVE')").use {
+                    listOf(agentId, supervisorId, adminId).forEachIndexed { index, user ->
+                        it.setObject(index * 3 + 1, UUID.randomUUID())
+                        it.setObject(index * 3 + 2, eventId)
+                        it.setObject(index * 3 + 3, user)
+                    }
+                    it.executeUpdate()
+                }
+                prepareStatement("INSERT INTO event_tables(id, name, event_id) VALUES (?, 'HTTP Table', ?)").use { statement ->
                     statement.setObject(1, tableId)
+                    statement.setObject(2, eventId)
                     statement.executeUpdate()
                 }
-                prepareStatement("INSERT INTO invitations(id, qr_value, display_name, type, capacity, admitted_count, table_id, status) VALUES (?, ?, 'HTTP invitation', 'SINGLE', 1, 1, ?, 'USED')").use { statement ->
+                prepareStatement("INSERT INTO invitations(id, qr_value, display_name, type, capacity, admitted_count, table_id, status, event_id) VALUES (?, ?, 'HTTP invitation', 'SINGLE', 1, 1, ?, 'USED', ?)").use { statement ->
                     statement.setObject(1, invitationId)
                     statement.setString(2, qr)
                     statement.setObject(3, tableId)
+                    statement.setObject(4, eventId)
                     statement.executeUpdate()
                 }
-                prepareStatement("INSERT INTO check_ins(id, invitation_id, persons_count, agent_user_id, client_request_id) VALUES (?, ?, 1, ?, 'http-check-in')").use { statement ->
+                prepareStatement("INSERT INTO check_ins(id, invitation_id, persons_count, agent_user_id, client_request_id, event_id) VALUES (?, ?, 1, ?, 'http-check-in', ?)").use { statement ->
                     statement.setObject(1, checkInId)
                     statement.setObject(2, invitationId)
                     statement.setObject(3, agentId)
+                    statement.setObject(4, eventId)
                     statement.executeUpdate()
                 }
             }
@@ -102,12 +125,14 @@ class ApplicationHttpTest {
             val agentDashboard =
                 client.get("/api/v1/statistics/dashboard") {
                     bearer(agentToken)
+                    header("X-Event-ID", eventId)
                 }
             assertEquals(HttpStatusCode.OK, agentDashboard.status)
 
             val agentResolve =
                 client.post("/api/v1/invitations/resolve") {
                     bearer(agentToken)
+                    header("X-Event-ID", eventId)
                     contentType(ContentType.Application.Json)
                     setBody("{\"qrValue\":\"$qr\"}")
                 }
@@ -118,6 +143,7 @@ class ApplicationHttpTest {
             val adminResolve =
                 client.post("/api/v1/invitations/resolve") {
                     bearer(adminToken)
+                    header("X-Event-ID", eventId)
                     contentType(ContentType.Application.Json)
                     setBody("{\"qrValue\":\"$qr\"}")
                 }
@@ -127,6 +153,7 @@ class ApplicationHttpTest {
             val exactQrSearch =
                 client.get("/api/v1/invitations?query=$qr") {
                     bearer(agentToken)
+                    header("X-Event-ID", eventId)
                 }
             assertEquals(HttpStatusCode.OK, exactQrSearch.status)
             assertEquals("0", exactQrSearch.headers["X-Page"])
@@ -137,6 +164,7 @@ class ApplicationHttpTest {
             val invalidPagination =
                 client.get("/api/v1/invitations?query=$qr&size=101") {
                     bearer(agentToken)
+                    header("X-Event-ID", eventId)
                 }
             assertEquals(HttpStatusCode.BadRequest, invalidPagination.status)
             assertTrue(invalidPagination.bodyAsText().contains("VALIDATION_ERROR"))
@@ -144,6 +172,7 @@ class ApplicationHttpTest {
             val ownHistory =
                 client.get("/api/v1/check-ins?agentId=$supervisorId") {
                     bearer(agentToken)
+                    header("X-Event-ID", eventId)
                 }
             assertEquals(HttpStatusCode.OK, ownHistory.status)
             assertEquals("0", ownHistory.headers["X-Page"])
@@ -157,6 +186,7 @@ class ApplicationHttpTest {
             val invalidUuid =
                 client.get("/api/v1/tables/not-a-uuid") {
                     bearer(agentToken)
+                    header("X-Event-ID", eventId)
                     header("X-Request-ID", "http-invalid-uuid")
                 }
             assertEquals(HttpStatusCode.BadRequest, invalidUuid.status)
@@ -166,6 +196,7 @@ class ApplicationHttpTest {
             val downgraded =
                 client.post("/api/v1/check-ins/$checkInId/reverse") {
                     bearer(supervisorToken)
+                    header("X-Event-ID", eventId)
                     contentType(ContentType.Application.Json)
                     setBody("{\"reason\":\"role changed\"}")
                 }
@@ -179,6 +210,7 @@ class ApplicationHttpTest {
             val staleSupervisor =
                 client.get("/api/v1/audit") {
                     bearer(supervisorToken)
+                    header("X-Event-ID", eventId)
                 }
             assertEquals(HttpStatusCode.Forbidden, staleSupervisor.status)
             database.transaction {
@@ -190,6 +222,7 @@ class ApplicationHttpTest {
             val disabledAgent =
                 client.get("/api/v1/statistics/dashboard") {
                     bearer(agentToken)
+                    header("X-Event-ID", eventId)
                 }
             assertEquals(HttpStatusCode.Unauthorized, disabledAgent.status)
             assertTrue(disabledAgent.bodyAsText().contains("ACCOUNT_DISABLED"))

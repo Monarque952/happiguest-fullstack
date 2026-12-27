@@ -29,7 +29,7 @@ fun Route.checkInRoutes(
         get {
             val (actor, role) = call.requireRole(database, Role.AGENT, Role.SUPERVISOR, Role.ADMIN)
             val eventId = call.resolveOperationalEventId(database, legacyEventId)
-            if (eventId != null) call.requireEventPermission(database, EventPermission.READ, eventId)
+            call.requireEventPermission(database, EventPermission.READ, eventId)
             val pagination = Pagination.from(call.request.queryParameters["page"], call.request.queryParameters["size"])
             val result =
                 service.history(
@@ -45,7 +45,7 @@ fun Route.checkInRoutes(
         post {
             val (actor, _) = call.requireRole(database, Role.AGENT, Role.SUPERVISOR, Role.ADMIN)
             val eventId = call.resolveOperationalEventId(database, legacyEventId)
-            if (eventId != null) call.requireEventPermission(database, EventPermission.CHECK_IN, eventId)
+            call.requireEventPermission(database, EventPermission.CHECK_IN, eventId)
             val body = call.receive<CheckInRequest>()
             val key = canonicalIdempotencyKey(call.request.headers["Idempotency-Key"], body.clientRequestId)
             call.respond(service.checkIn(body.copy(clientRequestId = body.clientRequestId ?: key), parseUuidOrThrow(actor, "actor"), call.requestId(), eventId))
@@ -53,7 +53,7 @@ fun Route.checkInRoutes(
         post("/{id}/reverse") {
             val (actor, _) = call.requireRole(database, Role.SUPERVISOR, Role.ADMIN)
             val eventId = call.resolveOperationalEventId(database, legacyEventId)
-            if (eventId != null) call.requireEventPermission(database, EventPermission.CHECK_IN, eventId)
+            call.requireEventPermission(database, EventPermission.CHECK_IN, eventId)
             service.reverse(
                 parseUuidOrThrow(call.parameters["id"], "id"),
                 call.receive<ReverseRequest>().reason,
@@ -68,7 +68,7 @@ fun Route.checkInRoutes(
         get {
             val (actor, role) = call.requireRole(database, Role.AGENT, Role.SUPERVISOR, Role.ADMIN)
             val eventId = call.resolveOperationalEventId(database, legacyEventId)
-            if (eventId != null) call.requireEventPermission(database, EventPermission.READ, eventId)
+            call.requireEventPermission(database, EventPermission.READ, eventId)
             val pagination = Pagination.from(call.request.queryParameters["page"], call.request.queryParameters["size"])
             val result = service.refusalHistory(parseUuidOrThrow(actor, "actor"), role, pagination.page, pagination.size, eventId)
             call.respondPaginationHeaders(pagination, result.size)
@@ -77,7 +77,7 @@ fun Route.checkInRoutes(
         post {
             val (actor, _) = call.requireRole(database, Role.AGENT, Role.SUPERVISOR, Role.ADMIN)
             val eventId = call.resolveOperationalEventId(database, legacyEventId)
-            if (eventId != null) call.requireEventPermission(database, EventPermission.CHECK_IN, eventId)
+            call.requireEventPermission(database, EventPermission.CHECK_IN, eventId)
             val body = call.receive<RefusalRequest>()
             val key = canonicalIdempotencyKey(call.request.headers["Idempotency-Key"], body.clientRequestId)
             call.respond(service.refusal(body.copy(clientRequestId = body.clientRequestId ?: key), parseUuidOrThrow(actor, "actor"), call.requestId(), eventId))

@@ -23,7 +23,7 @@ fun Route.auditRoutes(
         get {
             call.requireRole(database, Role.SUPERVISOR, Role.ADMIN)
             val eventId = call.resolveOperationalEventId(database, legacyEventId)
-            if (eventId != null) call.requireEventPermission(database, EventPermission.AUDIT, eventId)
+            call.requireEventPermission(database, EventPermission.AUDIT, eventId)
             val pagination = Pagination.from(call.request.queryParameters["page"], call.request.queryParameters["size"])
             val result =
                 service.list(

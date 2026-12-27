@@ -77,6 +77,7 @@ class InvitationService(
     ): InvitationDto =
         database.transaction {
             validate(body.qrValue, body.displayName, body.type, body.capacity, body.guests)
+            requireTableInEvent(body.tableId, eventId)
             val id = UUID.randomUUID()
             try {
                 insertInvitation(id, body.qrValue, body.displayName, body.type, body.capacity, body.tableId, body.phone, body.notes, eventId)
@@ -98,6 +99,7 @@ class InvitationService(
         database.transaction {
             validate(null, body.displayName, body.type, body.capacity, body.guests)
             val current = findById(id, eventId = eventId) ?: throw ApiException(404, ErrorCode.NOT_FOUND, "Invitation introuvable.")
+            requireTableInEvent(body.tableId, eventId)
             if (body.capacity < current.admittedCount) {
                 throw ApiException(409, ErrorCode.CONFLICT, "La capacité ne peut pas être inférieure aux entrées déjà admises.")
             }
@@ -189,6 +191,21 @@ class InvitationService(
                 if (rows.next()) InvitationState(rows.getString("status"), rows.getInt("capacity"), rows.getInt("admitted_count")) else null
             }
         }
+
+    private fun Connection.requireTableInEvent(
+        tableId: String?,
+        eventId: UUID?,
+    ) {
+        if (tableId == null) return
+        val id = parseUuidOrThrow(tableId, "tableId")
+        val exists =
+            prepareStatement("SELECT 1 FROM event_tables WHERE id = ? AND event_id IS NOT DISTINCT FROM CAST(? AS UUID) FOR SHARE").use {
+                it.setObject(1, id)
+                it.setObject(2, eventId)
+                it.executeQuery().use { rows -> rows.next() }
+            }
+        if (!exists) throw ApiException(400, ErrorCode.VALIDATION_ERROR, "La table n'appartient pas à cet événement.")
+    }
 
     private fun Connection.insertInvitation(
         id: UUID,

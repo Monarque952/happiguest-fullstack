@@ -21,7 +21,7 @@ fun Route.statisticsRoutes(
         get("/dashboard") {
             call.requireRole(database, Role.AGENT, Role.SUPERVISOR, Role.ADMIN)
             val eventId = call.resolveOperationalEventId(database, legacyEventId)
-            if (eventId != null) call.requireEventPermission(database, EventPermission.READ, eventId)
+            call.requireEventPermission(database, EventPermission.READ, eventId)
             call.respond(service.dashboard(eventId))
         }
     }
