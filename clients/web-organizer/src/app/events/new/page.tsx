@@ -27,11 +27,11 @@ export default function NewEventPage() {
         body: JSON.stringify({ name, timeZone: zone, eventType: type, startsAt: start ? new Date(start).toISOString() : null, endsAt: end ? new Date(end).toISOString() : null }),
       });
       router.push("/events/" + event.id);
-    } catch (e) { setError(e instanceof Error ? e.message : "Création impossible."); }
+    } catch (e) { setError(e instanceof Error ? e.message : "CrÃ©ation impossible."); }
     finally { setPending(false); }
   }
   return <main className="mx-auto max-w-xl space-y-5 px-5 py-12">
-    <h1 className="text-3xl font-semibold">Créer un événement</h1>
+    <h1 className="text-3xl font-semibold">CrÃ©er un Ã©vÃ©nement</h1>
     <p>Le brouillon reste modifiable avant publication.</p>
     <form className="space-y-4" onSubmit={e => { e.preventDefault(); void submit(); }}>
       <label className="block">Organisation<select required className="block w-full border p-3" value={org} onChange={e => setOrg(e.target.value)}><option value="">Choisir</option>{orgs.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}</select></label>
@@ -39,9 +39,9 @@ export default function NewEventPage() {
       <label className="block">Fuseau horaire<Input required value={zone} onChange={e => setZone(e.target.value)} /></label>
       <p className="text-sm">Les dates saisies utilisent le fuseau de votre appareil.</p>
       <label className="block">Type<select className="block w-full border p-3" value={type} onChange={e => setType(e.target.value)}>{["OTHER", "WEDDING", "CORPORATE", "PRIVATE", "PUBLIC"].map(t => <option key={t}>{t}</option>)}</select></label>
-      <label className="block">Début<Input type="datetime-local" value={start} onChange={e => setStart(e.target.value)} /></label>
+      <label className="block">DÃ©but<Input type="datetime-local" value={start} onChange={e => setStart(e.target.value)} /></label>
       <label className="block">Fin<Input type="datetime-local" value={end} onChange={e => setEnd(e.target.value)} /></label>
-      <Button type="submit" disabled={pending || !org}>Créer le brouillon</Button>
+      <Button type="submit" disabled={pending || !org}>CrÃ©er le brouillon</Button>
     </form>
     {error && <p role="alert">{error}</p>}
   </main>;

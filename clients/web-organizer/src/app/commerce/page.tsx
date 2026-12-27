@@ -32,19 +32,19 @@ export default function CommercePage() {
     <label>Offre<select className="block w-full border p-3" value={sku} onChange={e => setSku(e.target.value)}><option>HG-INV-SELF</option><option>HG-INV-ASSIST</option><option>HG-INV-PRINT</option></select></label>
     <label>Pays<Input value={country} onChange={e => setCountry(e.target.value)} /></label>
     <label>Devise<Input value={currency} onChange={e => setCurrency(e.target.value)} /></label>
-    <label>Quantité<Input type="number" min={1} value={quantity} onChange={e => setQuantity(e.target.value)} /></label>
+    <label>QuantitÃ©<Input type="number" min={1} value={quantity} onChange={e => setQuantity(e.target.value)} /></label>
     <Button disabled={pending || !org} onClick={() => void run(async () => {
       setQuote(await apiFetch<Quote>(path + "/quotes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sku, country, currency, quantity: Number(quantity) }) }));
     })}>Calculer le devis</Button>
-    {quote && <section><p>Devis {quote.quantity} unités · {quote.totalMinor / 100} {quote.currency}</p>
+    {quote && <section><p>Devis {quote.quantity} unitÃ©s Â· {quote.totalMinor / 100} {quote.currency}</p>
       <Button disabled={pending} onClick={() => void run(async () => {
         const order = await apiFetch<Order>(path + "/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ quoteId: quote.id, requestKey: quote.id }) });
-        setOrders([order, ...orders.filter(o => o.id !== order.id)]); setMessage("Commande créée, paiement en attente."); setQuote(null);
-      })}>Créer la commande</Button></section>}
+        setOrders([order, ...orders.filter(o => o.id !== order.id)]); setMessage("Commande crÃ©Ã©e, paiement en attente."); setQuote(null);
+      })}>CrÃ©er la commande</Button></section>}
     <Button disabled={pending || !org} onClick={() => void run(async () => setOrders(await apiFetch<Order[]>(path + "/orders")))}>Mes commandes</Button>
-    {orders.map(o => <div key={o.id}>{o.id} · {o.status} <Button variant="secondary" disabled={pending || o.status !== "PENDING"} onClick={() => void run(async () => {
+    {orders.map(o => <div key={o.id}>{o.id} Â· {o.status} <Button variant="secondary" disabled={pending || o.status !== "PENDING"} onClick={() => void run(async () => {
       await apiFetch(path + "/payments", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ orderId: o.id }) });
-      setMessage("Paiement initialisé.");
+      setMessage("Paiement initialisÃ©.");
     })}>Payer</Button></div>)}
     {message && <p role="status">{message}</p>}
   </main>;
