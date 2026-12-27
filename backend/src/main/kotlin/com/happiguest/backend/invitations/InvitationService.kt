@@ -24,7 +24,7 @@ class InvitationService(
             val invitation = findByQr(qrValue, role == Role.ADMIN, eventId)
             if (invitation == null) {
                 val fingerprint = MessageDigest.getInstance("SHA-256").digest(qrValue.toByteArray()).joinToString("") { "%02x".format(it) }
-                writeAudit(actor, "UNKNOWN_QR_SCANNED", "INVITATION", null, "{\"qrFingerprint\":\"$fingerprint\"}", requestId)
+                writeAudit(actor, "UNKNOWN_QR_SCANNED", "INVITATION", null, "{\"qrFingerprint\":\"$fingerprint\"}", requestId, eventId)
             }
             invitation
         }
@@ -85,7 +85,7 @@ class InvitationService(
             } catch (_: java.sql.SQLException) {
                 throw ApiException(409, ErrorCode.CONFLICT, "Le QR ou une référence existe déjà.")
             }
-            writeAudit(actor, "INVITATION_CREATED", "INVITATION", id, requestId = requestId)
+            writeAudit(actor, "INVITATION_CREATED", "INVITATION", id, requestId = requestId, eventId = eventId)
             findById(id, eventId = eventId)!!
         }
 
@@ -126,7 +126,7 @@ class InvitationService(
                 it.executeUpdate()
             }
             reconcileGuests(id, body.guests)
-            writeAudit(actor, "INVITATION_UPDATED", "INVITATION", id, requestId = requestId)
+            writeAudit(actor, "INVITATION_UPDATED", "INVITATION", id, requestId = requestId, eventId = eventId)
             findById(id)!!
         }
 
@@ -173,7 +173,7 @@ class InvitationService(
                     val escaped = it.replace("\\", "\\\\").replace("\"", "\\\"")
                     "{\"reason\":\"$escaped\"}"
                 } ?: "{}"
-            writeAudit(actor, action, "INVITATION", id, metadata = metadata, requestId = requestId)
+            writeAudit(actor, action, "INVITATION", id, metadata = metadata, requestId = requestId, eventId = eventId)
             findById(id, includeQr = role == Role.ADMIN, eventId = eventId)!!
         }
 

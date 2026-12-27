@@ -10,9 +10,10 @@ fun Connection.writeAudit(
     entityId: UUID?,
     metadata: String = "{}",
     requestId: String,
+    eventId: UUID? = null,
 ) {
     prepareStatement(
-        "INSERT INTO audit_logs(id, actor_user_id, action, entity_type, entity_id, metadata, request_id) VALUES (?, ?, ?, ?, ?, ?::jsonb, ?)",
+        "INSERT INTO audit_logs(id, actor_user_id, action, entity_type, entity_id, metadata, request_id, event_id) VALUES (?, ?, ?, ?, ?, ?::jsonb, ?, ?)",
     ).use {
         it.setObject(1, UUID.randomUUID())
         it.setObject(2, actorId)
@@ -21,6 +22,7 @@ fun Connection.writeAudit(
         it.setObject(5, entityId)
         it.setString(6, metadata)
         it.setString(7, requestId)
+        it.setObject(8, eventId)
         it.executeUpdate()
     }
 }

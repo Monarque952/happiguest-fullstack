@@ -89,6 +89,22 @@ class AdmissionConcurrencyPostgresTest {
             }
             val failure = runCatching { service.checkIn(CheckInRequest(declined.toString(), 1), actor, "declined") }.exceptionOrNull() as ApiException
             assertEquals(409, failure.status)
+            val partial = UUID.randomUUID()
+            database.transaction {
+                prepareStatement("INSERT INTO invitations(id, qr_value, display_name, type, capacity, status) VALUES (?, ?, 'Partial', 'GROUP', 4, 'ACTIVE')").use {
+                    it.setObject(1, partial)
+                    it.setString(2, partial.toString())
+                    it.executeUpdate()
+                }
+                prepareStatement("INSERT INTO invitation_rsvp(invitation_id, status, confirmed_guest_ids) VALUES (?, 'ACCEPTED', '[\"one\",\"two\"]'::jsonb)").use {
+                    it.setObject(1, partial)
+                    it.executeUpdate()
+                }
+            }
+            service.checkIn(CheckInRequest(partial.toString(), 1), actor, "partial")
+            val excess = runCatching { service.checkIn(CheckInRequest(partial.toString(), 2), actor, "excess") }.exceptionOrNull() as ApiException
+            assertEquals(409, excess.status)
+            service.checkIn(CheckInRequest(partial.toString(), 1), actor, "remaining")
         } finally {
             database.close()
         }

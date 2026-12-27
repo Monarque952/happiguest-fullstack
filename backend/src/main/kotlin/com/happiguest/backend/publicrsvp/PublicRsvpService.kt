@@ -28,7 +28,7 @@ class PublicRsvpService(
         validateSettings(body)
         return database.transaction {
             val result = repository.upsertSettings(this, eventId, body)
-            writeAudit(actor, "PUBLIC_EVENT_SETTINGS_UPDATED", "EVENT", eventId, requestId = requestId)
+            writeAudit(actor, "PUBLIC_EVENT_SETTINGS_UPDATED", "EVENT", eventId, requestId = requestId, eventId = eventId)
             result
         }
     }
@@ -42,7 +42,7 @@ class PublicRsvpService(
         database.transaction {
             if (!repository.invitationIsAvailable(this, invitationId, eventId)) throw ApiException(404, ErrorCode.NOT_FOUND, "Invitation introuvable.")
             val access = repository.createAccess(this, invitationId)
-            writeAudit(actor, "GUEST_LINK_CREATED", "INVITATION", invitationId, requestId = requestId)
+            writeAudit(actor, "GUEST_LINK_CREATED", "INVITATION", invitationId, requestId = requestId, eventId = eventId)
             PublicGuestLinkResponse(access.accessId.toString(), "${guestWebOrigin.trimEnd('/')}/i/${access.rawToken}")
         }
 
@@ -55,7 +55,7 @@ class PublicRsvpService(
         database.transaction {
             if (!repository.invitationBelongsToEvent(this, invitationId, eventId)) throw ApiException(404, ErrorCode.NOT_FOUND, "Invitation introuvable.")
             repository.revokeAccess(this, invitationId)
-            writeAudit(actor, "GUEST_LINK_REVOKED", "INVITATION", invitationId, requestId = requestId)
+            writeAudit(actor, "GUEST_LINK_REVOKED", "INVITATION", invitationId, requestId = requestId, eventId = eventId)
         }
     }
 
@@ -107,12 +107,23 @@ class PublicRsvpService(
             }
             val record = available(repository.lockInvitation(this, access.invitationId), enforceDeadline = false)
             validateRsvp(record, body)
+            val admitted =
+                prepareStatement("SELECT admitted_count FROM invitations WHERE id = ?").use {
+                    it.setObject(1, record.invitationId)
+                    it.executeQuery().use { rows ->
+                        rows.next()
+                        rows.getInt(1)
+                    }
+                }
+            if (body.confirmedGuestIds.size < admitted) {
+                throw ApiException(409, ErrorCode.CONFLICT, "La réponse ne peut pas réduire les présences déjà admises.")
+            }
             val version = repository.saveRsvp(this, record.invitationId, body.status, encodeGuestIds(body.confirmedGuestIds), encodePreferences(body.preferences), body.expectedVersion)
             if (version < 0) throw ApiException(409, ErrorCode.CONFLICT, "La réponse a été modifiée entre-temps. Rechargez la page.")
             val response = PublicRsvpResponse(accessId.toString(), body.status, body.confirmedGuestIds, body.preferences, version)
             val responseJson = Json.encodeToString(PublicRsvpResponse.serializer(), response)
             repository.saveIdempotency(this, accessId, key, requestHash, 200, responseJson)
-            writeAudit(null, "GUEST_RSVP_UPDATED", "INVITATION", record.invitationId, requestId = requestId)
+            writeAudit(null, "GUEST_RSVP_UPDATED", "INVITATION", record.invitationId, requestId = requestId, eventId = access.eventId)
             response
         }
     }

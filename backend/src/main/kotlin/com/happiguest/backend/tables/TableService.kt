@@ -38,7 +38,7 @@ class TableService(
             } catch (_: java.sql.SQLException) {
                 throw ApiException(409, ErrorCode.CONFLICT, "Le nom de table existe déjà.")
             }
-            writeAudit(actor, "TABLE_CREATED", "TABLE", id, requestId = requestId)
+            writeAudit(actor, "TABLE_CREATED", "TABLE", id, requestId = requestId, eventId = eventId)
             queryTables(id, eventId).single()
         }
 
@@ -59,7 +59,7 @@ class TableService(
                 it.setObject(4, id)
                 it.executeUpdate()
             }
-            writeAudit(actor, "TABLE_UPDATED", "TABLE", id, requestId = requestId)
+            writeAudit(actor, "TABLE_UPDATED", "TABLE", id, requestId = requestId, eventId = eventId)
             queryTables(id, eventId).single()
         }
 
@@ -82,7 +82,7 @@ class TableService(
         ) {
             throw ApiException(409, ErrorCode.CONFLICT, "Cette table est référencée par des invitations.")
         }
-        writeAudit(actor, "TABLE_DELETED", "TABLE", id, requestId = requestId)
+        writeAudit(actor, "TABLE_DELETED", "TABLE", id, requestId = requestId, eventId = eventId)
     }
 
     private fun Connection.queryTables(

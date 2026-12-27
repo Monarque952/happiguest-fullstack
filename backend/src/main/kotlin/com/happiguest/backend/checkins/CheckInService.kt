@@ -177,7 +177,7 @@ class CheckInService(
                 it.setObject(3, invitationId)
                 it.executeUpdate()
             }
-            writeAudit(actor, "CHECKIN_CREATED", "CHECK_IN", checkInId, requestId = requestId)
+            writeAudit(actor, "CHECKIN_CREATED", "CHECK_IN", checkInId, requestId = requestId, eventId = eventId)
             val response =
                 CheckInResponse(
                     checkInId.toString(),
@@ -238,7 +238,7 @@ class CheckInService(
             it.setObject(3, check.first)
             it.executeUpdate()
         }
-        writeAudit(actor, "CHECKIN_REVERSED", "CHECK_IN", id, "{\"reason\":${Json.encodeToString(reason)}}", requestId)
+        writeAudit(actor, "CHECKIN_REVERSED", "CHECK_IN", id, "{\"reason\":${Json.encodeToString(reason)}}", requestId, eventId)
     }
 
     fun refusal(
@@ -272,7 +272,7 @@ class CheckInService(
                 it.setObject(8, eventId)
                 it.executeUpdate()
             }
-            writeAudit(actor, "ACCESS_REFUSAL", "ACCESS_REFUSAL", id, requestId = requestId)
+            writeAudit(actor, "ACCESS_REFUSAL", "ACCESS_REFUSAL", id, requestId = requestId, eventId = eventId)
             val response = RefusalResponse(id.toString(), Instant.now().toString())
             if (key != null) storeIdempotency(key, actor, "ACCESS_REFUSAL", requestHash, Json.encodeToString(response))
             response

@@ -88,7 +88,7 @@ class JdbcEventService(
             } catch (_: java.sql.SQLException) {
                 throw ApiException(409, ErrorCode.CONFLICT, "Un événement portant ce nom existe déjà dans cette organisation.")
             }
-            writeAudit(actor.id, "EVENT_UPDATED", "EVENT", id, requestId = requestId)
+            writeAudit(actor.id, "EVENT_UPDATED", "EVENT", id, requestId = requestId, eventId = id)
             find(id)!!
         }
 
@@ -154,7 +154,7 @@ class JdbcEventService(
                 it.setObject(1, id)
                 it.executeUpdate()
             }
-            writeAudit(actor.id, "EVENT_PUBLISHED", "EVENT", id, requestId = requestId)
+            writeAudit(actor.id, "EVENT_PUBLISHED", "EVENT", id, requestId = requestId, eventId = id)
             find(id)!!
         }
 
@@ -176,7 +176,7 @@ class JdbcEventService(
                 it.setObject(3, id)
                 it.executeUpdate()
             }
-            writeAudit(actor.id, if (archived) "EVENT_ARCHIVED" else "EVENT_RESTORED", "EVENT", id, requestId = requestId)
+            writeAudit(actor.id, if (archived) "EVENT_ARCHIVED" else "EVENT_RESTORED", "EVENT", id, requestId = requestId, eventId = id)
             find(id)!!
         }
 
