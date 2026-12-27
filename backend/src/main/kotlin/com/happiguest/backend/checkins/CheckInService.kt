@@ -130,6 +130,8 @@ class CheckInService(
         database.transaction {
             if (body.persons <= 0) throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Le nombre de personnes doit être positif.")
             val invitationId = parseUuidOrThrow(body.invitationId, "invitationId")
+            val invitation =
+                lockInvitation(invitationId, eventId) ?: throw ApiException(404, ErrorCode.UNKNOWN_INVITATION, "Invitation introuvable.")
             val key = body.clientRequestId
             val requestHash = requestHash(body)
             if (key != null) {
@@ -137,8 +139,15 @@ class CheckInService(
                     return@transaction Json.decodeFromString<CheckInResponse>(it)
                 }
             }
-            val invitation =
-                lockInvitation(invitationId, eventId) ?: throw ApiException(404, ErrorCode.UNKNOWN_INVITATION, "Invitation introuvable.")
+            val rsvp =
+                prepareStatement("SELECT status, jsonb_array_length(confirmed_guest_ids) AS confirmed FROM invitation_rsvp WHERE invitation_id = ?").use {
+                    it.setObject(1, invitationId)
+                    it.executeQuery().use { rows -> if (rows.next()) rows.getString("status") to rows.getInt("confirmed") else null }
+                }
+            if (rsvp?.first == "DECLINED") throw ApiException(409, ErrorCode.CANCELLED, "La présence a été refusée pour cette invitation.")
+            if (rsvp?.first == "ACCEPTED" && body.persons > rsvp.second - invitation.admitted) {
+                throw ApiException(409, ErrorCode.CAPACITY_EXCEEDED, "Le nombre de présences confirmées est dépassé.")
+            }
             if (invitation.status == "BLOCKED") throw ApiException(409, ErrorCode.BLOCKED, "Invitation bloquée.")
             if (invitation.status == "CANCELLED") throw ApiException(409, ErrorCode.CANCELLED, "Invitation annulée.")
             if (invitation.admitted >= invitation.capacity) throw ApiException(409, ErrorCode.ALREADY_USED, "Invitation déjà utilisée.")
