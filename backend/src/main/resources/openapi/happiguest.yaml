@@ -786,6 +786,10 @@ components:
         name: { type: string, minLength: 1 }
         startsAt: { type: string, format: date-time, nullable: true }
         endsAt: { type: string, format: date-time, nullable: true }
+        timeZone: { type: string, default: UTC, description: IANA time zone }
+        eventType: { type: string, enum: [WEDDING, CORPORATE, PRIVATE, PUBLIC, OTHER] }
+        startsLocal: { type: string, nullable: true, description: 'Local ISO date and time in timeZone. Do not also provide startsAt.' }
+        endsLocal: { type: string, nullable: true, description: 'Local ISO date and time in timeZone. Do not also provide endsAt.' }
     UpdateEventRequest:
       type: object
       required: [name]

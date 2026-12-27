@@ -25,8 +25,8 @@ class JdbcEventService(
                 throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Fuseau ou type invalide.")
             }
             if (input.name.trim().isBlank() || input.name.trim().length > 200) throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Nom d'événement invalide.")
-            val startsAt = parseInstant(input.startsAt, "startsAt")
-            val endsAt = parseInstant(input.endsAt, "endsAt")
+            val startsAt = EventTimeResolver.resolve(input.startsAt, input.startsLocal, input.timeZone, "startsAt")
+            val endsAt = EventTimeResolver.resolve(input.endsAt, input.endsLocal, input.timeZone, "endsAt")
             if (startsAt != null && endsAt != null && endsAt.isBefore(startsAt)) throw ApiException(400, ErrorCode.VALIDATION_ERROR, "La date de fin doit être postérieure à la date de début.")
             val eventId = UUID.randomUUID()
             try {
