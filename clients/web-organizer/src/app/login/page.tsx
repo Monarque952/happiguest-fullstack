@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LoginShell } from "@/components/auth/login-shell";
 import { Alert } from "@/components/ui/alert";
@@ -95,6 +96,7 @@ export default function LoginPage() {
           </Button>
         </form>
 
+        <Link className="mt-4 block text-sm underline" href="/onboarding">Creer un compte ou recuperer l acces</Link>
         <p className="mt-8 border-t border-[var(--hg-line)] pt-5 text-xs leading-5 text-[var(--hg-muted)]">
           Vos événements et vos invités restent accessibles selon les droits associés à votre compte.
         </p>

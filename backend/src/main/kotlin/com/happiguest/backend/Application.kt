@@ -7,6 +7,9 @@ import com.happiguest.backend.auth.JwtService
 import com.happiguest.backend.auth.authRoutes
 import com.happiguest.backend.checkins.CheckInService
 import com.happiguest.backend.checkins.checkInRoutes
+import com.happiguest.backend.commerce.CommerceService
+import com.happiguest.backend.commerce.SandboxPayments
+import com.happiguest.backend.commerce.commerceRoutes
 import com.happiguest.backend.common.ApiException
 import com.happiguest.backend.common.ErrorBody
 import com.happiguest.backend.common.ErrorPayload
@@ -21,6 +24,9 @@ import com.happiguest.backend.invitations.InvitationService
 import com.happiguest.backend.invitations.invitationRoutes
 import com.happiguest.backend.memberships.JdbcMembershipService
 import com.happiguest.backend.memberships.membershipRoutes
+import com.happiguest.backend.onboarding.OnboardingService
+import com.happiguest.backend.onboarding.SmtpContactDelivery
+import com.happiguest.backend.onboarding.onboardingRoutes
 import com.happiguest.backend.organizations.JdbcOrganizationService
 import com.happiguest.backend.organizations.organizationRoutes
 import com.happiguest.backend.platform.LegacyEventBootstrap
@@ -160,7 +166,10 @@ fun Application.module(
     routing {
         publicRsvpRoutes(publicRsvpService)
         organizerPublicRsvpRoutes(publicRsvpService, database)
+        val sandboxEnabled = config.environment == "test" && System.getenv("COMMERCE_SANDBOX_ENABLED") == "true"
+        commerceRoutes(CommerceService(database, sandboxEnabled), SandboxPayments(database, sandboxEnabled), database)
         authRoutes(authService, database)
+        onboardingRoutes(OnboardingService(database, SmtpContactDelivery()))
         tableRoutes(tableService, database, legacyEventId)
         invitationRoutes(invitationService, database, legacyEventId)
         checkInRoutes(checkInService, database, legacyEventId)

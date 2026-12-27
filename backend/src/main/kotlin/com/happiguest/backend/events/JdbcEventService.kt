@@ -21,6 +21,9 @@ class JdbcEventService(
                 throw ApiException(403, ErrorCode.FORBIDDEN, "Création d'événement non autorisée.")
             }
             ensureOrganizationActive(organizationId)
+            if (runCatching { java.time.ZoneId.of(input.timeZone) }.isFailure || input.eventType !in setOf("WEDDING", "CORPORATE", "PRIVATE", "PUBLIC", "OTHER")) {
+                throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Fuseau ou type invalide.")
+            }
             if (input.name.trim().isBlank() || input.name.trim().length > 200) throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Nom d'événement invalide.")
             val startsAt = parseInstant(input.startsAt, "startsAt")
             val endsAt = parseInstant(input.endsAt, "endsAt")
@@ -28,13 +31,15 @@ class JdbcEventService(
             val eventId = UUID.randomUUID()
             try {
                 prepareStatement(
-                    "INSERT INTO events(id, organization_id, name, status, starts_at, ends_at) VALUES (?, ?, ?, 'DRAFT', ?::timestamptz, ?::timestamptz)",
+                    "INSERT INTO events(id, organization_id, name, status, starts_at, ends_at, time_zone, event_type) VALUES (?, ?, ?, 'DRAFT', ?::timestamptz, ?::timestamptz, ?, ?)",
                 ).use {
                     it.setObject(1, eventId)
                     it.setObject(2, organizationId)
                     it.setString(3, input.name.trim())
                     it.setString(4, startsAt?.toString())
                     it.setString(5, endsAt?.toString())
+                    it.setString(6, input.timeZone)
+                    it.setString(7, input.eventType)
                     it.executeUpdate()
                 }
                 prepareStatement(
@@ -48,6 +53,10 @@ class JdbcEventService(
                 }
             } catch (_: java.sql.SQLException) {
                 throw ApiException(409, ErrorCode.CONFLICT, "Un événement portant ce nom existe déjà dans cette organisation.")
+            }
+            prepareStatement("INSERT INTO commerce_funnel(organization_id,stage) VALUES (?,'EVENT_CREATED')").use {
+                it.setObject(1, organizationId)
+                it.executeUpdate()
             }
             find(eventId)!!
         }
@@ -99,7 +108,7 @@ class JdbcEventService(
         database.transaction {
             prepareStatement(
                 """
-                SELECT e.id, e.organization_id, e.name, e.status, e.starts_at, e.ends_at
+                SELECT e.id, e.organization_id, e.name, e.status, e.starts_at, e.ends_at, e.time_zone, e.event_type
                 FROM events e
                 WHERE e.organization_id = ?
                   AND EXISTS (
@@ -186,6 +195,13 @@ class JdbcEventService(
     ): Boolean =
         actor.role.name == "ADMIN" ||
             prepareStatement(
+                "SELECT 1 FROM organization_owners WHERE user_id = ? AND organization_id = ?",
+            ).use { statement ->
+                statement.setObject(1, actor.id)
+                statement.setObject(2, organizationId)
+                statement.executeQuery().use { it.next() }
+            } ||
+            prepareStatement(
                 """
                 SELECT 1 FROM event_memberships em JOIN events e ON e.id = em.event_id
                 WHERE em.user_id = ? AND e.organization_id = ?
@@ -252,13 +268,13 @@ class JdbcEventService(
         }
 
     private fun java.sql.Connection.lock(id: UUID): EventDto? =
-        prepareStatement("SELECT id, organization_id, name, status, starts_at, ends_at FROM events WHERE id = ? FOR UPDATE").use { statement ->
+        prepareStatement("SELECT id, organization_id, name, status, starts_at, ends_at, time_zone, event_type FROM events WHERE id = ? FOR UPDATE").use { statement ->
             statement.setObject(1, id)
             statement.executeQuery().use { rows -> if (!rows.next()) null else rows.toEvent() }
         }
 
     private fun java.sql.Connection.find(id: UUID): EventDto? =
-        prepareStatement("SELECT id, organization_id, name, status, starts_at, ends_at FROM events WHERE id = ?").use { statement ->
+        prepareStatement("SELECT id, organization_id, name, status, starts_at, ends_at, time_zone, event_type FROM events WHERE id = ?").use { statement ->
             statement.setObject(1, id)
             statement.executeQuery().use { rows -> if (!rows.next()) null else rows.toEvent() }
         }
@@ -271,5 +287,7 @@ class JdbcEventService(
             status = EventStatus.valueOf(getString("status")),
             startsAt = getTimestamp("starts_at")?.toInstant()?.toString(),
             endsAt = getTimestamp("ends_at")?.toInstant()?.toString(),
+            timeZone = getString("time_zone"),
+            eventType = getString("event_type"),
         )
 }
