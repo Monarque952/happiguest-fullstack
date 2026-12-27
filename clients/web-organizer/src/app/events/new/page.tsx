@@ -24,7 +24,7 @@ export default function NewEventPage() {
     try {
       const event = await apiFetch<{ id: string }>("/api/v1/organizations/" + org + "/events", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, timeZone: zone, eventType: type, startsAt: start ? new Date(start).toISOString() : null, endsAt: end ? new Date(end).toISOString() : null }),
+        body: JSON.stringify({ name, timeZone: zone, eventType: type, startsLocal: start || null, endsLocal: end || null }),
       });
       router.push("/events/" + event.id);
     } catch (e) { setError(e instanceof Error ? e.message : "Création impossible."); }
@@ -37,7 +37,7 @@ export default function NewEventPage() {
       <label className="block">Organisation<select required className="block w-full border p-3" value={org} onChange={e => setOrg(e.target.value)}><option value="">Choisir</option>{orgs.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}</select></label>
       <label className="block">Nom<Input required value={name} onChange={e => setName(e.target.value)} /></label>
       <label className="block">Fuseau horaire<Input required value={zone} onChange={e => setZone(e.target.value)} /></label>
-      <p className="text-sm">Les dates saisies utilisent le fuseau de votre appareil.</p>
+      <p className="text-sm">Les heures saisies correspondent au fuseau de l’événement.</p>
       <label className="block">Type<select className="block w-full border p-3" value={type} onChange={e => setType(e.target.value)}>{["OTHER", "WEDDING", "CORPORATE", "PRIVATE", "PUBLIC"].map(t => <option key={t}>{t}</option>)}</select></label>
       <label className="block">Début<Input type="datetime-local" value={start} onChange={e => setStart(e.target.value)} /></label>
       <label className="block">Fin<Input type="datetime-local" value={end} onChange={e => setEnd(e.target.value)} /></label>

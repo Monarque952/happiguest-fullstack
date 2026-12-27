@@ -175,5 +175,5 @@ class OnboardingService(
 
     private fun digest(value: String): String = MessageDigest.getInstance("SHA-256").digest(value.toByteArray()).joinToString("") { "%02x".format(it) }
 
-    private fun invalid(): Nothing = throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Demande invalide ou lien expir�.")
+    private fun invalid(): Nothing = throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Demande invalide ou lien expiré.")
 }

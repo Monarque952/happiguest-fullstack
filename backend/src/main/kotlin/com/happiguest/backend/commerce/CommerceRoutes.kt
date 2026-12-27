@@ -53,7 +53,6 @@ data class CheckoutFlag(
 
 fun Route.commerceRoutes(
     service: CommerceService,
-    sandbox: SandboxPayments,
     database: DatabaseFactory,
 ) = authenticate("auth-jwt") {
     fun org(value: String?) = parseUuidOrThrow(value, "organizationId")
@@ -64,7 +63,7 @@ fun Route.commerceRoutes(
         val actor = call.currentUser(database)
         if (actor.role != Role.ADMIN) {
             throw com.happiguest.backend.common
-                .ApiException(403, com.happiguest.backend.common.ErrorCode.FORBIDDEN, "Acc�s refus�.")
+                .ApiException(403, com.happiguest.backend.common.ErrorCode.FORBIDDEN, "Accès refusé.")
         }
         service.publishCatalog(call.receive(), actor.id, call.requestId())
         call.respond(mapOf("status" to "published"))
@@ -86,24 +85,11 @@ fun Route.commerceRoutes(
         val body = call.receive<PaymentRequest>()
         call.respond(mapOf("reference" to service.startPayment(call.currentUser(database).id, org(call.parameters["organizationId"]), parseUuidOrThrow(body.orderId, "orderId"))))
     }
-    // Sandbox endpoints are never registered when the environment is production.
-    if (System.getenv("APP_ENV") == "test" && System.getenv("COMMERCE_SANDBOX_ENABLED") == "true") {
-        post("/api/v1/sandbox/settlements") {
-            val actor = call.currentUser(database)
-            if (actor.role != Role.ADMIN) {
-                throw com.happiguest.backend.common
-                    .ApiException(403, com.happiguest.backend.common.ErrorCode.FORBIDDEN, "Acc�s refus�.")
-            }
-            val body = call.receive<SandboxSettlement>()
-            sandbox.settle(body.reference, body.externalId, body.amount, body.currency, body.refund)
-            call.respond(mapOf("status" to "accepted"))
-        }
-    }
     post("/api/v1/organizations/{organizationId}/checkout-flag") {
         val actor = call.currentUser(database)
         if (actor.role != Role.ADMIN) {
             throw com.happiguest.backend.common
-                .ApiException(403, com.happiguest.backend.common.ErrorCode.FORBIDDEN, "Acc�s refus�.")
+                .ApiException(403, com.happiguest.backend.common.ErrorCode.FORBIDDEN, "Accès refusé.")
         }
         service.setFlag(org(call.parameters["organizationId"]), call.receive<CheckoutFlag>().enabled, actor.id, call.requestId())
         call.respond(mapOf("status" to "updated"))

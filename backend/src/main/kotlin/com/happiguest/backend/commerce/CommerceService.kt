@@ -50,7 +50,7 @@ class CommerceService(
                 it.setObject(2, org)
                 it.executeQuery().use { rows -> rows.next() }
             }
-        if (!allowed) throw ApiException(403, ErrorCode.FORBIDDEN, "Acc�s � cette organisation refus�.")
+        if (!allowed) throw ApiException(403, ErrorCode.FORBIDDEN, "Accès à cette organisation refusé.")
     }
 
     fun quote(
@@ -70,7 +70,7 @@ class CommerceService(
                         listOf(r.getLong("version"), r.getLong("unit_minor"), r.getLong("min_qty"), r.getLong("max_qty"), r.getLong("discount_bps"), r.getLong("tax_bps"))
                     }
                 }
-            if (input.quantity.toLong() !in row[2]..row[3] || input.quantity > 1_000_000) throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Quantit� invalide.")
+            if (input.quantity.toLong() !in row[2]..row[3] || input.quantity > 1_000_000) throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Quantité invalide.")
             val base = Math.multiplyExact(row[1], input.quantity.toLong())
             val discount = Math.multiplyExact(base, row[4]) / 10000
             val tax = Math.multiplyExact(base - discount, row[5]) / 10000
@@ -113,7 +113,7 @@ class CommerceService(
     ): OrderView =
         database.transaction {
             requireOwner(user, org)
-            if (key.length !in 1..120 || key.isBlank()) throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Cl� de requ�te invalide.")
+            if (key.length !in 1..120 || key.isBlank()) throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Clé de requête invalide.")
             prepareStatement("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))").use {
                 it.setString(1, "$org:$key")
                 it.execute()
@@ -125,7 +125,7 @@ class CommerceService(
                     it.executeQuery().use { r -> if (r.next()) OrderView(r.getObject(1).toString(), r.getObject(2).toString(), r.getString(3)) else null }
                 }
             if (existing != null) {
-                if (existing.quoteId != quoteId.toString()) throw ApiException(409, ErrorCode.IDEMPOTENCY_CONFLICT, "Cl� d�j� utilis�e.")
+                if (existing.quoteId != quoteId.toString()) throw ApiException(409, ErrorCode.IDEMPOTENCY_CONFLICT, "Clé déjà utilisée.")
                 return@transaction existing
             }
             val valid =
@@ -134,7 +134,7 @@ class CommerceService(
                     it.setObject(2, org)
                     it.executeQuery().use { r -> r.next() }
                 }
-            if (!valid) throw ApiException(404, ErrorCode.NOT_FOUND, "Devis introuvable ou expir�.")
+            if (!valid) throw ApiException(404, ErrorCode.NOT_FOUND, "Devis introuvable ou expiré.")
             val id = UUID.randomUUID()
             try {
                 prepareStatement("INSERT INTO commerce_orders(id,organization_id,quote_id,request_key,status) VALUES (?,?,?,?,'PENDING')").use {
@@ -145,7 +145,7 @@ class CommerceService(
                     it.executeUpdate()
                 }
             } catch (e: java.sql.SQLException) {
-                if (e.sqlState == "23505") throw ApiException(409, ErrorCode.CONFLICT, "Devis d�j� command�.")
+                if (e.sqlState == "23505") throw ApiException(409, ErrorCode.CONFLICT, "Devis déjà commandé.")
                 throw e
             }
             prepareStatement("INSERT INTO commerce_funnel(organization_id,stage) VALUES (?,'ORDER_CREATED')").use {
@@ -222,7 +222,7 @@ class CommerceService(
                     it.executeQuery().use { r -> if (r.next()) r.getInt(1) else null }
                 }
             if (prior != null) {
-                if (prior != quantity) throw ApiException(409, ErrorCode.IDEMPOTENCY_CONFLICT, "Cl� d�j� utilis�e.")
+                if (prior != quantity) throw ApiException(409, ErrorCode.IDEMPOTENCY_CONFLICT, "Clé déjà utilisée.")
                 return
             }
             val entitlement =
@@ -314,7 +314,7 @@ class CommerceService(
             try {
                 it.executeUpdate()
             } catch (e: java.sql.SQLException) {
-                if (e.sqlState == "23505") throw ApiException(409, ErrorCode.CONFLICT, "Version d�j� publi�e.")
+                if (e.sqlState == "23505") throw ApiException(409, ErrorCode.CONFLICT, "Version déjà publiée.")
                 throw e
             }
         }

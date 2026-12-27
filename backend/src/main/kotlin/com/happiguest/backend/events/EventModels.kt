@@ -28,6 +28,8 @@ data class CreateEventRequest(
     val endsAt: String? = null,
     val timeZone: String = "UTC",
     val eventType: String = "OTHER",
+    val startsLocal: String? = null,
+    val endsLocal: String? = null,
 )
 
 @Serializable
