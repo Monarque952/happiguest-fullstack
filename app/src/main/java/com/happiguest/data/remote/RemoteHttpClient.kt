@@ -128,6 +128,7 @@ class RemoteHttpClient(
         allowRefresh: Boolean,
         requestId: String,
     ): io.ktor.client.statement.HttpResponse {
+        val failedAccessToken = if (!skipAuth) sessionStore.loadSession()?.accessToken else null
         val response = runCatching {
             httpClient.request {
                 this.method = method
@@ -135,7 +136,7 @@ class RemoteHttpClient(
                     takeFrom(baseUrlFor(path))
                     query.forEach { (key, value) -> parameters.append(key, value) }
                 }
-                configureHeaders(skipAuth, idempotencyKey, requestId, path)
+                configureHeaders(failedAccessToken, skipAuth, idempotencyKey, requestId, path)
                 if (body != null) {
                     contentType(ContentType.Application.Json)
                     setBody(body)
@@ -146,7 +147,6 @@ class RemoteHttpClient(
             throw RemoteNetworkException(it)
         }
 
-        val failedAccessToken = if (!skipAuth) sessionStore.loadSession()?.accessToken else null
         if (response.status.value == 401 && allowRefresh && !skipAuth && refresh(failedAccessToken)) {
             return requestInternal(
                 method,
@@ -236,6 +236,7 @@ class RemoteHttpClient(
     }
 
     private fun HttpRequestBuilder.configureHeaders(
+        accessToken: String?,
         skipAuth: Boolean,
         idempotencyKey: String?,
         requestId: String,
@@ -243,7 +244,7 @@ class RemoteHttpClient(
     ) {
         header("X-Request-ID", requestId)
         if (!skipAuth) {
-            sessionStore.loadSession()?.accessToken?.let { header(HttpHeaders.Authorization, "Bearer $it") }
+            accessToken?.let { header(HttpHeaders.Authorization, "Bearer $it") }
         }
         idempotencyKey?.let { header("Idempotency-Key", it) }
         if (!skipAuth && path.isEventScoped()) {
