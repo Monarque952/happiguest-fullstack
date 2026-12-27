@@ -125,17 +125,44 @@ class JdbcEventService(
     fun archive(
         id: UUID,
         actor: CurrentUser,
-    ): EventDto = changeArchiveState(id, actor, archived = true)
+        requestId: String = "internal",
+    ): EventDto = changeArchiveState(id, actor, archived = true, requestId)
 
     fun restore(
         id: UUID,
         actor: CurrentUser,
-    ): EventDto = changeArchiveState(id, actor, archived = false)
+        requestId: String = "internal",
+    ): EventDto = changeArchiveState(id, actor, archived = false, requestId)
+
+    fun publish(
+        id: UUID,
+        actor: CurrentUser,
+        requestId: String,
+    ): EventDto =
+        database.transaction {
+            val current = lock(id) ?: throw ApiException(404, ErrorCode.NOT_FOUND, "Événement introuvable.")
+            if (!canManageEvent(actor, id)) throw ApiException(403, ErrorCode.FORBIDDEN, "Publication refusée.")
+            ensureEventOrganizationActive(id)
+            if (current.status == EventStatus.ACTIVE) return@transaction current
+            if (current.status != EventStatus.DRAFT) throw ApiException(409, ErrorCode.CONFLICT, "Seul un brouillon peut être publié.")
+            if (current.name.isBlank() || current.startsAt == null || current.endsAt == null ||
+                !Instant.parse(current.endsAt).isAfter(Instant.parse(current.startsAt))
+            ) {
+                throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Un nom et des dates de début et de fin valides sont requis.")
+            }
+            prepareStatement("UPDATE events SET status = 'ACTIVE', updated_at = CURRENT_TIMESTAMP WHERE id = ?").use {
+                it.setObject(1, id)
+                it.executeUpdate()
+            }
+            writeAudit(actor.id, "EVENT_PUBLISHED", "EVENT", id, requestId = requestId)
+            find(id)!!
+        }
 
     private fun changeArchiveState(
         id: UUID,
         actor: CurrentUser,
         archived: Boolean,
+        requestId: String,
     ): EventDto =
         database.transaction {
             val current = lock(id) ?: throw ApiException(404, ErrorCode.NOT_FOUND, "Événement introuvable.")
@@ -144,11 +171,12 @@ class JdbcEventService(
             if (archived && current.status == EventStatus.ARCHIVED) return@transaction current
             if (!archived && current.status != EventStatus.ARCHIVED) return@transaction current
             prepareStatement("UPDATE events SET status = ?, archived_at = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?").use {
-                it.setString(1, if (archived) "ARCHIVED" else "ACTIVE")
+                it.setString(1, if (archived) "ARCHIVED" else "DRAFT")
                 it.setTimestamp(2, if (archived) java.sql.Timestamp.from(java.time.Instant.now()) else null)
                 it.setObject(3, id)
                 it.executeUpdate()
             }
+            writeAudit(actor.id, if (archived) "EVENT_ARCHIVED" else "EVENT_RESTORED", "EVENT", id, requestId = requestId)
             find(id)!!
         }
 
