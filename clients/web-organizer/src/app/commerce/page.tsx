@@ -11,7 +11,6 @@ type Order = { id: string; quoteId: string; status: string };
 export default function CommercePage() {
   const [org, setOrg] = useState("");
   const [orgs, setOrgs] = useState<{ id: string; name: string }[]>([]);
-  useEffect(() => { apiFetch<{ id: string; name: string }[]>("/api/v1/me/organizations").then(setOrgs).catch(e => setMessage(e.message)); }, []);
   const [sku, setSku] = useState("HG-INV-SELF");
   const [country, setCountry] = useState("CD");
   const [currency, setCurrency] = useState("USD");
@@ -20,6 +19,7 @@ export default function CommercePage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
+  useEffect(() => { apiFetch<{ id: string; name: string }[]>("/api/v1/me/organizations").then(setOrgs).catch(e => setMessage(e.message)); }, []);
   async function run(action: () => Promise<void>) {
     setPending(true); setMessage("");
     try { await action(); } catch (e) { setMessage(e instanceof Error ? e.message : "Service indisponible."); }

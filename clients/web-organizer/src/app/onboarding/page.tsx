@@ -15,7 +15,9 @@ export default function OnboardingPage() {
   const [pending, setPending] = useState(false);
   useEffect(() => {
     const requested = new URLSearchParams(window.location.search).get("mode");
-    if (requested === "verify" || requested === "reset") setMode(requested);
+    if (requested !== "verify" && requested !== "reset") return;
+    const timer = window.setTimeout(() => setMode(requested), 0);
+    return () => window.clearTimeout(timer);
   }, []);
   const complete = mode === "verify" || mode === "reset";
   async function submit() {

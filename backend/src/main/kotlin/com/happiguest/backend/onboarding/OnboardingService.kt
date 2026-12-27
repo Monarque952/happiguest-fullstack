@@ -159,10 +159,10 @@ class OnboardingService(
                         it.executeUpdate()
                     }
                     prepareStatement("UPDATE onboarding_challenges SET consumed_at=CURRENT_TIMESTAMP WHERE email=? AND purpose='RESET' AND consumed_at IS NULL").use {
-                    it.setString(1, challenge.second)
-                    it.executeUpdate()
-                }
-                writeAudit(id, "PASSWORD_RECOVERED", "USER", id, requestId = requestId)
+                        it.setString(1, challenge.second)
+                        it.executeUpdate()
+                    }
+                    writeAudit(id, "PASSWORD_RECOVERED", "USER", id, requestId = requestId)
                     id
                 }
             prepareStatement("UPDATE onboarding_challenges SET consumed_at = CURRENT_TIMESTAMP WHERE id = ?").use {

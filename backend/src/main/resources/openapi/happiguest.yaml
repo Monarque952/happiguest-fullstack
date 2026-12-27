@@ -4,6 +4,7 @@ info:
   version: 1.1.0
   license:
     name: HappiGuest Proprietary Software License
+    url: https://happinesskolwezi.com/
   description: API-first autonome HappiGuest. Le backend reste l'autorité sur les sessions, rôles, memberships, QR, capacité, concurrence et idempotence. Toute requête peut fournir X-Request-ID (sans CR/LF, 200 caractères maximum) ; le serveur le réutilise ou génère un UUID et le renvoie dans X-Request-ID, les erreurs et les audits pertinents. Les routes événementielles acceptent X-Event-ID. EVENT_CONTEXT_REQUIRED indique qu'aucun événement n'a été sélectionné.
 servers:
   - url: https://happiguest.happinesskolwezi.com
@@ -61,12 +62,14 @@ paths:
         '400': { $ref: '#/components/responses/Error' }
   /api/v1/me/organizations:
     get:
+      security: [{ bearerAuth: [] }]
       summary: List owned organizations
       responses:
         '200': { description: Owned organizations }
         '401': { $ref: '#/components/responses/Error' }
   /api/v1/commerce/catalog:
     post:
+      security: [{ bearerAuth: [] }]
       summary: Publish immutable catalog version (platform admin)
       responses:
         '200': { description: Published }
@@ -75,6 +78,7 @@ paths:
     parameters:
       - { name: organizationId, in: path, required: true, schema: { type: string, format: uuid } }
     post:
+      security: [{ bearerAuth: [] }]
       summary: Calculate a time-limited quote using the published catalog
       requestBody:
         required: true
@@ -88,9 +92,11 @@ paths:
     parameters:
       - { name: organizationId, in: path, required: true, schema: { type: string, format: uuid } }
     get:
+      security: [{ bearerAuth: [] }]
       responses:
         '200': { description: Organization orders }
     post:
+      security: [{ bearerAuth: [] }]
       summary: Create an idempotent order from an unexpired quote
       requestBody:
         required: true
@@ -104,6 +110,7 @@ paths:
     parameters:
       - { name: organizationId, in: path, required: true, schema: { type: string, format: uuid } }
     post:
+      security: [{ bearerAuth: [] }]
       summary: Initialize payment when an approved provider is enabled
       responses:
         '200': { description: Provider reference }
@@ -112,12 +119,14 @@ paths:
     parameters:
       - { name: organizationId, in: path, required: true, schema: { type: string, format: uuid } }
     get:
+      security: [{ bearerAuth: [] }]
       responses:
         '200': { description: Commercial rights and consumption }
   /api/v1/organizations/{organizationId}/checkout-flag:
     parameters:
       - { name: organizationId, in: path, required: true, schema: { type: string, format: uuid } }
     post:
+      security: [{ bearerAuth: [] }]
       summary: Set organization checkout flag (platform admin)
       responses:
         '200': { description: Updated }
