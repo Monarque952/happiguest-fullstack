@@ -36,6 +36,13 @@ export const eventsService = {
     return res.data;
   },
 
+  async publishEvent(id: string): Promise<Event> {
+    const res = await apiClient.request<Event>(`/events/${id}/publish`, {
+      method: 'POST',
+    });
+    return res.data;
+  },
+
   async restoreEvent(id: string): Promise<Event> {
     const res = await apiClient.request<Event>(`/events/${id}/restore`, {
       method: 'POST',

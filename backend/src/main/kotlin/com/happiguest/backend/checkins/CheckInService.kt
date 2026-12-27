@@ -130,6 +130,8 @@ class CheckInService(
         database.transaction {
             if (body.persons <= 0) throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Le nombre de personnes doit être positif.")
             val invitationId = parseUuidOrThrow(body.invitationId, "invitationId")
+            val invitation =
+                lockInvitation(invitationId, eventId) ?: throw ApiException(404, ErrorCode.UNKNOWN_INVITATION, "Invitation introuvable.")
             val key = body.clientRequestId
             val requestHash = requestHash(body)
             if (key != null) {
@@ -137,8 +139,15 @@ class CheckInService(
                     return@transaction Json.decodeFromString<CheckInResponse>(it)
                 }
             }
-            val invitation =
-                lockInvitation(invitationId, eventId) ?: throw ApiException(404, ErrorCode.UNKNOWN_INVITATION, "Invitation introuvable.")
+            val rsvp =
+                prepareStatement("SELECT status, jsonb_array_length(confirmed_guest_ids) AS confirmed FROM invitation_rsvp WHERE invitation_id = ?").use {
+                    it.setObject(1, invitationId)
+                    it.executeQuery().use { rows -> if (rows.next()) rows.getString("status") to rows.getInt("confirmed") else null }
+                }
+            if (rsvp?.first == "DECLINED") throw ApiException(409, ErrorCode.CANCELLED, "La présence a été refusée pour cette invitation.")
+            if (rsvp?.first == "ACCEPTED" && body.persons > rsvp.second - invitation.admitted) {
+                throw ApiException(409, ErrorCode.CAPACITY_EXCEEDED, "Le nombre de présences confirmées est dépassé.")
+            }
             if (invitation.status == "BLOCKED") throw ApiException(409, ErrorCode.BLOCKED, "Invitation bloquée.")
             if (invitation.status == "CANCELLED") throw ApiException(409, ErrorCode.CANCELLED, "Invitation annulée.")
             if (invitation.admitted >= invitation.capacity) throw ApiException(409, ErrorCode.ALREADY_USED, "Invitation déjà utilisée.")
@@ -168,7 +177,7 @@ class CheckInService(
                 it.setObject(3, invitationId)
                 it.executeUpdate()
             }
-            writeAudit(actor, "CHECKIN_CREATED", "CHECK_IN", checkInId, requestId = requestId)
+            writeAudit(actor, "CHECKIN_CREATED", "CHECK_IN", checkInId, requestId = requestId, eventId = eventId)
             val response =
                 CheckInResponse(
                     checkInId.toString(),
@@ -229,7 +238,7 @@ class CheckInService(
             it.setObject(3, check.first)
             it.executeUpdate()
         }
-        writeAudit(actor, "CHECKIN_REVERSED", "CHECK_IN", id, "{\"reason\":${Json.encodeToString(reason)}}", requestId)
+        writeAudit(actor, "CHECKIN_REVERSED", "CHECK_IN", id, "{\"reason\":${Json.encodeToString(reason)}}", requestId, eventId)
     }
 
     fun refusal(
@@ -240,6 +249,10 @@ class CheckInService(
     ): RefusalResponse =
         database.transaction {
             if (body.reason.isBlank()) throw ApiException(400, ErrorCode.VALIDATION_ERROR, "La raison du refus est obligatoire.")
+            val invitationId = body.invitationId?.let { parseUuidOrThrow(it, "invitationId") }
+            if (invitationId != null && eventId != null && lockInvitation(invitationId, eventId) == null) {
+                throw ApiException(404, ErrorCode.NOT_FOUND, "Invitation introuvable pour cet Invitation introuvable pour cet événement..")
+            }
             val key = body.clientRequestId
             val requestHash = requestHash(body)
             if (key != null) {
@@ -248,7 +261,6 @@ class CheckInService(
                 }
             }
             val id = UUID.randomUUID()
-            val invitationId = body.invitationId?.let { parseUuidOrThrow(it, "invitationId") }
             val fingerprint = body.qrValue?.let(::sha256)
             prepareStatement(
                 "INSERT INTO access_refusals(id, invitation_id, qr_fingerprint, reason, agent_user_id, device_id, client_request_id, event_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
@@ -263,7 +275,7 @@ class CheckInService(
                 it.setObject(8, eventId)
                 it.executeUpdate()
             }
-            writeAudit(actor, "ACCESS_REFUSAL", "ACCESS_REFUSAL", id, requestId = requestId)
+            writeAudit(actor, "ACCESS_REFUSAL", "ACCESS_REFUSAL", id, requestId = requestId, eventId = eventId)
             val response = RefusalResponse(id.toString(), Instant.now().toString())
             if (key != null) storeIdempotency(key, actor, "ACCESS_REFUSAL", requestHash, Json.encodeToString(response))
             response

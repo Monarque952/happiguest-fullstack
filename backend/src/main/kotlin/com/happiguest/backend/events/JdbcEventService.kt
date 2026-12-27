@@ -88,7 +88,7 @@ class JdbcEventService(
             } catch (_: java.sql.SQLException) {
                 throw ApiException(409, ErrorCode.CONFLICT, "Un événement portant ce nom existe déjà dans cette organisation.")
             }
-            writeAudit(actor.id, "EVENT_UPDATED", "EVENT", id, requestId = requestId)
+            writeAudit(actor.id, "EVENT_UPDATED", "EVENT", id, requestId = requestId, eventId = id)
             find(id)!!
         }
 
@@ -102,22 +102,18 @@ class JdbcEventService(
                 SELECT e.id, e.organization_id, e.name, e.status, e.starts_at, e.ends_at
                 FROM events e
                 WHERE e.organization_id = ?
-                  AND (
-                    ? = 'ADMIN'
-                    OR EXISTS (
+                  AND EXISTS (
                         SELECT 1 FROM event_memberships em
                         WHERE em.event_id = e.id
                           AND em.user_id = ?
                           AND em.status = 'ACTIVE'
                           AND (em.expires_at IS NULL OR em.expires_at > CURRENT_TIMESTAMP)
                     )
-                  )
                 ORDER BY e.starts_at NULLS LAST, e.name
                 """.trimIndent(),
             ).use { statement ->
                 statement.setObject(1, organizationId)
-                statement.setString(2, actor.role.name)
-                statement.setObject(3, actor.id)
+                statement.setObject(2, actor.id)
                 statement.executeQuery().use { rows ->
                     buildList {
                         while (rows.next()) add(rows.toEvent())
@@ -129,17 +125,44 @@ class JdbcEventService(
     fun archive(
         id: UUID,
         actor: CurrentUser,
-    ): EventDto = changeArchiveState(id, actor, archived = true)
+        requestId: String = "internal",
+    ): EventDto = changeArchiveState(id, actor, archived = true, requestId)
 
     fun restore(
         id: UUID,
         actor: CurrentUser,
-    ): EventDto = changeArchiveState(id, actor, archived = false)
+        requestId: String = "internal",
+    ): EventDto = changeArchiveState(id, actor, archived = false, requestId)
+
+    fun publish(
+        id: UUID,
+        actor: CurrentUser,
+        requestId: String,
+    ): EventDto =
+        database.transaction {
+            val current = lock(id) ?: throw ApiException(404, ErrorCode.NOT_FOUND, "Événement introuvable.")
+            if (!canManageEvent(actor, id)) throw ApiException(403, ErrorCode.FORBIDDEN, "Publication refusée.")
+            ensureEventOrganizationActive(id)
+            if (current.status == EventStatus.ACTIVE) return@transaction current
+            if (current.status != EventStatus.DRAFT) throw ApiException(409, ErrorCode.CONFLICT, "Seul un brouillon peut être publié.")
+            if (current.name.isBlank() || current.startsAt == null || current.endsAt == null ||
+                !Instant.parse(current.endsAt).isAfter(Instant.parse(current.startsAt))
+            ) {
+                throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Un nom et des dates de début et de fin valides sont requis.")
+            }
+            prepareStatement("UPDATE events SET status = 'ACTIVE', updated_at = CURRENT_TIMESTAMP WHERE id = ?").use {
+                it.setObject(1, id)
+                it.executeUpdate()
+            }
+            writeAudit(actor.id, "EVENT_PUBLISHED", "EVENT", id, requestId = requestId, eventId = id)
+            find(id)!!
+        }
 
     private fun changeArchiveState(
         id: UUID,
         actor: CurrentUser,
         archived: Boolean,
+        requestId: String,
     ): EventDto =
         database.transaction {
             val current = lock(id) ?: throw ApiException(404, ErrorCode.NOT_FOUND, "Événement introuvable.")
@@ -148,11 +171,12 @@ class JdbcEventService(
             if (archived && current.status == EventStatus.ARCHIVED) return@transaction current
             if (!archived && current.status != EventStatus.ARCHIVED) return@transaction current
             prepareStatement("UPDATE events SET status = ?, archived_at = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?").use {
-                it.setString(1, if (archived) "ARCHIVED" else "ACTIVE")
+                it.setString(1, if (archived) "ARCHIVED" else "DRAFT")
                 it.setTimestamp(2, if (archived) java.sql.Timestamp.from(java.time.Instant.now()) else null)
                 it.setObject(3, id)
                 it.executeUpdate()
             }
+            writeAudit(actor.id, if (archived) "EVENT_ARCHIVED" else "EVENT_RESTORED", "EVENT", id, requestId = requestId, eventId = id)
             find(id)!!
         }
 
@@ -167,6 +191,7 @@ class JdbcEventService(
                 WHERE em.user_id = ? AND e.organization_id = ?
                   AND em.role IN ('PLATFORM_ADMIN', 'ORG_ADMIN', 'EVENT_OWNER')
                   AND em.status = 'ACTIVE'
+                  AND (em.expires_at IS NULL OR em.expires_at > CURRENT_TIMESTAMP)
                 LIMIT 1
                 """.trimIndent(),
             ).use { statement ->
@@ -179,27 +204,25 @@ class JdbcEventService(
         actor: CurrentUser,
         eventId: UUID,
     ): Boolean =
-        actor.role.name == "ADMIN" ||
-            prepareStatement(
-                "SELECT 1 FROM event_memberships WHERE event_id = ? AND user_id = ? AND status = 'ACTIVE' AND (expires_at IS NULL OR expires_at > CURRENT_TIMESTAMP)",
-            ).use { statement ->
-                statement.setObject(1, eventId)
-                statement.setObject(2, actor.id)
-                statement.executeQuery().use { it.next() }
-            }
+        prepareStatement(
+            "SELECT 1 FROM event_memberships WHERE event_id = ? AND user_id = ? AND status = 'ACTIVE' AND (expires_at IS NULL OR expires_at > CURRENT_TIMESTAMP)",
+        ).use { statement ->
+            statement.setObject(1, eventId)
+            statement.setObject(2, actor.id)
+            statement.executeQuery().use { it.next() }
+        }
 
     private fun java.sql.Connection.canManageEvent(
         actor: CurrentUser,
         eventId: UUID,
     ): Boolean =
-        actor.role.name == "ADMIN" ||
-            prepareStatement(
-                "SELECT 1 FROM event_memberships WHERE event_id = ? AND user_id = ? AND role IN ('PLATFORM_ADMIN', 'ORG_ADMIN', 'EVENT_OWNER') AND status = 'ACTIVE'",
-            ).use { statement ->
-                statement.setObject(1, eventId)
-                statement.setObject(2, actor.id)
-                statement.executeQuery().use { it.next() }
-            }
+        prepareStatement(
+            "SELECT 1 FROM event_memberships WHERE event_id = ? AND user_id = ? AND role IN ('PLATFORM_ADMIN', 'ORG_ADMIN', 'EVENT_OWNER', 'EVENT_MANAGER') AND status = 'ACTIVE' AND (expires_at IS NULL OR expires_at > CURRENT_TIMESTAMP)",
+        ).use { statement ->
+            statement.setObject(1, eventId)
+            statement.setObject(2, actor.id)
+            statement.executeQuery().use { it.next() }
+        }
 
     private fun java.sql.Connection.ensureEventOrganizationActive(eventId: UUID) {
         val organizationId =

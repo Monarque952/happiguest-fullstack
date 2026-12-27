@@ -66,9 +66,7 @@ class AuthorizationService(
         permission: EventPermission,
     ): EventContext {
         val context = requireEventContext(user, eventId)
-        if (user.role != Role.ADMIN) {
-            JdbcMembershipService(database).requirePermission(context.membership, permission)
-        }
+        JdbcMembershipService(database).requirePermission(context.membership, permission)
         return context
     }
 

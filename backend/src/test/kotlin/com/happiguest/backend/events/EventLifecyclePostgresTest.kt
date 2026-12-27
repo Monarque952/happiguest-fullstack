@@ -52,7 +52,34 @@ class EventLifecyclePostgresTest {
             assertFailsWith<ApiException> {
                 service.update(UUID.fromString(created.id), UpdateEventRequest("Nope", startsAt, endsAt), admin, "test-archived-event")
             }
-            assertEquals(EventStatus.ACTIVE, service.restore(UUID.fromString(created.id), admin).status)
+            val eventId = UUID.fromString(created.id)
+            assertEquals(EventStatus.DRAFT, service.restore(eventId, admin).status)
+            assertEquals(EventStatus.ACTIVE, service.publish(eventId, admin, "publish").status)
+            assertEquals(EventStatus.ACTIVE, service.publish(eventId, admin, "repeat").status)
+        } finally {
+            database.close()
+        }
+    }
+
+    @Test
+    fun `publication rejects incomplete and archived events`() {
+        val database = database()
+        database.connect()
+        try {
+            val organizationId = UUID.randomUUID()
+            val adminId = UUID.randomUUID()
+            database.transaction {
+                insertUser(adminId, "ADMIN")
+                insertOrganization(organizationId)
+            }
+            val admin = CurrentUser(adminId, "admin-$adminId", "Admin", Role.ADMIN, false)
+            val service = JdbcEventService(database)
+            val eventId = UUID.fromString(service.create(organizationId, CreateEventRequest("Incomplete"), admin).id)
+            assertEquals(400, assertFailsWith<ApiException> { service.publish(eventId, admin, "incomplete") }.status)
+            assertEquals(EventStatus.ARCHIVED, service.archive(eventId, admin).status)
+            assertEquals(409, assertFailsWith<ApiException> { service.publish(eventId, admin, "archived") }.status)
+            assertEquals(EventStatus.DRAFT, service.restore(eventId, admin).status)
+            assertEquals(400, assertFailsWith<ApiException> { service.publish(eventId, admin, "restored") }.status)
         } finally {
             database.close()
         }

@@ -40,6 +40,7 @@ fun Route.membershipRoutes(
                     body.role,
                     body.expiresAt,
                     call.currentUser(database),
+                    call.requestId(),
                 ),
             )
         }

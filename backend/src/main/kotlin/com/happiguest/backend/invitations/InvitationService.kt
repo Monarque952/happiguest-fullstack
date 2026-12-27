@@ -24,7 +24,7 @@ class InvitationService(
             val invitation = findByQr(qrValue, role == Role.ADMIN, eventId)
             if (invitation == null) {
                 val fingerprint = MessageDigest.getInstance("SHA-256").digest(qrValue.toByteArray()).joinToString("") { "%02x".format(it) }
-                writeAudit(actor, "UNKNOWN_QR_SCANNED", "INVITATION", null, "{\"qrFingerprint\":\"$fingerprint\"}", requestId)
+                writeAudit(actor, "UNKNOWN_QR_SCANNED", "INVITATION", null, "{\"qrFingerprint\":\"$fingerprint\"}", requestId, eventId)
             }
             invitation
         }
@@ -77,6 +77,7 @@ class InvitationService(
     ): InvitationDto =
         database.transaction {
             validate(body.qrValue, body.displayName, body.type, body.capacity, body.guests)
+            requireTableInEvent(body.tableId, eventId)
             val id = UUID.randomUUID()
             try {
                 insertInvitation(id, body.qrValue, body.displayName, body.type, body.capacity, body.tableId, body.phone, body.notes, eventId)
@@ -84,7 +85,7 @@ class InvitationService(
             } catch (_: java.sql.SQLException) {
                 throw ApiException(409, ErrorCode.CONFLICT, "Le QR ou une référence existe déjà.")
             }
-            writeAudit(actor, "INVITATION_CREATED", "INVITATION", id, requestId = requestId)
+            writeAudit(actor, "INVITATION_CREATED", "INVITATION", id, requestId = requestId, eventId = eventId)
             findById(id, eventId = eventId)!!
         }
 
@@ -98,6 +99,7 @@ class InvitationService(
         database.transaction {
             validate(null, body.displayName, body.type, body.capacity, body.guests)
             val current = findById(id, eventId = eventId) ?: throw ApiException(404, ErrorCode.NOT_FOUND, "Invitation introuvable.")
+            requireTableInEvent(body.tableId, eventId)
             if (body.capacity < current.admittedCount) {
                 throw ApiException(409, ErrorCode.CONFLICT, "La capacité ne peut pas être inférieure aux entrées déjà admises.")
             }
@@ -124,7 +126,7 @@ class InvitationService(
                 it.executeUpdate()
             }
             reconcileGuests(id, body.guests)
-            writeAudit(actor, "INVITATION_UPDATED", "INVITATION", id, requestId = requestId)
+            writeAudit(actor, "INVITATION_UPDATED", "INVITATION", id, requestId = requestId, eventId = eventId)
             findById(id)!!
         }
 
@@ -171,7 +173,7 @@ class InvitationService(
                     val escaped = it.replace("\\", "\\\\").replace("\"", "\\\"")
                     "{\"reason\":\"$escaped\"}"
                 } ?: "{}"
-            writeAudit(actor, action, "INVITATION", id, metadata = metadata, requestId = requestId)
+            writeAudit(actor, action, "INVITATION", id, metadata = metadata, requestId = requestId, eventId = eventId)
             findById(id, includeQr = role == Role.ADMIN, eventId = eventId)!!
         }
 
@@ -189,6 +191,21 @@ class InvitationService(
                 if (rows.next()) InvitationState(rows.getString("status"), rows.getInt("capacity"), rows.getInt("admitted_count")) else null
             }
         }
+
+    private fun Connection.requireTableInEvent(
+        tableId: String?,
+        eventId: UUID?,
+    ) {
+        if (tableId == null) return
+        val id = parseUuidOrThrow(tableId, "tableId")
+        val exists =
+            prepareStatement("SELECT 1 FROM event_tables WHERE id = ? AND event_id IS NOT DISTINCT FROM CAST(? AS UUID) FOR SHARE").use {
+                it.setObject(1, id)
+                it.setObject(2, eventId)
+                it.executeQuery().use { rows -> rows.next() }
+            }
+        if (!exists) throw ApiException(400, ErrorCode.VALIDATION_ERROR, "La table n'appartient pas à cet événement.")
+    }
 
     private fun Connection.insertInvitation(
         id: UUID,

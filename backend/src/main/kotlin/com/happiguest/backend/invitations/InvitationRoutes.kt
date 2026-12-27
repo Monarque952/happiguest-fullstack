@@ -52,17 +52,15 @@ fun Route.invitationRoutes(
             call.respond(resolved ?: throw ApiException(404, ErrorCode.UNKNOWN_INVITATION, "QR inconnu."))
         }
         post {
-            val (actor, role) = call.requireRole(database, Role.AGENT, Role.SUPERVISOR, Role.ADMIN)
+            val (actor, _) = call.requireRole(database, Role.AGENT, Role.SUPERVISOR, Role.ADMIN)
             val eventId = call.resolveOperationalEventId(database, legacyEventId)
-            if (eventId == null && role != Role.ADMIN) throw ApiException(403, ErrorCode.FORBIDDEN, "Une sélection d'événement est requise.")
-            if (eventId != null) call.requireEventPermission(database, EventPermission.MANAGE_EVENT)
+            call.requireEventPermission(database, EventPermission.MANAGE_EVENT)
             call.respond(service.create(call.receive(), parseUuidOrThrow(actor, "actor"), call.requestId(), eventId))
         }
         patch("/{id}") {
-            val (actor, role) = call.requireRole(database, Role.AGENT, Role.SUPERVISOR, Role.ADMIN)
+            val (actor, _) = call.requireRole(database, Role.AGENT, Role.SUPERVISOR, Role.ADMIN)
             val eventId = call.resolveOperationalEventId(database, legacyEventId)
-            if (eventId == null && role != Role.ADMIN) throw ApiException(403, ErrorCode.FORBIDDEN, "Une sélection d'événement est requise.")
-            if (eventId != null) call.requireEventPermission(database, EventPermission.MANAGE_EVENT)
+            call.requireEventPermission(database, EventPermission.MANAGE_EVENT)
             call.respond(
                 service.update(parseUuidOrThrow(call.parameters["id"], "id"), call.receive(), parseUuidOrThrow(actor, "actor"), call.requestId(), eventId),
             )
@@ -70,6 +68,7 @@ fun Route.invitationRoutes(
         post("/{id}/block") {
             val (actor, role) = call.requireRole(database, Role.SUPERVISOR, Role.ADMIN)
             val eventId = call.resolveOperationalEventId(database, legacyEventId)
+            call.requireEventPermission(database, EventPermission.MANAGE_EVENT, eventId)
             call.respond(
                 service.changeStatus(parseUuidOrThrow(call.parameters["id"], "id"), "BLOCKED", call.receive<StatusReasonRequest>().reason, parseUuidOrThrow(actor, "actor"), call.requestId(), role, eventId),
             )
@@ -77,6 +76,7 @@ fun Route.invitationRoutes(
         post("/{id}/unblock") {
             val (actor, role) = call.requireRole(database, Role.SUPERVISOR, Role.ADMIN)
             val eventId = call.resolveOperationalEventId(database, legacyEventId)
+            call.requireEventPermission(database, EventPermission.MANAGE_EVENT, eventId)
             call.respond(
                 service.changeStatus(parseUuidOrThrow(call.parameters["id"], "id"), "UNBLOCK", call.receive<StatusReasonRequest>().reason, parseUuidOrThrow(actor, "actor"), call.requestId(), role, eventId),
             )
@@ -84,6 +84,7 @@ fun Route.invitationRoutes(
         post("/{id}/cancel") {
             val (actor, role) = call.requireRole(database, Role.ADMIN)
             val eventId = call.resolveOperationalEventId(database, legacyEventId)
+            call.requireEventPermission(database, EventPermission.MANAGE_EVENT, eventId)
             call.respond(
                 service.changeStatus(
                     parseUuidOrThrow(call.parameters["id"], "id"),

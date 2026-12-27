@@ -28,8 +28,9 @@ fun ApplicationCall.requireEventContext(
 fun ApplicationCall.resolveOperationalEventId(
     database: DatabaseFactory,
     fallbackEventId: UUID? = null,
-): UUID? {
+): UUID {
     val selected = request.header("X-Event-ID")?.let { parseUuidOrThrow(it, "X-Event-ID") } ?: fallbackEventId
-    if (selected != null) requireEventContext(database, selected)
+    if (selected == null) throw ApiException(400, ErrorCode.EVENT_CONTEXT_REQUIRED, "Un événement actif doit être sélectionné.")
+    requireEventContext(database, selected)
     return selected
 }

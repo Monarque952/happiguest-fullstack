@@ -32,10 +32,13 @@ fun Route.eventRoutes(
             )
         }
         post("/archive") {
-            call.respond(service.archive(parseUuidOrThrow(call.parameters["eventId"], "eventId"), call.currentUser(database)))
+            call.respond(service.archive(parseUuidOrThrow(call.parameters["eventId"], "eventId"), call.currentUser(database), call.requestId()))
+        }
+        post("/publish") {
+            call.respond(service.publish(parseUuidOrThrow(call.parameters["eventId"], "eventId"), call.currentUser(database), call.requestId()))
         }
         post("/restore") {
-            call.respond(service.restore(parseUuidOrThrow(call.parameters["eventId"], "eventId"), call.currentUser(database)))
+            call.respond(service.restore(parseUuidOrThrow(call.parameters["eventId"], "eventId"), call.currentUser(database), call.requestId()))
         }
     }
 }

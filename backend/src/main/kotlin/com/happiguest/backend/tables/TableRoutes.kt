@@ -39,26 +39,23 @@ fun Route.tableRoutes(
             )
         }
         post {
-            val (actor, role) = call.requireRole(database, Role.AGENT, Role.SUPERVISOR, Role.ADMIN)
+            val (actor, _) = call.requireRole(database, Role.AGENT, Role.SUPERVISOR, Role.ADMIN)
             val eventId = call.resolveOperationalEventId(database, legacyEventId)
-            if (eventId == null && role != Role.ADMIN) throw ApiException(403, ErrorCode.FORBIDDEN, "Une sélection d'événement est requise.")
-            if (eventId != null) call.requireEventPermission(database, EventPermission.MANAGE_EVENT)
+            call.requireEventPermission(database, EventPermission.MANAGE_EVENT)
             call.respond(service.create(call.receive(), parseUuidOrThrow(actor, "actor"), call.requestId(), eventId))
         }
         patch("/{id}") {
-            val (actor, role) = call.requireRole(database, Role.AGENT, Role.SUPERVISOR, Role.ADMIN)
+            val (actor, _) = call.requireRole(database, Role.AGENT, Role.SUPERVISOR, Role.ADMIN)
             val eventId = call.resolveOperationalEventId(database, legacyEventId)
-            if (eventId == null && role != Role.ADMIN) throw ApiException(403, ErrorCode.FORBIDDEN, "Une sélection d'événement est requise.")
-            if (eventId != null) call.requireEventPermission(database, EventPermission.MANAGE_EVENT)
+            call.requireEventPermission(database, EventPermission.MANAGE_EVENT)
             call.respond(
                 service.update(parseUuidOrThrow(call.parameters["id"], "id"), call.receive(), parseUuidOrThrow(actor, "actor"), call.requestId(), eventId),
             )
         }
         delete("/{id}") {
-            val (actor, role) = call.requireRole(database, Role.AGENT, Role.SUPERVISOR, Role.ADMIN)
+            val (actor, _) = call.requireRole(database, Role.AGENT, Role.SUPERVISOR, Role.ADMIN)
             val eventId = call.resolveOperationalEventId(database, legacyEventId)
-            if (eventId == null && role != Role.ADMIN) throw ApiException(403, ErrorCode.FORBIDDEN, "Une sélection d'événement est requise.")
-            if (eventId != null) call.requireEventPermission(database, EventPermission.MANAGE_EVENT)
+            call.requireEventPermission(database, EventPermission.MANAGE_EVENT)
             service.delete(parseUuidOrThrow(call.parameters["id"], "id"), parseUuidOrThrow(actor, "actor"), call.requestId(), eventId)
             call.respond(
                 mapOf("deleted" to true),
