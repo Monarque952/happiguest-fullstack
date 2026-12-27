@@ -63,7 +63,7 @@ fun Route.commerceRoutes(
         val actor = call.currentUser(database)
         if (actor.role != Role.ADMIN) {
             throw com.happiguest.backend.common
-                .ApiException(403, com.happiguest.backend.common.ErrorCode.FORBIDDEN, "Acc�s refus�.")
+                .ApiException(403, com.happiguest.backend.common.ErrorCode.FORBIDDEN, "Accès refusé.")
         }
         service.publishCatalog(call.receive(), actor.id, call.requestId())
         call.respond(mapOf("status" to "published"))
@@ -89,7 +89,7 @@ fun Route.commerceRoutes(
         val actor = call.currentUser(database)
         if (actor.role != Role.ADMIN) {
             throw com.happiguest.backend.common
-                .ApiException(403, com.happiguest.backend.common.ErrorCode.FORBIDDEN, "Acc�s refus�.")
+                .ApiException(403, com.happiguest.backend.common.ErrorCode.FORBIDDEN, "Accès refusé.")
         }
         service.setFlag(org(call.parameters["organizationId"]), call.receive<CheckoutFlag>().enabled, actor.id, call.requestId())
         call.respond(mapOf("status" to "updated"))
