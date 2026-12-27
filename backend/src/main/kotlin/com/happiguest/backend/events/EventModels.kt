@@ -17,6 +17,8 @@ data class EventDto(
     val status: EventStatus,
     val startsAt: String? = null,
     val endsAt: String? = null,
+    val timeZone: String = "UTC",
+    val eventType: String = "OTHER",
 )
 
 @Serializable
@@ -24,6 +26,8 @@ data class CreateEventRequest(
     val name: String,
     val startsAt: String? = null,
     val endsAt: String? = null,
+    val timeZone: String = "UTC",
+    val eventType: String = "OTHER",
 )
 
 @Serializable

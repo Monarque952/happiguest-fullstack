@@ -54,7 +54,7 @@ class JdbcOrganizationService(
     ): OrganizationDto =
         database.transaction {
             val organization = find(id) ?: throw ApiException(404, ErrorCode.NOT_FOUND, "Organisation introuvable.")
-            if (actor.role.name != "ADMIN" && !hasActiveMembership(actor.id, id)) {
+            if (actor.role.name != "ADMIN" && !hasActiveMembership(actor.id, id) && !isOwner(actor.id, id)) {
                 throw ApiException(403, ErrorCode.FORBIDDEN, "Accès à cette organisation refusé.")
             }
             organization
@@ -96,6 +96,16 @@ class JdbcOrganizationService(
         actor: CurrentUser,
         requestId: String,
     ): OrganizationDto = changeArchiveState(id, actor, requestId, archived = false)
+
+    private fun Connection.isOwner(
+        userId: UUID,
+        organizationId: UUID,
+    ): Boolean =
+        prepareStatement("SELECT 1 FROM organization_owners WHERE user_id = ? AND organization_id = ?").use {
+            it.setObject(1, userId)
+            it.setObject(2, organizationId)
+            it.executeQuery().use { rows -> rows.next() }
+        }
 
     private fun Connection.find(id: UUID): OrganizationDto? =
         prepareStatement("SELECT id, name, slug, status, archived_at FROM organizations WHERE id = ?").use { statement ->

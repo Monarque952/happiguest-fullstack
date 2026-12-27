@@ -78,6 +78,24 @@ class InvitationService(
         database.transaction {
             validate(body.qrValue, body.displayName, body.type, body.capacity, body.guests)
             requireTableInEvent(body.tableId, eventId)
+            if (eventId != null) {
+                val managedOrg =
+                    prepareStatement("SELECT e.organization_id FROM events e WHERE e.id=? AND EXISTS (SELECT 1 FROM organization_owners o WHERE o.organization_id=e.organization_id)").use {
+                        it.setObject(1, eventId)
+                        it.executeQuery().use { r -> if (r.next()) r.getObject(1, UUID::class.java) else null }
+                    }
+                if (managedOrg != null) {
+                    com.happiguest.backend.commerce.CommerceService(database).consume(
+                        this,
+                        managedOrg,
+                        "HG-INV-SELF",
+                        1,
+                        "invitation:${body.qrValue}".let {
+                            MessageDigest.getInstance("SHA-256").digest(it.toByteArray()).joinToString("") { byte -> "%02x".format(byte) }
+                        },
+                    )
+                }
+            }
             val id = UUID.randomUUID()
             try {
                 insertInvitation(id, body.qrValue, body.displayName, body.type, body.capacity, body.tableId, body.phone, body.notes, eventId)
