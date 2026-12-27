@@ -94,6 +94,16 @@ class OnboardingService(
         requestId: String,
     ): String {
         if (password.length !in 10..128 || token.length !in 32..100) invalid()
+        // Reject random tokens before the expensive password hash. Recheck under lock below.
+        val valid =
+            database.transaction {
+                prepareStatement("SELECT 1 FROM onboarding_challenges WHERE token_hash=? AND purpose=? AND consumed_at IS NULL AND expires_at>CURRENT_TIMESTAMP").use {
+                    it.setString(1, digest(token))
+                    it.setString(2, purpose)
+                    it.executeQuery().use { rows -> rows.next() }
+                }
+            }
+        if (!valid) invalid()
         val passwordHash = hasher.hash(password)
         return database.transaction {
             val challenge =

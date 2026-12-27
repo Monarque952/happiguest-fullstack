@@ -78,6 +78,14 @@ fun Route.commerceRoutes(
     get("/api/v1/organizations/{organizationId}/entitlements") {
         call.respond(service.entitlements(call.currentUser(database).id, org(call.parameters["organizationId"])))
     }
+    get("/api/v1/organizations/{organizationId}/commerce/reconciliation") {
+        val actor = call.currentUser(database)
+        if (actor.role != Role.ADMIN) {
+            throw com.happiguest.backend.common
+                .ApiException(403, com.happiguest.backend.common.ErrorCode.FORBIDDEN, "Accès refusé.")
+        }
+        call.respond(service.reconciliation(org(call.parameters["organizationId"])))
+    }
     get("/api/v1/organizations/{organizationId}/orders") {
         call.respond(service.orders(call.currentUser(database).id, org(call.parameters["organizationId"])))
     }

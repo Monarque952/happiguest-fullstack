@@ -4,8 +4,8 @@
 
 - P2-01 : inscription par preuve de contact à usage unique, expiration de 30 minutes, limitation distribuée par adresse et création transactionnelle de l'organisation et de son propriétaire. Récupération réservée aux contacts vérifiés. SMTP nécessite une configuration explicite.
 - P2-02 : brouillon gratuit, type et fuseau IANA enregistrés. Publication explicite existante.
-- P2-03 : catalogue versionné publié par administrateur, montants entiers et devis à durée limitée. Aucun tarif réel n'est publié par migration. Les offres assistées et physiques nécessitent validation d'éligibilité avant commercialisation.
-- P2-04 : commandes idempotentes et registre de règlement sandbox isolé de la production. Le webhook sandbox exige une signature HMAC horodatée. Aucun PSP réel ni webhook de production opérationnel à ce stade.
+- P2-03 : catalogue versionné publié par administrateur, montants entiers et devis à durée limitée. Aucun tarif réel n'est publié par migration. Les devis automatiques des offres assistées et physiques sont bloqués en attente d'une réservation vérifiée.
+- P2-04 : commandes idempotentes et registre de règlement sandbox isolé de la production. Le webhook sandbox exige une signature HMAC horodatée. Une interface d'initialisation fournisseur et un contrôle de cohérence interne sont disponibles. Aucun PSP réel ni webhook de production opérationnel à ce stade.
 - P2-05 : crédits et consommations transactionnels, remboursement sandbox refusé après consommation. Consommation intégrée à la création d'invitation pour les organisations propriétaires en libre-service.
 - P2-06 : vues organisateur inscription, brouillon, devis et commandes. Justificatifs fiscaux et conformité contractuelle restent à valider.
 - P2-07 : activation du paiement par organisation, désactivée par défaut. Événements de parcours sans données d'invités ni QR.
@@ -21,3 +21,5 @@ Le webhook sandbox est exposé uniquement si COMMERCE_SANDBOX_WEBHOOK_SECRET con
 ## Gate G2
 
 NO-GO commercial. Un PSP contractuel, la validation des webhooks et de la réconciliation réelle, les conditions fiscales et contractuelles, les règles d'éligibilité des prestations et les preuves opérationnelles G1 restent nécessaires. Les tests automatisés ne remplacent pas ces validations. Ne pas activer de vente réelle sur la base du sandbox.
+
+Le contrôle interne compare commandes, tentatives, événements et droits. Il ne remplace pas le rapprochement avec les relevés du PSP. Les offres assistées et imprimées restent bloquées jusqu'à la mise en place des réservations, des règles de disponibilité et des conditions validées.

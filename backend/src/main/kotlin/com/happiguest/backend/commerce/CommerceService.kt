@@ -60,6 +60,9 @@ class CommerceService(
     ): QuoteView =
         database.transaction {
             requireOwner(user, org)
+            if (input.sku != "HG-INV-SELF") {
+                throw ApiException(409, ErrorCode.CONFLICT, "Cette prestation nécessite un devis avec réservation.")
+            }
             val row =
                 prepareStatement("SELECT * FROM commerce_catalog WHERE sku=? AND country=? AND currency=? AND published ORDER BY version DESC LIMIT 1").use {
                     it.setString(1, input.sku)
@@ -191,11 +194,13 @@ class CommerceService(
                     }
                 }
             if (status != "PENDING") throw ApiException(409, ErrorCode.CONFLICT, "Commande non payable.")
-            val reference = "sandbox-$orderId"
-            prepareStatement("INSERT INTO payment_attempts(id,order_id,provider,provider_reference,status) VALUES (?,?,'SANDBOX',?,'PENDING') ON CONFLICT (order_id) DO NOTHING").use {
+            val provider: PaymentProvider = SandboxPaymentProvider()
+            val reference = provider.initiate(orderId)
+            prepareStatement("INSERT INTO payment_attempts(id,order_id,provider,provider_reference,status) VALUES (?,?,?,?,'PENDING') ON CONFLICT (order_id) DO NOTHING").use {
                 it.setObject(1, UUID.randomUUID())
                 it.setObject(2, orderId)
-                it.setString(3, reference)
+                it.setString(3, provider.name)
+                it.setString(4, reference)
                 it.executeUpdate()
             }
             reference
@@ -276,6 +281,34 @@ class CommerceService(
         }
         writeAudit(actor, "CHECKOUT_FLAG_UPDATED", "ORGANIZATION", org, requestId = requestId)
     }
+
+    /** Internal consistency check. A real provider must additionally reconcile against its own ledger. */
+    fun reconciliation(org: UUID): Map<String, Int> =
+        database.transaction {
+            prepareStatement(
+                """
+                SELECT
+                  count(*) FILTER (WHERE o.status = 'PAID' AND
+                    (p.status IS DISTINCT FROM 'CAPTURED' OR e.id IS NULL OR e.revoked OR
+                     NOT EXISTS (SELECT 1 FROM payment_events v WHERE v.attempt_id=p.id AND v.kind='CAPTURED'))),
+                  count(*) FILTER (WHERE o.status = 'REFUNDED' AND
+                    (p.status IS DISTINCT FROM 'REFUNDED' OR e.id IS NULL OR NOT e.revoked OR e.consumed <> 0 OR
+                     NOT EXISTS (SELECT 1 FROM payment_events v WHERE v.attempt_id=p.id AND v.kind='REFUNDED'))),
+                  count(*) FILTER (WHERE o.status = 'PENDING' AND
+                    (p.status IN ('CAPTURED','REFUNDED') OR e.id IS NOT NULL))
+                FROM commerce_orders o
+                LEFT JOIN payment_attempts p ON p.order_id=o.id
+                LEFT JOIN commercial_entitlements e ON e.order_id=o.id
+                WHERE o.organization_id=?
+                """.trimIndent(),
+            ).use {
+                it.setObject(1, org)
+                it.executeQuery().use { rows ->
+                    rows.next()
+                    mapOf("paidMismatches" to rows.getInt(1), "refundMismatches" to rows.getInt(2), "pendingMismatches" to rows.getInt(3))
+                }
+            }
+        }
 
     fun organizations(user: UUID): List<Map<String, String>> =
         database.transaction {
