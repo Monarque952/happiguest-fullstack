@@ -46,6 +46,8 @@ class CommerceIntegrationTest {
             val other = UUID.randomUUID()
             assertFailsWith<ApiException> { commerce.quote(other, org, QuoteRequest("HG-INV-SELF", "CD", "USD", 2)) }
             commerce.publishCatalog(CatalogRequest(1, "HG-INV-SELF", "CD", "USD", 130, 1, 100, 0, 0), user, "catalog")
+            commerce.publishCatalog(CatalogRequest(1, "HG-INV-ASSIST", "CD", "USD", 250, 1, 100, 0, 0), user, "assist")
+            assertFailsWith<ApiException> { commerce.quote(user, org, QuoteRequest("HG-INV-ASSIST", "CD", "USD", 2)) }
             val quote = commerce.quote(user, org, QuoteRequest("HG-INV-SELF", "CD", "USD", 2))
             assertEquals(260, quote.totalMinor)
             val order = commerce.order(user, org, UUID.fromString(quote.id), "order-key", "order")
@@ -56,11 +58,19 @@ class CommerceIntegrationTest {
             val sandbox = SandboxPayments(db, true)
             assertFailsWith<ApiException> { sandbox.settle(reference, "bad", 1, "USD", false) }
             sandbox.settle(reference, "capture", 260, "USD", false)
+            assertEquals(0, commerce.reconciliation(org).values.sum())
             sandbox.settle(reference, "capture", 260, "USD", false)
             db.transaction { commerce.consume(this, org, "HG-INV-SELF", 1, "issue-1") }
             db.transaction { commerce.consume(this, org, "HG-INV-SELF", 1, "issue-1") }
             assertFailsWith<ApiException> { sandbox.settle(reference, "refund", 260, "USD", true) }
             assertFailsWith<ApiException> { db.transaction { commerce.consume(this, org, "HG-INV-SELF", 2, "issue-2") } }
+            db.transaction {
+                prepareStatement("UPDATE commerce_orders SET status='PENDING' WHERE id=?").use {
+                    it.setObject(1, UUID.fromString(order.id))
+                    it.executeUpdate()
+                }
+            }
+            assertEquals(1, commerce.reconciliation(org).getValue("pendingMismatches"))
         } finally {
             db.close()
         }

@@ -29,7 +29,7 @@ export default function CommercePage() {
   return <main className="mx-auto max-w-2xl space-y-5 px-5 py-12">
     <h1 className="text-3xl font-semibold">Devis et commandes</h1>
     <label>Organisation<select className="block w-full border p-3" value={org} onChange={e => { setOrg(e.target.value); setQuote(null); setOrders([]); }}><option value="">Choisir</option>{orgs.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}</select></label>
-    <label>Offre<select className="block w-full border p-3" value={sku} onChange={e => setSku(e.target.value)}><option>HG-INV-SELF</option><option>HG-INV-ASSIST</option><option>HG-INV-PRINT</option></select></label>
+    <label>Offre<select className="block w-full border p-3" value={sku} onChange={e => setSku(e.target.value)}><option value="HG-INV-SELF">Invitation numérique autonome</option><option disabled value="HG-INV-ASSIST">Accompagnement — réservation requise</option><option disabled value="HG-INV-PRINT">Impression — réservation requise</option></select></label>
     <label>Pays<Input value={country} onChange={e => setCountry(e.target.value)} /></label>
     <label>Devise<Input value={currency} onChange={e => setCurrency(e.target.value)} /></label>
     <label>Quantité<Input type="number" min={1} value={quantity} onChange={e => setQuantity(e.target.value)} /></label>

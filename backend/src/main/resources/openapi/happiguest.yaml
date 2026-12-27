@@ -79,7 +79,7 @@ paths:
       - { name: organizationId, in: path, required: true, schema: { type: string, format: uuid } }
     post:
       security: [{ bearerAuth: [] }]
-      summary: Calculate a time-limited quote using the published catalog
+      summary: Calculate a time-limited quote for self-service invitations
       requestBody:
         required: true
         content:
@@ -88,6 +88,7 @@ paths:
       responses:
         '200': { description: Immutable quote snapshot }
         '403': { $ref: '#/components/responses/Error' }
+        '409': { description: Assisted and physical services require a reservation }
   /api/v1/organizations/{organizationId}/orders:
     parameters:
       - { name: organizationId, in: path, required: true, schema: { type: string, format: uuid } }
@@ -122,6 +123,15 @@ paths:
       security: [{ bearerAuth: [] }]
       responses:
         '200': { description: Commercial rights and consumption }
+  /api/v1/organizations/{organizationId}/commerce/reconciliation:
+    parameters:
+      - { name: organizationId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Check internal order, payment and entitlement consistency (platform admin)
+      responses:
+        '200': { description: Mismatch counts }
+        '403': { $ref: '#/components/responses/Error' }
   /api/v1/organizations/{organizationId}/checkout-flag:
     parameters:
       - { name: organizationId, in: path, required: true, schema: { type: string, format: uuid } }
