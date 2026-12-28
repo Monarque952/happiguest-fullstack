@@ -10,7 +10,7 @@ version = "1.0.0"
 
 val ktorVersion = "3.3.1"
 val exposedVersion = "1.0.0-rc-4"
-val testcontainersVersion = "2.0.2"
+val testcontainersVersion = "2.0.5"
 
 dependencies {
     implementation("io.ktor:ktor-server-core-jvm:$ktorVersion")
