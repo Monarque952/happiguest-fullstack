@@ -2,6 +2,8 @@ package com.happiguest.backend.commerce
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.decodeFromJsonElement
+import kotlinx.serialization.json.jsonObject
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
@@ -119,10 +121,18 @@ class PawaPayClient(
                     customerMessage,
                 ),
             )
-        return request("/v2/deposits", "POST", body)
+        return json.decodeFromString(PawaPayDepositResponse.serializer(), request("/v2/deposits", "POST", body))
     }
 
-    fun checkDeposit(depositId: UUID): PawaPayDepositResponse = request("/v2/deposits/$depositId", "GET", null)
+    fun checkDeposit(depositId: UUID): PawaPayDepositResponse {
+        val payload = json.parseToJsonElement(request("/v2/deposits/$depositId", "GET", null))
+        val data = payload.jsonObject["data"]
+        return if (data == null) {
+            json.decodeFromJsonElement(PawaPayDepositResponse.serializer(), payload)
+        } else {
+            json.decodeFromJsonElement(PawaPayDepositResponse.serializer(), data)
+        }
+    }
 
     fun fetchPublicKeys(): Map<String, String> {
         require(settings.enabled && settings.apiToken != null) { "PawaPay is disabled" }
@@ -143,7 +153,7 @@ class PawaPayClient(
         path: String,
         method: String,
         body: String?,
-    ): PawaPayDepositResponse {
+    ): String {
         val builder =
             HttpRequest
                 .newBuilder(URI.create(settings.baseUrl + path))
@@ -158,6 +168,6 @@ class PawaPayClient(
             }
         val response = http.send(request, HttpResponse.BodyHandlers.ofString())
         if (response.statusCode() !in 200..299) throw IllegalStateException("PawaPay HTTP ${response.statusCode()}")
-        return json.decodeFromString(PawaPayDepositResponse.serializer(), response.body())
+        return response.body()
     }
 }
