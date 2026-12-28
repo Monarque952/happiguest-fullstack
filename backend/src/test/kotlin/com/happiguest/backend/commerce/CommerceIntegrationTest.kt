@@ -48,6 +48,8 @@ class CommerceIntegrationTest {
             assertFailsWith<ApiException> { commerce.quote(other, org, QuoteRequest("HG-INV-SELF", "CD", "USD", 2)) }
             commerce.publishCatalog(CatalogRequest(1, "HG-INV-SELF", "CD", "USD", 130, 1, 100, 0, 0), user, "catalog")
             commerce.publishCatalog(CatalogRequest(1, "HG-INV-ASSIST", "CD", "USD", 250, 1, 100, 0, 0), user, "assist")
+            assertEquals(listOf("HG-INV-ASSIST", "HG-INV-SELF"), commerce.catalog(" cd ", " usd ").map { it.sku })
+            assertEquals(true, commerce.catalog("CD", "USD").single { it.sku == "HG-INV-ASSIST" }.reservationRequired)
             assertFailsWith<ApiException> { commerce.quote(user, org, QuoteRequest("HG-INV-ASSIST", "CD", "USD", 2)) }
             val quote = commerce.quote(user, org, QuoteRequest("HG-INV-SELF", "CD", "USD", 2))
             assertEquals(260, quote.totalMinor)

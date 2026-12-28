@@ -68,6 +68,14 @@ paths:
         '200': { description: Owned organizations }
         '401': { $ref: '#/components/responses/Error' }
   /api/v1/commerce/catalog:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: List the latest published catalog offers for a country and currency
+      parameters:
+        - { name: country, in: query, required: true, schema: { type: string, minLength: 2, maxLength: 2 } }
+        - { name: currency, in: query, required: true, schema: { type: string, minLength: 3, maxLength: 3 } }
+      responses:
+        '200': { description: Published offers, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/CatalogOffer' } } } } }
     post:
       security: [{ bearerAuth: [] }]
       summary: Publish immutable catalog version (platform admin)
@@ -1057,6 +1065,20 @@ components:
         country: { type: string, minLength: 2, maxLength: 3 }
         phone: { type: string, minLength: 5 }
         addOnCodes: { type: array, items: { type: string } }
+    CatalogOffer:
+      type: object
+      required: [version, sku, country, currency, unitMinor, minQty, maxQty, discountBps, taxBps, reservationRequired]
+      properties:
+        version: { type: integer, minimum: 1 }
+        sku: { type: string }
+        country: { type: string }
+        currency: { type: string }
+        unitMinor: { type: integer, format: int64, minimum: 1 }
+        minQty: { type: integer, minimum: 1 }
+        maxQty: { type: integer, minimum: 1 }
+        discountBps: { type: integer, minimum: 0, maximum: 10000 }
+        taxBps: { type: integer, minimum: 0, maximum: 10000 }
+        reservationRequired: { type: boolean }
     FairScaleCheckoutResponse:
       type: object
       required: [billingId, organizationId, planCode, billingPeriod, amountMinor, currency, status, fairscaleSubscriptionId, fairscaleInvoiceId, fairscalePaymentIntentId]

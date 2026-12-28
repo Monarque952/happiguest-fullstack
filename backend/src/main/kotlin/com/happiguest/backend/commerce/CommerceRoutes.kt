@@ -27,6 +27,20 @@ data class CatalogRequest(
 )
 
 @Serializable
+data class CatalogOfferView(
+    val version: Int,
+    val sku: String,
+    val country: String,
+    val currency: String,
+    val unitMinor: Long,
+    val minQty: Int,
+    val maxQty: Int,
+    val discountBps: Int,
+    val taxBps: Int,
+    val reservationRequired: Boolean,
+)
+
+@Serializable
 data class OrderRequest(
     val quoteId: String,
     val requestKey: String,
@@ -67,6 +81,14 @@ fun Route.commerceRoutes(
         }
         service.publishCatalog(call.receive(), actor.id, call.requestId())
         call.respond(mapOf("status" to "published"))
+    }
+    get("/api/v1/commerce/catalog") {
+        call.respond(
+            service.catalog(
+                call.request.queryParameters["country"].orEmpty(),
+                call.request.queryParameters["currency"].orEmpty(),
+            ),
+        )
     }
     post("/api/v1/organizations/{organizationId}/quotes") {
         call.respond(service.quote(call.currentUser(database).id, org(call.parameters["organizationId"]), call.receive()))
