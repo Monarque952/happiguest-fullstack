@@ -42,6 +42,7 @@ class CommerceIntegrationTest {
             val user = UUID.fromString(onboarding.complete(assertNotNull(token), "test-password-123", "SIGNUP", "signup"))
             assertFailsWith<ApiException> { onboarding.complete(assertNotNull(token), "test-password-123", "SIGNUP", "repeat") }
             val commerce = CommerceService(db, true)
+            val flags = FeatureFlagService(db)
             val org = UUID.fromString(commerce.organizations(user).single().getValue("id"))
             val other = UUID.randomUUID()
             assertFailsWith<ApiException> { commerce.quote(other, org, QuoteRequest("HG-INV-SELF", "CD", "USD", 2)) }
@@ -71,6 +72,10 @@ class CommerceIntegrationTest {
                 }
             }
             assertEquals(1, commerce.reconciliation(org).getValue("pendingMismatches"))
+            flags.update(org, "p2.checkout", FeatureFlagUpdate(enabled = true), user, "flag-update")
+            assertEquals(true, flags.list(user, org).single { it.flagKey == "p2.checkout" }.enabled)
+            assertEquals(true, flags.isEnabled(org, "p2.checkout", user))
+            assertFailsWith<ApiException> { flags.update(org, "Invalid Key", FeatureFlagUpdate(true), user, "invalid") }
         } finally {
             db.close()
         }

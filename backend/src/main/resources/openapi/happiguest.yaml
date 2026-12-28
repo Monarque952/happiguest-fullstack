@@ -140,6 +140,24 @@ paths:
       summary: Set organization checkout flag (platform admin)
       responses:
         '200': { description: Updated }
+  /api/v1/organizations/{organizationId}/feature-flags:
+    parameters:
+      - { name: organizationId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: List feature flags visible to an organization owner
+      responses:
+        '200': { description: Feature flag configuration, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/FeatureFlag' } } } } }
+  /api/v1/organizations/{organizationId}/feature-flags/{flagKey}:
+    parameters:
+      - { name: organizationId, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: flagKey, in: path, required: true, schema: { type: string, pattern: '^[a-z][a-z0-9_.-]{0,79}$' } }
+    put:
+      security: [{ bearerAuth: [] }]
+      summary: Update a platform-controlled organization feature flag
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/FeatureFlagRequest' } } } }
+      responses:
+        '200': { description: Feature flag updated }
   /api/v1/organizations/{organizationId}/venues:
     parameters:
       - { name: organizationId, in: path, required: true, schema: { type: string, format: uuid } }
@@ -1091,3 +1109,17 @@ components:
         status: { type: string }
         fairscaleInvoiceId: { type: string }
         fairscalePaymentIntentId: { type: string }
+    FeatureFlagRequest:
+      type: object
+      required: [enabled, rolloutPercent]
+      properties:
+        enabled: { type: boolean }
+        rolloutPercent: { type: integer, minimum: 0, maximum: 100 }
+    FeatureFlag:
+      type: object
+      required: [flagKey, enabled, rolloutPercent, updatedAt]
+      properties:
+        flagKey: { type: string }
+        enabled: { type: boolean }
+        rolloutPercent: { type: integer, minimum: 0, maximum: 100 }
+        updatedAt: { type: string, format: date-time }
