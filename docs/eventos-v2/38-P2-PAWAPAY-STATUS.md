@@ -1,6 +1,6 @@
 # P2 — PawaPay : état de la tranche technique
 
-**Statut au 28 décembre 2026 : READY_FOR_REVIEW — sandbox externe non configurée**
+**Statut au 28 décembre 2026 : READY_FOR_REVIEW — sandbox configurée, paiement de test métier restant**
 
 ## Décisions prises
 
@@ -30,10 +30,17 @@ Le callback saisi dans le dashboard doit être exactement celui de `PAWAPAY_CALL
 - Test de configuration : token exigé seulement lorsque PawaPay est activé.
 - Test d'intégration commerce existant : règlement SANDBOX et idempotence toujours validés.
 
+## Configuration sandbox réalisée
+
+- Les quatre callbacks PawaPay (checkouts, deposits, payouts, refunds) pointent vers `https://guest-api.happinesskolwezi.com/api/v1/webhooks/pawapay/deposit`.
+- Le token sandbox est installé uniquement dans l'environnement root-owned du VPS et n'est pas versionné.
+- Le backend de production utilise l'image immuable `sha256:75b3f30b2aa93c18c095a6bb92754abcc264eca907b48873e2c8c750b7b6dd41` avec `PAWAPAY_ENABLED=true`.
+- L'appel authentifié PawaPay `active-conf` a répondu HTTP 200 ; les fournisseurs COD disponibles ont été détectés.
+- Le callback public non signé a été refusé HTTP 401, ce qui confirme que la route n'accepte pas un POST arbitraire.
+
 ## Limites et gate restant
 
-- Aucun token PawaPay n'a été généré ni enregistré.
-- Aucun callback n'a été reçu depuis PawaPay et aucun paiement sandbox de bout en bout n'a été exécuté.
+- Aucun callback signé de paiement réel/sandbox n'a encore été reçu et rapproché d'une commande HappiGuest.
 - Le remboursement PawaPay et la réconciliation périodique provider restent à implémenter avant le gate G2.
 - La mise en production reste **NO-GO** tant que le contrat PSP, la configuration merchant, les sauvegardes/restauration, le runbook de rollback et les validations juridiques ne sont pas prouvés.
 
