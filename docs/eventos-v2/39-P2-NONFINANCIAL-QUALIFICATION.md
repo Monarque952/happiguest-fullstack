@@ -1,6 +1,6 @@
 # P2 — qualification non financière
 
-**Date :** 28 décembre 2026  
+**Date :** 28 décembre 2026
 **État :** `READY_FOR_REVIEW` pour le périmètre non financier ; P2 global reste ouvert.
 
 ## Périmètre vérifié
