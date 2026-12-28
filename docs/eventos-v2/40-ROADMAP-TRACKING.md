@@ -46,7 +46,7 @@ Formule : `progression globale = somme(poids de phase × progression de phase)`.
 | P6 | 0 % | `TODO` | E2E final, charge, pilotes, conformité et lancement non livrés | non ouvert |
 | **Total** | **38 %** | `NO-GO` commercial | couverture technique pondérée, non-readiness commerciale | — |
 
-Le chiffre de référence actuel est donc **34 %**. Il sera recalculé à chaque clôture de lot selon cette matrice, et non à partir d'une impression ou d'un nombre de fichiers.
+Le chiffre de référence actuel est donc **38 %**. Il sera recalculé à chaque clôture de lot selon cette matrice, et non à partir d'une impression ou d'un nombre de fichiers.
 
 ## Détail des lots déjà ouverts
 
