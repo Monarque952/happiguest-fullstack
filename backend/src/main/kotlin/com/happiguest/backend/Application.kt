@@ -8,8 +8,10 @@ import com.happiguest.backend.auth.authRoutes
 import com.happiguest.backend.checkins.CheckInService
 import com.happiguest.backend.checkins.checkInRoutes
 import com.happiguest.backend.commerce.CommerceService
+import com.happiguest.backend.commerce.FeatureFlagService
 import com.happiguest.backend.commerce.SandboxPayments
 import com.happiguest.backend.commerce.commerceRoutes
+import com.happiguest.backend.commerce.featureFlagRoutes
 import com.happiguest.backend.commerce.sandboxWebhookRoutes
 import com.happiguest.backend.common.ApiException
 import com.happiguest.backend.common.ErrorBody
@@ -181,6 +183,7 @@ fun Application.module(
         organizerPublicRsvpRoutes(publicRsvpService, database)
         val sandboxEnabled = config.environment == "test" && System.getenv("COMMERCE_SANDBOX_ENABLED") == "true"
         commerceRoutes(CommerceService(database, sandboxEnabled), database)
+        featureFlagRoutes(FeatureFlagService(database), database)
         if (sandboxEnabled) {
             val secret = System.getenv("COMMERCE_SANDBOX_WEBHOOK_SECRET")
             if (secret != null && secret.length >= 32) sandboxWebhookRoutes(SandboxPayments(database, true), secret)
