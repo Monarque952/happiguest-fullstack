@@ -24,6 +24,12 @@ PRODUCTION_GUEST_WEB_PORT=3603
 HAPPIGUEST_API_BASE_URL=http://api:8080
 HAPPIGUEST_BACKEND_URL=http://api:8080
 GUEST_WEB_ORIGIN=https://invite.happinesskolwezi.com
+ONBOARDING_SMTP_HOST=smtp.hostinger.com
+ONBOARDING_SMTP_PORT=587
+ONBOARDING_SMTP_FROM=contact@happinesskolwezi.com
+ONBOARDING_SMTP_USER=contact@happinesskolwezi.com
+ONBOARDING_SMTP_PASSWORD=smtp_password_value
+ONBOARDING_WEB_ORIGIN=https://guest.happinesskolwezi.com
 POSTGRES_DB=production
 POSTGRES_USER=postgres_owner
 POSTGRES_PASSWORD=postgres_password_value
@@ -51,7 +57,7 @@ expect_failure() {
     echo "FAIL: $label unexpectedly passed" >&2
     exit 1
   fi
-  if grep -Eq 'aaaaaaaaaaaaaaaa|password_value|runtime_password' "$TEST_DIR/output"; then
+  if grep -Eq 'aaaaaaaaaaaaaaaa|password_value|runtime_password|smtp_password' "$TEST_DIR/output"; then
     echo "FAIL: $label leaked a secret" >&2
     exit 1
   fi

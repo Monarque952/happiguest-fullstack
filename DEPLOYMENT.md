@@ -10,6 +10,16 @@ The production promotion contract is defined separately in `deploy/compose.produ
 
 The public invitation client is a separate service at `https://invite.happinesskolwezi.com`. It has no shared authentication cookies with Organizer and proxies only the public RSVP API through its own Next.js server route. Configure `PRODUCTION_GUEST_WEB_IMAGE`, `PRODUCTION_GUEST_WEB_PORT` and `GUEST_WEB_ORIGIN` in the root-owned production environment file. Install `deploy/nginx/happiguest-invite.https.conf` in the reverse proxy, provision the dedicated TLS certificate, then run `nginx -t` before reloading.
 
+## HappiGuest onboarding SMTP
+
+The production API requires the onboarding SMTP variables in its root-owned `0600` environment file. For Hostinger, the repository defaults to `smtp.hostinger.com` on port `587` with STARTTLS, and uses the complete mailbox address as both sender and username. Never put the mailbox password in Git, a command argument, shell history or chat. After the release scripts are installed on the VPS, configure it interactively with:
+
+```bash
+ssh -t kit-service 'sudo /opt/happiguest/production/ops/configure-production-smtp.sh'
+```
+
+The script asks for the password without echoing it, validates the Compose configuration, and writes only the root-owned `0600` environment file. It does not restart the API; restart the API separately after reviewing the change. Hostinger documents `smtp.hostinger.com` with SSL/465 or TLS/STARTTLS/587; this application uses the latter because its mail client requires STARTTLS.
+
 The Guest Web shell is checked independently with:
 
 ```text
