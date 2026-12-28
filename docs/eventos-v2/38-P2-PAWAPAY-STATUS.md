@@ -1,6 +1,6 @@
 # P2 — PawaPay : état de la tranche technique
 
-**Statut au 28 décembre 2026 : READY_FOR_REVIEW — sandbox configurée, paiement de test métier restant**
+**Statut au 28 décembre 2026 : READY_FOR_REVIEW — parcours sandbox rapproché et idempotence vérifiée**
 
 ## Décisions prises
 
@@ -24,8 +24,9 @@ Le callback saisi dans le dashboard doit être exactement celui de `PAWAPAY_CALL
 
 ## Vérifications exécutées
 
-- `./gradlew ktlintCheck test build` dans `backend/` : **BUILD SUCCESSFUL**.
-- Tests PawaPay et suite backend complète avec PostgreSQL Testcontainers : **65 tests exécutés, 0 échec**.
+- `./gradlew ktlintCheck test build` dans `backend/` : **BUILD SUCCESSFUL** avant le déploiement du correctif de décodage.
+- Tests ciblés après le correctif (`./gradlew ktlintFormat test --tests '*PawaPay*' --tests '*CommerceIntegrationTest'`) : **BUILD SUCCESSFUL**.
+- Tests PawaPay et suite backend complète avec PostgreSQL Testcontainers : **65 tests exécutés, 0 échec** lors de la validation précédente ; la suite complète doit être rejouée sur le commit final avant merge.
 - Test négatif de signature : corps modifié refusé.
 - Test de configuration : token exigé seulement lorsque PawaPay est activé.
 - Test d'intégration commerce existant : règlement SANDBOX et idempotence toujours validés.
@@ -34,13 +35,16 @@ Le callback saisi dans le dashboard doit être exactement celui de `PAWAPAY_CALL
 
 - Les quatre callbacks PawaPay (checkouts, deposits, payouts, refunds) pointent vers `https://guest-api.happinesskolwezi.com/api/v1/webhooks/pawapay/deposit`.
 - Le token sandbox est installé uniquement dans l'environnement root-owned du VPS et n'est pas versionné.
-- Le backend de production utilise l'image immuable `sha256:75b3f30b2aa93c18c095a6bb92754abcc264eca907b48873e2c8c750b7b6dd41` avec `PAWAPAY_ENABLED=true`.
+- Le backend de production utilise l'image immuable `sha256:0d86b8c3e20fcf99f6d26bd86f28d15c1bad3cad1357861bf73b1ee4360b3c9b` avec `PAWAPAY_ENABLED=true`.
 - L'appel authentifié PawaPay `active-conf` a répondu HTTP 200 ; les fournisseurs COD disponibles ont été détectés.
 - Le callback public non signé a été refusé HTTP 401, ce qui confirme que la route n'accepte pas un POST arbitraire.
+- Un dépôt sandbox réel a été initié puis contrôlé chez PawaPay ; sa réponse d'état enveloppée (`data`) a révélé et permis de corriger le décodage client.
+- Après déploiement du correctif, le callback signé rejoué par PawaPay a été accepté HTTP 202 et rapproché : `PENDING -> PAID`, `PENDING -> CAPTURED`, une autorisation commerciale émise.
+- Le même callback a été rejoué une seconde fois : l'état est resté `PAID|CAPTURED` et le nombre d'événements est resté à `1`, preuve d'idempotence sur ce parcours.
+- Les six lignes temporaires créées pour le test ont été supprimées et vérifiées absentes. Le dépôt sandbox reste dans l'historique du fournisseur et n'est pas supprimable depuis HappiGuest.
 
 ## Limites et gate restant
 
-- Aucun callback signé de paiement réel/sandbox n'a encore été reçu et rapproché d'une commande HappiGuest.
 - Le remboursement PawaPay et la réconciliation périodique provider restent à implémenter avant le gate G2.
 - La mise en production reste **NO-GO** tant que le contrat PSP, la configuration merchant, les sauvegardes/restauration, le runbook de rollback et les validations juridiques ne sont pas prouvés.
 
