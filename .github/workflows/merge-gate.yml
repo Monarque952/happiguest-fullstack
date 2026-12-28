@@ -1,20 +1,67 @@
-name: Merge gate
+name: Merge Gate
 
 on:
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
+  checks: read
+  actions: read
   contents: read
+  pull-requests: read
 
 jobs:
   merge-gate:
     name: Merge gate
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
       - name: Validate repository diff
         run: git diff --check "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}"
+
+      - name: Wait for applicable checks and fail on any failed check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          sleep 20
+          empty_cycles=0
+          for attempt in $(seq 1 120); do
+            checks="$(gh api --paginate "/repos/${REPOSITORY}/commits/${HEAD_SHA}/check-runs?per_page=100")"
+            relevant="$(jq -c --arg sha "${HEAD_SHA}" '[.check_runs[] | select(.head_sha == $sha and .name != "Merge gate")]' <<<"${checks}")"
+            pending="$(jq '[.[] | select(.status != "completed")] | length' <<<"${relevant}")"
+            failed="$(jq '[.[] | select(.status == "completed" and ((.conclusion // "") == "failure" or (.conclusion // "") == "cancelled" or (.conclusion // "") == "timed_out" or (.conclusion // "") == "action_required" or (.conclusion // "") == "stale"))] | length' <<<"${relevant}")"
+            total="$(jq 'length' <<<"${relevant}")"
+
+            if [ "${failed}" -gt 0 ]; then
+              echo "${failed} check(s) failed for ${HEAD_SHA}."
+              jq -r '.[] | select(.status == "completed" and ((.conclusion // "") != "success")) | "- \(.name): \(.conclusion)"' <<<"${relevant}"
+              exit 1
+            fi
+            if [ "${pending}" -eq 0 ]; then
+              if [ "${total}" -gt 0 ]; then
+                echo "All ${total} applicable check(s) passed for ${HEAD_SHA}."
+                exit 0
+              fi
+              empty_cycles=$((empty_cycles + 1))
+              if [ "${empty_cycles}" -ge 6 ]; then
+                echo "No applicable path-specific checks were emitted; the merge gate passes."
+                exit 0
+              fi
+            else
+              empty_cycles=0
+              echo "Waiting for ${pending} pending check(s) (attempt ${attempt}/120)."
+            fi
+            sleep 10
+          done
+          echo "Timed out while waiting for applicable checks."
+          exit 1
