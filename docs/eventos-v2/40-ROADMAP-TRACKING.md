@@ -1,7 +1,7 @@
 # 40 — Matrice de suivi EventOS V2
 
 **Mise à jour :** 29 décembre 2026
-**Référence technique :** `main` — `81be1b8`
+**Référence technique :** `main` — `edeac7f`
 **Source de vérité :** cette matrice, la roadmap [04](04-ROADMAP-ACCEPTATION.md), les gates [29](29-GATES-ROADMAP-ET-DECISIONS.md) et les registres de preuves [37](37-P1-CLOSURE-STATUS.md) et [39](39-P2-NONFINANCIAL-QUALIFICATION.md).
 
 ## Règle de calcul
@@ -39,12 +39,12 @@ Formule : `progression globale = somme(poids de phase × progression de phase)`.
 |---|---:|---|---|---|
 | P0 | 100 % | `VALIDATED` | cadrage, architecture, sécurité, contrats et gouvernance documentés | accepté |
 | P1 | 86 % | `BLOCKED_EXTERNAL` | six lots code validés ; P1-05 opérationnel non prouvé sur infrastructure réelle | G1 bloqué |
-| P2 | 61 % | `IN_PROGRESS` | onboarding, commerce, planning et FairScale livrés partiellement ; preuves commerciales restantes | G2 ouvert |
+| P2 | 80 % | `IN_PROGRESS` | P2-03 et P2-07 validés côté code ; onboarding, recette FairScale, usages commerciaux et conformité restent à prouver | G2 ouvert |
 | P3 | 0 % | `TODO` | QR V2, invitations V2, import, groupes et rendu local non livrés | non ouvert |
 | P4 | 0 % | `TODO` | entitlement d'accès universel, zones, portes et multi-connexions non livrés | non ouvert |
 | P5 | 0 % | `TODO` | ticketing et opérations élargies non livrés | non ouvert |
 | P6 | 0 % | `TODO` | E2E final, charge, pilotes, conformité et lancement non livrés | non ouvert |
-| **Total** | **34 %** | `NO-GO` commercial | couverture technique pondérée, non-readiness commerciale | — |
+| **Total** | **38 %** | `NO-GO` commercial | couverture technique pondérée, non-readiness commerciale | — |
 
 Le chiffre de référence actuel est donc **34 %**. Il sera recalculé à chaque clôture de lot selon cette matrice, et non à partir d'une impression ou d'un nombre de fichiers.
 
@@ -68,11 +68,11 @@ Le chiffre de référence actuel est donc **34 %**. Il sera recalculé à chaque
 |---|---|---|
 | P2-01 | `IN_PROGRESS` | tester SMTP réel, livraison, reset et anti-énumération |
 | P2-02 | `VALIDATED` pour le socle | compléter la recette des transitions et permissions |
-| P2-03 | `IN_PROGRESS` | finaliser catalogue, prix snapshots, devis, limites et règles fiscales |
+| P2-03 | `VALIDATED` pour le code | catalogue publié, lecture normalisée, snapshot de prix et règle de réservation ; validation fiscale externe restante |
 | P2-04 | `READY_FOR_REVIEW` côté code | recette FairScale, réconciliation et remboursement selon contrat officiel |
 | P2-05 | `IN_PROGRESS` | valider réservations, consommations, compensations et annulations |
 | P2-06 | `IN_PROGRESS` | finaliser vues de facturation, justificatifs et conformité contractuelle |
-| P2-07 | `TODO` | feature flags, cohortes, kill switch et télémétrie sûre |
+| P2-07 | `VALIDATED` pour le code | flags organisationnels, rollout déterministe, audit et tests d'autorisation ; activation production à gouverner |
 | P2-08 | `VALIDATED` pour le code | recette organisation/session/délégation sur données isolées |
 
 ## Phases à construire après les gates

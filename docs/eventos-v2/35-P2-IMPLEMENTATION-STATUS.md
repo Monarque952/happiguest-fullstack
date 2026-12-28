@@ -4,11 +4,11 @@
 
 - P2-01 : inscription par preuve de contact à usage unique, expiration de 30 minutes, limitation distribuée par adresse et création transactionnelle de l'organisation et de son propriétaire. Récupération réservée aux contacts vérifiés. SMTP nécessite une configuration explicite.
 - P2-02 : brouillon gratuit, type et fuseau IANA enregistrés. Publication explicite existante.
-- P2-03 : catalogue versionné publié par administrateur, montants entiers et devis à durée limitée. Aucun tarif réel n'est publié par migration. Les devis automatiques des offres assistées et physiques sont bloqués en attente d'une réservation vérifiée.
+- P2-03 : catalogue versionné publié par administrateur, lecture des offres publiées normalisée par pays/devise, montants entiers et devis à durée limitée avec snapshot du prix. Aucun tarif réel n'est publié par migration. Les devis automatiques des offres assistées et physiques sont bloqués en attente d'une réservation vérifiée.
 - P2-04 : commandes idempotentes et intégration FairScale livrée. HappiGuest délègue l'initialisation du paiement à FairScale, vérifie les événements webhook signés et conserve un registre idempotent local. HappiGuest n'appelle jamais PawaPay directement. Le chemin sandbox historique reste isolé de la production.
 - P2-05 : crédits et consommations transactionnels, remboursement sandbox refusé après consommation. Consommation intégrée à la création d'invitation pour les organisations propriétaires en libre-service.
 - P2-06 : vues organisateur inscription, brouillon, devis et commandes. Justificatifs fiscaux et conformité contractuelle restent à valider.
-- P2-07 : activation du paiement par organisation, désactivée par défaut. Événements de parcours sans données d'invités ni QR.
+- P2-07 : activation du paiement par organisation, désactivée par défaut, complétée par des feature flags organisationnels avec rollout déterministe, audit et mutation réservée à l'administrateur. Événements de parcours sans données d'invités ni QR.
 - P2-08 : sessions et lieux réutilisables par organisation, avec contrôle d'appartenance composite. Délégation d'agence limitée à EVENT_MANAGER, acceptée par le délégué, expirante et révocable. Un délégué ne peut pas créer une nouvelle délégation.
 
 ## Configuration et limites
@@ -26,3 +26,9 @@ Le webhook sandbox est exposé uniquement si COMMERCE_SANDBOX_WEBHOOK_SECRET con
 NO-GO commercial. Un PSP contractuel, la validation des webhooks et de la réconciliation réelle, les conditions fiscales et contractuelles, les règles d'éligibilité des prestations et les preuves opérationnelles G1 restent nécessaires. Les tests automatisés ne remplacent pas ces validations. Ne pas activer de vente réelle sur la base du sandbox.
 
 Le contrôle interne compare commandes, tentatives, événements et droits. Il ne remplace pas le rapprochement avec les relevés du PSP. Les offres assistées et imprimées restent bloquées jusqu'à la mise en place des réservations, des règles de disponibilité et des conditions validées.
+
+## État après les lots P2-03 et P2-07
+
+Le lot P2-03 expose désormais le catalogue publié aux clients via le contrat OpenAPI `GET /api/v1/commerce/catalog`, avec sélection de la version publiée la plus récente par SKU et distinction explicite `reservationRequired`. Le lot P2-07 est livré avec persistance, rollout déterministe par organisation/sujet, audit et tests négatifs d'autorisation.
+
+Ces livraisons ferment le code de ces deux lots ; elles ne lèvent pas les gates externes P1-05/G1 ni G2. Aucun déploiement de vente réelle n'est autorisé par cette mise à jour.
