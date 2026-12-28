@@ -9,7 +9,7 @@ group = "com.happiguest"
 version = "1.0.0"
 
 val ktorVersion = "3.3.1"
-val exposedVersion = "1.0.0-rc-4"
+val exposedVersion = "1.6.2"
 val testcontainersVersion = "2.0.2"
 
 dependencies {
