@@ -5,7 +5,7 @@
 - P2-01 : inscription par preuve de contact à usage unique, expiration de 30 minutes, limitation distribuée par adresse et création transactionnelle de l'organisation et de son propriétaire. Récupération réservée aux contacts vérifiés. SMTP nécessite une configuration explicite.
 - P2-02 : brouillon gratuit, type et fuseau IANA enregistrés. Publication explicite existante.
 - P2-03 : catalogue versionné publié par administrateur, montants entiers et devis à durée limitée. Aucun tarif réel n'est publié par migration. Les devis automatiques des offres assistées et physiques sont bloqués en attente d'une réservation vérifiée.
-- P2-04 : commandes idempotentes et registre de règlement sandbox isolé de la production. Le webhook sandbox exige une signature HMAC horodatée. Une interface d'initialisation fournisseur et un contrôle de cohérence interne sont disponibles. Aucun PSP réel ni webhook de production opérationnel à ce stade.
+- P2-04 : commandes idempotentes et intégration FairScale livrée. HappiGuest délègue l'initialisation du paiement à FairScale, vérifie les événements webhook signés et conserve un registre idempotent local. HappiGuest n'appelle jamais PawaPay directement. Le chemin sandbox historique reste isolé de la production.
 - P2-05 : crédits et consommations transactionnels, remboursement sandbox refusé après consommation. Consommation intégrée à la création d'invitation pour les organisations propriétaires en libre-service.
 - P2-06 : vues organisateur inscription, brouillon, devis et commandes. Justificatifs fiscaux et conformité contractuelle restent à valider.
 - P2-07 : activation du paiement par organisation, désactivée par défaut. Événements de parcours sans données d'invités ni QR.
@@ -15,7 +15,9 @@
 
 SMTP utilise ONBOARDING_SMTP_HOST, ONBOARDING_SMTP_PORT, ONBOARDING_SMTP_FROM, ONBOARDING_SMTP_USER, ONBOARDING_SMTP_PASSWORD et ONBOARDING_WEB_ORIGIN (origine HTTPS du portail). Les liens sont à usage unique. L'envoi réel nécessite une configuration et une vérification de livraison.
 
-Le sandbox est disponible uniquement avec APP_ENV=test et COMMERCE_SANDBOX_ENABLED=true. Un opérateur de plateforme doit publier un catalogue et activer le flag de l'organisation. Aucun règlement réel n'est possible par ce mécanisme.
+Le sandbox historique est disponible uniquement avec APP_ENV=test et COMMERCE_SANDBOX_ENABLED=true. Un opérateur de plateforme doit publier un catalogue et activer le flag de l'organisation. Il ne constitue pas le chemin de règlement FairScale livré.
+
+L'intégration FairScale est fournie par les merges #86, #87 et #89 : abonnements, checkout de commandes ponctuelles, webhook signé/idempotent et configuration Compose. Les secrets et l'activation effective restent des paramètres d'exploitation ; aucune valeur sensible n'est versionnée.
 
 Le webhook sandbox est exposé uniquement si COMMERCE_SANDBOX_WEBHOOK_SECRET contient au moins 32 caractères. La signature hexadécimale HMAC-SHA256 porte sur le timestamp Unix, un point et le corps UTF-8. Les requêtes hors de la fenêtre de cinq minutes sont refusées.
 
