@@ -130,6 +130,7 @@ paths:
         '409': { $ref: '#/components/responses/Error' }
   /api/v1/webhooks/pawapay/deposit:
     post:
+      security: []
       summary: Receive a signed PawaPay deposit callback
       description: The backend verifies RFC 9421 signature and provider status before settling an order. No browser redirect is trusted.
       parameters:
