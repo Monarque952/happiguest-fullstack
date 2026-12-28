@@ -36,7 +36,7 @@ dependencies {
     implementation("de.mkammerer:argon2-jvm:2.12")
     implementation("com.sun.mail:jakarta.mail:2.0.1")
     implementation("com.auth0:java-jwt:4.5.0")
-    implementation("ch.qos.logback:logback-classic:1.5.18")
+    implementation("ch.qos.logback:logback-classic:1.6.10")
 
     testImplementation(kotlin("test"))
     testImplementation("io.ktor:ktor-server-test-host-jvm:$ktorVersion")
