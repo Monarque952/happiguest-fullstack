@@ -99,6 +99,7 @@ L'extension ajoute, **sans réécrire le code ni valider le lancement commercial
 35. [37 — Registre de clôture et preuves P1](37-P1-CLOSURE-STATUS.md)
 36. [39 — Qualification P2 non financière](39-P2-NONFINANCIAL-QUALIFICATION.md)
 37. [40 — Matrice de suivi et progression EventOS V2](40-ROADMAP-TRACKING.md)
+38. [41 — Rapport de finalisation P1](41-P1-FINALIZATION-REPORT.md)
 
 **Précédence :** 25 gouverne la taxonomie et les droits ; 26 les rendus/partages ; 27 les contrats candidats ; 28 les scénarios UX ; 29 les critères additionnels. 04/05/19/24 gardent leur autorité sur sécurité et commercialisation. Aucun prix, test, rendu final ou déploiement n'est validé par ces textes.
 
