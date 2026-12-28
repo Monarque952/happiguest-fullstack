@@ -21,6 +21,62 @@ class FairScaleBillingService(
     private val client: FairScaleClient,
     private val webhookSecret: String,
 ) {
+    fun checkoutOrder(
+        organizationId: UUID,
+        request: FairScaleOrderCheckoutRequest,
+        actor: CurrentUser,
+    ): FairScaleOrderCheckoutResponse {
+        requireOrganizationAccess(organizationId, actor)
+        if (request.orderRef.isBlank() || request.orderRef.length > 200 || request.lineItems.isEmpty()) {
+            throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Commande et lignes de facturation invalides.")
+        }
+        val externalRef = "happiguest:organization:$organizationId:order:${request.orderRef.trim()}"
+        val existing = database.transaction { findByExternalRef(externalRef) }
+        if (existing != null) {
+            return existing.toOrderResponse(request.orderRef.trim())
+        }
+        val remote =
+            client.checkoutOrder(
+                externalRef,
+                request,
+                organizationId.toString(),
+                "happiguest:$organizationId:order:${request.orderRef.trim()}",
+            )
+        val id = UUID.randomUUID()
+        database.transaction {
+            prepareStatement(
+                """
+                INSERT INTO fairscale_billing_records(
+                    id, organization_id, external_ref, fairscale_invoice_id,
+                    fairscale_payment_intent_id, plan_code, billing_period,
+                    billing_mode, line_items, amount_minor, currency, status
+                ) VALUES (?, ?, ?, ?, ?, 'ORDER', 'ONE_TIME', 'ONE_TIME', ?::jsonb, ?, ?, ?)
+                """.trimIndent(),
+            ).use {
+                it.setObject(1, id)
+                it.setObject(2, organizationId)
+                it.setString(3, externalRef)
+                it.setString(4, remote.invoiceId)
+                it.setString(5, remote.paymentIntentId)
+                it.setString(6, Json.encodeToString(request.lineItems))
+                it.setLong(7, remote.amountMinor.toLong())
+                it.setString(8, remote.currency)
+                it.setString(9, remote.status)
+                it.executeUpdate()
+            }
+        }
+        return FairScaleOrderCheckoutResponse(
+            billingId = id.toString(),
+            organizationId = organizationId.toString(),
+            orderRef = request.orderRef.trim(),
+            amountMinor = remote.amountMinor,
+            currency = remote.currency,
+            status = remote.status,
+            fairscaleInvoiceId = remote.invoiceId,
+            fairscalePaymentIntentId = remote.paymentIntentId,
+        )
+    }
+
     fun checkout(
         organizationId: UUID,
         request: FairScaleCheckoutRequest,
@@ -215,6 +271,8 @@ class FairScaleBillingService(
     private fun FairScaleBillingRow.toResponse() = FairScaleCheckoutResponse(id.toString(), organizationId.toString(), planCode, billingPeriod, amountMinor, currency, status, subscriptionId!!, invoiceId!!, paymentIntentId!!)
 
     private fun FairScaleBillingRow.toStatus() = FairScaleBillingStatus(id.toString(), status, subscriptionId, invoiceId, paymentIntentId)
+
+    private fun FairScaleBillingRow.toOrderResponse(orderRef: String) = FairScaleOrderCheckoutResponse(id.toString(), organizationId.toString(), orderRef, amountMinor, currency, status, invoiceId!!, paymentIntentId!!)
 }
 
 private data class FairScaleBillingRow(

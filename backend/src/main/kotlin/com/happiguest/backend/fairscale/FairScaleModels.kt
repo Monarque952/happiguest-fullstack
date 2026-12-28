@@ -34,3 +34,32 @@ data class FairScaleBillingStatus(
     val fairscaleInvoiceId: String? = null,
     val fairscalePaymentIntentId: String? = null,
 )
+
+@Serializable
+data class FairScaleOrderLine(
+    val code: String,
+    val name: String,
+    val quantity: Int,
+    val unitAmountMinor: Long,
+)
+
+@Serializable
+data class FairScaleOrderCheckoutRequest(
+    val orderRef: String,
+    val currency: String,
+    val country: String,
+    val phone: String,
+    val lineItems: List<FairScaleOrderLine>,
+)
+
+@Serializable
+data class FairScaleOrderCheckoutResponse(
+    val billingId: String,
+    val organizationId: String,
+    val orderRef: String,
+    val amountMinor: String,
+    val currency: String,
+    val status: String,
+    val fairscaleInvoiceId: String,
+    val fairscalePaymentIntentId: String,
+)

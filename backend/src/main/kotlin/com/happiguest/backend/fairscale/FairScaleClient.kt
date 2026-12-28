@@ -87,6 +87,58 @@ class FairScaleClient(
 
     fun payment(paymentIntentId: String): JsonObject = get("/v1/payment-intents/${encode(paymentIntentId)}")
 
+    fun checkoutOrder(
+        externalRef: String,
+        request: FairScaleOrderCheckoutRequest,
+        customerExternalId: String,
+        idempotencyKey: String,
+    ): FairScaleRemoteOrderCheckout {
+        val order =
+            post(
+                "/v1/commerce-orders",
+                buildJsonObject {
+                    put("tenantCode", JsonPrimitive(tenantCode))
+                    put("externalRef", JsonPrimitive(externalRef))
+                    put("currency", JsonPrimitive(request.currency.trim().uppercase()))
+                    put("customerExternalRef", JsonPrimitive(customerExternalId))
+                    put(
+                        "lineItems",
+                        kotlinx.serialization.json.buildJsonArray {
+                            request.lineItems.forEach { item ->
+                                add(
+                                    buildJsonObject {
+                                        put("code", JsonPrimitive(item.code))
+                                        put("name", JsonPrimitive(item.name))
+                                        put("quantity", JsonPrimitive(item.quantity))
+                                        put("unitAmountMinor", JsonPrimitive(item.unitAmountMinor))
+                                    },
+                                )
+                            }
+                        },
+                    )
+                },
+            )
+        val invoiceId = order.string("invoiceId")
+        val payment =
+            post(
+                "/v1/invoices/${encode(invoiceId)}/pay",
+                buildJsonObject {
+                    put("country", JsonPrimitive(request.country.trim().uppercase()))
+                    put("phone", JsonPrimitive(request.phone.trim()))
+                    put("customerExternalId", JsonPrimitive(customerExternalId))
+                    put("idempotencyKey", JsonPrimitive(idempotencyKey))
+                },
+            )
+        return FairScaleRemoteOrderCheckout(
+            orderId = order.string("orderId"),
+            invoiceId = invoiceId,
+            paymentIntentId = payment.string("id"),
+            amountMinor = order.string("totalMinor"),
+            currency = order.string("currency"),
+            status = payment.string("status"),
+        )
+    }
+
     private fun post(
         path: String,
         body: JsonObject,
@@ -136,6 +188,15 @@ class FairScaleClient(
 data class FairScaleRemoteCheckout(
     val quoteId: String,
     val subscriptionId: String,
+    val invoiceId: String,
+    val paymentIntentId: String,
+    val amountMinor: String,
+    val currency: String,
+    val status: String,
+)
+
+data class FairScaleRemoteOrderCheckout(
+    val orderId: String,
     val invoiceId: String,
     val paymentIntentId: String,
     val amountMinor: String,
