@@ -140,6 +140,71 @@ paths:
       summary: Set organization checkout flag (platform admin)
       responses:
         '200': { description: Updated }
+  /api/v1/organizations/{organizationId}/venues:
+    parameters:
+      - { name: organizationId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: Organization venues } }
+    post:
+      security: [{ bearerAuth: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/VenueRequest' } } } }
+      responses: { '200': { description: Venue created }, '403': { $ref: '#/components/responses/Error' } }
+  /api/v1/organizations/{organizationId}/venues/{venueId}:
+    parameters:
+      - { name: organizationId, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: venueId, in: path, required: true, schema: { type: string, format: uuid } }
+    patch:
+      security: [{ bearerAuth: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/VenueRequest' } } } }
+      responses: { '200': { description: Venue updated } }
+    delete:
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: Venue deleted }, '409': { $ref: '#/components/responses/Error' } }
+  /api/v1/events/{eventId}/sessions:
+    parameters:
+      - { name: eventId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: Event sessions } }
+    post:
+      security: [{ bearerAuth: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/SessionRequest' } } } }
+      responses: { '200': { description: Session created } }
+  /api/v1/events/{eventId}/sessions/{sessionId}:
+    parameters:
+      - { name: eventId, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: sessionId, in: path, required: true, schema: { type: string, format: uuid } }
+    patch:
+      security: [{ bearerAuth: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/SessionRequest' } } } }
+      responses: { '200': { description: Session updated } }
+  /api/v1/events/{eventId}/sessions/{sessionId}/cancel:
+    post:
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: Session cancelled } }
+  /api/v1/events/{eventId}/sessions/{sessionId}/restore:
+    post:
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: Session restored } }
+  /api/v1/organizations/{organizationId}/delegations:
+    parameters:
+      - { name: organizationId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: Organization delegations } }
+    post:
+      security: [{ bearerAuth: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/CreateDelegationRequest' } } } }
+      responses: { '200': { description: Delegation created } }
+  /api/v1/delegations/{delegationId}/accept:
+    post:
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: Delegation accepted } }
+  /api/v1/delegations/{delegationId}/revoke:
+    post:
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: Delegation revoked } }
   /health:
     get:
       security: []
@@ -807,6 +872,65 @@ components:
         name: { type: string, minLength: 1, maxLength: 200 }
         startsAt: { type: string, format: date-time, nullable: true }
         endsAt: { type: string, format: date-time, nullable: true }
+    VenueRequest:
+      type: object
+      required: [name, country]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 200 }
+        addressLine: { type: string, nullable: true, maxLength: 300 }
+        city: { type: string, nullable: true, maxLength: 120 }
+        country: { type: string, pattern: '^[A-Za-z]{2}$' }
+        notes: { type: string, nullable: true, maxLength: 1000 }
+    Venue:
+      type: object
+      required: [id, organizationId, name, country]
+      properties:
+        id: { type: string, format: uuid }
+        organizationId: { type: string, format: uuid }
+        name: { type: string }
+        addressLine: { type: string, nullable: true }
+        city: { type: string, nullable: true }
+        country: { type: string }
+        notes: { type: string, nullable: true }
+    SessionRequest:
+      type: object
+      required: [name, startsAt, endsAt]
+      properties:
+        venueId: { type: string, format: uuid, nullable: true }
+        name: { type: string, minLength: 1, maxLength: 200 }
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: string, format: date-time }
+    Session:
+      type: object
+      required: [id, eventId, organizationId, name, startsAt, endsAt, status]
+      properties:
+        id: { type: string, format: uuid }
+        eventId: { type: string, format: uuid }
+        organizationId: { type: string, format: uuid }
+        venueId: { type: string, format: uuid, nullable: true }
+        name: { type: string }
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: string, format: date-time }
+        status: { type: string, enum: [SCHEDULED, CANCELLED] }
+    CreateDelegationRequest:
+      type: object
+      required: [delegateUserId, expiresAt]
+      properties:
+        delegateUserId: { type: string, format: uuid }
+        role: { type: string, enum: [EVENT_MANAGER] }
+        expiresAt: { type: string, format: date-time }
+    Delegation:
+      type: object
+      required: [id, organizationId, delegateUserId, role, status, expiresAt]
+      properties:
+        id: { type: string, format: uuid }
+        organizationId: { type: string, format: uuid }
+        delegateUserId: { type: string, format: uuid }
+        delegateUsername: { type: string, nullable: true }
+        role: { type: string, enum: [EVENT_MANAGER] }
+        status: { type: string, enum: [PENDING, ACTIVE, REVOKED] }
+        expiresAt: { type: string, format: date-time }
+        acceptedAt: { type: string, format: date-time, nullable: true }
     EventMembership:
       type: object
       required: [id, eventId, organizationId, userId, role, status]

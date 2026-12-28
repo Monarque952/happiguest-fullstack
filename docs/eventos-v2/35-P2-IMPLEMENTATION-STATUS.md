@@ -9,6 +9,7 @@
 - P2-05 : crédits et consommations transactionnels, remboursement sandbox refusé après consommation. Consommation intégrée à la création d'invitation pour les organisations propriétaires en libre-service.
 - P2-06 : vues organisateur inscription, brouillon, devis et commandes. Justificatifs fiscaux et conformité contractuelle restent à valider.
 - P2-07 : activation du paiement par organisation, désactivée par défaut. Événements de parcours sans données d'invités ni QR.
+- P2-08 : sessions et lieux réutilisables par organisation, avec contrôle d'appartenance composite. Délégation d'agence limitée à EVENT_MANAGER, acceptée par le délégué, expirante et révocable. Un délégué ne peut pas créer une nouvelle délégation.
 
 ## Configuration et limites
 
