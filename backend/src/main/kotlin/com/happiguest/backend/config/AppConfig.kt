@@ -22,6 +22,10 @@ data class AppConfig(
     val legacyEventId: String?,
     val legacyEventBootstrapConfirm: Boolean,
     val guestWebOrigin: String,
+    val fairScaleBaseUrl: String,
+    val fairScaleInternalKey: String,
+    val fairScaleTenantCode: String,
+    val fairScaleWebhookSecret: String,
 ) {
     companion object {
         fun fromEnvironment(env: Map<String, String> = System.getenv()): AppConfig {
@@ -70,6 +74,10 @@ data class AppConfig(
                 legacyEventId = env["LEGACY_EVENT_ID"],
                 legacyEventBootstrapConfirm = env["LEGACY_EVENT_BOOTSTRAP_CONFIRM"]?.toBooleanStrictOrNull() ?: false,
                 guestWebOrigin = env["GUEST_WEB_ORIGIN"] ?: "https://invite.happinesskolwezi.com",
+                fairScaleBaseUrl = env["FAIRSCALE_BASE_URL"] ?: "https://fairscale.monarquegrp.com",
+                fairScaleInternalKey = env["FAIRSCALE_INTERNAL_KEY"] ?: "",
+                fairScaleTenantCode = env["FAIRSCALE_TENANT_CODE"] ?: "happiguest",
+                fairScaleWebhookSecret = env["FAIRSCALE_WEBHOOK_SECRET"] ?: "",
             )
         }
 
