@@ -315,6 +315,32 @@ paths:
       parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ResetPasswordRequest' } } } }
       responses: { '200': { description: Password reset and sessions revoked } }
+  /api/v1/organizations/{organizationId}/billing/checkout:
+    post:
+      security: [{ bearerAuth: [] }]
+      description: Creates a customer-action-required FairScale subscription and starts its PawaPay Mobile Money payment. HappiGuest never calls PawaPay directly.
+      parameters: [{ name: organizationId, in: path, required: true, schema: { type: string, format: uuid } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/FairScaleCheckoutRequest' } } } }
+      responses:
+        '200': { description: Checkout started, content: { application/json: { schema: { $ref: '#/components/schemas/FairScaleCheckoutResponse' } } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+  /api/v1/organizations/{organizationId}/billing/{billingId}:
+    get:
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: organizationId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: billingId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Billing status, content: { application/json: { schema: { $ref: '#/components/schemas/FairScaleBillingStatus' } } } }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/v1/webhooks/fairscale:
+    post:
+      security: []
+      description: Receives signed, idempotent FairScale events.
+      requestBody: { required: true, content: { application/json: {} } }
+      responses: { '200': { description: Event accepted }, '401': { $ref: '#/components/responses/Error' } }
+
 components:
   parameters:
     XRequestId:
@@ -521,3 +547,36 @@ components:
         userId: { type: string, format: uuid }
         role: { type: string, enum: [ORG_ADMIN, EVENT_OWNER, EVENT_MANAGER, SUPERVISOR, CHECKIN_AGENT, VENDOR, GUEST] }
         expiresAt: { type: string, format: date-time, nullable: true }
+    FairScaleCheckoutRequest:
+      type: object
+      required: [planCode, currency, billingPeriod, country, phone]
+      properties:
+        planCode: { type: string, minLength: 1 }
+        currency: { type: string, minLength: 3, maxLength: 3 }
+        billingPeriod: { type: string, enum: [ONE_TIME, MONTHLY, QUARTERLY, YEARLY] }
+        country: { type: string, minLength: 2, maxLength: 3 }
+        phone: { type: string, minLength: 5 }
+        addOnCodes: { type: array, items: { type: string } }
+    FairScaleCheckoutResponse:
+      type: object
+      required: [billingId, organizationId, planCode, billingPeriod, amountMinor, currency, status, fairscaleSubscriptionId, fairscaleInvoiceId, fairscalePaymentIntentId]
+      properties:
+        billingId: { type: string, format: uuid }
+        organizationId: { type: string, format: uuid }
+        planCode: { type: string }
+        billingPeriod: { type: string }
+        amountMinor: { type: string }
+        currency: { type: string }
+        status: { type: string }
+        fairscaleSubscriptionId: { type: string }
+        fairscaleInvoiceId: { type: string }
+        fairscalePaymentIntentId: { type: string }
+    FairScaleBillingStatus:
+      type: object
+      required: [billingId, status]
+      properties:
+        billingId: { type: string, format: uuid }
+        status: { type: string }
+        fairscaleSubscriptionId: { type: string, nullable: true }
+        fairscaleInvoiceId: { type: string, nullable: true }
+        fairscalePaymentIntentId: { type: string, nullable: true }

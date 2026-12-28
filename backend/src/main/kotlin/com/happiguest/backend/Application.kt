@@ -17,6 +17,9 @@ import com.happiguest.backend.config.AppConfig
 import com.happiguest.backend.database.DatabaseFactory
 import com.happiguest.backend.events.JdbcEventService
 import com.happiguest.backend.events.eventRoutes
+import com.happiguest.backend.fairscale.FairScaleBillingService
+import com.happiguest.backend.fairscale.FairScaleClient
+import com.happiguest.backend.fairscale.fairScaleRoutes
 import com.happiguest.backend.invitations.InvitationService
 import com.happiguest.backend.invitations.invitationRoutes
 import com.happiguest.backend.memberships.JdbcMembershipService
@@ -76,6 +79,12 @@ fun Application.module(
     val membershipService = JdbcMembershipService(database)
     val organizationService = JdbcOrganizationService(database)
     val eventService = JdbcEventService(database)
+    val fairScale =
+        FairScaleBillingService(
+            database,
+            FairScaleClient(config.fairScaleBaseUrl, config.fairScaleInternalKey, config.fairScaleTenantCode),
+            config.fairScaleWebhookSecret,
+        )
     val legacyEventId = config.legacyEventId?.let { parseUuidOrThrow(it, "LEGACY_EVENT_ID") }
 
     install(ContentNegotiation) {
@@ -155,6 +164,7 @@ fun Application.module(
         membershipRoutes(membershipService, database)
         organizationRoutes(organizationService, eventService, database)
         eventRoutes(eventService, database)
+        fairScaleRoutes(fairScale, database)
         get("/health") { call.respond(mapOf("status" to "ok")) }
         get("/openapi.yaml") {
             call.respondText(

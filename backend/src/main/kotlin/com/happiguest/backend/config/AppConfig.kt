@@ -21,6 +21,10 @@ data class AppConfig(
     val bootstrapAdminDisplayName: String?,
     val legacyEventId: String?,
     val legacyEventBootstrapConfirm: Boolean,
+    val fairScaleBaseUrl: String,
+    val fairScaleInternalKey: String,
+    val fairScaleTenantCode: String,
+    val fairScaleWebhookSecret: String,
 ) {
     companion object {
         fun fromEnvironment(env: Map<String, String> = System.getenv()): AppConfig {
@@ -68,6 +72,10 @@ data class AppConfig(
                 bootstrapAdminDisplayName = env["BOOTSTRAP_ADMIN_DISPLAY_NAME"],
                 legacyEventId = env["LEGACY_EVENT_ID"],
                 legacyEventBootstrapConfirm = env["LEGACY_EVENT_BOOTSTRAP_CONFIRM"]?.toBooleanStrictOrNull() ?: false,
+                fairScaleBaseUrl = env["FAIRSCALE_BASE_URL"] ?: "https://fairscale.monarquegrp.com",
+                fairScaleInternalKey = env["FAIRSCALE_INTERNAL_KEY"] ?: "",
+                fairScaleTenantCode = env["FAIRSCALE_TENANT_CODE"] ?: "happiguest",
+                fairScaleWebhookSecret = env["FAIRSCALE_WEBHOOK_SECRET"] ?: "",
             )
         }
 
