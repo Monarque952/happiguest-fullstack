@@ -22,8 +22,10 @@ curl --fail --silent --show-error --max-time 5 "http://127.0.0.1:${PRODUCTION_GU
 docker compose --env-file "$env_file" -f "$compose_file" ps --status running >/dev/null
 latest_dump=$(find "$backup_dir" -maxdepth 1 -type f -name '*.dump' -printf '%T@ %p\n' | sort -nr | sed -n '1s/^[^ ]* //p')
 [[ -n "$latest_dump" ]] || { echo 'monitor: no backup found' >&2; exit 1; }
-(
-  cd "$backup_dir"
-  sha256sum -c "$(basename "$latest_dump").sha256" >/dev/null
-)
+expected_hash=$(awk 'NF { print $1; exit }' "$latest_dump.sha256")
+actual_hash=$(sha256sum "$latest_dump" | awk '{ print $1 }')
+[[ -n "$expected_hash" && "$expected_hash" == "$actual_hash" ]] || {
+  echo 'monitor: backup checksum mismatch' >&2
+  exit 1
+}
 echo 'monitor: PASS'
