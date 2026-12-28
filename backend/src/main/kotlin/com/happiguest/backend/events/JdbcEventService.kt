@@ -214,6 +214,13 @@ class JdbcEventService(
                 statement.setObject(1, actor.id)
                 statement.setObject(2, organizationId)
                 statement.executeQuery().use { it.next() }
+            } ||
+            prepareStatement(
+                "SELECT 1 FROM organization_delegations WHERE organization_id = ? AND delegate_user_id = ? AND role = 'EVENT_MANAGER' AND status = 'ACTIVE' AND expires_at > CURRENT_TIMESTAMP",
+            ).use { statement ->
+                statement.setObject(1, organizationId)
+                statement.setObject(2, actor.id)
+                statement.executeQuery().use { it.next() }
             }
 
     private fun java.sql.Connection.canAccessEvent(
@@ -233,10 +240,21 @@ class JdbcEventService(
         eventId: UUID,
     ): Boolean =
         prepareStatement(
-            "SELECT 1 FROM event_memberships WHERE event_id = ? AND user_id = ? AND role IN ('PLATFORM_ADMIN', 'ORG_ADMIN', 'EVENT_OWNER', 'EVENT_MANAGER') AND status = 'ACTIVE' AND (expires_at IS NULL OR expires_at > CURRENT_TIMESTAMP)",
+            """
+            SELECT 1 FROM event_memberships WHERE event_id = ? AND user_id = ?
+              AND role IN ('PLATFORM_ADMIN', 'ORG_ADMIN', 'EVENT_OWNER', 'EVENT_MANAGER')
+              AND status = 'ACTIVE' AND (expires_at IS NULL OR expires_at > CURRENT_TIMESTAMP)
+            UNION ALL
+            SELECT 1 FROM events e JOIN organization_delegations d ON d.organization_id = e.organization_id
+            WHERE e.id = ? AND d.delegate_user_id = ? AND d.role = 'EVENT_MANAGER'
+              AND d.status = 'ACTIVE' AND d.expires_at > CURRENT_TIMESTAMP
+            LIMIT 1
+            """.trimIndent(),
         ).use { statement ->
             statement.setObject(1, eventId)
             statement.setObject(2, actor.id)
+            statement.setObject(3, eventId)
+            statement.setObject(4, actor.id)
             statement.executeQuery().use { it.next() }
         }
 

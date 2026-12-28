@@ -8,6 +8,7 @@ describe("organizer navigation", () => {
       ["Invitations", "/events/event-42/invitations"],
       ["Tables", "/events/event-42/tables"],
       ["Équipe", "/events/event-42/team"],
+      ["Planning", "/events/event-42/planning"],
       ["Paramètres", "/events/event-42/settings"],
     ]);
   });

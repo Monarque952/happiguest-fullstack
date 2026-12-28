@@ -95,6 +95,27 @@ export interface EventDetails {
   endsAt?: string | null;
 }
 
+export interface Venue {
+  id: string;
+  organizationId: string;
+  name: string;
+  addressLine?: string | null;
+  city?: string | null;
+  country: string;
+  notes?: string | null;
+}
+
+export interface EventSession {
+  id: string;
+  eventId: string;
+  organizationId: string;
+  venueId?: string | null;
+  name: string;
+  startsAt: string;
+  endsAt: string;
+  status: "SCHEDULED" | "CANCELLED";
+}
+
 export interface UpdateEventRequest {
   name: string;
   startsAt?: string | null;

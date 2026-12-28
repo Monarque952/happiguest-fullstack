@@ -28,6 +28,8 @@ import com.happiguest.backend.memberships.membershipRoutes
 import com.happiguest.backend.onboarding.OnboardingService
 import com.happiguest.backend.onboarding.SmtpContactDelivery
 import com.happiguest.backend.onboarding.onboardingRoutes
+import com.happiguest.backend.operations.EventPlanningService
+import com.happiguest.backend.operations.eventPlanningRoutes
 import com.happiguest.backend.organizations.JdbcOrganizationService
 import com.happiguest.backend.organizations.organizationRoutes
 import com.happiguest.backend.platform.LegacyEventBootstrap
@@ -85,6 +87,7 @@ fun Application.module(
     val auditService = AuditService(database)
     val statisticsService = StatisticsService(database)
     val membershipService = JdbcMembershipService(database)
+    val eventPlanningService = EventPlanningService(database)
     val organizationService = JdbcOrganizationService(database)
     val eventService = JdbcEventService(database)
     val publicRsvpService = PublicRsvpService(database, guestWebOrigin = config.guestWebOrigin)
@@ -182,6 +185,7 @@ fun Application.module(
         auditRoutes(auditService, database, legacyEventId)
         statisticsRoutes(statisticsService, database, legacyEventId)
         membershipRoutes(membershipService, database)
+        eventPlanningRoutes(eventPlanningService, database)
         organizationRoutes(organizationService, eventService, database)
         eventRoutes(eventService, database)
         get("/health") { call.respond(mapOf("status" to "ok")) }
