@@ -1,7 +1,7 @@
 # 08 — Backlog P1 prêt pour exécution
 
 **Date :** 21 octobre 2026.  
-**Statut :** tâches de conception non développées ; ne pas confondre checklist avec preuves de tests.  
+**Statut :** backlog de critères ; le suivi d'exécution courant se trouve dans [37 — Registre de clôture et preuves P1](37-P1-CLOSURE-STATUS.md). Ne pas confondre checklist avec preuves de tests.
 **Gestion :** GitHub Issues est désactivé pour ce dépôt (réponse API HTTP 410 au 21/10/2026) ; le présent fichier sert donc de backlog versionné. Si Issues est activé plus tard, migrer chaque ID sans changer l'ordre ni perdre ses critères de validation.
 
 ## P1-01 — Vérifier et corriger isolation multi-tenant et autorisations

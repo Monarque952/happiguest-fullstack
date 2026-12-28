@@ -5,12 +5,16 @@ on:
     branches: [main]
     paths:
       - 'backend/**'
+      - 'deploy/compose.production.yml'
+      - 'deploy/scripts/**'
       - 'BACKEND_INTEGRATION.md'
       - '.github/workflows/backend-ci.yml'
   pull_request:
     branches: [main]
     paths:
       - 'backend/**'
+      - 'deploy/compose.production.yml'
+      - 'deploy/scripts/**'
       - 'BACKEND_INTEGRATION.md'
       - '.github/workflows/backend-ci.yml'
   workflow_dispatch:
@@ -45,3 +49,9 @@ jobs:
 
       - name: Build backend Docker image
         run: docker build --tag happiguest-backend:ci ./backend
+
+      - name: Validate deployment safety scripts
+        run: |
+          bash deploy/scripts/production-preflight.test.sh
+          bash deploy/scripts/production-monitor.test.sh
+          bash deploy/scripts/production-promotion.test.sh
