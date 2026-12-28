@@ -15,12 +15,15 @@ import io.ktor.server.routing.route
 fun Route.publicRsvpRoutes(service: PublicRsvpService) {
     route("/api/v1/public") {
         post("/invitation-links/resolve") {
+            // Nginx overwrites X-Real-IP with the actual peer address. The
+            // first X-Forwarded-For value is client-controlled and must not be
+            // used as an anti-abuse identity.
             val clientKey =
                 call.request
-                    .header("X-Forwarded-For")
-                    ?.substringBefore(",")
+                    .header("X-Real-IP")
                     ?.trim()
                     .orEmpty()
+                    .ifBlank { call.request.local.remoteHost }
                     .ifBlank { "unknown" }
             call.respond(
                 service.resolve(
