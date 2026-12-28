@@ -8,8 +8,12 @@ import com.happiguest.backend.auth.authRoutes
 import com.happiguest.backend.checkins.CheckInService
 import com.happiguest.backend.checkins.checkInRoutes
 import com.happiguest.backend.commerce.CommerceService
+import com.happiguest.backend.commerce.PawaPayClient
+import com.happiguest.backend.commerce.PawaPayPayments
+import com.happiguest.backend.commerce.PawaPaySettings
 import com.happiguest.backend.commerce.SandboxPayments
 import com.happiguest.backend.commerce.commerceRoutes
+import com.happiguest.backend.commerce.pawaPayWebhookRoutes
 import com.happiguest.backend.commerce.sandboxWebhookRoutes
 import com.happiguest.backend.common.ApiException
 import com.happiguest.backend.common.ErrorBody
@@ -171,10 +175,15 @@ fun Application.module(
         publicRsvpRoutes(publicRsvpService)
         organizerPublicRsvpRoutes(publicRsvpService, database)
         val sandboxEnabled = config.environment == "test" && System.getenv("COMMERCE_SANDBOX_ENABLED") == "true"
-        commerceRoutes(CommerceService(database, sandboxEnabled), database)
+        val pawaPaySettings = PawaPaySettings.fromEnvironment()
+        val pawaPayClient = pawaPaySettings.takeIf { it.enabled }?.let { PawaPayClient(it) }
+        commerceRoutes(CommerceService(database, sandboxEnabled, pawaPayClient), database)
         if (sandboxEnabled) {
             val secret = System.getenv("COMMERCE_SANDBOX_WEBHOOK_SECRET")
             if (secret != null && secret.length >= 32) sandboxWebhookRoutes(SandboxPayments(database, true), secret)
+        }
+        if (pawaPayClient != null && pawaPaySettings.callbackUrl != null) {
+            pawaPayWebhookRoutes(pawaPayClient, pawaPaySettings, PawaPayPayments(database, true))
         }
         authRoutes(authService, database)
         onboardingRoutes(OnboardingService(database, SmtpContactDelivery()))

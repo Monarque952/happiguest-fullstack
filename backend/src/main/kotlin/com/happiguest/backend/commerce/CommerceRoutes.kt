@@ -35,6 +35,8 @@ data class OrderRequest(
 @Serializable
 data class PaymentRequest(
     val orderId: String,
+    val phoneNumber: String? = null,
+    val provider: String? = null,
 )
 
 @Serializable
@@ -91,7 +93,7 @@ fun Route.commerceRoutes(
     }
     post("/api/v1/organizations/{organizationId}/payments") {
         val body = call.receive<PaymentRequest>()
-        call.respond(mapOf("reference" to service.startPayment(call.currentUser(database).id, org(call.parameters["organizationId"]), parseUuidOrThrow(body.orderId, "orderId"))))
+        call.respond(mapOf("reference" to service.startPayment(call.currentUser(database).id, org(call.parameters["organizationId"]), parseUuidOrThrow(body.orderId, "orderId"), body.phoneNumber, body.provider)))
     }
     post("/api/v1/organizations/{organizationId}/checkout-flag") {
         val actor = call.currentUser(database)

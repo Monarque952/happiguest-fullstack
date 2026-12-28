@@ -5,6 +5,7 @@ import com.happiguest.backend.common.ApiException
 import com.happiguest.backend.common.ErrorCode
 import com.happiguest.backend.database.DatabaseFactory
 import kotlinx.serialization.Serializable
+import java.math.BigDecimal
 import java.sql.Connection
 import java.util.UUID
 
@@ -39,6 +40,7 @@ data class OrderView(
 class CommerceService(
     private val database: DatabaseFactory,
     private val sandboxEnabled: Boolean = false,
+    private val pawaPay: PawaPayClient? = null,
 ) {
     private fun Connection.requireOwner(
         user: UUID,
@@ -175,6 +177,8 @@ class CommerceService(
         user: UUID,
         org: UUID,
         orderId: UUID,
+        phoneNumber: String? = null,
+        provider: String? = null,
     ): String =
         database.transaction {
             requireOwner(user, org)
@@ -183,7 +187,7 @@ class CommerceService(
                     it.setObject(1, org)
                     it.executeQuery().use { r -> r.next() && r.getBoolean(1) }
                 }
-            if (!sandboxEnabled || !enabled) throw ApiException(409, ErrorCode.CONFLICT, "Paiement indisponible.")
+            if ((!sandboxEnabled && pawaPay == null) || !enabled) throw ApiException(409, ErrorCode.CONFLICT, "Paiement indisponible.")
             val status =
                 prepareStatement("SELECT status FROM commerce_orders WHERE id=? AND organization_id=? FOR UPDATE").use {
                     it.setObject(1, orderId)
@@ -194,16 +198,55 @@ class CommerceService(
                     }
                 }
             if (status != "PENDING") throw ApiException(409, ErrorCode.CONFLICT, "Commande non payable.")
-            val provider: PaymentProvider = SandboxPaymentProvider()
-            val reference = provider.initiate(orderId)
-            prepareStatement("INSERT INTO payment_attempts(id,order_id,provider,provider_reference,status) VALUES (?,?,?,?,'PENDING') ON CONFLICT (order_id) DO NOTHING").use {
-                it.setObject(1, UUID.randomUUID())
-                it.setObject(2, orderId)
-                it.setString(3, provider.name)
-                it.setString(4, reference)
-                it.executeUpdate()
+            if (pawaPay != null) {
+                val details =
+                    prepareStatement("SELECT q.total_minor, q.currency FROM commerce_orders o JOIN commerce_quotes q ON q.id=o.quote_id WHERE o.id=? AND o.organization_id=?").use {
+                        it.setObject(1, orderId)
+                        it.setObject(2, org)
+                        it.executeQuery().use { r ->
+                            if (!r.next()) throw ApiException(404, ErrorCode.NOT_FOUND, "Commande introuvable.")
+                            r.getLong(1) to r.getString(2).trim()
+                        }
+                    }
+                if (phoneNumber.isNullOrBlank() || provider.isNullOrBlank()) {
+                    throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Téléphone et opérateur requis pour PawaPay.")
+                }
+                val reference = UUID.randomUUID()
+                prepareStatement("INSERT INTO payment_attempts(id,order_id,provider,provider_reference,status) VALUES (?,?, 'PAWAPAY',?,'PENDING') ON CONFLICT (order_id) DO NOTHING").use {
+                    it.setObject(1, UUID.randomUUID())
+                    it.setObject(2, orderId)
+                    it.setString(3, reference.toString())
+                    it.executeUpdate()
+                }
+                val storedReference =
+                    prepareStatement("SELECT provider_reference FROM payment_attempts WHERE order_id=? AND provider='PAWAPAY'").use {
+                        it.setObject(1, orderId)
+                        it.executeQuery().use { r -> if (r.next()) UUID.fromString(r.getString(1)) else reference }
+                    }
+                val result =
+                    pawaPay.initiateDeposit(
+                        storedReference,
+                        phoneNumber,
+                        provider,
+                        BigDecimal.valueOf(details.first, 2).toPlainString(),
+                        details.second,
+                        orderId.toString(),
+                        "HappiGuest",
+                    )
+                if (result.status == "REJECTED") throw ApiException(409, ErrorCode.CONFLICT, "Paiement PawaPay refusé.")
+                storedReference.toString()
+            } else {
+                val sandbox: PaymentProvider = SandboxPaymentProvider()
+                val reference = sandbox.initiate(orderId)
+                prepareStatement("INSERT INTO payment_attempts(id,order_id,provider,provider_reference,status) VALUES (?,?,?,?,'PENDING') ON CONFLICT (order_id) DO NOTHING").use {
+                    it.setObject(1, UUID.randomUUID())
+                    it.setObject(2, orderId)
+                    it.setString(3, sandbox.name)
+                    it.setString(4, reference)
+                    it.executeUpdate()
+                }
+                reference
             }
-            reference
         }
 
     fun consume(

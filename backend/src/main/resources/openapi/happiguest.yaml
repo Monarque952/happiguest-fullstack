@@ -113,8 +113,36 @@ paths:
     post:
       security: [{ bearerAuth: [] }]
       summary: Initialize payment when an approved provider is enabled
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [orderId]
+              properties:
+                orderId: { type: string, format: uuid }
+                phoneNumber: { type: string, description: Mobile-money payer number when PawaPay is enabled }
+                provider: { type: string, description: Mobile-money provider code accepted by PawaPay }
       responses:
         '200': { description: Provider reference }
+        '400': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /api/v1/webhooks/pawapay/deposit:
+    post:
+      summary: Receive a signed PawaPay deposit callback
+      description: The backend verifies RFC 9421 signature and provider status before settling an order. No browser redirect is trusted.
+      parameters:
+        - { name: Content-Digest, in: header, required: true, schema: { type: string } }
+        - { name: Signature-Input, in: header, required: true, schema: { type: string } }
+        - { name: Signature, in: header, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { type: object } }
+      responses:
+        '202': { description: Callback accepted }
+        '401': { $ref: '#/components/responses/Error' }
         '409': { $ref: '#/components/responses/Error' }
   /api/v1/organizations/{organizationId}/entitlements:
     parameters:

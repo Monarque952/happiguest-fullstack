@@ -6,9 +6,10 @@ import com.happiguest.backend.common.ErrorCode
 import com.happiguest.backend.database.DatabaseFactory
 import java.util.UUID
 
-class SandboxPayments(
+open class SandboxPayments(
     private val database: DatabaseFactory,
     private val enabled: Boolean,
+    private val providerName: String = "SANDBOX",
 ) {
     fun settle(
         reference: String,
@@ -25,10 +26,11 @@ class SandboxPayments(
                     """
                     SELECT p.id, p.order_id, p.status, o.organization_id, q.sku, q.quantity, q.total_minor, q.currency
                     FROM payment_attempts p JOIN commerce_orders o ON o.id=p.order_id JOIN commerce_quotes q ON q.id=o.quote_id
-                    WHERE p.provider='SANDBOX' AND p.provider_reference=? FOR UPDATE OF p,o
+                    WHERE p.provider=? AND p.provider_reference=? FOR UPDATE OF p,o
                     """.trimIndent(),
                 ).use {
-                    it.setString(1, reference)
+                    it.setString(1, providerName)
+                    it.setString(2, reference)
                     it.executeQuery().use { r ->
                         if (!r.next()) throw ApiException(404, ErrorCode.NOT_FOUND, "Paiement introuvable.")
                         PaymentRow(r.getObject(1, UUID::class.java), r.getObject(2, UUID::class.java), r.getString(3), r.getObject(4, UUID::class.java), r.getString(5), r.getInt(6), r.getLong(7), r.getString(8).trim())
@@ -37,18 +39,20 @@ class SandboxPayments(
             if (payment.amount != amount || payment.currency != currency) throw ApiException(409, ErrorCode.CONFLICT, "Montant incohérent.")
             val kind = if (refund) "REFUNDED" else "CAPTURED"
             val inserted =
-                prepareStatement("INSERT INTO payment_events(provider,external_id,attempt_id,kind) VALUES ('SANDBOX',?,?,?) ON CONFLICT DO NOTHING").use {
-                    it.setString(1, externalId)
-                    it.setObject(2, payment.id)
-                    it.setString(3, kind)
+                prepareStatement("INSERT INTO payment_events(provider,external_id,attempt_id,kind) VALUES (?,?,?,?) ON CONFLICT DO NOTHING").use {
+                    it.setString(1, providerName)
+                    it.setString(2, externalId)
+                    it.setObject(3, payment.id)
+                    it.setString(4, kind)
                     it.executeUpdate()
                 }
             if (inserted == 0) {
                 val same =
-                    prepareStatement("SELECT 1 FROM payment_events WHERE provider='SANDBOX' AND external_id=? AND attempt_id=? AND kind=?").use {
-                        it.setString(1, externalId)
-                        it.setObject(2, payment.id)
-                        it.setString(3, kind)
+                    prepareStatement("SELECT 1 FROM payment_events WHERE provider=? AND external_id=? AND attempt_id=? AND kind=?").use {
+                        it.setString(1, providerName)
+                        it.setString(2, externalId)
+                        it.setObject(3, payment.id)
+                        it.setString(4, kind)
                         it.executeQuery().use { r -> r.next() }
                     }
                 if (!same) throw ApiException(409, ErrorCode.IDEMPOTENCY_CONFLICT, "Événement déjà utilisé.")
