@@ -34,7 +34,7 @@ dependencies {
     implementation("org.flywaydb:flyway-core:11.14.1")
     implementation("org.flywaydb:flyway-database-postgresql:11.14.1")
     implementation("de.mkammerer:argon2-jvm:2.12")
-    implementation("com.sun.mail:jakarta.mail:2.0.1")
+    implementation("com.sun.mail:jakarta.mail:2.0.2")
     implementation("com.auth0:java-jwt:4.5.0")
     implementation("ch.qos.logback:logback-classic:1.5.18")
 
