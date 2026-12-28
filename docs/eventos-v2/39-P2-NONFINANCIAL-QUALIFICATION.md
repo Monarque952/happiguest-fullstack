@@ -1,7 +1,7 @@
 # P2 — qualification non financière
 
 **Date :** 28 décembre 2026
-**État :** `READY_FOR_REVIEW` pour le périmètre non financier ; P2 global reste ouvert.
+**État :** `READY_FOR_REVIEW` pour le périmètre non financier ; l'intégration FairScale est livrée dans `main`, mais P2 global reste ouvert pour les preuves d'exploitation, contractuelles et commerciales.
 
 ## Périmètre vérifié
 
@@ -44,7 +44,7 @@ La CI de la PR #88 a également validé `Merge gate`, le backend, Android, les c
 
 - FairScale reste l'autorité des paiements ; aucune nouvelle logique PawaPay directe ne doit être ajoutée à `main`.
 - La PR #84 PawaPay directe a été fermée comme supersédée ; son historique reste consultable pour audit.
-- La PR FairScale #89 n'est pas modifiée par cette qualification.
+- Les PR FairScale #86, #87 et #89 sont fusionnées dans `main` ; elles livrent l'intégration FairScale, le checkout ponctuel et la configuration Compose. Cette qualification ne modifie pas leur code.
 - Aucun déploiement de ce lot n'est déclaré ici.
 
 ## Limites restantes
@@ -54,8 +54,8 @@ Cette preuve ne clôt pas P2 ni G2. Restent notamment :
 - validation complète de l'onboarding SMTP et de la livraison des messages ;
 - qualification opérationnelle indépendante de P1-05 ;
 - sauvegarde hors VPS et restauration depuis une source indépendante ;
-- validation PSP, contractuelle, fiscale et juridique ;
-- réconciliation et remboursements selon le fournisseur FairScale ;
+- validation contractuelle, fiscale et juridique ;
+- preuve d'un cycle FairScale réel de réconciliation et de remboursement, selon les capacités et contrats du fournisseur ;
 - tests E2E terrain et validation visuelle multi-écrans.
 
 Le statut commercial reste `NO-GO` jusqu'à production de ces preuves.
