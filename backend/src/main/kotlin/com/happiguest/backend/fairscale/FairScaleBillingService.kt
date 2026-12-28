@@ -76,6 +76,7 @@ class FairScaleBillingService(
             fairscalePaymentIntentId = remote.paymentIntentId,
         )
     }
+
     fun checkout(
         organizationId: UUID,
         request: FairScaleCheckoutRequest,
