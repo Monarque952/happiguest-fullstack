@@ -27,6 +27,9 @@ chmod +x "$TEST_DIR/bin/curl" "$TEST_DIR/bin/docker"
 export PATH="$TEST_DIR/bin:$PATH"
 
 MONITOR_CURL_FAIL=0 bash "$MONITOR" "$TEST_DIR/production.env" "$ROOT_DIR/deploy/compose.production.yml" "$TEST_DIR/backups" | grep -q 'monitor: PASS'
+printf 'relative-path fixture\n' >"$TEST_DIR/backups/relative.dump"
+sha256sum "$TEST_DIR/backups/relative.dump" | sed "s#$TEST_DIR/backups/##" >"$TEST_DIR/backups/relative.dump.sha256"
+MONITOR_CURL_FAIL=0 bash "$MONITOR" "$TEST_DIR/production.env" "$ROOT_DIR/deploy/compose.production.yml" "$TEST_DIR/backups" | grep -q 'monitor: PASS'
 if MONITOR_CURL_FAIL=1 bash "$MONITOR" "$TEST_DIR/production.env" "$ROOT_DIR/deploy/compose.production.yml" "$TEST_DIR/backups" >"$TEST_DIR/failure" 2>&1; then
   echo 'monitor failure path unexpectedly passed' >&2
   exit 1
