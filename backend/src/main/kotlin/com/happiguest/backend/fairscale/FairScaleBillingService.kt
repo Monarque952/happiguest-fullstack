@@ -27,20 +27,18 @@ class FairScaleBillingService(
         actor: CurrentUser,
     ): FairScaleOrderCheckoutResponse {
         requireOrganizationAccess(organizationId, actor)
-        if (request.orderRef.isBlank() || request.orderRef.length > 200 || request.lineItems.isEmpty()) {
-            throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Commande et lignes de facturation invalides.")
-        }
-        val externalRef = "happiguest:organization:$organizationId:order:${request.orderRef.trim()}"
+        val normalizedRequest = FairScaleRequestValidator.order(request)
+        val externalRef = "happiguest:organization:$organizationId:order:${normalizedRequest.orderRef}"
         val existing = database.transaction { findByExternalRef(externalRef) }
         if (existing != null) {
-            return existing.toOrderResponse(request.orderRef.trim())
+            return existing.toOrderResponse(normalizedRequest.orderRef)
         }
         val remote =
             client.checkoutOrder(
                 externalRef,
-                request,
+                normalizedRequest,
                 organizationId.toString(),
-                "happiguest:$organizationId:order:${request.orderRef.trim()}",
+                "happiguest:$organizationId:order:${normalizedRequest.orderRef}",
             )
         val id = UUID.randomUUID()
         database.transaction {
@@ -58,7 +56,7 @@ class FairScaleBillingService(
                 it.setString(3, externalRef)
                 it.setString(4, remote.invoiceId)
                 it.setString(5, remote.paymentIntentId)
-                it.setString(6, Json.encodeToString(request.lineItems))
+                it.setString(6, Json.encodeToString(normalizedRequest.lineItems))
                 it.setLong(7, remote.amountMinor.toLong())
                 it.setString(8, remote.currency)
                 it.setString(9, remote.status)
@@ -68,7 +66,7 @@ class FairScaleBillingService(
         return FairScaleOrderCheckoutResponse(
             billingId = id.toString(),
             organizationId = organizationId.toString(),
-            orderRef = request.orderRef.trim(),
+            orderRef = normalizedRequest.orderRef,
             amountMinor = remote.amountMinor,
             currency = remote.currency,
             status = remote.status,
@@ -83,22 +81,16 @@ class FairScaleBillingService(
         actor: CurrentUser,
     ): FairScaleCheckoutResponse {
         requireOrganizationAccess(organizationId, actor)
-        requireValid(request)
-        val externalRef = "happiguest:organization:$organizationId:${request.planCode}:${request.billingPeriod}"
+        val normalizedRequest = FairScaleRequestValidator.subscription(request)
+        val externalRef = "happiguest:organization:$organizationId:${normalizedRequest.planCode}:${normalizedRequest.billingPeriod}"
         val existing = database.transaction { findByExternalRef(externalRef) }
         if (existing != null) return existing.toResponse()
         val remote =
             client.checkout(
                 externalRef,
-                request.copy(
-                    planCode = request.planCode.trim(),
-                    currency = request.currency.trim().uppercase(),
-                    billingPeriod = request.billingPeriod.trim().uppercase(),
-                    country = request.country.trim().uppercase(),
-                    phone = request.phone.trim(),
-                ),
+                normalizedRequest,
                 organizationId.toString(),
-                "happiguest:$organizationId:${request.planCode}:${request.billingPeriod}",
+                "happiguest:$organizationId:${normalizedRequest.planCode}:${normalizedRequest.billingPeriod}",
             )
         val id = UUID.randomUUID()
         database.transaction {
@@ -119,8 +111,8 @@ class FairScaleBillingService(
                 it.setString(5, remote.subscriptionId)
                 it.setString(6, remote.invoiceId)
                 it.setString(7, remote.paymentIntentId)
-                it.setString(8, request.planCode.trim())
-                it.setString(9, request.billingPeriod.trim().uppercase())
+                it.setString(8, normalizedRequest.planCode)
+                it.setString(9, normalizedRequest.billingPeriod)
                 it.setLong(10, remote.amountMinor.toLong())
                 it.setString(11, remote.currency)
                 it.setString(12, remote.status)
@@ -130,8 +122,8 @@ class FairScaleBillingService(
         return FairScaleCheckoutResponse(
             billingId = id.toString(),
             organizationId = organizationId.toString(),
-            planCode = request.planCode.trim(),
-            billingPeriod = request.billingPeriod.trim().uppercase(),
+            planCode = normalizedRequest.planCode,
+            billingPeriod = normalizedRequest.billingPeriod,
             amountMinor = remote.amountMinor,
             currency = remote.currency,
             status = remote.status,
@@ -228,14 +220,6 @@ class FairScaleBillingService(
                         }
                     }
             if (!allowed) throw ApiException(403, ErrorCode.FORBIDDEN, "Accès à cette organisation refusé.")
-        }
-    }
-
-    private fun requireValid(request: FairScaleCheckoutRequest) {
-        if (request.planCode.isBlank() || request.currency.length != 3 || request.billingPeriod.isBlank() || request.country.length !in 2..3 ||
-            request.phone.isBlank()
-        ) {
-            throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Paramètres de paiement invalides.")
         }
     }
 
