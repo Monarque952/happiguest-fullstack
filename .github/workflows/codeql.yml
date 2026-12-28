@@ -27,6 +27,11 @@ jobs:
         with:
           languages: ${{ matrix.language }}
       - if: matrix.language == 'java-kotlin'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - if: matrix.language == 'java-kotlin'
         run: ./gradlew --no-daemon classes
         working-directory: backend
       - if: matrix.language == 'javascript-typescript'
