@@ -60,14 +60,16 @@ class CommerceService(
     ): QuoteView =
         database.transaction {
             requireOwner(user, org)
-            if (input.sku != "HG-INV-SELF") {
+            val country = input.country.trim().uppercase()
+            val currency = input.currency.trim().uppercase()
+            if (input.sku.trim() != "HG-INV-SELF") {
                 throw ApiException(409, ErrorCode.CONFLICT, "Cette prestation nécessite un devis avec réservation.")
             }
             val row =
                 prepareStatement("SELECT * FROM commerce_catalog WHERE sku=? AND country=? AND currency=? AND published ORDER BY version DESC LIMIT 1").use {
-                    it.setString(1, input.sku)
-                    it.setString(2, input.country)
-                    it.setString(3, input.currency)
+                    it.setString(1, input.sku.trim())
+                    it.setString(2, country)
+                    it.setString(3, currency)
                     it.executeQuery().use { r ->
                         if (!r.next()) throw ApiException(404, ErrorCode.NOT_FOUND, "Offre indisponible.")
                         listOf(r.getLong("version"), r.getLong("unit_minor"), r.getLong("min_qty"), r.getLong("max_qty"), r.getLong("discount_bps"), r.getLong("tax_bps"))
@@ -87,9 +89,9 @@ class CommerceService(
                     it.setObject(1, id)
                     it.setObject(2, org)
                     it.setInt(3, row[0].toInt())
-                    it.setString(4, input.sku)
-                    it.setString(5, input.country)
-                    it.setString(6, input.currency)
+                    it.setString(4, input.sku.trim())
+                    it.setString(5, country)
+                    it.setString(6, currency)
                     it.setInt(7, input.quantity)
                     it.setLong(8, row[1])
                     it.setLong(9, discount)
@@ -104,8 +106,47 @@ class CommerceService(
                 it.setObject(1, org)
                 it.executeUpdate()
             }
-            QuoteView(id.toString(), input.sku, input.currency, input.quantity, row[1], discount, tax, total, expiry)
+            QuoteView(id.toString(), input.sku.trim(), currency, input.quantity, row[1], discount, tax, total, expiry)
         }
+
+    fun catalog(
+        countryInput: String,
+        currencyInput: String,
+    ): List<CatalogOfferView> {
+        val country = countryInput.trim().uppercase()
+        val currency = currencyInput.trim().uppercase()
+        if (country.length != 2 || currency.length != 3) throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Pays ou devise invalides.")
+        return database.transaction {
+            prepareStatement("SELECT version, sku, country, currency, unit_minor, min_qty, max_qty, discount_bps, tax_bps FROM commerce_catalog WHERE country=? AND currency=? AND published ORDER BY sku, version DESC").use {
+                it.setString(1, country)
+                it.setString(2, currency)
+                it.executeQuery().use { rows ->
+                    buildList {
+                        val seen = mutableSetOf<String>()
+                        while (rows.next()) {
+                            val sku = rows.getString("sku")
+                            if (seen.add(sku)) {
+                                add(
+                                    CatalogOfferView(
+                                        rows.getInt("version"),
+                                        sku,
+                                        rows.getString("country").trim(),
+                                        rows.getString("currency").trim(),
+                                        rows.getLong("unit_minor"),
+                                        rows.getInt("min_qty"),
+                                        rows.getInt("max_qty"),
+                                        rows.getInt("discount_bps"),
+                                        rows.getInt("tax_bps"),
+                                        sku != "HG-INV-SELF",
+                                    ),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     fun order(
         user: UUID,
@@ -327,8 +368,11 @@ class CommerceService(
         actor: UUID,
         requestId: String,
     ) = database.transaction {
-        if (input.sku !in setOf("HG-INV-SELF", "HG-INV-ASSIST", "HG-INV-PRINT") ||
-            input.country.length != 2 || input.currency != "USD" || input.version < 1 ||
+        val sku = input.sku.trim()
+        val country = input.country.trim().uppercase()
+        val currency = input.currency.trim().uppercase()
+        if (sku !in setOf("HG-INV-SELF", "HG-INV-ASSIST", "HG-INV-PRINT") ||
+            country.length != 2 || currency != "USD" || input.version < 1 ||
             input.unitMinor !in 1..100000000 || input.minQty < 1 || input.maxQty !in input.minQty..1000000 ||
             input.discountBps !in 0..9999 || input.taxBps !in 0..10000
         ) {
@@ -336,9 +380,9 @@ class CommerceService(
         }
         prepareStatement("INSERT INTO commerce_catalog(version,sku,country,currency,unit_minor,min_qty,max_qty,discount_bps,tax_bps,published) VALUES (?,?,?,?,?,?,?,?,?,TRUE)").use {
             it.setInt(1, input.version)
-            it.setString(2, input.sku)
-            it.setString(3, input.country)
-            it.setString(4, input.currency)
+            it.setString(2, sku)
+            it.setString(3, country)
+            it.setString(4, currency)
             it.setLong(5, input.unitMinor)
             it.setInt(6, input.minQty)
             it.setInt(7, input.maxQty)
