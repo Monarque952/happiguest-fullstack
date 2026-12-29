@@ -25,4 +25,12 @@ fun Route.statisticsRoutes(
             call.respond(service.dashboard(eventId))
         }
     }
+    route("/api/v1/events/{eventId}/invitations") {
+        get("/analytics") {
+            call.requireRole(database, Role.AGENT, Role.SUPERVISOR, Role.ADMIN)
+            val eventId = java.util.UUID.fromString(call.parameters["eventId"])
+            call.requireEventPermission(database, EventPermission.READ, eventId)
+            call.respond(service.invitationAnalytics(eventId))
+        }
+    }
 }

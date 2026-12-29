@@ -25,6 +25,9 @@ data class PublicEventView(
     val rsvpDeadline: String? = null,
     val dietaryPreferencesEnabled: Boolean = false,
     val accessibilityPreferencesEnabled: Boolean = false,
+    val rsvpPolicy: String = "OPTIONAL",
+    val consentRequired: Boolean = false,
+    val consentVersion: String? = null,
 )
 
 @Serializable
@@ -45,6 +48,8 @@ data class PublicRsvpRequest(
     val confirmedGuestIds: List<String> = emptyList(),
     val preferences: Map<String, String> = emptyMap(),
     val expectedVersion: Int? = null,
+    val consentAccepted: Boolean = false,
+    val consentVersion: String? = null,
 )
 
 @Serializable
@@ -54,6 +59,8 @@ data class PublicRsvpResponse(
     val confirmedGuestIds: List<String>,
     val preferences: Map<String, String>,
     val version: Int,
+    val consentGiven: Boolean = false,
+    val consentVersion: String? = null,
 )
 
 @Serializable
@@ -65,6 +72,9 @@ data class PublicEventSettingsRequest(
     val rsvpDeadline: String? = null,
     val dietaryPreferencesEnabled: Boolean = false,
     val accessibilityPreferencesEnabled: Boolean = false,
+    val rsvpPolicy: String = "OPTIONAL",
+    val consentRequired: Boolean = false,
+    val consentVersion: String? = null,
 )
 
 @Serializable
@@ -77,6 +87,9 @@ data class PublicEventSettingsView(
     val rsvpDeadline: String? = null,
     val dietaryPreferencesEnabled: Boolean = false,
     val accessibilityPreferencesEnabled: Boolean = false,
+    val rsvpPolicy: String = "OPTIONAL",
+    val consentRequired: Boolean = false,
+    val consentVersion: String? = null,
 )
 
 @Serializable

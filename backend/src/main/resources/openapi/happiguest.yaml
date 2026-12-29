@@ -474,6 +474,24 @@ paths:
         '400': { $ref: '#/components/responses/Error' }
         '403': { $ref: '#/components/responses/Error' }
         '413': { $ref: '#/components/responses/Error' }
+  /api/v1/events/{eventId}/invitations/import/commit:
+    post:
+      tags: [Invitations]
+      summary: Commit an invitation CSV atomically
+      description: Revalidates the CSV server-side, applies idempotent quota consumption and creates one unified QR credential per invitation. No file is generated or stored.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: eventId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Request-ID, in: header, required: false, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { $ref: '#/components/schemas/InvitationImportCommitRequest' } }
+      responses:
+        '200': { description: Imported invitations, content: { application/json: { schema: { $ref: '#/components/schemas/InvitationImportCommitResponse' } } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
   /api/v1/invitations/{id}:
     get:
       security: [{ bearerAuth: [] }]
@@ -584,6 +602,12 @@ paths:
         - { $ref: '#/components/parameters/XEventId' }
       description: Operational dashboard available to AGENT, SUPERVISOR and ADMIN. It does not expose audit records or QR credentials.
       responses: { '200': { description: Dashboard aggregates, content: { application/json: { schema: { $ref: '#/components/schemas/DashboardStatistics' } } } } }
+  /api/v1/events/{eventId}/invitations/analytics:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Invitation, RSVP, UQR and quota analytics for one event
+      parameters: [{ name: eventId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Invitation analytics, content: { application/json: { schema: { $ref: '#/components/schemas/InvitationAnalytics' } } } } }
   /api/v1/audit:
     get:
       security: [{ bearerAuth: [] }]
@@ -830,8 +854,8 @@ components:
       properties: { id: { type: string, format: uuid }, name: { type: string } }
     PublicEventView:
       type: object
-      required: [name, dietaryPreferencesEnabled, accessibilityPreferencesEnabled]
-      properties: { name: { type: string }, title: { type: string, nullable: true }, description: { type: string, nullable: true }, startsAt: { type: string, format: date-time, nullable: true }, endsAt: { type: string, format: date-time, nullable: true }, venue: { type: string, nullable: true }, practicalInformation: { type: string, nullable: true }, rsvpDeadline: { type: string, format: date-time, nullable: true }, dietaryPreferencesEnabled: { type: boolean }, accessibilityPreferencesEnabled: { type: boolean } }
+      required: [name, dietaryPreferencesEnabled, accessibilityPreferencesEnabled, rsvpPolicy, consentRequired]
+      properties: { name: { type: string }, title: { type: string, nullable: true }, description: { type: string, nullable: true }, startsAt: { type: string, format: date-time, nullable: true }, endsAt: { type: string, format: date-time, nullable: true }, venue: { type: string, nullable: true }, practicalInformation: { type: string, nullable: true }, rsvpDeadline: { type: string, format: date-time, nullable: true }, dietaryPreferencesEnabled: { type: boolean }, accessibilityPreferencesEnabled: { type: boolean }, rsvpPolicy: { type: string, enum: [NOT_REQUIRED, OPTIONAL, REQUIRED] }, consentRequired: { type: boolean }, consentVersion: { type: string, nullable: true } }
     PublicInvitationView:
       type: object
       required: [accessId, event, displayName, capacity, guests, status, confirmedGuestIds, preferences]
@@ -839,14 +863,14 @@ components:
     PublicRsvpRequest:
       type: object
       required: [status]
-      properties: { status: { type: string, enum: [ACCEPTED, DECLINED] }, confirmedGuestIds: { type: array, items: { type: string, format: uuid } }, preferences: { type: object, additionalProperties: { type: string } }, expectedVersion: { type: integer, minimum: 0, nullable: true } }
+      properties: { status: { type: string, enum: [ACCEPTED, DECLINED] }, confirmedGuestIds: { type: array, items: { type: string, format: uuid } }, preferences: { type: object, additionalProperties: { type: string } }, expectedVersion: { type: integer, minimum: 0, nullable: true }, consentAccepted: { type: boolean }, consentVersion: { type: string, nullable: true } }
     PublicRsvpResponse:
       type: object
       required: [accessId, status, confirmedGuestIds, preferences, version]
-      properties: { accessId: { type: string, format: uuid }, status: { type: string, enum: [PENDING, ACCEPTED, DECLINED] }, confirmedGuestIds: { type: array, items: { type: string, format: uuid } }, preferences: { type: object, additionalProperties: { type: string } }, version: { type: integer, minimum: 0 } }
+      properties: { accessId: { type: string, format: uuid }, status: { type: string, enum: [PENDING, ACCEPTED, DECLINED] }, confirmedGuestIds: { type: array, items: { type: string, format: uuid } }, preferences: { type: object, additionalProperties: { type: string } }, version: { type: integer, minimum: 0 }, consentGiven: { type: boolean }, consentVersion: { type: string, nullable: true } }
     PublicEventSettingsRequest:
       type: object
-      properties: { publicTitle: { type: string, nullable: true, maxLength: 200 }, publicDescription: { type: string, nullable: true }, venue: { type: string, nullable: true, maxLength: 240 }, practicalInformation: { type: string, nullable: true }, rsvpDeadline: { type: string, format: date-time, nullable: true }, dietaryPreferencesEnabled: { type: boolean }, accessibilityPreferencesEnabled: { type: boolean } }
+      properties: { publicTitle: { type: string, nullable: true, maxLength: 200 }, publicDescription: { type: string, nullable: true }, venue: { type: string, nullable: true, maxLength: 240 }, practicalInformation: { type: string, nullable: true }, rsvpDeadline: { type: string, format: date-time, nullable: true }, dietaryPreferencesEnabled: { type: boolean }, accessibilityPreferencesEnabled: { type: boolean }, rsvpPolicy: { type: string, enum: [NOT_REQUIRED, OPTIONAL, REQUIRED] }, consentRequired: { type: boolean }, consentVersion: { type: string, nullable: true } }
     PublicEventSettingsView:
       allOf: [{ $ref: '#/components/schemas/PublicEventSettingsRequest' }]
       required: [eventId]
@@ -896,6 +920,26 @@ components:
         guestNames: { type: array, items: { type: string } }
         status: { type: string, enum: [VALID, DUPLICATE, INVALID] }
         issues: { type: array, items: { type: string } }
+    InvitationImportCommitRequest:
+      type: object
+      required: [idempotencyKey, csv]
+      properties:
+        idempotencyKey: { type: string, minLength: 1, maxLength: 200 }
+        csv: { type: string, maxLength: 2097152 }
+    InvitationImportCommitResponse:
+      type: object
+      required: [batchId, importedCount, rows]
+      properties:
+        batchId: { type: string, format: uuid }
+        importedCount: { type: integer, minimum: 0 }
+        rows: { type: array, items: { $ref: '#/components/schemas/InvitationImportCommitRow' } }
+    InvitationImportCommitRow:
+      type: object
+      required: [rowNumber, invitationId, unifiedQrUrl]
+      properties:
+        rowNumber: { type: integer, minimum: 2 }
+        invitationId: { type: string, format: uuid }
+        unifiedQrUrl: { type: string, format: uri }
     CreateInvitationRequest:
       type: object
       required: [qrValue, displayName, type, capacity]
@@ -945,6 +989,10 @@ components:
       type: object
       required: [invitationsTotal, peopleExpected, peopleAdmitted, peopleRemaining, invitationsActive, invitationsPartiallyUsed, invitationsUsed, invitationsBlocked, invitationsCancelled, refusedAttempts]
       properties: { invitationsTotal: { type: integer }, peopleExpected: { type: integer }, peopleAdmitted: { type: integer }, peopleRemaining: { type: integer }, invitationsActive: { type: integer }, invitationsPartiallyUsed: { type: integer }, invitationsUsed: { type: integer }, invitationsBlocked: { type: integer }, invitationsCancelled: { type: integer }, refusedAttempts: { type: integer } }
+    InvitationAnalytics:
+      type: object
+      required: [invitationsTotal, invitationsWithUnifiedQr, invitationsWithGuestLink, rsvpPending, rsvpAccepted, rsvpDeclined, confirmedGuests, admittedPeople, refusedAttempts, importedBatches, quotaConsumed]
+      properties: { invitationsTotal: { type: integer }, invitationsWithUnifiedQr: { type: integer }, invitationsWithGuestLink: { type: integer }, rsvpPending: { type: integer }, rsvpAccepted: { type: integer }, rsvpDeclined: { type: integer }, confirmedGuests: { type: integer }, admittedPeople: { type: integer }, refusedAttempts: { type: integer }, importedBatches: { type: integer }, quotaConsumed: { type: integer } }
     CheckInResponse:
       type: object
       required: [checkInId, invitationId, persons, admittedCount, remainingCount, invitationStatus, createdAt]

@@ -21,11 +21,23 @@ class UnifiedQrService(
         rotate: Boolean = false,
     ): UnifiedQrCredentialResponse =
         database.transaction {
+            issueInTransaction(this, eventId, invitationId, actor, requestId, rotate)
+        }
+
+    fun issueInTransaction(
+        connection: Connection,
+        eventId: UUID,
+        invitationId: UUID,
+        actor: UUID?,
+        requestId: String,
+        rotate: Boolean = false,
+    ): UnifiedQrCredentialResponse =
+        with(connection) {
             lockInvitation(eventId, invitationId)
             val existing = activeCredential(invitationId)
             if (existing != null && !rotate) {
                 val raw = runCatching { crypto.decrypt(existing.tokenCiphertext) }.getOrElse { throw configurationError() }
-                return@transaction response(existing.credentialId, invitationId, raw, existing.version, rotated = false)
+                return@with response(existing.credentialId, invitationId, raw, existing.version, rotated = false)
             }
             if (existing != null) {
                 revokeCredential(existing.accessId)
