@@ -1,7 +1,7 @@
 # 40 — Matrice de suivi EventOS V2
 
 **Mise à jour :** 29 décembre 2026
-**Référence technique :** `main` — `edeac7f`
+**Référence technique :** `main` — `2242fa0` (post-merge P3-01 vérifié)
 **Source de vérité :** cette matrice, la roadmap [04](04-ROADMAP-ACCEPTATION.md), les gates [29](29-GATES-ROADMAP-ET-DECISIONS.md) et les registres de preuves [37](37-P1-CLOSURE-STATUS.md) et [39](39-P2-NONFINANCIAL-QUALIFICATION.md).
 
 ## Règle de calcul
@@ -40,7 +40,7 @@ Formule : `progression globale = somme(poids de phase × progression de phase)`.
 | P0 | 100 % | `VALIDATED` | cadrage, architecture, sécurité, contrats et gouvernance documentés | accepté |
 | P1 | 86 % | `BLOCKED_EXTERNAL` | six lots code validés ; P1-05 opérationnel non prouvé sur infrastructure réelle | G1 bloqué |
 | P2 | 80 % | `IN_PROGRESS` | SMTP P2-01 prouvé en production ; recette FairScale, usages commerciaux, sauvegarde/restauration et conformité restent à prouver | G2 ouvert |
-| P3 | 2 % | `IN_PROGRESS` | P3-01 ouvert : credential UQR versionné et émission idempotente en cours ; invitations, import, groupes et rendu local non livrés | G1/G2 restent ouverts |
+| P3 | 2 % | `IN_PROGRESS` | P3-01 fusionné (#122) : credential UQR versionné, chiffrement au repos, émission idempotente et rotation explicite ; invitations, import, groupes et rendu local non livrés | G1/G2 restent ouverts |
 | P4 | 0 % | `TODO` | entitlement d'accès universel, zones, portes et multi-connexions non livrés | non ouvert |
 | P5 | 0 % | `TODO` | ticketing et opérations élargies non livrés | non ouvert |
 | P6 | 0 % | `TODO` | E2E final, charge, pilotes, conformité et lancement non livrés | non ouvert |
@@ -83,15 +83,17 @@ Backend d'abord : taxonomie des droits, credential unique, QR HTTPS opaque commu
 
 | Lot | État | Preuve / prochaine condition |
 |---|---|---|
-| P3-01 | `IN_PROGRESS` | migration V19 additive, chiffrement du bearer au repos, émission idempotente et rotation explicite ; tests UQR-01..16 et intégration scanner encore à réaliser |
-| P3-02 | `TODO` | catalogue Figma et payload de rendu local |
+| P3-01 | `IN_PROGRESS` | PR #122 fusionnée au commit `2242fa0` ; migration V19 additive, chiffrement du bearer au repos, émission idempotente et rotation explicite ; tests UQR-01..16 et intégration scanner encore à réaliser |
+| P3-02 | `BLOCKED_EXTERNAL` | les 30 masters Figma / 77 frames prescrits par [31] ne sont pas livrés dans le dépôt ; aucun template de substitution ne doit être inventé |
 | P3-03 | `TODO` | import CSV, déduplication, quotas et groupes |
 | P3-04 | `TODO` | RSVP, capacité, communications et consentements |
 | P3-05 | `TODO` | catalogue physique et production |
 | P3-06 | `TODO` | analytics et notifications |
 
-**Condition d'ouverture :** G1 validé et contrat P2 stabilisé.
-**Condition de clôture :** UQR-01..16, tests de fuite de token, tests d'isolation et API/SDK documentés.
+**Condition d'ouverture :** G1 validé et contrat P2 stabilisé. P3-01 a été réalisé comme tranche technique explicitement autorisée malgré les gates externes ouverts.
+**Condition de clôture :** UQR-01..16, tests de fuite de token, tests d'isolation et API/SDK documentés, avec intégration scanner P4 et preuves de rendu local sur les masters Figma livrés.
+
+**Blocages actuels vérifiés :** G1/P1-05 reste sans preuve de restauration indépendante ; G2 reste ouvert côté FairScale/commerce ; P3-02 est bloqué faute de livraison Figma ; P3-05 est bloqué faute de catalogue physique, fournisseur, BAT et coûts/marges vérifiés. Aucune invitation V2 avec QR unifié ne doit être commercialisée sur la seule base de P3-01.
 
 ### P4 — Contrôle d'accès universel
 
