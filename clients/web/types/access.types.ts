@@ -15,6 +15,17 @@ export interface AccessZone {
   gates: AccessGate[];
 }
 
+export interface AccessSession {
+  id: string;
+  eventId: string;
+  organizationId: string;
+  venueId?: string | null;
+  name: string;
+  startsAt: string;
+  endsAt: string;
+  status: 'SCHEDULED' | 'CANCELLED' | string;
+}
+
 export interface AccessResolveRequest {
   qrContent: string;
   sessionId?: string | null;

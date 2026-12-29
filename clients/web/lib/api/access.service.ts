@@ -3,6 +3,7 @@ import {
   AccessCheckInRequest,
   AccessCheckInResult,
   AccessDecision,
+  AccessSession,
   AccessResolveRequest,
   AccessZone,
 } from '@/types/access.types';
@@ -12,6 +13,13 @@ const accessPath = (eventId: string) => `/events/${eventId}/access`;
 export const accessService = {
   async getZones(eventId: string): Promise<AccessZone[]> {
     const response = await apiClient.request<AccessZone[]>(`${accessPath(eventId)}/zones`, {
+      method: 'GET',
+    });
+    return response.data || [];
+  },
+
+  async getSessions(eventId: string): Promise<AccessSession[]> {
+    const response = await apiClient.request<AccessSession[]>(`/events/${eventId}/sessions`, {
       method: 'GET',
     });
     return response.data || [];

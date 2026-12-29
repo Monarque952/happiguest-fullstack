@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { accessService } from '@/lib/api/access.service';
 import { IdempotencyKeyManager } from '@/lib/api/idempotency';
-import { AccessDecision, AccessGate, AccessZone } from '@/types/access.types';
+import { AccessDecision, AccessGate, AccessSession, AccessZone } from '@/types/access.types';
 import { QrCameraScanner } from './qr-camera-scanner';
 import { AccessRefusalPanel } from './access-refusal-panel';
 import { StateError } from '@/components/ui/state-error';
@@ -27,6 +27,8 @@ export function AccessControlPanel({ eventId }: AccessControlPanelProps) {
   const [zones, setZones] = useState<AccessZone[]>([]);
   const [zoneId, setZoneId] = useState('');
   const [gateId, setGateId] = useState('');
+  const [sessions, setSessions] = useState<AccessSession[]>([]);
+  const [sessionId, setSessionId] = useState('');
   const [qrInput, setQrInput] = useState('');
   const [decision, setDecision] = useState<AccessDecision | null>(null);
   const [isLoadingZones, setIsLoadingZones] = useState(true);
@@ -44,18 +46,25 @@ export function AccessControlPanel({ eventId }: AccessControlPanelProps) {
     [zones, zoneId]
   );
   const activeGates = selectedZone?.gates.filter((gate) => gate.status === 'ACTIVE') || [];
+  const activeSessions = sessions.filter((session) => session.status === 'SCHEDULED');
 
   const loadZones = useCallback(async () => {
     setIsLoadingZones(true);
     setZonesError(null);
     try {
-      const nextZones = await accessService.getZones(eventId);
+      const [nextZones, nextSessions] = await Promise.all([
+        accessService.getZones(eventId),
+        accessService.getSessions(eventId),
+      ]);
       const activeZones = nextZones.filter((zone) => zone.status === 'ACTIVE');
+      setSessions(nextSessions);
       setZones(activeZones);
       const firstZone = activeZones[0];
       setZoneId((current) => (activeZones.some((zone) => zone.id === current) ? current : firstZone?.id || ''));
       const firstGate = firstZone?.gates.find((gate) => gate.status === 'ACTIVE');
       setGateId((current) => (firstZone?.gates.some((gate) => gate.id === current) ? current : firstGate?.id || ''));
+      const firstSession = nextSessions.find((session) => session.status === 'SCHEDULED');
+      setSessionId((current) => (nextSessions.some((session) => session.id === current) ? current : firstSession?.id || ''));
     } catch (loadError) {
       setZonesError(loadError);
     } finally {
@@ -89,6 +98,7 @@ export function AccessControlPanel({ eventId }: AccessControlPanelProps) {
     try {
       const nextDecision = await accessService.resolveQr(eventId, {
         qrContent: rawQr,
+        sessionId: sessionId || null,
         gateId: gateId || null,
       });
       setDecision(nextDecision);
@@ -105,6 +115,7 @@ export function AccessControlPanel({ eventId }: AccessControlPanelProps) {
     const payload = {
       qrContent: qrInput,
       persons,
+      sessionId: sessionId || null,
       gateId: gateId || null,
       deviceId: DEVICE_ID,
     };
@@ -154,7 +165,17 @@ export function AccessControlPanel({ eventId }: AccessControlPanelProps) {
         </div>
 
         {zonesError ? <div className="mt-4"><StateError error={zonesError} title="Zones indisponibles" onRetry={() => void loadZones()} /></div> : (
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div className="mt-4 grid gap-4 sm:grid-cols-3">
+            <label className="text-xs font-semibold text-[var(--hg-ink)]" htmlFor="access-session">
+              Session opérationnelle
+              <div className="relative mt-1.5">
+                <select id="access-session" value={sessionId} onChange={(event) => { setSessionId(event.target.value); resetScan(); }} disabled={isLoadingZones || activeSessions.length === 0} className="min-h-11 w-full appearance-none rounded-xl border border-[var(--hg-line)] bg-white px-3 pr-9 text-sm font-normal text-[var(--hg-ink)] outline-none focus:border-[var(--hg-brand)] focus:ring-4 focus:ring-[var(--hg-brand)]/10">
+                  <option value="">Aucune session disponible</option>
+                  {activeSessions.map((session) => <option key={session.id} value={session.id}>{session.name}</option>)}
+                </select>
+                <ChevronDown className="pointer-events-none absolute right-3 top-3 h-4 w-4 text-[var(--hg-muted)]" aria-hidden="true" />
+              </div>
+            </label>
             <label className="text-xs font-semibold text-[var(--hg-ink)]" htmlFor="access-zone">
               Zone active
               <div className="relative mt-1.5">
@@ -202,12 +223,12 @@ export function AccessControlPanel({ eventId }: AccessControlPanelProps) {
       {!result && !decision && (
         <section className="rounded-2xl border border-[var(--hg-line)] bg-white p-4 shadow-[var(--hg-shadow-soft)] sm:p-6" aria-labelledby="qr-control-title">
           <div className="flex items-start gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--hg-brand)] text-white"><QrCode className="h-5 w-5" aria-hidden="true" /></div><div><p className="hg-eyebrow">Décision serveur</p><h2 id="qr-control-title" className="mt-1 text-base font-semibold text-[var(--hg-ink)]">Scanner une invitation</h2><p className="mt-1 text-sm leading-6 text-[var(--hg-muted)]">Présentez le QR ou saisissez-le manuellement. Le contenu reste dans le corps POST et n&apos;est jamais placé dans l&apos;URL.</p></div></div>
-          <div className="mt-5"><QrCameraScanner disabled={isResolving || isLoadingZones || !gateId} onDetected={(value) => { setQrInput(value); void resolve(value); }} /></div>
+          <div className="mt-5"><QrCameraScanner disabled={isResolving || isLoadingZones || !gateId || !sessionId} onDetected={(value) => { setQrInput(value); void resolve(value); }} /></div>
           <div className="my-5 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--hg-muted)]"><span className="h-px flex-1 bg-[var(--hg-line)]" /><span>Ou saisir manuellement</span><span className="h-px flex-1 bg-[var(--hg-line)]" /></div>
           <form className="space-y-3" onSubmit={(event) => { event.preventDefault(); void resolve(qrInput); }}>
             <label className="block text-xs font-semibold text-[var(--hg-ink)]" htmlFor="access-qr-input">Contenu du QR</label>
-            <input id="access-qr-input" value={qrInput} onChange={(event) => setQrInput(event.target.value)} disabled={isResolving || !gateId} autoComplete="off" className="min-h-11 w-full rounded-xl border border-[var(--hg-line)] bg-white px-3 font-mono text-xs text-[var(--hg-ink)] outline-none focus:border-[var(--hg-brand)] focus:ring-4 focus:ring-[var(--hg-brand)]/10" placeholder="Coller ou saisir le contenu du QR" />
-            <button type="submit" disabled={!gateId || !qrInput || isResolving} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--hg-brand)] px-4 text-xs font-semibold text-white hover:bg-[var(--hg-brand-strong)] disabled:opacity-60 sm:w-auto">{isResolving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <ShieldAlert className="h-4 w-4" aria-hidden="true" />} {isResolving ? 'Vérification…' : 'Vérifier l’accès'}</button>
+            <input id="access-qr-input" value={qrInput} onChange={(event) => setQrInput(event.target.value)} disabled={isResolving || !gateId || !sessionId} autoComplete="off" className="min-h-11 w-full rounded-xl border border-[var(--hg-line)] bg-white px-3 font-mono text-xs text-[var(--hg-ink)] outline-none focus:border-[var(--hg-brand)] focus:ring-4 focus:ring-[var(--hg-brand)]/10" placeholder="Coller ou saisir le contenu du QR" />
+            <button type="submit" disabled={!gateId || !sessionId || !qrInput || isResolving} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--hg-brand)] px-4 text-xs font-semibold text-white hover:bg-[var(--hg-brand-strong)] disabled:opacity-60 sm:w-auto">{isResolving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <ShieldAlert className="h-4 w-4" aria-hidden="true" />} {isResolving ? 'Vérification…' : 'Vérifier l’accès'}</button>
           </form>
         </section>
       )}

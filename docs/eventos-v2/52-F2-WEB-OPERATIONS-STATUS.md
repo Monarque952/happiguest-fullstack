@@ -7,6 +7,7 @@ Date : 29 décembre 2026
 - contrat TypeScript pour zones, portes, décision et admission ;
 - service client sur `/api/v1/events/{eventId}/access` ;
 - chargement des zones et portes actives de l’événement sélectionné ;
+- chargement et sélection explicite de la session opérationnelle active ;
 - sélection explicite de zone et de porte avant lecture ;
 - lecture QR par caméra existante ou saisie manuelle ;
 - résolution serveur avant toute admission ;
@@ -29,15 +30,28 @@ Date : 29 décembre 2026
 - `git diff --check` : passé ;
 - test backend ciblé `AccessControlServiceTest` : passé avec Testcontainers ;
 - audit Edge non authentifié : route protégée et retour login observés.
+- backend local dédié démarré sur PostgreSQL isolé, `GET /ready` : HTTP 200 ;
+- parcours authentifié local avec compte administrateur synthétique : session,
+  zone et porte chargées dans le portail ;
+- résolution d’un UQR synthétique : `ADMIT` ;
+- admission locale de 1 personne puis de 2 personnes : capacité totale atteinte ;
+- nouvelle résolution après capacité atteinte : `DENY`, motif « Capacité déjà
+  consommée. » ;
+- saisie d’un QR non canonique : rejetée par l’API avec `VALIDATION_ERROR` ;
+- caméra indisponible : état d’erreur et saisie manuelle affichés.
 
 ## État de clôture
 
-`READY_FOR_REVIEW` pour revue et test authentifié terrain.
+`READY_FOR_REVIEW` — implémentation et parcours local F2 vérifiés.
 
-La clôture F2 exige encore un test réel avec un compte autorisé, un événement
-actif, une zone/porte active, un QR V1 ou UQR de test, puis la preuve des cas
-`ADMIT`, refus, capacité insuffisante, retry idempotent et caméra indisponible.
-Ces points ne sont pas déclarés réussis sans exécution réelle. Le backend
-applicatif n’était pas disponible sur les ports locaux vérifiés pendant cet
-audit ; aucune session Edge authentifiée n’a donc été fabriquée ni simulée.
+Le parcours authentifié a été exécuté avec des données synthétiques locales,
+sans modification du backend applicatif, de la base de production ou des autres
+clients. Les tests automatisés couvrent le contrat POST, l’absence de token dans
+l’URL et l’idempotence. Le test backend complet n’est pas déclaré ici : seul le
+test ciblé `AccessControlServiceTest` a été exécuté avec succès.
+
+La production n’a pas été déployée dans cette tranche. Avant fusion, une revue
+du diff et une CI verte sur le commit exact restent nécessaires ; avant une
+mise en production, il faut appliquer les procédures de sauvegarde, rollback et
+validation opérationnelle prévues par les règles du dépôt.
 
