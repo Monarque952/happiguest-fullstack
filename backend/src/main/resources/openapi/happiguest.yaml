@@ -732,6 +732,42 @@ paths:
         - { name: invitationId, in: path, required: true, schema: { type: string, format: uuid } }
       summary: Explicitly rotate a unified RSVP/access QR credential
       responses: { '200': { description: Rotated credential, content: { application/json: { schema: { $ref: '#/components/schemas/UnifiedQrCredentialResponse' } } } }, '404': { $ref: '#/components/responses/Error' }, '503': { $ref: '#/components/responses/Error' } }
+  /api/v1/events/{eventId}/access/zones:
+    get:
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: eventId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Access zones and gates, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/AccessZone' } } } } } }
+    post:
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: eventId, in: path, required: true, schema: { type: string, format: uuid } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/CreateAccessZoneRequest' } } } }
+      responses: { '200': { description: Created zone, content: { application/json: { schema: { $ref: '#/components/schemas/AccessZone' } } } } }
+  /api/v1/events/{eventId}/access/zones/{zoneId}/gates:
+    post:
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: eventId, in: path, required: true, schema: { type: string, format: uuid } }, { name: zoneId, in: path, required: true, schema: { type: string, format: uuid } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/CreateAccessGateRequest' } } } }
+      responses: { '200': { description: Created gate, content: { application/json: { schema: { $ref: '#/components/schemas/AccessGate' } } } } }
+  /api/v1/events/{eventId}/access/invitations/{invitationId}/sessions:
+    post:
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: eventId, in: path, required: true, schema: { type: string, format: uuid } }, { name: invitationId, in: path, required: true, schema: { type: string, format: uuid } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/AssignAccessSessionRequest' } } } }
+      responses: { '200': { description: Session assigned to invitation entitlement } }
+  /api/v1/events/{eventId}/access/resolve-qr:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Resolve a canonical UQR without admitting anyone
+      parameters: [{ name: eventId, in: path, required: true, schema: { type: string, format: uuid } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/AccessResolveRequest' } } } }
+      responses: { '200': { description: Access decision, content: { application/json: { schema: { $ref: '#/components/schemas/AccessDecision' } } } } }
+  /api/v1/events/{eventId}/access/check-in:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Resolve and admit a canonical UQR under server-side authorization
+      parameters: [{ name: eventId, in: path, required: true, schema: { type: string, format: uuid } }, { $ref: '#/components/parameters/XRequestId' }, { name: Idempotency-Key, in: header, required: false, schema: { type: string, maxLength: 200 } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/AccessCheckInRequest' } } } }
+      responses: { '200': { description: Admission result or decision, content: { application/json: {} } } }
   /api/v1/organizations/{organizationId}/billing/checkout:
     post:
       security: [{ bearerAuth: [] }]
@@ -883,6 +919,38 @@ components:
       type: object
       required: [credentialId, invitationId, url, version, rotated]
       properties: { credentialId: { type: string, format: uuid }, invitationId: { type: string, format: uuid }, url: { type: string, format: uri, description: Canonical bearer URL; do not log or persist in telemetry }, version: { type: integer, minimum: 1 }, rotated: { type: boolean } }
+    AccessZone:
+      type: object
+      required: [id, eventId, name, status, gates]
+      properties: { id: { type: string, format: uuid }, eventId: { type: string, format: uuid }, name: { type: string }, status: { type: string, enum: [ACTIVE, INACTIVE] }, gates: { type: array, items: { $ref: '#/components/schemas/AccessGate' } } }
+    AccessGate:
+      type: object
+      required: [id, zoneId, name, status]
+      properties: { id: { type: string, format: uuid }, zoneId: { type: string, format: uuid }, name: { type: string }, status: { type: string, enum: [ACTIVE, INACTIVE] } }
+    CreateAccessZoneRequest:
+      type: object
+      required: [name]
+      properties: { name: { type: string, minLength: 1, maxLength: 160 } }
+    CreateAccessGateRequest:
+      type: object
+      required: [name]
+      properties: { name: { type: string, minLength: 1, maxLength: 160 } }
+    AssignAccessSessionRequest:
+      type: object
+      required: [sessionId]
+      properties: { sessionId: { type: string, format: uuid } }
+    AccessResolveRequest:
+      type: object
+      required: [qrContent]
+      properties: { qrContent: { type: string, format: uri, description: Canonical UQR bearer URL; sensitive }, sessionId: { type: string, format: uuid, nullable: true }, gateId: { type: string, format: uuid, nullable: true } }
+    AccessCheckInRequest:
+      type: object
+      required: [qrContent, persons]
+      properties: { qrContent: { type: string, format: uri, description: Canonical UQR bearer URL; sensitive }, persons: { type: integer, minimum: 1 }, sessionId: { type: string, format: uuid, nullable: true }, gateId: { type: string, format: uuid, nullable: true }, deviceId: { type: string, nullable: true }, clientRequestId: { type: string, nullable: true } }
+    AccessDecision:
+      type: object
+      required: [decision]
+      properties: { decision: { type: string, enum: [ADMIT, DENY, REVIEW] }, invitationId: { type: string, format: uuid, nullable: true }, displayName: { type: string, nullable: true }, invitationStatus: { type: string, nullable: true }, rsvpStatus: { type: string, nullable: true }, capacity: { type: integer, nullable: true }, admittedCount: { type: integer, nullable: true }, remainingCount: { type: integer, nullable: true }, reason: { type: string, nullable: true } }
     PublicRsvpSummary:
       type: object
       required: [invitationsTotal, pending, accepted, declined, confirmedGuests]

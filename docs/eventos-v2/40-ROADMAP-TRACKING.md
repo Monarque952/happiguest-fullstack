@@ -1,7 +1,7 @@
 # 40 — Matrice de suivi EventOS V2
 
 **Mise à jour :** 29 décembre 2026
-**Référence technique :** branche `feature/p3-backend-completion` — validation locale en cours ; la fusion restera soumise à CI.
+**Référence technique :** tranche backend P4 sur la branche `feature/p4-access-control-backend` — validation locale exécutée ; la fusion reste soumise à CI.
 **Source de vérité :** cette matrice, la roadmap [04](04-ROADMAP-ACCEPTATION.md), les gates [29](29-GATES-ROADMAP-ET-DECISIONS.md) et les registres de preuves [37](37-P1-CLOSURE-STATUS.md) et [39](39-P2-NONFINANCIAL-QUALIFICATION.md).
 
 ## Règle de calcul
@@ -41,12 +41,12 @@ Formule : `progression globale = somme(poids de phase × progression de phase)`.
 | P1 | 86 % | `BLOCKED_EXTERNAL` | six lots code validés ; P1-05 opérationnel non prouvé sur infrastructure réelle | G1 bloqué |
 | P2 | 80 % | `IN_PROGRESS` | SMTP P2-01 prouvé en production ; recette FairScale, usages commerciaux, sauvegarde/restauration et conformité restent à prouver | G2 ouvert |
 | P3 | 7 % | `IN_PROGRESS` | UQR fondation, import transactionnel idempotent, quotas/groupes, politique RSVP/consentement et analytics backend livrés en revue ; rendu Figma, communications réelles et production physique restent externes/non livrés | G1/G2 restent ouverts |
-| P4 | 0 % | `TODO` | entitlement d'accès universel, zones, portes et multi-connexions non livrés | non ouvert |
+| P4 | 6 % | `IN_PROGRESS` | fondation backend des entitlements, zones/portes, résolution UQR protégée et admission contextualisée livrée en revue ; SDK/Android/Web, multi-connexions et procédure réseau dégradé restent à faire | G4 non validé |
 | P5 | 0 % | `TODO` | ticketing et opérations élargies non livrés | non ouvert |
 | P6 | 0 % | `TODO` | E2E final, charge, pilotes, conformité et lancement non livrés | non ouvert |
-| **Total** | **43 %** | `NO-GO` commercial | couverture technique pondérée, non-readiness commerciale | — |
+| **Total** | **41 %** | `NO-GO` commercial | couverture technique pondérée, non-readiness commerciale | — |
 
-Le chiffre de référence actuel est donc **38 %**. Il sera recalculé à chaque clôture de lot selon cette matrice, et non à partir d'une impression ou d'un nombre de fichiers.
+Le chiffre de référence actuel est donc **41 %**. Il sera recalculé à chaque clôture de lot selon cette matrice, et non à partir d'une impression ou d'un nombre de fichiers.
 
 ## Détail des lots déjà ouverts
 
@@ -100,6 +100,17 @@ Backend d'abord : taxonomie des droits, credential unique, QR HTTPS opaque commu
 ### P4 — Contrôle d'accès universel
 
 Backend d'abord : `AccessEntitlement`, `Credential`, zones, portes, sessions, rôles terrain, admission/refus, entrée/sortie, idempotence, concurrence et observabilité temps réel.
+
+| Lot | État | Preuve / prochaine condition |
+|---|---|---|
+| P4-01 | `READY_FOR_REVIEW` | migration V22 `access_entitlements`, résolution UQR strictement HTTPS et rejet des credentials révoqués/hors événement ; preuve ciblée `AccessControlServiceTest` |
+| P4-02 | `IN_PROGRESS` | zones et portes événementielles, sessions existantes réutilisées, affectation d’un entitlement à une session ; CRUD complet des politiques et fermeture opérationnelle restante |
+| P4-03 | `TODO` | adaptation SDK, Android Compose et portail opérateur ; aucun frontend modifié dans cette tranche backend |
+| P4-04 | `IN_PROGRESS` | décision `ADMIT/DENY/REVIEW`, admission contextualisée session/porte, RSVP/capacité et idempotence V1 préservés ; tests multi-portes et scans concurrents à compléter |
+| P4-05 | `TODO` | reprise réseau, observabilité temps réel, tests de charge et preuve qu’aucune admission offline n’est simulée |
+
+**Tranche backend livrée en revue :** migration V22 forward-only, entitlements backfillés pour les invitations existantes, zones/portes, affectation session, `POST /api/v1/events/{eventId}/access/resolve-qr` sans admission et `POST /api/v1/events/{eventId}/access/check-in` avec autorisation serveur avant le check-in transactionnel. Le parseur accepte uniquement l’URL UQR HTTPS canonique autorisée et ne suit jamais le lien dans un navigateur.
+**Validation ciblée :** émission UQR, résolution dans le bon événement, rejet d’un domaine non autorisé et rejet après rotation couverts par `AccessControlServiceTest`; suite backend et ktlint exécutés.
 
 **Condition d'ouverture :** P3 backend validé.
 **Condition de clôture :** tests multi-portes, capacité, reprise réseau et compatibilité V1.

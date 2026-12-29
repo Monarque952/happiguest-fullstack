@@ -100,6 +100,14 @@ class InvitationService(
             try {
                 insertInvitation(id, body.qrValue, body.displayName, body.type, body.capacity, body.tableId, body.phone, body.notes, eventId)
                 insertGuests(id, body.guests)
+                eventId?.let { accessEventId ->
+                    prepareStatement("INSERT INTO access_entitlements(id,event_id,invitation_id) VALUES (?,?,?)").use {
+                        it.setObject(1, UUID.randomUUID())
+                        it.setObject(2, accessEventId)
+                        it.setObject(3, id)
+                        it.executeUpdate()
+                    }
+                }
             } catch (_: java.sql.SQLException) {
                 throw ApiException(409, ErrorCode.CONFLICT, "Le QR ou une référence existe déjà.")
             }

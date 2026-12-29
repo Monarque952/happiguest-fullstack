@@ -79,6 +79,12 @@ class InvitationImportService(
                 commerce.consume(this, organizationId(eventId), "HG-INV-SELF", 1, "invitation-import:$batchId:${row.rowNumber}")
                 insertInvitation(invitationId, eventId, row, tableId, qr)
                 insertGuests(invitationId, row.guestNames)
+                prepareStatement("INSERT INTO access_entitlements(id,event_id,invitation_id) VALUES (?,?,?)").use {
+                    it.setObject(1, UUID.randomUUID())
+                    it.setObject(2, eventId)
+                    it.setObject(3, invitationId)
+                    it.executeUpdate()
+                }
                 prepareStatement("INSERT INTO invitation_dedupe_keys(event_id,dedupe_key,invitation_id) VALUES (?,?,?)").use {
                     it.setObject(1, eventId)
                     it.setString(2, dedupeKey)

@@ -15,6 +15,7 @@ import java.util.UUID
 
 class CheckInService(
     private val database: DatabaseFactory,
+    private val accessControl: com.happiguest.backend.access.AccessControlService? = null,
 ) {
     fun refusalHistory(
         actor: UUID,
@@ -132,6 +133,10 @@ class CheckInService(
             val invitationId = parseUuidOrThrow(body.invitationId, "invitationId")
             val invitation =
                 lockInvitation(invitationId, eventId) ?: throw ApiException(404, ErrorCode.UNKNOWN_INVITATION, "Invitation introuvable.")
+            if (body.sessionId != null || body.gateId != null || body.qrContent != null) {
+                accessControl?.requireContext(this, eventId ?: throw ApiException(400, ErrorCode.EVENT_CONTEXT_REQUIRED, "Événement requis."), invitationId, body.qrContent, body.sessionId, body.gateId)
+                    ?: throw ApiException(500, ErrorCode.INTERNAL_ERROR, "Contrôle d’accès indisponible.")
+            }
             val key = body.clientRequestId
             val requestHash = requestHash(body)
             if (key != null) {
@@ -158,7 +163,7 @@ class CheckInService(
             }
             val checkInId = UUID.randomUUID()
             prepareStatement(
-                "INSERT INTO check_ins(id, invitation_id, persons_count, agent_user_id, device_id, client_request_id, event_id) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                "INSERT INTO check_ins(id, invitation_id, persons_count, agent_user_id, device_id, client_request_id, event_id, session_id, gate_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
             ).use {
                 it.setObject(1, checkInId)
                 it.setObject(2, invitationId)
@@ -167,6 +172,8 @@ class CheckInService(
                 it.setString(5, body.deviceId)
                 it.setString(6, key)
                 it.setObject(7, eventId)
+                it.setObject(8, body.sessionId?.let { value -> parseUuidOrThrow(value, "sessionId") })
+                it.setObject(9, body.gateId?.let { value -> parseUuidOrThrow(value, "gateId") })
                 it.executeUpdate()
             }
             val admitted = invitation.admitted + body.persons

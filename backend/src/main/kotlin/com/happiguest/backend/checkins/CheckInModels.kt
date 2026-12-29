@@ -8,6 +8,9 @@ data class CheckInRequest(
     val persons: Int,
     val deviceId: String? = null,
     val clientRequestId: String? = null,
+    val sessionId: String? = null,
+    val gateId: String? = null,
+    val qrContent: String? = null,
 )
 
 @Serializable

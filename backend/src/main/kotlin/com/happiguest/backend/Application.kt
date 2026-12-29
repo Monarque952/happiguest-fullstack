@@ -1,5 +1,7 @@
 package com.happiguest.backend
 
+import com.happiguest.backend.access.AccessControlService
+import com.happiguest.backend.access.accessRoutes
 import com.happiguest.backend.audit.AuditService
 import com.happiguest.backend.audit.auditRoutes
 import com.happiguest.backend.auth.AuthService
@@ -90,7 +92,8 @@ fun Application.module(
     authService.bootstrapAdmin()
     val invitationService = InvitationService(database)
     val tableService = TableService(database)
-    val checkInService = CheckInService(database)
+    val accessControlService = AccessControlService(database, config.guestWebOrigin)
+    val checkInService = CheckInService(database, accessControlService)
     val userService = UserService(database)
     val auditService = AuditService(database)
     val statisticsService = StatisticsService(database)
@@ -197,6 +200,7 @@ fun Application.module(
         tableRoutes(tableService, database, legacyEventId)
         invitationRoutes(invitationService, database, legacyEventId)
         invitationImportRoutes(database, unifiedQrService)
+        accessRoutes(accessControlService, checkInService, database)
         checkInRoutes(checkInService, database, legacyEventId)
         userRoutes(userService, database)
         auditRoutes(auditService, database, legacyEventId)
