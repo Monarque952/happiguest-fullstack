@@ -196,7 +196,7 @@ fun Application.module(
         onboardingRoutes(OnboardingService(database, SmtpContactDelivery()))
         tableRoutes(tableService, database, legacyEventId)
         invitationRoutes(invitationService, database, legacyEventId)
-        invitationImportRoutes(database)
+        invitationImportRoutes(database, unifiedQrService)
         checkInRoutes(checkInService, database, legacyEventId)
         userRoutes(userService, database)
         auditRoutes(auditService, database, legacyEventId)

@@ -118,9 +118,9 @@ class PublicRsvpService(
             if (body.confirmedGuestIds.size < admitted) {
                 throw ApiException(409, ErrorCode.CONFLICT, "La réponse ne peut pas réduire les présences déjà admises.")
             }
-            val version = repository.saveRsvp(this, record.invitationId, body.status, encodeGuestIds(body.confirmedGuestIds), encodePreferences(body.preferences), body.expectedVersion)
+            val version = repository.saveRsvp(this, record.invitationId, body.status, encodeGuestIds(body.confirmedGuestIds), encodePreferences(body.preferences), body.expectedVersion, body.consentAccepted, body.consentVersion)
             if (version < 0) throw ApiException(409, ErrorCode.CONFLICT, "La réponse a été modifiée entre-temps. Rechargez la page.")
-            val response = PublicRsvpResponse(accessId.toString(), body.status, body.confirmedGuestIds, body.preferences, version)
+            val response = PublicRsvpResponse(accessId.toString(), body.status, body.confirmedGuestIds, body.preferences, version, body.consentAccepted, body.consentVersion)
             val responseJson = Json.encodeToString(PublicRsvpResponse.serializer(), response)
             repository.saveIdempotency(this, accessId, key, requestHash, 200, responseJson)
             writeAudit(null, "GUEST_RSVP_UPDATED", "INVITATION", record.invitationId, requestId = requestId, eventId = access.eventId)
@@ -157,6 +157,10 @@ class PublicRsvpService(
         record: PublicInvitationRecord,
         body: PublicRsvpRequest,
     ) {
+        if (record.event.rsvpPolicy == "NOT_REQUIRED") throw ApiException(409, ErrorCode.INVALID_RSVP, "Le RSVP n’est pas activé pour cet événement.")
+        if (record.event.consentRequired && (!body.consentAccepted || body.consentVersion != record.event.consentVersion)) {
+            throw ApiException(400, ErrorCode.INVALID_RSVP, "Le consentement requis est manquant ou obsolète.")
+        }
         if (body.status !in setOf("ACCEPTED", "DECLINED")) throw ApiException(400, ErrorCode.INVALID_RSVP, "La réponse RSVP est invalide.")
         val allowedGuestIds = record.guests.map { it.id }.toSet()
         if (body.confirmedGuestIds.size != body.confirmedGuestIds.toSet().size || body.confirmedGuestIds.any { it !in allowedGuestIds }) {
@@ -179,6 +183,8 @@ class PublicRsvpService(
 
     private fun validateSettings(body: PublicEventSettingsRequest) {
         if (body.publicTitle.orEmpty().length > 200 || body.venue.orEmpty().length > 240) throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Les informations publiques sont trop longues.")
+        if (body.rsvpPolicy !in setOf("NOT_REQUIRED", "OPTIONAL", "REQUIRED")) throw ApiException(400, ErrorCode.VALIDATION_ERROR, "La politique RSVP est invalide.")
+        if (body.consentRequired && body.consentVersion.isNullOrBlank()) throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Une version de consentement est obligatoire.")
         body.rsvpDeadline?.let { runCatching { OffsetDateTime.parse(it) }.getOrElse { throw ApiException(400, ErrorCode.VALIDATION_ERROR, "La date limite RSVP est invalide.") } }
     }
 

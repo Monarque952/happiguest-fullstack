@@ -86,7 +86,7 @@ class PublicRsvpRepository {
     ): PublicEventSettingsView? =
         connection
             .prepareStatement(
-                "SELECT event_id, public_title, public_description, venue, practical_information, rsvp_deadline, dietary_preferences_enabled, accessibility_preferences_enabled FROM event_public_settings WHERE event_id = ?",
+                "SELECT event_id, public_title, public_description, venue, practical_information, rsvp_deadline, dietary_preferences_enabled, accessibility_preferences_enabled, rsvp_policy, consent_required, consent_version FROM event_public_settings WHERE event_id = ?",
             ).use { statement ->
                 statement.setObject(1, eventId)
                 statement.executeQuery().use { rows ->
@@ -102,13 +102,16 @@ class PublicRsvpRepository {
         connection
             .prepareStatement(
                 """
-                INSERT INTO event_public_settings(event_id, public_title, public_description, venue, practical_information, rsvp_deadline, dietary_preferences_enabled, accessibility_preferences_enabled)
-                VALUES (?, ?, ?, ?, ?, ?::timestamptz, ?, ?)
+                INSERT INTO event_public_settings(event_id, public_title, public_description, venue, practical_information, rsvp_deadline, dietary_preferences_enabled, accessibility_preferences_enabled, rsvp_policy, consent_required, consent_version)
+                VALUES (?, ?, ?, ?, ?, ?::timestamptz, ?, ?, ?, ?, ?)
                 ON CONFLICT (event_id) DO UPDATE SET public_title = EXCLUDED.public_title,
                     public_description = EXCLUDED.public_description, venue = EXCLUDED.venue,
                     practical_information = EXCLUDED.practical_information, rsvp_deadline = EXCLUDED.rsvp_deadline,
                     dietary_preferences_enabled = EXCLUDED.dietary_preferences_enabled,
                     accessibility_preferences_enabled = EXCLUDED.accessibility_preferences_enabled,
+                    rsvp_policy = EXCLUDED.rsvp_policy,
+                    consent_required = EXCLUDED.consent_required,
+                    consent_version = EXCLUDED.consent_version,
                     updated_at = CURRENT_TIMESTAMP
                 """.trimIndent(),
             ).use {
@@ -120,6 +123,9 @@ class PublicRsvpRepository {
                 it.setString(6, body.rsvpDeadline)
                 it.setBoolean(7, body.dietaryPreferencesEnabled)
                 it.setBoolean(8, body.accessibilityPreferencesEnabled)
+                it.setString(9, body.rsvpPolicy)
+                it.setBoolean(10, body.consentRequired)
+                it.setString(11, body.consentVersion)
                 it.executeUpdate()
             }
         return readSettings(connection, eventId)!!
@@ -228,10 +234,12 @@ class PublicRsvpRepository {
                            e.name, e.starts_at, e.ends_at,
                            s.public_title, s.public_description, s.venue, s.practical_information,
                            s.rsvp_deadline, COALESCE(s.dietary_preferences_enabled, FALSE),
-                           COALESCE(s.accessibility_preferences_enabled, FALSE),
+                           COALESCE(s.accessibility_preferences_enabled, FALSE), COALESCE(s.rsvp_policy, 'OPTIONAL'),
+                           COALESCE(s.consent_required, FALSE), s.consent_version,
                            i.display_name, i.capacity,
                            COALESCE(r.status, 'PENDING'), COALESCE(r.confirmed_guest_ids, '[]'::jsonb),
-                           COALESCE(r.preferences, '{}'::jsonb), COALESCE(r.version, 0)
+                           COALESCE(r.preferences, '{}'::jsonb), COALESCE(r.version, 0),
+                           COALESCE(r.consent_given, FALSE), r.consent_version
                     FROM invitation_access_tokens a
                     JOIN invitations i ON i.id = a.invitation_id
                     JOIN events e ON e.id = i.event_id
@@ -255,6 +263,9 @@ class PublicRsvpRepository {
                                 rsvpDeadline = rows.getObject(13, OffsetDateTime::class.java)?.toString(),
                                 dietaryPreferencesEnabled = rows.getBoolean(14),
                                 accessibilityPreferencesEnabled = rows.getBoolean(15),
+                                rsvpPolicy = rows.getString(16),
+                                consentRequired = rows.getBoolean(17),
+                                consentVersion = rows.getString(18),
                             )
                         PublicInvitationRecord(
                             accessId = rows.getObject(1, UUID::class.java),
@@ -263,13 +274,13 @@ class PublicRsvpRepository {
                             eventStatus = rows.getString(4),
                             invitationStatus = rows.getString(5),
                             event = event,
-                            displayName = rows.getString(16),
-                            capacity = rows.getInt(17),
+                            displayName = rows.getString(19),
+                            capacity = rows.getInt(20),
                             guests = emptyList(),
-                            rsvpStatus = rows.getString(18),
-                            confirmedGuestIds = decodeList(rows.getString(19)),
-                            preferences = decodeMap(rows.getString(20)),
-                            version = rows.getInt(21),
+                            rsvpStatus = rows.getString(21),
+                            confirmedGuestIds = decodeList(rows.getString(22)),
+                            preferences = decodeMap(rows.getString(23)),
+                            version = rows.getInt(24),
                         )
                     }
                 }
@@ -343,6 +354,8 @@ class PublicRsvpRepository {
         guestIdsJson: String,
         preferencesJson: String,
         expectedVersion: Int?,
+        consentAccepted: Boolean,
+        consentVersion: String?,
     ): Int {
         val currentVersion =
             connection.prepareStatement("SELECT version FROM invitation_rsvp WHERE invitation_id = ? FOR UPDATE").use { statement ->
@@ -354,12 +367,15 @@ class PublicRsvpRepository {
         connection
             .prepareStatement(
                 """
-                INSERT INTO invitation_rsvp(invitation_id, status, confirmed_guest_ids, preferences, version)
-                VALUES (?, ?, ?::jsonb, ?::jsonb, ?)
+                INSERT INTO invitation_rsvp(invitation_id, status, confirmed_guest_ids, preferences, version, consent_given, consent_version, consent_given_at)
+                VALUES (?, ?, ?::jsonb, ?::jsonb, ?, ?, ?, CASE WHEN ? THEN CURRENT_TIMESTAMP ELSE NULL END)
                 ON CONFLICT (invitation_id) DO UPDATE SET status = EXCLUDED.status,
                     confirmed_guest_ids = EXCLUDED.confirmed_guest_ids,
                     preferences = EXCLUDED.preferences,
                     version = EXCLUDED.version,
+                    consent_given = EXCLUDED.consent_given,
+                    consent_version = EXCLUDED.consent_version,
+                    consent_given_at = CASE WHEN EXCLUDED.consent_given THEN COALESCE(invitation_rsvp.consent_given_at, CURRENT_TIMESTAMP) ELSE invitation_rsvp.consent_given_at END,
                     updated_at = CURRENT_TIMESTAMP
                 """.trimIndent(),
             ).use {
@@ -368,6 +384,9 @@ class PublicRsvpRepository {
                 it.setString(3, guestIdsJson)
                 it.setString(4, preferencesJson)
                 it.setInt(5, nextVersion)
+                it.setBoolean(6, consentAccepted)
+                it.setString(7, consentVersion)
+                it.setBoolean(8, consentAccepted)
                 it.executeUpdate()
             }
         return nextVersion
@@ -436,6 +455,9 @@ class PublicRsvpRepository {
             rsvpDeadline = rows.getObject(6, OffsetDateTime::class.java)?.toString(),
             dietaryPreferencesEnabled = rows.getBoolean(7),
             accessibilityPreferencesEnabled = rows.getBoolean(8),
+            rsvpPolicy = rows.getString(9),
+            consentRequired = rows.getBoolean(10),
+            consentVersion = rows.getString(11),
         )
 
     private fun decodeList(value: String): List<String> = runCatching { json.decodeFromString(ListSerializer(String.serializer()), value) }.getOrDefault(emptyList())
