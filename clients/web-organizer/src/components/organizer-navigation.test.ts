@@ -25,6 +25,7 @@ describe("organizer navigation", () => {
   it("provides account navigation when no event is selected", () => {
     expect(getOrganizerAccountNavItems().map((item) => [item.label, item.href])).toEqual([
       ["Vos événements", "/events"],
+      ["Commandes", "/commerce"],
       ["Mon profil", "/profile"],
     ]);
   });

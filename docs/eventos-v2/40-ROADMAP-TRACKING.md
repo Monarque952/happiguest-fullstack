@@ -125,6 +125,8 @@ Backend d'abord : billets, catégories, transferts, annulations, remboursements,
 
 **Complément backend livré en revue :** migrations `V24`/`V25`, credential UQR ticket, transfert soumis à politique, admission ticket idempotente via le resolver P4, tâches, prestataires, ressources, réservations bornées par capacité et synthèse opérationnelle. Les méthodes de confirmation/remboursement restent appelables uniquement par un webhook/worker serveur vérifié ; aucune route publique ne simule un règlement.
 
+**F5 — Commerce Web et FairScale :** le portail organisateur consomme désormais le devis serveur puis `checkout-quote` FairScale, affiche les états non sensibles après rechargement et protège les statuts contre les webhooks désordonnés. Le code est `READY_FOR_REVIEW` ; la recette sandbox authentifiée, la réconciliation, les remboursements, la conformité et le GO commercial restent externes. Voir [rapport F5](../superpowers/reports/2026-12-29-f5-commerce-fairscale.md).
+
 **Condition d'ouverture :** P4 validé et règles FairScale contractuellement confirmées.
 **Condition de clôture :** cycles financiers et opérationnels vérifiés de bout en bout.
 

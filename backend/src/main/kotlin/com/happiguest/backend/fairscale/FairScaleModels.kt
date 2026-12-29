@@ -63,3 +63,21 @@ data class FairScaleOrderCheckoutResponse(
     val fairscaleInvoiceId: String,
     val fairscalePaymentIntentId: String,
 )
+
+@Serializable
+data class FairScaleQuoteCheckoutRequest(
+    val quoteId: String,
+    val country: String,
+    val phone: String,
+)
+
+@Serializable
+data class FairScaleBillingSummary(
+    val billingId: String,
+    val planCode: String,
+    val billingPeriod: String,
+    val amountMinor: String,
+    val currency: String,
+    val status: String,
+    val createdAt: String,
+)

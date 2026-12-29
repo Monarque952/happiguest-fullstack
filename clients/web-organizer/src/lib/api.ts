@@ -196,6 +196,52 @@ export interface PublicRsvpSummary {
   confirmedGuests: number;
 }
 
+export interface CommerceOffer {
+  version: number;
+  sku: string;
+  country: string;
+  currency: string;
+  unitMinor: number;
+  minQty: number;
+  maxQty: number;
+  discountBps: number;
+  taxBps: number;
+  reservationRequired: boolean;
+}
+
+export interface CommerceQuote {
+  id: string;
+  sku: string;
+  currency: string;
+  quantity: number;
+  unitMinor: number;
+  discountMinor: number;
+  taxMinor: number;
+  totalMinor: number;
+  expiresAt: string;
+}
+
+export interface FairScaleOrderCheckoutResponse {
+  billingId: string;
+  organizationId: string;
+  orderRef: string;
+  amountMinor: string;
+  currency: string;
+  status: string;
+  fairscaleInvoiceId: string;
+  fairscalePaymentIntentId: string;
+}
+
+export interface FairScaleBillingSummary {
+  billingId: string;
+  planCode: string;
+  billingPeriod: string;
+  amountMinor: string;
+  currency: string;
+  status: string;
+  createdAt: string;
+}
+
 export interface AccessGate {
   id: string;
   zoneId: string;

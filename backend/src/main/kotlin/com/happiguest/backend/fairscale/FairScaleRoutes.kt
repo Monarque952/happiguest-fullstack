@@ -26,6 +26,14 @@ fun Route.fairScaleRoutes(
                 val organizationId = parseUuidOrThrow(call.parameters["organizationId"], "organizationId")
                 call.respond(service.checkoutOrder(organizationId, call.receive(), call.currentUser(database)))
             }
+            post("/checkout-quote") {
+                val organizationId = parseUuidOrThrow(call.parameters["organizationId"], "organizationId")
+                call.respond(service.checkoutQuote(organizationId, call.receive(), call.currentUser(database)))
+            }
+            get {
+                val organizationId = parseUuidOrThrow(call.parameters["organizationId"], "organizationId")
+                call.respond(service.list(organizationId, call.currentUser(database)))
+            }
             get("/{billingId}") {
                 val organizationId = parseUuidOrThrow(call.parameters["organizationId"], "organizationId")
                 val billingId = parseUuidOrThrow(call.parameters["billingId"], "billingId")
