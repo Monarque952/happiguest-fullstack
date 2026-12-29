@@ -1,5 +1,7 @@
 package com.happiguest.backend.config
 
+import java.net.URI
+
 data class AppConfig(
     val environment: String,
     val port: Int,
@@ -53,6 +55,17 @@ data class AppConfig(
                     ?.toSet()
                     ?: emptySet()
             require("*" !in corsAllowedOrigins) { "CORS_ALLOWED_ORIGINS cannot contain wildcard origins" }
+            val fairScaleBaseUrl = env["FAIRSCALE_BASE_URL"] ?: "https://fairscale.monarquegrp.com"
+            val fairScaleInternalKey = env["FAIRSCALE_INTERNAL_KEY"] ?: ""
+            val fairScaleTenantCode = env["FAIRSCALE_TENANT_CODE"] ?: "happiguest"
+            val fairScaleWebhookSecret = env["FAIRSCALE_WEBHOOK_SECRET"] ?: ""
+            validateFairScaleProductionConfiguration(
+                environment,
+                fairScaleBaseUrl,
+                fairScaleInternalKey,
+                fairScaleTenantCode,
+                fairScaleWebhookSecret,
+            )
             return AppConfig(
                 environment = environment,
                 port = env["PORT"]?.toIntOrNull() ?: 8080,
@@ -75,10 +88,10 @@ data class AppConfig(
                 legacyEventId = env["LEGACY_EVENT_ID"],
                 legacyEventBootstrapConfirm = env["LEGACY_EVENT_BOOTSTRAP_CONFIRM"]?.toBooleanStrictOrNull() ?: false,
                 guestWebOrigin = env["GUEST_WEB_ORIGIN"] ?: "https://invite.happinesskolwezi.com",
-                fairScaleBaseUrl = env["FAIRSCALE_BASE_URL"] ?: "https://fairscale.monarquegrp.com",
-                fairScaleInternalKey = env["FAIRSCALE_INTERNAL_KEY"] ?: "",
-                fairScaleTenantCode = env["FAIRSCALE_TENANT_CODE"] ?: "happiguest",
-                fairScaleWebhookSecret = env["FAIRSCALE_WEBHOOK_SECRET"] ?: "",
+                fairScaleBaseUrl = fairScaleBaseUrl,
+                fairScaleInternalKey = fairScaleInternalKey,
+                fairScaleTenantCode = fairScaleTenantCode,
+                fairScaleWebhookSecret = fairScaleWebhookSecret,
                 unifiedQrEncryptionKey = env["UNIFIED_QR_ENCRYPTION_KEY"] ?: secret,
             )
         }
@@ -91,6 +104,30 @@ data class AppConfig(
             if (!value.isNullOrBlank()) return value
             if ((this["APP_ENV"] ?: "development") == "development") return developmentDefault
             throw IllegalArgumentException("$key must be configured outside development")
+        }
+
+        private fun validateFairScaleProductionConfiguration(
+            environment: String,
+            baseUrl: String,
+            internalKey: String,
+            tenantCode: String,
+            webhookSecret: String,
+        ) {
+            if (environment == "development" || environment == "test") return
+
+            val uri = URI.create(baseUrl.trim())
+            require(uri.scheme == "https" && !uri.host.isNullOrBlank()) {
+                "FAIRSCALE_BASE_URL must be an HTTPS URL outside development and test"
+            }
+            require(internalKey.length >= 32) {
+                "FAIRSCALE_INTERNAL_KEY must contain at least 32 characters outside development and test"
+            }
+            require(tenantCode.matches(Regex("[a-z0-9][a-z0-9_-]{1,63}"))) {
+                "FAIRSCALE_TENANT_CODE has an invalid format"
+            }
+            require(webhookSecret.length >= 32) {
+                "FAIRSCALE_WEBHOOK_SECRET must contain at least 32 characters outside development and test"
+            }
         }
     }
 }
