@@ -138,6 +138,12 @@ E2E, charge, accessibilité, localisation, réseau dégradé, monitoring SLO, ru
 
 **Condition de clôture :** G6 validé avec preuves UQR/NS/CAT, E2E multi-client, charge, SLO, restauration indépendante, réseau de secours, pilote réel, validations juridiques/PSP et décision GO/NO-GO par périmètre. Aucun lancement global ne sera déduit du seul pourcentage.
 
+### F6 — Guest Web / PWA
+
+| Lot | État | Preuve / prochaine condition |
+|---|---|---|
+| F6-01 | `READY_FOR_REVIEW` | Guest Web enrichi avec statut, informations pratiques, politique RSVP et consentement versionné ; tests locaux 4/4, typecheck, lint et build verts. Le parcours reste limité aux contrats publics actuels : sessions publiques et tickets/pass invités nécessitent des endpoints futurs ; E2E navigateur/appareil et preuve de déploiement restent à exécuter. Voir [rapport F6](../superpowers/reports/2026-12-29-f6-guest-web-pwa.md). |
+
 ## Discipline de suivi
 
 1. Une PR par lot testable et réversible.

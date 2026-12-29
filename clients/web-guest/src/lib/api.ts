@@ -1,7 +1,7 @@
 export interface PublicGuest { id: string; name: string; }
 export interface PublicInvitationView {
   accessId: string;
-  event: { name: string; title?: string | null; description?: string | null; startsAt?: string | null; endsAt?: string | null; venue?: string | null; practicalInformation?: string | null; rsvpDeadline?: string | null; dietaryPreferencesEnabled: boolean; accessibilityPreferencesEnabled: boolean; };
+  event: { name: string; title?: string | null; description?: string | null; startsAt?: string | null; endsAt?: string | null; venue?: string | null; practicalInformation?: string | null; rsvpDeadline?: string | null; dietaryPreferencesEnabled: boolean; accessibilityPreferencesEnabled: boolean; rsvpPolicy: "NOT_REQUIRED" | "OPTIONAL" | "REQUIRED"; consentRequired: boolean; consentVersion?: string | null; };
   displayName: string;
   capacity: number;
   guests: PublicGuest[];
@@ -9,7 +9,7 @@ export interface PublicInvitationView {
   confirmedGuestIds: string[];
   preferences: Record<string, string>;
 }
-export interface PublicRsvpResponse { accessId: string; status: "PENDING" | "ACCEPTED" | "DECLINED"; confirmedGuestIds: string[]; preferences: Record<string, string>; version: number; }
+export interface PublicRsvpResponse { accessId: string; status: "PENDING" | "ACCEPTED" | "DECLINED"; confirmedGuestIds: string[]; preferences: Record<string, string>; version: number; consentGiven?: boolean; consentVersion?: string | null; }
 
 export class GuestApiError extends Error {
   constructor(public readonly code: string, message: string, public readonly status: number) { super(message); this.name = "GuestApiError"; }
