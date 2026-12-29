@@ -48,5 +48,18 @@ fun Route.ticketRoutes(
                 mapOf("cancelled" to true),
             )
         }
+        post("/{ticketId}/transfer") {
+            val eventId = parseUuidOrThrow(call.parameters["eventId"], "eventId")
+            call.requireEventPermission(database, EventPermission.MANAGE_EVENT, eventId)
+            call.respond(
+                service.transferTicket(
+                    eventId,
+                    parseUuidOrThrow(call.parameters["ticketId"], "ticketId"),
+                    call.receive(),
+                    call.currentUser(database).id,
+                    call.requestId(),
+                ),
+            )
+        }
     }
 }

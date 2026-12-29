@@ -819,6 +819,43 @@ paths:
       summary: Cancel an unfulfilled ticket order
       parameters: [{ name: eventId, in: path, required: true, schema: { type: string, format: uuid } }, { name: orderId, in: path, required: true, schema: { type: string, format: uuid } }, { $ref: '#/components/parameters/XRequestId' }]
       responses: { '200': { description: Cancelled order }, '409': { $ref: '#/components/responses/Error' } }
+  /api/v1/events/{eventId}/tickets/{ticketId}/transfer:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Transfer an issued ticket when its policy allows it
+      parameters: [{ name: eventId, in: path, required: true, schema: { type: string, format: uuid } }, { name: ticketId, in: path, required: true, schema: { type: string, format: uuid } }, { $ref: '#/components/parameters/XRequestId' }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/TicketTransferRequest' } } } }
+      responses: { '200': { description: Updated ticket, content: { application/json: { schema: { $ref: '#/components/schemas/Ticket' } } } }, '409': { $ref: '#/components/responses/Error' } }
+  /api/v1/events/{eventId}/operations/tasks:
+    get:
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: eventId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Event tasks, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/EventTask' } } } } } }
+    post:
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: eventId, in: path, required: true, schema: { type: string, format: uuid } }, { $ref: '#/components/parameters/XRequestId' }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/EventTaskRequest' } } } }
+      responses: { '200': { description: Created task, content: { application/json: { schema: { $ref: '#/components/schemas/EventTask' } } } } }
+  /api/v1/events/{eventId}/operations/tasks/{taskId}:
+    patch:
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: eventId, in: path, required: true, schema: { type: string, format: uuid } }, { name: taskId, in: path, required: true, schema: { type: string, format: uuid } }, { $ref: '#/components/parameters/XRequestId' }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/EventTaskRequest' } } } }
+      responses: { '200': { description: Updated task, content: { application/json: { schema: { $ref: '#/components/schemas/EventTask' } } } } }
+  /api/v1/events/{eventId}/operations/providers:
+    get: { security: [{ bearerAuth: [] }], parameters: [{ name: eventId, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Providers } } }
+    post: { security: [{ bearerAuth: [] }], parameters: [{ name: eventId, in: path, required: true, schema: { type: string, format: uuid } }, { $ref: '#/components/parameters/XRequestId' }], requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/EventProviderRequest' } } } }, responses: { '200': { description: Created provider } } }
+  /api/v1/events/{eventId}/operations/resources:
+    get: { security: [{ bearerAuth: [] }], parameters: [{ name: eventId, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Resources } } }
+    post: { security: [{ bearerAuth: [] }], parameters: [{ name: eventId, in: path, required: true, schema: { type: string, format: uuid } }, { $ref: '#/components/parameters/XRequestId' }], requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/EventResourceRequest' } } } }, responses: { '200': { description: Created resource } } }
+  /api/v1/events/{eventId}/operations/reservations:
+    get: { security: [{ bearerAuth: [] }], parameters: [{ name: eventId, in: path, required: true, schema: { type: string, format: uuid } }], responses: { '200': { description: Resource reservations } } }
+    post: { security: [{ bearerAuth: [] }], parameters: [{ name: eventId, in: path, required: true, schema: { type: string, format: uuid } }, { $ref: '#/components/parameters/XRequestId' }], requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ResourceReservationRequest' } } } }, responses: { '200': { description: Created reservation } } }
+  /api/v1/events/{eventId}/operations/summary:
+    get:
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: eventId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Operational summary, content: { application/json: { schema: { $ref: '#/components/schemas/OperationsSummary' } } } } }
   /api/v1/organizations/{organizationId}/billing/checkout:
     post:
       security: [{ bearerAuth: [] }]
@@ -1004,13 +1041,13 @@ components:
     AccessDecision:
       type: object
       required: [decision]
-      properties: { decision: { type: string, enum: [ADMIT, DENY, REVIEW] }, invitationId: { type: string, format: uuid, nullable: true }, displayName: { type: string, nullable: true }, invitationStatus: { type: string, nullable: true }, rsvpStatus: { type: string, nullable: true }, capacity: { type: integer, nullable: true }, admittedCount: { type: integer, nullable: true }, remainingCount: { type: integer, nullable: true }, reason: { type: string, nullable: true } }
+      properties: { decision: { type: string, enum: [ADMIT, DENY, REVIEW] }, invitationId: { type: string, format: uuid, nullable: true }, ticketId: { type: string, format: uuid, nullable: true }, credentialType: { type: string, enum: [INVITATION, TICKET], nullable: true }, displayName: { type: string, nullable: true }, invitationStatus: { type: string, nullable: true }, rsvpStatus: { type: string, nullable: true }, capacity: { type: integer, nullable: true }, admittedCount: { type: integer, nullable: true }, remainingCount: { type: integer, nullable: true }, reason: { type: string, nullable: true } }
     TicketCategoryRequest:
       type: object
       required: [code, name, kind, currency, priceMinor]
-      properties: { code: { type: string, pattern: '^[A-Z0-9_-]{2,60}$' }, name: { type: string }, kind: { type: string, enum: [FREE, PAID, VIP, EARLY_BIRD] }, currency: { type: string, minLength: 3, maxLength: 3 }, priceMinor: { type: integer, minimum: 0 }, capacity: { type: integer, minimum: 1, nullable: true }, saleStartsAt: { type: string, format: date-time, nullable: true }, saleEndsAt: { type: string, format: date-time, nullable: true }, status: { type: string, enum: [DRAFT, PUBLISHED, PAUSED, CLOSED] } }
+      properties: { code: { type: string, pattern: '^[A-Z0-9_-]{2,60}$' }, name: { type: string }, kind: { type: string, enum: [FREE, PAID, VIP, EARLY_BIRD] }, currency: { type: string, minLength: 3, maxLength: 3 }, priceMinor: { type: integer, minimum: 0 }, capacity: { type: integer, minimum: 1, nullable: true }, saleStartsAt: { type: string, format: date-time, nullable: true }, saleEndsAt: { type: string, format: date-time, nullable: true }, status: { type: string, enum: [DRAFT, PUBLISHED, PAUSED, CLOSED] }, transferPolicy: { type: string, enum: [NON_TRANSFERABLE, ALLOWED], default: NON_TRANSFERABLE } }
     TicketCategory:
-      allOf: [{ $ref: '#/components/schemas/TicketCategoryRequest' }, { type: object, required: [id, eventId, reservedCount, issuedCount], properties: { id: { type: string, format: uuid }, eventId: { type: string, format: uuid }, reservedCount: { type: integer }, issuedCount: { type: integer } } }]
+      allOf: [{ $ref: '#/components/schemas/TicketCategoryRequest' }, { type: object, required: [id, eventId, reservedCount, issuedCount], properties: { id: { type: string, format: uuid }, eventId: { type: string, format: uuid }, reservedCount: { type: integer }, issuedCount: { type: integer }, transferPolicy: { type: string, enum: [NON_TRANSFERABLE, ALLOWED] } } }]
     TicketOrderLineRequest:
       type: object
       required: [categoryId, quantity]
@@ -1022,11 +1059,37 @@ components:
     Ticket:
       type: object
       required: [id, categoryId, publicReference, status, issuedAt]
-      properties: { id: { type: string, format: uuid }, categoryId: { type: string, format: uuid }, publicReference: { type: string }, status: { type: string, enum: [ISSUED, CANCELLED, REFUNDED, REVOKED, USED] }, issuedAt: { type: string, format: date-time } }
+      properties: { id: { type: string, format: uuid }, categoryId: { type: string, format: uuid }, publicReference: { type: string }, status: { type: string, enum: [ISSUED, CANCELLED, REFUNDED, REVOKED, USED] }, issuedAt: { type: string, format: date-time }, credentialUrl: { type: string, format: uri, nullable: true, description: Sensitive opaque UQR returned only at authorized issuance } }
     TicketOrder:
       type: object
       required: [id, eventId, status, currency, totalMinor, tickets]
       properties: { id: { type: string, format: uuid }, eventId: { type: string, format: uuid }, status: { type: string, enum: [PENDING, COMPLIMENTARY, PAID, CANCELLED, EXPIRED, REFUNDED, CHARGEBACK] }, currency: { type: string }, totalMinor: { type: integer, minimum: 0 }, expiresAt: { type: string, format: date-time, nullable: true }, tickets: { type: array, items: { $ref: '#/components/schemas/Ticket' } } }
+    TicketTransferRequest:
+      type: object
+      required: [holderName]
+      properties: { holderName: { type: string, minLength: 1, maxLength: 160 }, holderEmail: { type: string, format: email, nullable: true } }
+    EventTaskRequest:
+      type: object
+      required: [title]
+      properties: { title: { type: string, minLength: 1, maxLength: 200 }, description: { type: string, nullable: true }, status: { type: string, enum: [TODO, IN_PROGRESS, DONE, BLOCKED] }, priority: { type: string, enum: [LOW, NORMAL, HIGH, URGENT] }, dueAt: { type: string, format: date-time, nullable: true }, assigneeUserId: { type: string, format: uuid, nullable: true } }
+    EventTask:
+      allOf: [{ $ref: '#/components/schemas/EventTaskRequest' }, { type: object, required: [id, eventId], properties: { id: { type: string, format: uuid }, eventId: { type: string, format: uuid } } }]
+    EventProviderRequest:
+      type: object
+      required: [name, category]
+      properties: { name: { type: string }, category: { type: string }, contactName: { type: string, nullable: true }, contactPhone: { type: string, nullable: true }, contactEmail: { type: string, format: email, nullable: true }, status: { type: string, enum: [PLANNED, CONFIRMED, CANCELLED] }, notes: { type: string, nullable: true } }
+    EventResourceRequest:
+      type: object
+      required: [name, kind, capacity, currency]
+      properties: { name: { type: string }, kind: { type: string }, capacity: { type: integer, minimum: 1 }, currency: { type: string, minLength: 3, maxLength: 3 }, unitCostMinor: { type: integer, minimum: 0 }, status: { type: string, enum: [AVAILABLE, PAUSED, RETIRED] } }
+    ResourceReservationRequest:
+      type: object
+      required: [requestKey, resourceId, quantity, startsAt, endsAt]
+      properties: { requestKey: { type: string }, resourceId: { type: string, format: uuid }, providerId: { type: string, format: uuid, nullable: true }, quantity: { type: integer, minimum: 1 }, startsAt: { type: string, format: date-time }, endsAt: { type: string, format: date-time }, status: { type: string, enum: [REQUESTED, CONFIRMED] } }
+    OperationsSummary:
+      type: object
+      required: [tasksTodo, tasksInProgress, tasksDone, providersConfirmed, activeResources, reservationsRequested, reservationsConfirmed, ticketsIssued, ticketsUsed, ticketsRevoked]
+      properties: { tasksTodo: { type: integer }, tasksInProgress: { type: integer }, tasksDone: { type: integer }, providersConfirmed: { type: integer }, activeResources: { type: integer }, reservationsRequested: { type: integer }, reservationsConfirmed: { type: integer }, ticketsIssued: { type: integer }, ticketsUsed: { type: integer }, ticketsRevoked: { type: integer } }
     PublicRsvpSummary:
       type: object
       required: [invitationsTotal, pending, accepted, declined, confirmedGuests]

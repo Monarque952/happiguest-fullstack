@@ -4,6 +4,7 @@ import com.happiguest.backend.audit.writeAudit
 import com.happiguest.backend.common.ApiException
 import com.happiguest.backend.common.ErrorCode
 import com.happiguest.backend.database.DatabaseFactory
+import com.happiguest.backend.publicrsvp.InvitationAccessToken
 import java.sql.Connection
 import java.sql.Timestamp
 import java.time.Instant
@@ -12,6 +13,7 @@ import java.util.UUID
 /** P5 ticketing state machine. Paid tickets are never issued by this service without a verified provider settlement. */
 class TicketService(
     private val database: DatabaseFactory,
+    private val guestWebOrigin: String,
 ) {
     fun createCategory(
         eventId: UUID,
@@ -24,7 +26,7 @@ class TicketService(
             val normalized = normalizeCategory(request)
             val id = UUID.randomUUID()
             try {
-                prepareStatement("INSERT INTO ticket_categories(id,event_id,organization_id,code,name,kind,currency,price_minor,capacity,sale_starts_at,sale_ends_at,status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)").use {
+                prepareStatement("INSERT INTO ticket_categories(id,event_id,organization_id,code,name,kind,currency,price_minor,capacity,sale_starts_at,sale_ends_at,status,transfer_policy) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)").use {
                     it.setObject(1, id)
                     it.setObject(2, eventId)
                     it.setObject(3, organizationId)
@@ -37,6 +39,7 @@ class TicketService(
                     it.setObject(10, normalized.saleStartsAt?.let(Timestamp::from))
                     it.setObject(11, normalized.saleEndsAt?.let(Timestamp::from))
                     it.setString(12, normalized.status)
+                    it.setString(13, normalized.transferPolicy)
                     it.executeUpdate()
                 }
             } catch (error: java.sql.SQLException) {
@@ -111,6 +114,7 @@ class TicketService(
                 it.setString(8, status)
                 it.executeUpdate()
             }
+            val credentials = mutableMapOf<UUID, String>()
             categoryRows.forEach { (category, quantity) ->
                 prepareStatement("UPDATE ticket_categories SET reserved_count=reserved_count+?, updated_at=CURRENT_TIMESTAMP WHERE id=?").use {
                     it.setInt(1, quantity)
@@ -128,10 +132,10 @@ class TicketService(
                     it.setLong(7, Math.multiplyExact(category.priceMinor, quantity.toLong()))
                     it.executeUpdate()
                 }
-                if (status == "COMPLIMENTARY") issueTickets(this, lineId, eventId, category.id, quantity)
+                if (status == "COMPLIMENTARY") credentials.putAll(issueTickets(this, lineId, eventId, category.id, quantity))
             }
             writeAudit(actor, "TICKET_ORDER_CREATED", "TICKET_ORDER", orderId, requestId = requestId, eventId = eventId)
-            readOrder(this, orderId)!!
+            readOrder(this, orderId, credentials)!!
         }
 
     fun orders(eventId: UUID): List<TicketOrderView> =
@@ -174,6 +178,38 @@ class TicketService(
         }
         writeAudit(actor, "TICKET_ORDER_CANCELLED", "TICKET_ORDER", orderId, requestId = requestId, eventId = eventId)
     }
+
+    fun transferTicket(
+        eventId: UUID,
+        ticketId: UUID,
+        request: TicketTransferRequest,
+        actor: UUID,
+        requestId: String,
+    ): TicketView =
+        database.transaction {
+            val cleanName = request.holderName.trim()
+            if (cleanName.isBlank() || cleanName.length > 160) throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Nom du titulaire invalide.")
+            if (request.holderEmail != null && (request.holderEmail.length > 320 || !request.holderEmail.contains("@"))) throw ApiException(400, ErrorCode.VALIDATION_ERROR, "E-mail du titulaire invalide.")
+            val policy =
+                prepareStatement("SELECT c.transfer_policy,t.status FROM event_tickets t JOIN ticket_categories c ON c.id=t.category_id WHERE t.id=? AND t.event_id=? FOR UPDATE").use {
+                    it.setObject(1, ticketId)
+                    it.setObject(2, eventId)
+                    it.executeQuery().use { rows ->
+                        if (!rows.next()) throw ApiException(404, ErrorCode.NOT_FOUND, "Billet introuvable.")
+                        rows.getString(1) to rows.getString(2)
+                    }
+                }
+            if (policy.first != "ALLOWED") throw ApiException(409, ErrorCode.CONFLICT, "Le transfert n'est pas autorisé pour ce billet.")
+            if (policy.second != "ISSUED") throw ApiException(409, ErrorCode.CONFLICT, "Ce billet n'est plus transférable.")
+            prepareStatement("UPDATE event_tickets SET holder_name=?,holder_email=?,transfer_count=transfer_count+1 WHERE id=?").use {
+                it.setString(1, cleanName)
+                it.setString(2, request.holderEmail?.trim())
+                it.setObject(3, ticketId)
+                it.executeUpdate()
+            }
+            writeAudit(actor, "TICKET_TRANSFERRED", "TICKET", ticketId, requestId = requestId, eventId = eventId)
+            readTicket(this, ticketId)!!
+        }
 
     /** Called only by a verified provider webhook/reconciliation worker, never by a browser callback. */
     fun confirmPaidOrder(
@@ -267,15 +303,27 @@ class TicketService(
         eventId: UUID,
         categoryId: UUID,
         quantity: Int,
-    ) {
+    ): Map<UUID, String> {
+        val credentials = mutableMapOf<UUID, String>()
         repeat(quantity) {
-            connection.prepareStatement("INSERT INTO event_tickets(id,order_line_id,event_id,category_id,public_reference,status) VALUES (?,?,?,?,?, 'ISSUED')").use { statement ->
+            connection.prepareStatement("INSERT INTO event_tickets(id,order_line_id,event_id,category_id,public_reference,status) VALUES (?,?,?,?,?, 'ISSUED') RETURNING id").use { statement ->
                 statement.setObject(1, UUID.randomUUID())
                 statement.setObject(2, lineId)
                 statement.setObject(3, eventId)
                 statement.setObject(4, categoryId)
-                statement.setString(5, "T-${UUID.randomUUID().toString().replace("-","").take(20).uppercase()}")
-                statement.executeUpdate()
+                statement.setString(5, "T-${UUID.randomUUID().toString().replace("-", "").take(20).uppercase()}")
+                statement.executeQuery().use { rows ->
+                    rows.next()
+                    val ticketId = rows.getObject(1, UUID::class.java)
+                    val token = InvitationAccessToken.generate()
+                    connection.prepareStatement("INSERT INTO ticket_access_tokens(id,ticket_id,token_hash) VALUES (?,?,?)").use { tokenStatement ->
+                        tokenStatement.setObject(1, UUID.randomUUID())
+                        tokenStatement.setObject(2, ticketId)
+                        tokenStatement.setString(3, token.hash)
+                        tokenStatement.executeUpdate()
+                    }
+                    credentials[ticketId] = "$guestWebOrigin/i/${token.raw}"
+                }
             }
         }
         connection.prepareStatement("UPDATE ticket_categories SET issued_count=issued_count+?,updated_at=CURRENT_TIMESTAMP WHERE id=?").use {
@@ -283,11 +331,13 @@ class TicketService(
             it.setObject(2, categoryId)
             it.executeUpdate()
         }
+        return credentials
     }
 
     private fun readOrder(
         connection: Connection,
         id: UUID,
+        credentials: Map<UUID, String> = emptyMap(),
     ): TicketOrderView? =
         connection.prepareStatement("SELECT id,event_id,status,currency,total_minor,expires_at FROM ticket_orders WHERE id=?").use {
             it.setObject(1, id)
@@ -313,6 +363,7 @@ class TicketService(
                                                     r.getString(3),
                                                     r.getString(4),
                                                     r.getTimestamp(5).toInstant().toString(),
+                                                    credentials[r.getObject(1, UUID::class.java)],
                                                 ),
                                             )
                                         }
@@ -363,7 +414,19 @@ class TicketService(
             getTimestamp("sale_starts_at")?.toInstant()?.toString(),
             getTimestamp("sale_ends_at")?.toInstant()?.toString(),
             getString("status"),
+            getString("transfer_policy"),
         )
+
+    private fun readTicket(
+        connection: Connection,
+        ticketId: UUID,
+    ): TicketView? =
+        connection.prepareStatement("SELECT id,category_id,public_reference,status,issued_at FROM event_tickets WHERE id=?").use {
+            it.setObject(1, ticketId)
+            it.executeQuery().use { rows ->
+                if (!rows.next()) null else TicketView(rows.getObject(1, UUID::class.java).toString(), rows.getObject(2, UUID::class.java).toString(), rows.getString(3), rows.getString(4), rows.getTimestamp(5).toInstant().toString())
+            }
+        }
 
     private data class CategoryRow(
         val id: UUID,
@@ -428,6 +491,7 @@ class TicketService(
         val saleStartsAt: Instant?,
         val saleEndsAt: Instant?,
         val status: String,
+        val transferPolicy: String,
     )
 
     private fun normalizeCategory(request: TicketCategoryRequest): NormalizedCategory {
@@ -442,7 +506,8 @@ class TicketService(
             request.priceMinor < 0 ||
             request.capacity == 0 ||
             request.capacity ?: 1 < 0 ||
-            status !in setOf("DRAFT", "PUBLISHED", "PAUSED", "CLOSED")
+            status !in setOf("DRAFT", "PUBLISHED", "PAUSED", "CLOSED") ||
+            request.transferPolicy.trim().uppercase() !in setOf("NON_TRANSFERABLE", "ALLOWED")
         ) {
             throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Catégorie de billet invalide.")
         }
@@ -470,6 +535,7 @@ class TicketService(
             start,
             end,
             status,
+            request.transferPolicy.trim().uppercase(),
         )
     }
 

@@ -13,6 +13,7 @@ data class TicketCategoryRequest(
     val saleStartsAt: String? = null,
     val saleEndsAt: String? = null,
     val status: String = "DRAFT",
+    val transferPolicy: String = "NON_TRANSFERABLE",
 )
 
 @Serializable
@@ -30,6 +31,7 @@ data class TicketCategoryView(
     val saleStartsAt: String? = null,
     val saleEndsAt: String? = null,
     val status: String,
+    val transferPolicy: String,
 )
 
 @Serializable
@@ -51,6 +53,7 @@ data class TicketView(
     val publicReference: String,
     val status: String,
     val issuedAt: String,
+    val credentialUrl: String? = null,
 )
 
 @Serializable
@@ -67,4 +70,18 @@ data class TicketOrderView(
 @Serializable
 data class TicketOrderStatusRequest(
     val reason: String? = null,
+)
+
+@Serializable
+data class TicketTransferRequest(
+    val holderName: String,
+    val holderEmail: String? = null,
+)
+
+@Serializable
+data class TicketCheckInResponse(
+    val checkInId: String,
+    val ticketId: String,
+    val status: String,
+    val createdAt: String,
 )

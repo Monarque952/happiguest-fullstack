@@ -68,4 +68,6 @@ data class AccessDecision(
     val admittedCount: Int? = null,
     val remainingCount: Int? = null,
     val reason: String? = null,
+    val ticketId: String? = null,
+    val credentialType: String? = null,
 )
