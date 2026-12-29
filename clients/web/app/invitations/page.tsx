@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query';
-import { Plus, RefreshCw, Mail } from 'lucide-react';
+import { Plus, RefreshCw, Mail, Upload } from 'lucide-react';
 import { invitationsService } from '@/lib/api/invitations.service';
 import { Invitation } from '@/types/invitation.types';
 import { AppLayout } from '@/components/layout/app-layout';
@@ -18,6 +18,7 @@ import { StateEmpty } from '@/components/ui/state-empty';
 import { ConfirmActionPanel } from '@/components/ui/confirm-action-panel';
 import { useAuth } from '@/context/auth-context';
 import { useEvent } from '@/context/event-context';
+import { InvitationAnalyticsPanel } from '@/components/invitations/invitation-analytics-panel';
 
 export default function InvitationsPage() {
   const queryClient = useQueryClient();
@@ -138,11 +139,20 @@ export default function InvitationsPage() {
                 Créer une invitation
               </Link>
             )}
+            <Link
+              href="/invitations/import"
+              className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--hg-line)] bg-white px-3.5 py-1.5 text-xs font-semibold text-[var(--hg-muted)] hover:border-[var(--hg-brand)] hover:bg-[var(--hg-brand-soft)] hover:text-[var(--hg-ink)] sm:w-auto"
+            >
+              <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+              Importer un CSV
+            </Link>
           </div>
         }
       />
 
       <div className="mt-6 space-y-4">
+          {currentEvent && <InvitationAnalyticsPanel key={currentEvent.eventId} eventId={currentEvent.eventId} />}
+
         {/* Filters */}
         <InvitationFilters
           initialQuery={searchQuery}
