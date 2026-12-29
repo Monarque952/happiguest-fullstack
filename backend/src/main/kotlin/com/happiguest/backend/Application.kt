@@ -37,7 +37,9 @@ import com.happiguest.backend.onboarding.OnboardingService
 import com.happiguest.backend.onboarding.SmtpContactDelivery
 import com.happiguest.backend.onboarding.onboardingRoutes
 import com.happiguest.backend.operations.EventPlanningService
+import com.happiguest.backend.operations.P5OperationsService
 import com.happiguest.backend.operations.eventPlanningRoutes
+import com.happiguest.backend.operations.p5OperationsRoutes
 import com.happiguest.backend.organizations.JdbcOrganizationService
 import com.happiguest.backend.organizations.organizationRoutes
 import com.happiguest.backend.platform.LegacyEventBootstrap
@@ -48,6 +50,9 @@ import com.happiguest.backend.statistics.StatisticsService
 import com.happiguest.backend.statistics.statisticsRoutes
 import com.happiguest.backend.tables.TableService
 import com.happiguest.backend.tables.tableRoutes
+import com.happiguest.backend.tickets.TicketCheckInService
+import com.happiguest.backend.tickets.TicketService
+import com.happiguest.backend.tickets.ticketRoutes
 import com.happiguest.backend.unifiedqr.UnifiedQrCrypto
 import com.happiguest.backend.unifiedqr.UnifiedQrService
 import com.happiguest.backend.users.UserService
@@ -190,6 +195,7 @@ fun Application.module(
         organizerPublicRsvpRoutes(publicRsvpService, database, unifiedQrService)
         val sandboxEnabled = config.environment == "test" && System.getenv("COMMERCE_SANDBOX_ENABLED") == "true"
         commerceRoutes(CommerceService(database, sandboxEnabled), database)
+        ticketRoutes(TicketService(database, config.guestWebOrigin), database)
         featureFlagRoutes(FeatureFlagService(database), database)
         if (sandboxEnabled) {
             val secret = System.getenv("COMMERCE_SANDBOX_WEBHOOK_SECRET")
@@ -200,13 +206,14 @@ fun Application.module(
         tableRoutes(tableService, database, legacyEventId)
         invitationRoutes(invitationService, database, legacyEventId)
         invitationImportRoutes(database, unifiedQrService)
-        accessRoutes(accessControlService, checkInService, database)
+        accessRoutes(accessControlService, checkInService, TicketCheckInService(database, accessControlService), database)
         checkInRoutes(checkInService, database, legacyEventId)
         userRoutes(userService, database)
         auditRoutes(auditService, database, legacyEventId)
         statisticsRoutes(statisticsService, database, legacyEventId)
         membershipRoutes(membershipService, database)
         eventPlanningRoutes(eventPlanningService, database)
+        p5OperationsRoutes(P5OperationsService(database), database)
         organizationRoutes(organizationService, eventService, database)
         eventRoutes(eventService, database)
         fairScaleRoutes(fairScale, database)

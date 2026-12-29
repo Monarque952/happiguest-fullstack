@@ -206,9 +206,29 @@ class AccessControlService(
         body: AccessResolveRequest,
     ): AccessDecision =
         database.transaction {
-            val invitationId = resolveInvitation(this, eventId, body.qrContent)
-            evaluate(eventId, invitationId, body.sessionId, body.gateId)
+            val invitationId = runCatching { resolveInvitation(this, eventId, body.qrContent) }.getOrNull()
+            if (invitationId != null) {
+                evaluate(eventId, invitationId, body.sessionId, body.gateId)
+            } else {
+                val ticketId = resolveTicket(this, eventId, body.qrContent)
+                evaluateTicket(eventId, ticketId, body.sessionId, body.gateId)
+            }
         }
+
+    fun requireTicketContext(
+        connection: Connection,
+        eventId: UUID,
+        ticketId: UUID,
+        sessionId: String?,
+        gateId: String?,
+    ) {
+        connection.prepareStatement("SELECT 1 FROM event_tickets WHERE id=? AND event_id=? AND status='ISSUED' FOR SHARE").use {
+            it.setObject(1, ticketId)
+            it.setObject(2, eventId)
+            it.executeQuery().use { rows -> if (!rows.next()) throw ApiException(409, ErrorCode.INVITATION_NOT_AVAILABLE, "Billet absent, utilisé ou révoqué.") }
+        }
+        validateTicketContext(connection, eventId, sessionId, gateId)
+    }
 
     fun requireContext(
         connection: Connection,
@@ -325,6 +345,70 @@ class AccessControlService(
                     if (rows.next()) rows.getObject(1, UUID::class.java) else throw ApiException(404, ErrorCode.UNKNOWN_INVITATION, "QR UQR inconnu, révoqué ou hors événement.")
                 }
             }
+    }
+
+    private fun resolveTicket(
+        connection: Connection,
+        eventId: UUID,
+        qrContent: String,
+    ): UUID {
+        val token = parseCanonicalToken(qrContent)
+        return connection
+            .prepareStatement(
+                "SELECT t.id FROM ticket_access_tokens a " +
+                    "JOIN event_tickets t ON t.id=a.ticket_id " +
+                    "JOIN ticket_order_lines l ON l.id=t.order_line_id " +
+                    "JOIN ticket_orders o ON o.id=l.order_id " +
+                    "WHERE a.token_hash=? AND a.revoked_at IS NULL AND t.event_id=? " +
+                    "AND t.status='ISSUED' AND o.status IN ('PAID','COMPLIMENTARY')",
+            ).use {
+                it.setString(1, InvitationAccessToken.hash(token))
+                it.setObject(2, eventId)
+                it.executeQuery().use { rows -> if (rows.next()) rows.getObject(1, UUID::class.java) else throw ApiException(404, ErrorCode.UNKNOWN_INVITATION, "QR ticket inconnu, révoqué ou hors événement.") }
+            }
+    }
+
+    private fun Connection.evaluateTicket(
+        eventId: UUID,
+        ticketId: UUID,
+        sessionId: String?,
+        gateId: String?,
+    ): AccessDecision {
+        val ticket =
+            prepareStatement("SELECT t.status,c.name FROM event_tickets t JOIN ticket_categories c ON c.id=t.category_id WHERE t.id=? AND t.event_id=?").use {
+                it.setObject(1, ticketId)
+                it.setObject(2, eventId)
+                it.executeQuery().use { rows -> if (!rows.next()) throw ApiException(404, ErrorCode.UNKNOWN_INVITATION, "Billet introuvable.") else rows.getString(1) to rows.getString(2) }
+            }
+        if (ticket.first != "ISSUED") return AccessDecision("DENY", ticketId = ticketId.toString(), credentialType = "TICKET", displayName = ticket.second, invitationStatus = ticket.first, reason = "Billet utilisé, annulé ou révoqué.")
+        validateTicketContext(this, eventId, sessionId, gateId)
+        return AccessDecision("ADMIT", ticketId = ticketId.toString(), credentialType = "TICKET", displayName = ticket.second, invitationStatus = ticket.first, capacity = 1, admittedCount = 0, remainingCount = 1)
+    }
+
+    private fun validateTicketContext(
+        connection: Connection,
+        eventId: UUID,
+        sessionId: String?,
+        gateId: String?,
+    ) {
+        val session = sessionId?.let { runCatching { UUID.fromString(it) }.getOrElse { throw ApiException(400, ErrorCode.VALIDATION_ERROR, "sessionId invalide.") } }
+        val gate = gateId?.let { runCatching { UUID.fromString(it) }.getOrElse { throw ApiException(400, ErrorCode.VALIDATION_ERROR, "gateId invalide.") } }
+        if (session == null && gate == null) return
+        if (session == null || gate == null) throw ApiException(400, ErrorCode.VALIDATION_ERROR, "sessionId et gateId doivent être fournis ensemble.")
+        val validGate =
+            connection.prepareStatement("SELECT 1 FROM access_gates g JOIN access_zones z ON z.id=g.zone_id WHERE g.id=? AND z.event_id=? AND g.status='ACTIVE' AND z.status='ACTIVE'").use {
+                it.setObject(1, gate)
+                it.setObject(2, eventId)
+                it.executeQuery().use { rows -> rows.next() }
+            }
+        if (!validGate) throw ApiException(403, ErrorCode.EVENT_ACCESS_DENIED, "Porte inactive ou étrangère à l’événement.")
+        val validSession =
+            connection.prepareStatement("SELECT 1 FROM event_sessions WHERE id=? AND event_id=? AND status='SCHEDULED' AND starts_at <= CURRENT_TIMESTAMP AND ends_at >= CURRENT_TIMESTAMP").use {
+                it.setObject(1, session)
+                it.setObject(2, eventId)
+                it.executeQuery().use { rows -> rows.next() }
+            }
+        if (!validSession) throw ApiException(409, ErrorCode.EVENT_NOT_OPERATIONAL, "Session absente, annulée ou hors horaire.")
     }
 
     private fun parseCanonicalToken(content: String): String {

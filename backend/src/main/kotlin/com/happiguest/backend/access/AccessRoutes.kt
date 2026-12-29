@@ -10,6 +10,7 @@ import com.happiguest.backend.common.requireEventPermission
 import com.happiguest.backend.common.requireRole
 import com.happiguest.backend.database.DatabaseFactory
 import com.happiguest.backend.memberships.EventPermission
+import com.happiguest.backend.tickets.TicketCheckInService
 import io.ktor.server.auth.authenticate
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
@@ -24,6 +25,7 @@ import java.util.UUID
 fun Route.accessRoutes(
     service: AccessControlService,
     checkInService: CheckInService,
+    ticketCheckInService: TicketCheckInService,
     database: DatabaseFactory,
 ) = authenticate("auth-jwt") {
     route("/api/v1/events/{eventId}/access") {
@@ -88,7 +90,11 @@ fun Route.accessRoutes(
             call.requireEventPermission(database, EventPermission.CHECK_IN, eventId)
             val body = call.receive<AccessCheckInRequest>()
             val resolved = service.resolve(eventId, AccessResolveRequest(body.qrContent, body.sessionId, body.gateId))
-            if (resolved.decision != "ADMIT" || resolved.invitationId == null) {
+            if (resolved.decision != "ADMIT") {
+                call.respond(resolved)
+            } else if (resolved.ticketId != null) {
+                call.respond(ticketCheckInService.checkIn(eventId, UUID.fromString(resolved.ticketId), UUID.fromString(actor), body.sessionId, body.gateId, body.deviceId, body.clientRequestId, call.requestId()))
+            } else if (resolved.invitationId == null) {
                 call.respond(resolved)
             } else {
                 call.respond(checkInService.checkIn(CheckInRequest(resolved.invitationId, body.persons, body.deviceId, body.clientRequestId, body.sessionId, body.gateId, body.qrContent), UUID.fromString(actor), call.requestId(), eventId))
