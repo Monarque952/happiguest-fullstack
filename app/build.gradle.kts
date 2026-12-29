@@ -12,8 +12,8 @@ android {
     applicationId = "com.happiguest.app"
     minSdk = 24
     targetSdk = 36
-    versionCode = 4
-    versionName = "1.1.2"
+    versionCode = 6
+    versionName = "1.1.4"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     val configuredApiUrl = providers.gradleProperty("HAPPIGUEST_API_BASE_URL").orElse("").get()
@@ -38,7 +38,8 @@ android {
       signingConfig = signingConfigs.getByName("release")
     }
     debug {
-      // Standard Android debug signing behavior
+      // Isolate device qualification from the release-signed production app.
+      applicationIdSuffix = ".preview"
     }
   }
   compileOptions {
