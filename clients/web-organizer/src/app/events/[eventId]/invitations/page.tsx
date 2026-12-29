@@ -1,6 +1,7 @@
 "use client";
 
-import { RefreshCw, Search } from "lucide-react";
+import Link from "next/link";
+import { RefreshCw, Search, Upload } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -107,7 +108,7 @@ export default function InvitationsPage({ params }: { params: Promise<{ eventId:
 
   const isEditing = Boolean(editing);
   return <div>
-    <div className="mb-8 flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--accent)]">Préparation</p><h1 className="mt-3 text-3xl font-semibold tracking-tight">Invitations</h1><p className="mt-2 text-sm text-[var(--muted)]">Retrouvez les invités et l’état de chaque invitation.</p></div>{eventId && <Button variant="ghost" size="sm" onClick={() => void load(eventId, query)}><RefreshCw size={15} /> Actualiser</Button>}</div>
+    <div className="mb-8 flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--accent)]">Préparation</p><h1 className="mt-3 text-3xl font-semibold tracking-tight">Invitations</h1><p className="mt-2 text-sm text-[var(--muted)]">Retrouvez les invités et l’état de chaque invitation.</p></div><div className="flex flex-wrap gap-2">{eventId && <Link href={`/events/${eventId}/invitations/import`}><Button type="button" variant="secondary"><Upload size={15} /> Importer un CSV</Button></Link>}{eventId && <Button variant="ghost" size="sm" onClick={() => void load(eventId, query)}><RefreshCw size={15} /> Actualiser</Button>}</div></div>
     {error && <Alert tone="danger" className="mb-6"><div className="flex flex-wrap items-center justify-between gap-3"><span>{error}</span>{eventId && <Button variant="secondary" size="sm" onClick={() => void load(eventId, query)}>Réessayer</Button>}</div></Alert>}
     {notice && <Alert tone="success" className="mb-6">{notice}</Alert>}
     <form className="mb-7 grid gap-3 border-y border-[var(--line)] py-5 md:grid-cols-2" onSubmit={(event) => { event.preventDefault(); void (isEditing ? updateInvitation() : createInvitation()); }}>
