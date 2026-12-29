@@ -1,8 +1,8 @@
 # 50 — F1 : état du socle frontend Web
 
-**Statut :** `READY_FOR_REVIEW` pour le socle technique  
-**Branche :** `feat/f1-web-design-system`  
-**Périmètre livré :** Opérations, Organisateur et Guest Web  
+**Statut :** `READY_FOR_REVIEW` pour le socle technique
+**Branche :** `feat/f1-web-design-system`
+**Périmètre livré :** Opérations, Organisateur et Guest Web
 **Site public :** inchangé
 
 ## Livré

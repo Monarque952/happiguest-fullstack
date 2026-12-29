@@ -1,6 +1,6 @@
 # 47 — F0 : contrat de capabilities frontend Web
 
-**Statut :** `READY_FOR_REVIEW` — contrat de travail frontend, à aligner avec les claims réellement émis par le backend  
+**Statut :** `READY_FOR_REVIEW` — contrat de travail frontend, à aligner avec les claims réellement émis par le backend
 **Référence :** [46 — baseline et traçabilité](46-F0-FRONTEND-BASELINE-TRACEABILITY.md)
 
 ## Règle d’autorité

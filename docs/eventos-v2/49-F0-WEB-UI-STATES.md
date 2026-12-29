@@ -1,6 +1,6 @@
 # 49 — F0 : registre des états UI frontend Web
 
-**Statut :** `READY_FOR_REVIEW` — convention commune à implémenter et tester  
+**Statut :** `READY_FOR_REVIEW` — convention commune à implémenter et tester
 **Référence :** [46 — baseline et traçabilité](46-F0-FRONTEND-BASELINE-TRACEABILITY.md)
 
 ## États obligatoires de tout écran métier

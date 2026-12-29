@@ -32,4 +32,3 @@ norme QR unifiée.
 - audit visuel réel du login et du poste de contrôle dans Edge ;
 - rapport F2 avec limites explicites si un parcours authentifié ne peut pas être
   exercé sans session de test.
-

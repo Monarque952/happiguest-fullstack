@@ -97,4 +97,3 @@
 - [ ] Document commands actually executed, results, skipped visual checks and remaining responsive/a11y evidence.
 - [ ] Perform a fresh whole-branch review before merge.
 - [ ] Commit the F1 verification report.
-

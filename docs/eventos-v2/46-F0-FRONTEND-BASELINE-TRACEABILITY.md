@@ -1,8 +1,8 @@
 # 46 — F0 : baseline et traçabilité du frontend Web
 
-**Statut :** `READY_FOR_REVIEW` pour l’inventaire documentaire  
-**Date :** 29 décembre 2026  
-**Commit audité :** `main@77e3b6415a3fa759ca9d8df7f4072176cae6586c`  
+**Statut :** `READY_FOR_REVIEW` pour l’inventaire documentaire
+**Date :** 29 décembre 2026
+**Commit audité :** `main@77e3b6415a3fa759ca9d8df7f4072176cae6586c`
 **Plan directeur :** [45 — Plan complet du frontend Web EventOS V2](45-PLAN-FRONTEND-WEB-EVENTOS-V2.md)
 
 ## 1. Résultat de F0

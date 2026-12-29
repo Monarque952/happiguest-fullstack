@@ -54,4 +54,3 @@ La production n’a pas été déployée dans cette tranche. Avant fusion, une r
 du diff et une CI verte sur le commit exact restent nécessaires ; avant une
 mise en production, il faut appliquer les procédures de sauvegarde, rollback et
 validation opérationnelle prévues par les règles du dépôt.
-

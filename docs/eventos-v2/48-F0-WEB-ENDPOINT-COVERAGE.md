@@ -1,6 +1,6 @@
 # 48 — F0 : registre des endpoints et couverture frontend Web
 
-**Statut :** `READY_FOR_REVIEW` — inventaire statique du backend et des clients  
+**Statut :** `READY_FOR_REVIEW` — inventaire statique du backend et des clients
 **Référence :** [46 — baseline et traçabilité](46-F0-FRONTEND-BASELINE-TRACEABILITY.md)
 
 L’existence d’une route backend ne signifie pas qu’une interface Web existe. La colonne « couverture actuelle » indique uniquement ce qui a été identifié dans les clients au commit audité.

@@ -1,9 +1,9 @@
 # 45 — Plan complet de construction du frontend Web EventOS V2
 
-**Version :** 1.0.0  
-**Date :** 29 décembre 2026  
-**Référence de code auditée :** `main@77e3b6415a3fa759ca9d8df7f4072176cae6586c`  
-**Périmètre :** `clients/web`, `clients/web-organizer`, `clients/web-guest` et leurs contrats consommés  
+**Version :** 1.0.0
+**Date :** 29 décembre 2026
+**Référence de code auditée :** `main@77e3b6415a3fa759ca9d8df7f4072176cae6586c`
+**Périmètre :** `clients/web`, `clients/web-organizer`, `clients/web-guest` et leurs contrats consommés
 **Hors périmètre :** modification du site public `clients/web-marketing`, backend, Android et intégration directe PawaPay
 
 ## 1. Décision et état initial

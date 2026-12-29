@@ -26,4 +26,3 @@ pour ce contrôle. Le rendu authentifié du poste F2, la caméra réelle et les
 réponses backend live restent donc à valider avec un compte opérationnel et un
 événement contenant une zone et une porte actives. Aucun test n’est marqué
 réussi sur ces points.
-
