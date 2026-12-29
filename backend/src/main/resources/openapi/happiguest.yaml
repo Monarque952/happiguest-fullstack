@@ -674,6 +674,23 @@ paths:
         - { name: eventId, in: path, required: true, schema: { type: string, format: uuid } }
         - { name: invitationId, in: path, required: true, schema: { type: string, format: uuid } }
       responses: { '204': { description: Guest link revoked }, '404': { $ref: '#/components/responses/Error' } }
+  /api/v1/events/{eventId}/invitations/{invitationId}/unified-credential:
+    parameters:
+      - { name: eventId, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: invitationId, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Issue the idempotent unified RSVP/access QR credential
+      description: Returns one canonical HTTPS URL. The raw bearer URL is never logged or returned by other endpoints.
+      responses: { '200': { description: Issued or existing credential, content: { application/json: { schema: { $ref: '#/components/schemas/UnifiedQrCredentialResponse' } } } }, '404': { $ref: '#/components/responses/Error' }, '503': { $ref: '#/components/responses/Error' } }
+  /api/v1/events/{eventId}/invitations/{invitationId}/unified-credential/rotate:
+    post:
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: eventId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: invitationId, in: path, required: true, schema: { type: string, format: uuid } }
+      summary: Explicitly rotate a unified RSVP/access QR credential
+      responses: { '200': { description: Rotated credential, content: { application/json: { schema: { $ref: '#/components/schemas/UnifiedQrCredentialResponse' } } } }, '404': { $ref: '#/components/responses/Error' }, '503': { $ref: '#/components/responses/Error' } }
   /api/v1/organizations/{organizationId}/billing/checkout:
     post:
       security: [{ bearerAuth: [] }]
@@ -821,6 +838,10 @@ components:
       type: object
       required: [accessId, url]
       properties: { accessId: { type: string, format: uuid }, url: { type: string, format: uri } }
+    UnifiedQrCredentialResponse:
+      type: object
+      required: [credentialId, invitationId, url, version, rotated]
+      properties: { credentialId: { type: string, format: uuid }, invitationId: { type: string, format: uuid }, url: { type: string, format: uri, description: Canonical bearer URL; do not log or persist in telemetry }, version: { type: integer, minimum: 1 }, rotated: { type: boolean } }
     PublicRsvpSummary:
       type: object
       required: [invitationsTotal, pending, accepted, declined, confirmedGuests]
