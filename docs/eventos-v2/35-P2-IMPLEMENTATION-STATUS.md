@@ -15,6 +15,16 @@
 
 SMTP utilise ONBOARDING_SMTP_HOST, ONBOARDING_SMTP_PORT, ONBOARDING_SMTP_FROM, ONBOARDING_SMTP_USER, ONBOARDING_SMTP_PASSWORD et ONBOARDING_WEB_ORIGIN (origine HTTPS du portail). Les liens sont à usage unique. L'envoi réel nécessite une configuration et une vérification de livraison.
 
+### Preuve opérationnelle SMTP — 2026-12-29
+
+- Configuration installée sur le VPS sans exposer le secret ; le fichier d'environnement réel est détenu par `root` et protégé en mode `0600`.
+- L'API a été recréée après injection des variables SMTP et est revenue à l'état `healthy`.
+- `https://guest-api.happinesskolwezi.com/health` et `/ready` répondent `200`.
+- Un message de vérification a été reçu dans la boîte Hostinger `contact@happinesskolwezi.com`.
+- La configuration Compose production a été corrigée pour transmettre explicitement les variables SMTP au conteneur API.
+
+Cette preuve clôt la vérification opérationnelle de la livraison SMTP de P2-01. Elle ne constitue pas une validation du gate commercial G2.
+
 Le sandbox historique est disponible uniquement avec APP_ENV=test et COMMERCE_SANDBOX_ENABLED=true. Un opérateur de plateforme doit publier un catalogue et activer le flag de l'organisation. Il ne constitue pas le chemin de règlement FairScale livré.
 
 L'intégration FairScale est fournie par les merges #86, #87 et #89 : abonnements, checkout de commandes ponctuelles, webhook signé/idempotent et configuration Compose. Les secrets et l'activation effective restent des paramètres d'exploitation ; aucune valeur sensible n'est versionnée.
