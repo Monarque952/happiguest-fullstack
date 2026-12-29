@@ -39,8 +39,8 @@ Formule : `progression globale = somme(poids de phase × progression de phase)`.
 |---|---:|---|---|---|
 | P0 | 100 % | `VALIDATED` | cadrage, architecture, sécurité, contrats et gouvernance documentés | accepté |
 | P1 | 86 % | `BLOCKED_EXTERNAL` | six lots code validés ; P1-05 opérationnel non prouvé sur infrastructure réelle | G1 bloqué |
-| P2 | 80 % | `IN_PROGRESS` | P2-03 et P2-07 validés côté code ; onboarding, recette FairScale, usages commerciaux et conformité restent à prouver | G2 ouvert |
-| P3 | 0 % | `TODO` | QR V2, invitations V2, import, groupes et rendu local non livrés | non ouvert |
+| P2 | 80 % | `IN_PROGRESS` | SMTP P2-01 prouvé en production ; recette FairScale, usages commerciaux, sauvegarde/restauration et conformité restent à prouver | G2 ouvert |
+| P3 | 2 % | `IN_PROGRESS` | P3-01 ouvert : credential UQR versionné et émission idempotente en cours ; invitations, import, groupes et rendu local non livrés | G1/G2 restent ouverts |
 | P4 | 0 % | `TODO` | entitlement d'accès universel, zones, portes et multi-connexions non livrés | non ouvert |
 | P5 | 0 % | `TODO` | ticketing et opérations élargies non livrés | non ouvert |
 | P6 | 0 % | `TODO` | E2E final, charge, pilotes, conformité et lancement non livrés | non ouvert |
@@ -66,7 +66,7 @@ Le chiffre de référence actuel est donc **38 %**. Il sera recalculé à chaque
 
 | Lot | État | Prochaine condition |
 |---|---|---|
-| P2-01 | `IN_PROGRESS` | tester SMTP réel, livraison, reset et anti-énumération |
+| P2-01 | `VALIDATED` pour la livraison SMTP | e-mail reçu en production ; reset complet et anti-énumération restent à qualifier séparément |
 | P2-02 | `VALIDATED` pour le socle | compléter la recette des transitions et permissions |
 | P2-03 | `VALIDATED` pour le code | catalogue publié, lecture normalisée, snapshot de prix et règle de réservation ; validation fiscale externe restante |
 | P2-04 | `READY_FOR_REVIEW` côté code | recette FairScale, réconciliation et remboursement selon contrat officiel |
@@ -80,6 +80,15 @@ Le chiffre de référence actuel est donc **38 %**. Il sera recalculé à chaque
 ### P3 — Invitations production-ready
 
 Backend d'abord : taxonomie des droits, credential unique, QR HTTPS opaque commun RSVP/admission, import CSV, déduplication, groupes, capacité, RSVP, consentements et notifications. Aucun PDF/image final ne sera généré ou conservé sur le serveur.
+
+| Lot | État | Preuve / prochaine condition |
+|---|---|---|
+| P3-01 | `IN_PROGRESS` | migration V19 additive, chiffrement du bearer au repos, émission idempotente et rotation explicite ; tests UQR-01..16 et intégration scanner encore à réaliser |
+| P3-02 | `TODO` | catalogue Figma et payload de rendu local |
+| P3-03 | `TODO` | import CSV, déduplication, quotas et groupes |
+| P3-04 | `TODO` | RSVP, capacité, communications et consentements |
+| P3-05 | `TODO` | catalogue physique et production |
+| P3-06 | `TODO` | analytics et notifications |
 
 **Condition d'ouverture :** G1 validé et contrat P2 stabilisé.
 **Condition de clôture :** UQR-01..16, tests de fuite de token, tests d'isolation et API/SDK documentés.

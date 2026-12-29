@@ -6,6 +6,7 @@ import com.happiguest.backend.common.requestId
 import com.happiguest.backend.common.requireEventPermission
 import com.happiguest.backend.database.DatabaseFactory
 import com.happiguest.backend.memberships.EventPermission
+import com.happiguest.backend.unifiedqr.UnifiedQrService
 import io.ktor.server.auth.authenticate
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
@@ -19,6 +20,7 @@ import io.ktor.server.routing.route
 fun Route.organizerPublicRsvpRoutes(
     service: PublicRsvpService,
     database: DatabaseFactory,
+    unifiedQrService: UnifiedQrService,
 ) = authenticate("auth-jwt") {
     route("/api/v1/events/{eventId}") {
         get("/public-settings") {
@@ -49,6 +51,20 @@ fun Route.organizerPublicRsvpRoutes(
                 call.requireEventPermission(database, EventPermission.MANAGE_EVENT, eventId)
                 service.revokeGuestLink(eventId, invitationId, call.currentUser(database).id, call.requestId())
                 call.respondText("", status = io.ktor.http.HttpStatusCode.NoContent)
+            }
+        }
+        route("/invitations/{invitationId}/unified-credential") {
+            post {
+                val eventId = call.eventId()
+                val invitationId = parseUuidOrThrow(call.parameters["invitationId"], "invitationId")
+                call.requireEventPermission(database, EventPermission.MANAGE_EVENT, eventId)
+                call.respond(unifiedQrService.issue(eventId, invitationId, call.currentUser(database).id, call.requestId()))
+            }
+            post("/rotate") {
+                val eventId = call.eventId()
+                val invitationId = parseUuidOrThrow(call.parameters["invitationId"], "invitationId")
+                call.requireEventPermission(database, EventPermission.MANAGE_EVENT, eventId)
+                call.respond(unifiedQrService.issue(eventId, invitationId, call.currentUser(database).id, call.requestId(), rotate = true))
             }
         }
     }

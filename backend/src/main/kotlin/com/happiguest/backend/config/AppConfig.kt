@@ -26,6 +26,7 @@ data class AppConfig(
     val fairScaleInternalKey: String,
     val fairScaleTenantCode: String,
     val fairScaleWebhookSecret: String,
+    val unifiedQrEncryptionKey: String,
 ) {
     companion object {
         fun fromEnvironment(env: Map<String, String> = System.getenv()): AppConfig {
@@ -78,6 +79,7 @@ data class AppConfig(
                 fairScaleInternalKey = env["FAIRSCALE_INTERNAL_KEY"] ?: "",
                 fairScaleTenantCode = env["FAIRSCALE_TENANT_CODE"] ?: "happiguest",
                 fairScaleWebhookSecret = env["FAIRSCALE_WEBHOOK_SECRET"] ?: "",
+                unifiedQrEncryptionKey = env["UNIFIED_QR_ENCRYPTION_KEY"] ?: secret,
             )
         }
 

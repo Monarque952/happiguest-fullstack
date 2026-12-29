@@ -45,6 +45,8 @@ import com.happiguest.backend.statistics.StatisticsService
 import com.happiguest.backend.statistics.statisticsRoutes
 import com.happiguest.backend.tables.TableService
 import com.happiguest.backend.tables.tableRoutes
+import com.happiguest.backend.unifiedqr.UnifiedQrCrypto
+import com.happiguest.backend.unifiedqr.UnifiedQrService
 import com.happiguest.backend.users.UserService
 import com.happiguest.backend.users.userRoutes
 import io.ktor.http.ContentType
@@ -96,6 +98,7 @@ fun Application.module(
     val organizationService = JdbcOrganizationService(database)
     val eventService = JdbcEventService(database)
     val publicRsvpService = PublicRsvpService(database, guestWebOrigin = config.guestWebOrigin)
+    val unifiedQrService = UnifiedQrService(database, config.guestWebOrigin, UnifiedQrCrypto(config.unifiedQrEncryptionKey))
     val fairScale =
         FairScaleBillingService(
             database,
@@ -180,7 +183,7 @@ fun Application.module(
 
     routing {
         publicRsvpRoutes(publicRsvpService)
-        organizerPublicRsvpRoutes(publicRsvpService, database)
+        organizerPublicRsvpRoutes(publicRsvpService, database, unifiedQrService)
         val sandboxEnabled = config.environment == "test" && System.getenv("COMMERCE_SANDBOX_ENABLED") == "true"
         commerceRoutes(CommerceService(database, sandboxEnabled), database)
         featureFlagRoutes(FeatureFlagService(database), database)
