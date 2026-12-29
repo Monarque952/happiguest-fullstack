@@ -12,7 +12,9 @@ compose_file=${2:-/opt/happiguest/production/compose.production.yml}
 [[ ${EUID:-$(id -u)} -eq 0 ]] || { echo 'smtp: run as root' >&2; exit 1; }
 [[ -f "$env_file" ]] || { echo 'smtp: env file is missing' >&2; exit 1; }
 [[ -f "$compose_file" ]] || { echo 'smtp: compose file is missing' >&2; exit 1; }
-[[ "$(stat -c '%a' "$env_file")" == '600' ]] || { echo 'smtp: env file must have mode 0600' >&2; exit 1; }
+# Follow a deployment symlink (for example .env -> production.env) and check
+# the permissions of the file that actually contains the environment values.
+[[ "$(stat -Lc '%a' "$env_file")" == '600' ]] || { echo 'smtp: env file must have mode 0600' >&2; exit 1; }
 
 smtp_user='contact@happinesskolwezi.com'
 smtp_from='contact@happinesskolwezi.com'
