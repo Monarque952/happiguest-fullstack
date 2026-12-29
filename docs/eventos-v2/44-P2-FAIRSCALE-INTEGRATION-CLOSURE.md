@@ -1,7 +1,7 @@
 # P2 — Clôture de l’intégration HappiGuest ↔ FairScale
 
-**Date :** 29 décembre 2026 17:24 UTC+2  
-**Périmètre :** backend HappiGuest uniquement  
+**Date :** 29 décembre 2026 17:24 UTC+2
+**Périmètre :** backend HappiGuest uniquement
 **Statut :** `READY_FOR_REVIEW` côté intégration FairScale ; `NO-GO` pour la clôture commerciale globale
 
 ## Décision d’architecture
