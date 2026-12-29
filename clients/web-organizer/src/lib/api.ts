@@ -183,6 +183,9 @@ export interface PublicEventSettingsView {
   rsvpDeadline?: string | null;
   dietaryPreferencesEnabled: boolean;
   accessibilityPreferencesEnabled: boolean;
+  rsvpPolicy: "OPTIONAL" | "REQUIRED" | "RSVP_NOT_REQUIRED" | string;
+  consentRequired: boolean;
+  consentVersion?: string | null;
 }
 
 export interface PublicRsvpSummary {
