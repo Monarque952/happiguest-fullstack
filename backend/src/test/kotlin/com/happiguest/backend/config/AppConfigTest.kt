@@ -38,11 +38,46 @@ class AppConfigTest {
                     "DATABASE_PASSWORD" to "runtime-password",
                     "MIGRATION_DATABASE_USER" to "migration",
                     "MIGRATION_DATABASE_PASSWORD" to "migration-password",
+                    "FAIRSCALE_INTERNAL_KEY" to "fairscale-internal-key-012345678901234567890123",
+                    "FAIRSCALE_WEBHOOK_SECRET" to "fairscale-webhook-secret-012345678901234567890123",
                 ),
             )
 
         assertEquals("runtime", config.databaseUser)
         assertEquals("migration", config.migrationDatabaseUser)
+    }
+
+    @Test
+    fun `production requires a complete FairScale service configuration`() {
+        assertFailsWith<IllegalArgumentException> {
+            AppConfig.fromEnvironment(
+                mapOf(
+                    "APP_ENV" to "production",
+                    "JWT_SECRET" to "12345678901234567890123456789012",
+                    "DATABASE_URL" to "jdbc:postgresql://db.internal:5432/happiguest",
+                    "DATABASE_USER" to "runtime",
+                    "DATABASE_PASSWORD" to "runtime-password",
+                ),
+            )
+        }
+    }
+
+    @Test
+    fun `production rejects a non HTTPS FairScale endpoint`() {
+        assertFailsWith<IllegalArgumentException> {
+            AppConfig.fromEnvironment(
+                mapOf(
+                    "APP_ENV" to "production",
+                    "JWT_SECRET" to "12345678901234567890123456789012",
+                    "DATABASE_URL" to "jdbc:postgresql://db.internal:5432/happiguest",
+                    "DATABASE_USER" to "runtime",
+                    "DATABASE_PASSWORD" to "runtime-password",
+                    "FAIRSCALE_BASE_URL" to "http://fairscale.internal",
+                    "FAIRSCALE_INTERNAL_KEY" to "fairscale-internal-key-012345678901234567890123",
+                    "FAIRSCALE_WEBHOOK_SECRET" to "fairscale-webhook-secret-012345678901234567890123",
+                ),
+            )
+        }
     }
 
     @Test
