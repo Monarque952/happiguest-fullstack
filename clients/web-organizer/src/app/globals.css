@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "../../../../brand/happiguest-web-tokens.css";
+@import "../../../../brand/happiguest-web-foundation.css";
 
 :root {
   --background: var(--hg-surface);

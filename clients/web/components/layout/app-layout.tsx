@@ -18,6 +18,7 @@ export function AppLayout({ children, allowedRoles }: AppLayoutProps) {
   return (
     <ProtectedRoute allowedRoles={allowedRoles}>
       <div className="flex min-h-[100dvh] min-w-0 bg-[var(--hg-surface)] text-[var(--hg-ink)]">
+        <a className="hg-skip-link" href="#main-content">Aller au contenu principal</a>
         <AppSidebar
           isOpen={sidebarOpen}
           onClose={() => setSidebarOpen(false)}
@@ -26,7 +27,7 @@ export function AppLayout({ children, allowedRoles }: AppLayoutProps) {
         <div className="flex min-w-0 flex-1 flex-col overflow-x-hidden">
           <MustChangePasswordBanner />
           <AppHeader onToggleSidebar={() => setSidebarOpen(true)} />
-          <main className="min-w-0 flex-1 p-3 sm:p-5 lg:p-8">{children}</main>
+          <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 p-3 outline-none sm:p-5 lg:p-8">{children}</main>
         </div>
       </div>
     </ProtectedRoute>

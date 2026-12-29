@@ -60,7 +60,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
       </head>
-      <body className="h-full bg-[var(--hg-brand-soft)] antialiased" suppressHydrationWarning>
+      <body className="h-full bg-[var(--hg-surface)] antialiased" suppressHydrationWarning>
         <QueryProvider>
           <AuthProvider>
             <EventProvider>{children}</EventProvider>
