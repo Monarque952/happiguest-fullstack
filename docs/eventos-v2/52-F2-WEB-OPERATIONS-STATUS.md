@@ -27,6 +27,7 @@ Date : 29 décembre 2026
 - `npm run lint` : passé après correction de la règle React ;
 - `npm run build` : passé, route `/checkins/control` générée ;
 - `git diff --check` : passé ;
+- test backend ciblé `AccessControlServiceTest` : passé avec Testcontainers ;
 - audit Edge non authentifié : route protégée et retour login observés.
 
 ## État de clôture
@@ -36,5 +37,7 @@ Date : 29 décembre 2026
 La clôture F2 exige encore un test réel avec un compte autorisé, un événement
 actif, une zone/porte active, un QR V1 ou UQR de test, puis la preuve des cas
 `ADMIT`, refus, capacité insuffisante, retry idempotent et caméra indisponible.
-Ces points ne sont pas déclarés réussis sans exécution réelle.
+Ces points ne sont pas déclarés réussis sans exécution réelle. Le backend
+applicatif n’était pas disponible sur les ports locaux vérifiés pendant cet
+audit ; aucune session Edge authentifiée n’a donc été fabriquée ni simulée.
 
