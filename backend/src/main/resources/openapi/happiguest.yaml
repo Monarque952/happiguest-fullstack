@@ -457,6 +457,23 @@ paths:
       description: Global ADMIN or an active event owner/manager with MANAGE_EVENT. qrValue is supplied by the event invitation and never generated.
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/CreateInvitationRequest' } } } }
       responses: { '200': { description: Created invitation, content: { application/json: { schema: { $ref: '#/components/schemas/Invitation' } } } }, '400': { $ref: '#/components/responses/Error' }, '409': { $ref: '#/components/responses/Error' } }
+  /api/v1/events/{eventId}/invitations/import/preview:
+    post:
+      tags: [Invitations]
+      summary: Preview a strict invitation CSV without writing data
+      description: Authenticated event manager only. The preview validates rows and reports in-file duplicates; it never creates invitations, credentials or quota consumption.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: eventId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          text/csv: { schema: { type: string, maxLength: 2097152 } }
+      responses:
+        '200': { description: CSV preview, content: { application/json: { schema: { $ref: '#/components/schemas/InvitationImportPreview' } } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '413': { $ref: '#/components/responses/Error' }
   /api/v1/invitations/{id}:
     get:
       security: [{ bearerAuth: [] }]
@@ -855,6 +872,30 @@ components:
       type: object
       required: [id, name]
       properties: { id: { type: string, format: uuid }, name: { type: string } }
+    InvitationImportPreview:
+      type: object
+      required: [schemaVersion, totalRows, validRows, duplicateRows, invalidRows, rows]
+      properties:
+        schemaVersion: { type: integer, enum: [1] }
+        totalRows: { type: integer, minimum: 0 }
+        validRows: { type: integer, minimum: 0 }
+        duplicateRows: { type: integer, minimum: 0 }
+        invalidRows: { type: integer, minimum: 0 }
+        rows: { type: array, items: { $ref: '#/components/schemas/InvitationImportPreviewRow' } }
+    InvitationImportPreviewRow:
+      type: object
+      required: [rowNumber, displayName, type, guestNames, status, issues]
+      properties:
+        rowNumber: { type: integer, minimum: 2 }
+        displayName: { type: string }
+        type: { type: string, enum: [SINGLE, COUPLE, GROUP] }
+        capacity: { type: integer, minimum: 1, nullable: true }
+        phone: { type: string, nullable: true }
+        notes: { type: string, nullable: true }
+        tableName: { type: string, nullable: true }
+        guestNames: { type: array, items: { type: string } }
+        status: { type: string, enum: [VALID, DUPLICATE, INVALID] }
+        issues: { type: array, items: { type: string } }
     CreateInvitationRequest:
       type: object
       required: [qrValue, displayName, type, capacity]

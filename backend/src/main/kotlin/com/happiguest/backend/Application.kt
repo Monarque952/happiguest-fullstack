@@ -27,6 +27,7 @@ import com.happiguest.backend.fairscale.FairScaleBillingService
 import com.happiguest.backend.fairscale.FairScaleClient
 import com.happiguest.backend.fairscale.fairScaleRoutes
 import com.happiguest.backend.invitations.InvitationService
+import com.happiguest.backend.invitations.invitationImportRoutes
 import com.happiguest.backend.invitations.invitationRoutes
 import com.happiguest.backend.memberships.JdbcMembershipService
 import com.happiguest.backend.memberships.membershipRoutes
@@ -195,6 +196,7 @@ fun Application.module(
         onboardingRoutes(OnboardingService(database, SmtpContactDelivery()))
         tableRoutes(tableService, database, legacyEventId)
         invitationRoutes(invitationService, database, legacyEventId)
+        invitationImportRoutes(database)
         checkInRoutes(checkInService, database, legacyEventId)
         userRoutes(userService, database)
         auditRoutes(auditService, database, legacyEventId)
