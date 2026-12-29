@@ -142,7 +142,7 @@ E2E, charge, accessibilité, localisation, réseau dégradé, monitoring SLO, ru
 
 | Lot | État | Preuve / prochaine condition |
 |---|---|---|
-| F6-01 | `READY_FOR_REVIEW` | Guest Web enrichi avec statut, informations pratiques, politique RSVP et consentement versionné ; tests locaux 4/4, typecheck, lint et build verts. Le parcours reste limité aux contrats publics actuels : sessions publiques et tickets/pass invités nécessitent des endpoints futurs ; E2E navigateur/appareil et preuve de déploiement restent à exécuter. Voir [rapport F6](../superpowers/reports/2026-12-29-f6-guest-web-pwa.md). |
+| F6-01 | `READY_FOR_REVIEW` | Guest Web enrichi avec statut, informations pratiques, programme des sessions autorisées, politique RSVP, échéance lisible et consentement versionné ; backend et Web validés localement. Les tickets/pass restent hors F6 et nécessitent le contrat public F7 ; E2E navigateur/appareil et preuve de déploiement restent à exécuter. Voir [rapport F6](../superpowers/reports/2026-12-29-f6-guest-web-pwa.md). |
 
 ## Discipline de suivi
 

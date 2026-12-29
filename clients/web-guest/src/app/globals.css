@@ -30,6 +30,14 @@ h2 { margin: 0; font-size: clamp(22px, 4vw, 30px); letter-spacing: -.03em; }
 .description, .muted, .success p, .footer-note { color: var(--muted); line-height: 1.65; }
 .info-block { margin-top: 24px; padding: 18px 20px; border-left: 3px solid var(--brand); background: #faf9ff; }
 .info-block .description { margin: 8px 0 0; white-space: pre-line; }
+.schedule { display: grid; gap: 14px; margin-top: 36px; }
+.schedule h2 { font-size: clamp(22px, 4vw, 28px); }
+.session-list { display: grid; gap: 10px; }
+.session-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; border: 1px solid var(--line); border-radius: 14px; background: #fff; padding: 16px; }
+.session-row > div { display: grid; gap: 5px; }
+.session-row span { color: var(--muted); font-size: 14px; line-height: 1.45; }
+.session-row em { flex: 0 0 auto; color: #9a5b16; font-size: 13px; font-style: normal; font-weight: 800; }
+.session-row.cancelled { background: #fafafa; opacity: .78; }
 .notice { margin-top: 40px; border: 1px solid var(--line); border-radius: 16px; background: #fafafa; padding: 22px; }
 .notice h2 { font-size: 22px; }
 .notice p { margin-bottom: 0; color: var(--muted); line-height: 1.6; }

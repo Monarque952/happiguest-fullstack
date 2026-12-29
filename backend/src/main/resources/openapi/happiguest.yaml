@@ -998,11 +998,15 @@ components:
     PublicEventView:
       type: object
       required: [name, dietaryPreferencesEnabled, accessibilityPreferencesEnabled, rsvpPolicy, consentRequired]
-      properties: { name: { type: string }, title: { type: string, nullable: true }, description: { type: string, nullable: true }, startsAt: { type: string, format: date-time, nullable: true }, endsAt: { type: string, format: date-time, nullable: true }, venue: { type: string, nullable: true }, practicalInformation: { type: string, nullable: true }, rsvpDeadline: { type: string, format: date-time, nullable: true }, dietaryPreferencesEnabled: { type: boolean }, accessibilityPreferencesEnabled: { type: boolean }, rsvpPolicy: { type: string, enum: [NOT_REQUIRED, OPTIONAL, REQUIRED] }, consentRequired: { type: boolean }, consentVersion: { type: string, nullable: true } }
+      properties: { name: { type: string }, title: { type: string, nullable: true }, description: { type: string, nullable: true }, startsAt: { type: string, format: date-time, nullable: true }, endsAt: { type: string, format: date-time, nullable: true }, venue: { type: string, nullable: true }, practicalInformation: { type: string, nullable: true }, rsvpDeadline: { type: string, format: date-time, nullable: true }, dietaryPreferencesEnabled: { type: boolean }, accessibilityPreferencesEnabled: { type: boolean }, rsvpPolicy: { type: string, enum: [NOT_REQUIRED, OPTIONAL, REQUIRED] }, consentRequired: { type: boolean }, consentVersion: { type: string, nullable: true }, rsvpClosed: { type: boolean } }
+    PublicSessionView:
+      type: object
+      required: [id, name, startsAt, endsAt, status]
+      properties: { id: { type: string, format: uuid }, name: { type: string }, startsAt: { type: string, format: date-time }, endsAt: { type: string, format: date-time }, status: { type: string, enum: [SCHEDULED, CANCELLED] }, venue: { type: string, nullable: true }, address: { type: string, nullable: true }, city: { type: string, nullable: true } }
     PublicInvitationView:
       type: object
-      required: [accessId, event, displayName, capacity, guests, status, confirmedGuestIds, preferences]
-      properties: { accessId: { type: string, format: uuid }, event: { $ref: '#/components/schemas/PublicEventView' }, displayName: { type: string }, capacity: { type: integer, minimum: 1 }, guests: { type: array, items: { $ref: '#/components/schemas/PublicGuest' } }, status: { type: string, enum: [PENDING, ACCEPTED, DECLINED] }, confirmedGuestIds: { type: array, items: { type: string, format: uuid } }, preferences: { type: object, additionalProperties: { type: string } } }
+      required: [accessId, event, displayName, capacity, guests, status, confirmedGuestIds, preferences, sessions]
+      properties: { accessId: { type: string, format: uuid }, event: { $ref: '#/components/schemas/PublicEventView' }, displayName: { type: string }, capacity: { type: integer, minimum: 1 }, guests: { type: array, items: { $ref: '#/components/schemas/PublicGuest' } }, status: { type: string, enum: [PENDING, ACCEPTED, DECLINED] }, confirmedGuestIds: { type: array, items: { type: string, format: uuid } }, preferences: { type: object, additionalProperties: { type: string } }, sessions: { type: array, items: { $ref: '#/components/schemas/PublicSessionView' } } }
     PublicRsvpRequest:
       type: object
       required: [status]

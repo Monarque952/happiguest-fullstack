@@ -30,6 +30,7 @@ data class PublicInvitationRecord(
     val confirmedGuestIds: List<String>,
     val preferences: Map<String, String>,
     val version: Int,
+    val sessions: List<PublicSessionView> = emptyList(),
 )
 
 private val json = Json { ignoreUnknownKeys = true }
@@ -293,7 +294,42 @@ class PublicRsvpRepository {
                     }
                 }
             }
-        return record.copy(guests = guests)
+        val sessions =
+            connection
+                .prepareStatement(
+                    """
+                    SELECT DISTINCT s.id, s.name, s.starts_at, s.ends_at, s.status,
+                                    v.name, v.address_line, v.city
+                    FROM access_entitlements ae
+                    JOIN access_entitlement_sessions aes ON aes.entitlement_id = ae.id
+                    JOIN event_sessions s ON s.id = aes.session_id AND s.event_id = ae.event_id
+                    LEFT JOIN event_venues v ON v.id = s.venue_id
+                    WHERE ae.invitation_id = ? AND ae.event_id = ? AND ae.status = 'ACTIVE'
+                    ORDER BY s.starts_at, s.id
+                    """.trimIndent(),
+                ).use { statement ->
+                    statement.setObject(1, record.invitationId)
+                    statement.setObject(2, record.eventId)
+                    statement.executeQuery().use { rows ->
+                        buildList {
+                            while (rows.next()) {
+                                add(
+                                    PublicSessionView(
+                                        id = rows.getObject(1, UUID::class.java).toString(),
+                                        name = rows.getString(2),
+                                        startsAt = rows.getObject(3, OffsetDateTime::class.java).toString(),
+                                        endsAt = rows.getObject(4, OffsetDateTime::class.java).toString(),
+                                        status = rows.getString(5),
+                                        venue = rows.getString(6),
+                                        address = rows.getString(7),
+                                        city = rows.getString(8),
+                                    ),
+                                )
+                            }
+                        }
+                    }
+                }
+        return record.copy(guests = guests, sessions = sessions)
     }
 
     fun createAccess(

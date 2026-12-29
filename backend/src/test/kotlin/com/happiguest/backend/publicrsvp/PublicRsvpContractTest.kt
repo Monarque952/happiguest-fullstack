@@ -113,6 +113,7 @@ class PublicRsvpContractTest {
                     .decodeFromString(PublicInvitationView.serializer(), resolved.bodyAsText())
             assertEquals(seed.guestId.toString(), view.guests.single().id)
             assertTrue(resolved.bodyAsText().contains("Mariage test"))
+            assertTrue(resolved.bodyAsText().contains("\"sessions\""))
             assertTrue(!resolved.bodyAsText().contains(seed.qrValue))
             assertTrue(!resolved.bodyAsText().contains("secret note"))
 
@@ -195,6 +196,55 @@ class PublicRsvpContractTest {
                 }
             assertEquals(HttpStatusCode.Conflict, deadlineResponse.status)
             assertTrue(deadlineResponse.bodyAsText().contains("RSVP_DEADLINE_PASSED"))
+            val resolvedAfterDeadline =
+                client.post("/api/v1/public/invitation-links/resolve") {
+                    contentType(ContentType.Application.Json)
+                    setBody("{\"token\":\"${seed.rawToken}\"}")
+                }
+            assertEquals(HttpStatusCode.OK, resolvedAfterDeadline.status)
+            assertTrue(resolvedAfterDeadline.bodyAsText().contains("\"rsvpClosed\":true"))
+        }
+
+    @Test
+    fun `guest projection includes only sessions assigned to the invitation entitlement`() =
+        testApplication {
+            val config = config()
+            val database = DatabaseFactory(config)
+            database.connect()
+            val seed = seed(database)
+            val sessionId = UUID.randomUUID()
+            database.transaction {
+                prepareStatement("INSERT INTO event_sessions(id, organization_id, event_id, name, starts_at, ends_at) VALUES (?, ?, ?, 'Cérémonie', CURRENT_TIMESTAMP + INTERVAL '1 hour', CURRENT_TIMESTAMP + INTERVAL '3 hours')").use {
+                    it.setObject(1, sessionId)
+                    it.setObject(2, seed.organizationId)
+                    it.setObject(3, seed.eventId)
+                    it.executeUpdate()
+                }
+                val entitlementId = UUID.randomUUID()
+                prepareStatement("INSERT INTO access_entitlements(id, event_id, invitation_id) VALUES (?, ?, ?)").use {
+                    it.setObject(1, entitlementId)
+                    it.setObject(2, seed.eventId)
+                    it.setObject(3, seed.invitationId)
+                    it.executeUpdate()
+                }
+                prepareStatement("INSERT INTO access_entitlement_sessions(entitlement_id, session_id) VALUES (?, ?)").use {
+                    it.setObject(1, entitlementId)
+                    it.setObject(2, sessionId)
+                    it.executeUpdate()
+                }
+            }
+            application { module(config, database) }
+            val response =
+                client.post("/api/v1/public/invitation-links/resolve") {
+                    contentType(ContentType.Application.Json)
+                    setBody("{\"token\":\"${seed.rawToken}\"}")
+                }
+            assertEquals(HttpStatusCode.OK, response.status)
+            val view =
+                kotlinx.serialization.json.Json
+                    .decodeFromString(PublicInvitationView.serializer(), response.bodyAsText())
+            assertEquals(listOf(sessionId.toString()), view.sessions.map { it.id })
+            assertEquals("Cérémonie", view.sessions.single().name)
         }
 
     @Test

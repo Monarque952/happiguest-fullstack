@@ -4,13 +4,14 @@ import { GuestRsvpFlow } from "./guest-rsvp-flow";
 
 const invitation = {
   accessId: "access-1",
-  event: { name: "Mariage test", title: "Célébration", startsAt: "2026-10-10T16:00:00Z", endsAt: null, venue: "Kolwezi", description: null, practicalInformation: "Présentez-vous 15 minutes avant.", rsvpDeadline: null, dietaryPreferencesEnabled: false, accessibilityPreferencesEnabled: false, rsvpPolicy: "OPTIONAL", consentRequired: false, consentVersion: null },
+  event: { name: "Mariage test", title: "Célébration", startsAt: "2026-10-10T16:00:00Z", endsAt: null, venue: "Kolwezi", description: null, practicalInformation: "Présentez-vous 15 minutes avant.", rsvpDeadline: null, dietaryPreferencesEnabled: false, accessibilityPreferencesEnabled: false, rsvpPolicy: "OPTIONAL", consentRequired: false, consentVersion: null, rsvpClosed: false },
   displayName: "Famille test",
   capacity: 1,
   guests: [{ id: "guest-1", name: "Invité test" }],
   status: "PENDING",
   confirmedGuestIds: [],
   preferences: {},
+  sessions: [{ id: "session-1", name: "Cérémonie", startsAt: "2026-10-10T16:00:00Z", endsAt: "2026-10-10T18:00:00Z", status: "SCHEDULED", venue: "Salle test", address: "1 rue test", city: "Kolwezi" }],
 };
 
 describe("GuestRsvpFlow", () => {

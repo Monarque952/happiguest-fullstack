@@ -1,13 +1,15 @@
 export interface PublicGuest { id: string; name: string; }
+export interface PublicSessionView { id: string; name: string; startsAt: string; endsAt: string; status: "SCHEDULED" | "CANCELLED"; venue?: string | null; address?: string | null; city?: string | null; }
 export interface PublicInvitationView {
   accessId: string;
-  event: { name: string; title?: string | null; description?: string | null; startsAt?: string | null; endsAt?: string | null; venue?: string | null; practicalInformation?: string | null; rsvpDeadline?: string | null; dietaryPreferencesEnabled: boolean; accessibilityPreferencesEnabled: boolean; rsvpPolicy: "NOT_REQUIRED" | "OPTIONAL" | "REQUIRED"; consentRequired: boolean; consentVersion?: string | null; };
+  event: { name: string; title?: string | null; description?: string | null; startsAt?: string | null; endsAt?: string | null; venue?: string | null; practicalInformation?: string | null; rsvpDeadline?: string | null; dietaryPreferencesEnabled: boolean; accessibilityPreferencesEnabled: boolean; rsvpPolicy: "NOT_REQUIRED" | "OPTIONAL" | "REQUIRED"; consentRequired: boolean; consentVersion?: string | null; rsvpClosed: boolean; };
   displayName: string;
   capacity: number;
   guests: PublicGuest[];
   status: "PENDING" | "ACCEPTED" | "DECLINED";
   confirmedGuestIds: string[];
   preferences: Record<string, string>;
+  sessions: PublicSessionView[];
 }
 export interface PublicRsvpResponse { accessId: string; status: "PENDING" | "ACCEPTED" | "DECLINED"; confirmedGuestIds: string[]; preferences: Record<string, string>; version: number; consentGiven?: boolean; consentVersion?: string | null; }
 
