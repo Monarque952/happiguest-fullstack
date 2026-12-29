@@ -106,6 +106,8 @@ L'extension ajoute, **sans réécrire le code ni valider le lancement commercial
 42. [48 — F0 : registre des endpoints et couverture Web](48-F0-WEB-ENDPOINT-COVERAGE.md)
 43. [49 — F0 : registre des états UI frontend Web](49-F0-WEB-UI-STATES.md)
 44. [50 — F1 : état du socle frontend Web](50-F1-WEB-DESIGN-SYSTEM-STATUS.md)
+45. [51 — F1 : audit visuel Web](51-F1-WEB-VISUAL-AUDIT.md)
+46. [52 — F2 : état du portail Web Opérations](52-F2-WEB-OPERATIONS-STATUS.md)
 
 **Précédence :** 25 gouverne la taxonomie et les droits ; 26 les rendus/partages ; 27 les contrats candidats ; 28 les scénarios UX ; 29 les critères additionnels. 04/05/19/24 gardent leur autorité sur sécurité et commercialisation. Aucun prix, test, rendu final ou déploiement n'est validé par ces textes.
 
