@@ -42,11 +42,11 @@ Formule : `progression globale = somme(poids de phase × progression de phase)`.
 | P2 | 80 % | `IN_PROGRESS` | SMTP P2-01 prouvé en production ; recette FairScale, usages commerciaux, sauvegarde/restauration et conformité restent à prouver | G2 ouvert |
 | P3 | 7 % | `IN_PROGRESS` | UQR fondation, import transactionnel idempotent, quotas/groupes, politique RSVP/consentement et analytics backend livrés en revue ; rendu Figma, communications réelles et production physique restent externes/non livrés | G1/G2 restent ouverts |
 | P4 | 60 % | `IN_PROGRESS` | backend, SDK Kotlin, scanner Android et portail opérateur Web reliés au resolver/check-in protégé ; concurrence multi-portes, qualification appareil/terrain, observabilité et tests de charge restent à prouver | G4 non validé |
-| P5 | 0 % | `TODO` | ticketing et opérations élargies non livrés | non ouvert |
+| P5 | 15 % | `IN_PROGRESS` | tranche backend P5-01 livrée en revue : catégories, capacité transactionnelle, commandes idempotentes et billets gratuits ; paiement, credential ticket, opérations et G5 restent ouverts | G4/G5 non validés |
 | P6 | 0 % | `TODO` | E2E final, charge, pilotes, conformité et lancement non livrés | non ouvert |
-| **Total** | **49 %** | `NO-GO` commercial | couverture technique pondérée, non-readiness commerciale | — |
+| **Total** | **50 %** | `NO-GO` commercial | couverture technique pondérée, non-readiness commerciale | — |
 
-Le chiffre de référence actuel est donc **49 %**. Il sera recalculé à chaque clôture de lot selon cette matrice, et non à partir d'une impression ou d'un nombre de fichiers.
+Le chiffre de référence actuel est donc **50 %**. Il sera recalculé à chaque clôture de lot selon cette matrice, et non à partir d'une impression ou d'un nombre de fichiers.
 
 ## Détail des lots déjà ouverts
 
@@ -120,6 +120,8 @@ Backend d'abord : `AccessEntitlement`, `Credential`, zones, portes, sessions, r�
 ### P5 — Billetterie et opérations
 
 Backend d'abord : billets, catégories, transferts, annulations, remboursements, fraude, checkout participant, tâches, prestataires, ressources et rapports.
+
+**Tranche backend livrée en revue :** [41 — P5 ticketing backend](41-P5-TICKETING-BACKEND-TRANCHE.md), migration `V23` et routes événementielles. La capacité est réservée sous verrou transactionnel ; une commande gratuite émet des billets structurés, tandis qu'une commande payante reste `PENDING` sans émission. Cette tranche ne valide ni P4/G4 ni G5.
 
 **Condition d'ouverture :** P4 validé et règles FairScale contractuellement confirmées.
 **Condition de clôture :** cycles financiers et opérationnels vérifiés de bout en bout.

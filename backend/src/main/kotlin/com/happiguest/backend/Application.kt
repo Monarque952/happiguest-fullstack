@@ -48,6 +48,8 @@ import com.happiguest.backend.statistics.StatisticsService
 import com.happiguest.backend.statistics.statisticsRoutes
 import com.happiguest.backend.tables.TableService
 import com.happiguest.backend.tables.tableRoutes
+import com.happiguest.backend.tickets.TicketService
+import com.happiguest.backend.tickets.ticketRoutes
 import com.happiguest.backend.unifiedqr.UnifiedQrCrypto
 import com.happiguest.backend.unifiedqr.UnifiedQrService
 import com.happiguest.backend.users.UserService
@@ -190,6 +192,7 @@ fun Application.module(
         organizerPublicRsvpRoutes(publicRsvpService, database, unifiedQrService)
         val sandboxEnabled = config.environment == "test" && System.getenv("COMMERCE_SANDBOX_ENABLED") == "true"
         commerceRoutes(CommerceService(database, sandboxEnabled), database)
+        ticketRoutes(TicketService(database), database)
         featureFlagRoutes(FeatureFlagService(database), database)
         if (sandboxEnabled) {
             val secret = System.getenv("COMMERCE_SANDBOX_WEBHOOK_SECRET")

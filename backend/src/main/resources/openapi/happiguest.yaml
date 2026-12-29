@@ -788,6 +788,37 @@ paths:
       parameters: [{ name: eventId, in: path, required: true, schema: { type: string, format: uuid } }, { $ref: '#/components/parameters/XRequestId' }, { name: Idempotency-Key, in: header, required: false, schema: { type: string, maxLength: 200 } }]
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/AccessCheckInRequest' } } } }
       responses: { '200': { description: Admission result or decision, content: { application/json: {} } } }
+  /api/v1/events/{eventId}/tickets/categories:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: List event ticket categories
+      parameters: [{ name: eventId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Ticket categories, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/TicketCategory' } } } } } }
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Create an event ticket category
+      parameters: [{ name: eventId, in: path, required: true, schema: { type: string, format: uuid } }, { $ref: '#/components/parameters/XRequestId' }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/TicketCategoryRequest' } } } }
+      responses: { '200': { description: Created ticket category, content: { application/json: { schema: { $ref: '#/components/schemas/TicketCategory' } } } }, '403': { $ref: '#/components/responses/Error' } }
+  /api/v1/events/{eventId}/tickets/orders:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: List event ticket orders
+      parameters: [{ name: eventId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Ticket orders, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/TicketOrder' } } } } } }
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Create an idempotent ticket order
+      description: Free orders issue structured tickets transactionally. Paid orders remain PENDING and issue no ticket until a verified server-side settlement.
+      parameters: [{ name: eventId, in: path, required: true, schema: { type: string, format: uuid } }, { $ref: '#/components/parameters/XRequestId' }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/TicketOrderRequest' } } } }
+      responses: { '200': { description: Ticket order, content: { application/json: { schema: { $ref: '#/components/schemas/TicketOrder' } } } }, '409': { $ref: '#/components/responses/Error' } }
+  /api/v1/events/{eventId}/tickets/orders/{orderId}:
+    delete:
+      security: [{ bearerAuth: [] }]
+      summary: Cancel an unfulfilled ticket order
+      parameters: [{ name: eventId, in: path, required: true, schema: { type: string, format: uuid } }, { name: orderId, in: path, required: true, schema: { type: string, format: uuid } }, { $ref: '#/components/parameters/XRequestId' }]
+      responses: { '200': { description: Cancelled order }, '409': { $ref: '#/components/responses/Error' } }
   /api/v1/organizations/{organizationId}/billing/checkout:
     post:
       security: [{ bearerAuth: [] }]
@@ -974,6 +1005,28 @@ components:
       type: object
       required: [decision]
       properties: { decision: { type: string, enum: [ADMIT, DENY, REVIEW] }, invitationId: { type: string, format: uuid, nullable: true }, displayName: { type: string, nullable: true }, invitationStatus: { type: string, nullable: true }, rsvpStatus: { type: string, nullable: true }, capacity: { type: integer, nullable: true }, admittedCount: { type: integer, nullable: true }, remainingCount: { type: integer, nullable: true }, reason: { type: string, nullable: true } }
+    TicketCategoryRequest:
+      type: object
+      required: [code, name, kind, currency, priceMinor]
+      properties: { code: { type: string, pattern: '^[A-Z0-9_-]{2,60}$' }, name: { type: string }, kind: { type: string, enum: [FREE, PAID, VIP, EARLY_BIRD] }, currency: { type: string, minLength: 3, maxLength: 3 }, priceMinor: { type: integer, minimum: 0 }, capacity: { type: integer, minimum: 1, nullable: true }, saleStartsAt: { type: string, format: date-time, nullable: true }, saleEndsAt: { type: string, format: date-time, nullable: true }, status: { type: string, enum: [DRAFT, PUBLISHED, PAUSED, CLOSED] } }
+    TicketCategory:
+      allOf: [{ $ref: '#/components/schemas/TicketCategoryRequest' }, { type: object, required: [id, eventId, reservedCount, issuedCount], properties: { id: { type: string, format: uuid }, eventId: { type: string, format: uuid }, reservedCount: { type: integer }, issuedCount: { type: integer } } }]
+    TicketOrderLineRequest:
+      type: object
+      required: [categoryId, quantity]
+      properties: { categoryId: { type: string, format: uuid }, quantity: { type: integer, minimum: 1, maximum: 1000 } }
+    TicketOrderRequest:
+      type: object
+      required: [requestKey, lines]
+      properties: { requestKey: { type: string, minLength: 1, maxLength: 120 }, lines: { type: array, minItems: 1, maxItems: 50, items: { $ref: '#/components/schemas/TicketOrderLineRequest' } } }
+    Ticket:
+      type: object
+      required: [id, categoryId, publicReference, status, issuedAt]
+      properties: { id: { type: string, format: uuid }, categoryId: { type: string, format: uuid }, publicReference: { type: string }, status: { type: string, enum: [ISSUED, CANCELLED, REFUNDED, REVOKED, USED] }, issuedAt: { type: string, format: date-time } }
+    TicketOrder:
+      type: object
+      required: [id, eventId, status, currency, totalMinor, tickets]
+      properties: { id: { type: string, format: uuid }, eventId: { type: string, format: uuid }, status: { type: string, enum: [PENDING, COMPLIMENTARY, PAID, CANCELLED, EXPIRED, REFUNDED, CHARGEBACK] }, currency: { type: string }, totalMinor: { type: integer, minimum: 0 }, expiresAt: { type: string, format: date-time, nullable: true }, tickets: { type: array, items: { $ref: '#/components/schemas/Ticket' } } }
     PublicRsvpSummary:
       type: object
       required: [invitationsTotal, pending, accepted, declined, confirmedGuests]
