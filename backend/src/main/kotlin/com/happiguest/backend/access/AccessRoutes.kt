@@ -14,7 +14,9 @@ import io.ktor.server.auth.authenticate
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
+import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
+import io.ktor.server.routing.patch
 import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 import java.util.UUID
@@ -41,6 +43,32 @@ fun Route.accessRoutes(
             val user = call.currentUser(database)
             call.requireEventPermission(database, EventPermission.MANAGE_EVENT, eventId)
             call.respond(service.createGate(eventId, parseUuidOrThrow(call.parameters["zoneId"], "zoneId"), call.receive<CreateAccessGateRequest>().name, user.id, call.requestId()))
+        }
+        patch("/zones/{zoneId}") {
+            val eventId = parseUuidOrThrow(call.parameters["eventId"], "eventId")
+            val user = call.currentUser(database)
+            call.requireEventPermission(database, EventPermission.MANAGE_EVENT, eventId)
+            call.respond(service.updateZone(eventId, parseUuidOrThrow(call.parameters["zoneId"], "zoneId"), call.receive(), user.id, call.requestId()))
+        }
+        delete("/zones/{zoneId}") {
+            val eventId = parseUuidOrThrow(call.parameters["eventId"], "eventId")
+            val user = call.currentUser(database)
+            call.requireEventPermission(database, EventPermission.MANAGE_EVENT, eventId)
+            service.deleteZone(eventId, parseUuidOrThrow(call.parameters["zoneId"], "zoneId"), user.id, call.requestId())
+            call.respond(mapOf("deleted" to true))
+        }
+        patch("/zones/{zoneId}/gates/{gateId}") {
+            val eventId = parseUuidOrThrow(call.parameters["eventId"], "eventId")
+            val user = call.currentUser(database)
+            call.requireEventPermission(database, EventPermission.MANAGE_EVENT, eventId)
+            call.respond(service.updateGate(eventId, parseUuidOrThrow(call.parameters["zoneId"], "zoneId"), parseUuidOrThrow(call.parameters["gateId"], "gateId"), call.receive(), user.id, call.requestId()))
+        }
+        delete("/zones/{zoneId}/gates/{gateId}") {
+            val eventId = parseUuidOrThrow(call.parameters["eventId"], "eventId")
+            val user = call.currentUser(database)
+            call.requireEventPermission(database, EventPermission.MANAGE_EVENT, eventId)
+            service.deleteGate(eventId, parseUuidOrThrow(call.parameters["zoneId"], "zoneId"), parseUuidOrThrow(call.parameters["gateId"], "gateId"), user.id, call.requestId())
+            call.respond(mapOf("deleted" to true))
         }
         post("/invitations/{invitationId}/sessions") {
             val eventId = parseUuidOrThrow(call.parameters["eventId"], "eventId")

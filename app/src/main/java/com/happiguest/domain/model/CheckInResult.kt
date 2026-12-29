@@ -48,6 +48,10 @@ sealed interface CheckInResult {
         val message: String = "Action non autorisée : permissions insuffisantes pour ce rôle."
     ) : CheckInResult
 
+    data class AccessDenied(
+        val message: String = "Accès refusé par le contrôle d'accès."
+    ) : CheckInResult
+
     data class ServerError(
         val message: String = "Erreur interne du serveur lors du contrôle d'accès.",
         val code: Int? = null

@@ -34,9 +34,46 @@ class RemoteCheckInRepository(
         idempotencyKey: String,
         notes: String?,
     ): CheckInResult {
+        if (qrValue.isCanonicalAccessUrl()) return performUnifiedQrCheckIn(qrValue, countToAdmit, agentName, idempotencyKey, notes)
         val invitation = invitationRepository.findByQr(qrValue).getOrElse { return it.toCheckInResult() }
             ?: return CheckInResult.UnknownInvitation(qrValue)
         return submitCheckIn(invitation.id, invitation, countToAdmit, agentName, idempotencyKey, notes)
+    }
+
+    private suspend fun performUnifiedQrCheckIn(
+        qrContent: String,
+        count: Int,
+        agentName: String,
+        idempotencyKey: String,
+        notes: String?,
+    ): CheckInResult {
+        val eventId = client.eventContext.value ?: return CheckInResult.Unauthorized("Sélectionnez un événement avant de scanner.")
+        val decision = runCatching {
+            client.post<AccessDecisionDto>("api/v1/events/$eventId/access/resolve-qr", AccessResolveRequestDto(qrContent))
+        }.getOrElse { return it.toCheckInResult() }
+        val invitation = decision.toInvitation(qrContent)
+            ?: return CheckInResult.AccessDenied(decision.reason ?: "QR refusé par le serveur.")
+        if (decision.decision != "ADMIT") return CheckInResult.AccessDenied(decision.reason ?: "Accès non autorisé.")
+        val response = runCatching {
+            client.post<CheckInResponseDto>(
+                "api/v1/events/$eventId/access/check-in",
+                AccessCheckInRequestDto(qrContent, count, deviceId = "android", clientRequestId = idempotencyKey),
+                idempotencyKey = idempotencyKey,
+            )
+        }.recoverCatching { error ->
+            if (error is RemoteNetworkException) {
+                client.post<CheckInResponseDto>(
+                    "api/v1/events/$eventId/access/check-in",
+                    AccessCheckInRequestDto(qrContent, count, deviceId = "android", clientRequestId = idempotencyKey),
+                    idempotencyKey = idempotencyKey,
+                )
+            } else {
+                throw error
+            }
+        }.getOrElse { return it.toCheckInResult(invitation) }
+        val checkIn = CheckIn(response.checkInId, response.invitationId, invitation.displayName, response.persons, "", agentName, response.createdAt.toEpochMillis(), CheckInStatus.ACCEPTED, notes = notes)
+        checkIns.value = listOf(checkIn) + checkIns.value.filterNot { it.id == checkIn.id }
+        return CheckInResult.Success(checkIn, invitation, "Entrée enregistrée.")
     }
 
     override suspend fun performManualCheckIn(
@@ -182,5 +219,26 @@ class RemoteCheckInRepository(
 
     private companion object {
         const val PAGE_SIZE = 100
+    }
+
+    private fun String.isCanonicalAccessUrl(): Boolean = startsWith("https://") && "/i/" in this
+
+    private fun AccessDecisionDto.toInvitation(qrValue: String): com.happiguest.domain.model.Invitation? {
+        val id = invitationId ?: return null
+        return com.happiguest.domain.model.Invitation(
+            id = id,
+            qrValue = qrValue,
+            displayName = displayName.orEmpty(),
+            type = com.happiguest.domain.model.InvitationType.GROUP,
+            capacity = capacity ?: 0,
+            admittedCount = admittedCount ?: 0,
+            status = when (invitationStatus) {
+                "BLOCKED" -> com.happiguest.domain.model.InvitationStatus.BLOCKED
+                "CANCELLED" -> com.happiguest.domain.model.InvitationStatus.CANCELLED
+                "USED" -> com.happiguest.domain.model.InvitationStatus.USED
+                "PARTIALLY_USED" -> com.happiguest.domain.model.InvitationStatus.PARTIALLY_USED
+                else -> com.happiguest.domain.model.InvitationStatus.ACTIVE
+            },
+        )
     }
 }

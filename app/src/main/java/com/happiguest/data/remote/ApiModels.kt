@@ -99,7 +99,7 @@ data class TableDto(
 )
 
 @Serializable data class TableRequestDto(val name: String, val capacity: Int? = null, val notes: String? = null)
-@Serializable data class CheckInRequestDto(val invitationId: String, val persons: Int, val deviceId: String? = null)
+@Serializable data class CheckInRequestDto(val invitationId: String, val persons: Int, val deviceId: String? = null, val sessionId: String? = null, val gateId: String? = null, val qrContent: String? = null, val clientRequestId: String? = null)
 @Serializable
 data class CheckInResponseDto(
     val checkInId: String,
@@ -109,6 +109,28 @@ data class CheckInResponseDto(
     val remainingCount: Int,
     val invitationStatus: String,
     val createdAt: String,
+)
+@Serializable data class AccessResolveRequestDto(val qrContent: String, val sessionId: String? = null, val gateId: String? = null)
+@Serializable
+data class AccessDecisionDto(
+    val decision: String,
+    val invitationId: String? = null,
+    val displayName: String? = null,
+    val invitationStatus: String? = null,
+    val rsvpStatus: String? = null,
+    val capacity: Int? = null,
+    val admittedCount: Int? = null,
+    val remainingCount: Int? = null,
+    val reason: String? = null,
+)
+@Serializable
+data class AccessCheckInRequestDto(
+    val qrContent: String,
+    val persons: Int,
+    val sessionId: String? = null,
+    val gateId: String? = null,
+    val deviceId: String? = null,
+    val clientRequestId: String? = null,
 )
 @Serializable data class ReverseRequestDto(val reason: String)
 @Serializable
