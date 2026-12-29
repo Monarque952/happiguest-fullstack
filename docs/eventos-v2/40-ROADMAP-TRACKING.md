@@ -1,7 +1,7 @@
 # 40 — Matrice de suivi EventOS V2
 
 **Mise à jour :** 29 décembre 2026
-**Référence technique :** `main` — `2242fa0` (post-merge P3-01 vérifié)
+**Référence technique :** `main` — `2300309` (post-merge P3-03 preview vérifié)
 **Source de vérité :** cette matrice, la roadmap [04](04-ROADMAP-ACCEPTATION.md), les gates [29](29-GATES-ROADMAP-ET-DECISIONS.md) et les registres de preuves [37](37-P1-CLOSURE-STATUS.md) et [39](39-P2-NONFINANCIAL-QUALIFICATION.md).
 
 ## Règle de calcul
@@ -85,7 +85,7 @@ Backend d'abord : taxonomie des droits, credential unique, QR HTTPS opaque commu
 |---|---|---|
 | P3-01 | `IN_PROGRESS` | PR #122 fusionnée au commit `2242fa0` ; migration V19 additive, chiffrement du bearer au repos, émission idempotente et rotation explicite ; tests UQR-01..16 et intégration scanner encore à réaliser |
 | P3-02 | `BLOCKED_EXTERNAL` | les 30 masters Figma / 77 frames prescrits par [31] ne sont pas livrés dans le dépôt ; aucun template de substitution ne doit être inventé |
-| P3-03 | `TODO` | import CSV, déduplication, quotas et groupes |
+| P3-03 | `IN_PROGRESS` | prévisualisation CSV v1 fusionnée (#124) ; import transactionnel, déduplication base, quotas et groupes restent à livrer |
 | P3-04 | `TODO` | RSVP, capacité, communications et consentements |
 | P3-05 | `TODO` | catalogue physique et production |
 | P3-06 | `TODO` | analytics et notifications |
@@ -94,6 +94,8 @@ Backend d'abord : taxonomie des droits, credential unique, QR HTTPS opaque commu
 **Condition de clôture :** UQR-01..16, tests de fuite de token, tests d'isolation et API/SDK documentés, avec intégration scanner P4 et preuves de rendu local sur les masters Figma livrés.
 
 **Blocages actuels vérifiés :** G1/P1-05 reste sans preuve de restauration indépendante ; G2 reste ouvert côté FairScale/commerce ; P3-02 est bloqué faute de livraison Figma ; P3-05 est bloqué faute de catalogue physique, fournisseur, BAT et coûts/marges vérifiés. Aucune invitation V2 avec QR unifié ne doit être commercialisée sur la seule base de P3-01.
+
+**Tranche backend livrée :** P3-03 fournit désormais `POST /api/v1/events/{eventId}/invitations/import/preview` avec CSV v1 strict, limites de taille/lignes, validation des champs et détection des doublons intra-fichier. Cette route ne crée aucune donnée, n'émet aucun credential et ne consomme aucun quota ; elle ne constitue pas encore l'import d'invitations.
 
 ### P4 — Contrôle d'accès universel
 
