@@ -59,12 +59,12 @@ export function GuestRsvpFlow({ token }: { token: string }) {
     } catch (caught) { setError(caught instanceof Error ? caught.message : "Votre réponse n’a pas pu être enregistrée."); } finally { setPending(false); }
   }
 
-  if (loading) return <main data-testid="guest-rsvp-shell" className="shell min-h-[100dvh]"><GuestBrand /><div className="card center"><div className="spinner" aria-hidden="true" /><p>Ouverture de votre invitation…</p></div></main>;
-  if (error && !invitation) return <main data-testid="guest-rsvp-shell" className="shell min-h-[100dvh]"><GuestBrand /><div className="card center"><span className="eyebrow">Invitation HappiGuest</span><h1>Invitation indisponible</h1><p>{error}</p><button className="button secondary" onClick={() => void resolve()}>Réessayer</button></div></main>;
+  if (loading) return <main data-testid="guest-rsvp-shell" className="shell hg-page min-h-[100dvh]"><a className="hg-skip-link" href="#guest-content">Aller au contenu principal</a><GuestBrand /><div id="guest-content" className="card center"><div className="spinner" aria-hidden="true" /><p>Ouverture de votre invitation…</p></div></main>;
+  if (error && !invitation) return <main data-testid="guest-rsvp-shell" className="shell hg-page min-h-[100dvh]"><a className="hg-skip-link" href="#guest-content">Aller au contenu principal</a><GuestBrand /><div id="guest-content" className="card center"><span className="eyebrow">Invitation HappiGuest</span><h1>Invitation indisponible</h1><p>{error}</p><button className="button secondary hg-focus-ring" onClick={() => void resolve()}>Réessayer</button></div></main>;
   if (!invitation) return null;
 
-  return <main data-testid="guest-rsvp-shell" className="shell min-h-[100dvh]"><GuestBrand /><section className="card">
-    <span className="eyebrow">Votre invitation</span><h1>{invitation.event.title || invitation.event.name}</h1><p className="lead">Bonjour {invitation.displayName}, nous serions heureux de vous compter parmi nous.</p>
+  return <main data-testid="guest-rsvp-shell" className="shell hg-page min-h-[100dvh]"><a className="hg-skip-link" href="#guest-content">Aller au contenu principal</a><GuestBrand /><section id="guest-content" className="card" aria-labelledby="guest-invitation-title">
+    <span className="eyebrow">Votre invitation</span><h1 id="guest-invitation-title">{invitation.event.title || invitation.event.name}</h1><p className="lead">Bonjour {invitation.displayName}, nous serions heureux de vous compter parmi nous.</p>
     <div className="event-facts">{dateLabel(invitation.event.startsAt) && <div><span className="fact-label">Quand</span><strong>{dateLabel(invitation.event.startsAt)}</strong></div>}{invitation.event.venue && <div><span className="fact-label">Où</span><strong>{invitation.event.venue}</strong></div>}{invitation.event.rsvpDeadline && <div><span className="fact-label">Réponse souhaitée avant</span><strong>{dateLabel(invitation.event.rsvpDeadline)}</strong></div>}</div>
     {invitation.event.description && <p className="description">{invitation.event.description}</p>}
     {error && <div className="alert" role="alert">{error}</div>}

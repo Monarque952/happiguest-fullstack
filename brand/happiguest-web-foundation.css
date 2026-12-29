@@ -1,0 +1,112 @@
+/* Shared presentation primitives for the métier Web clients. */
+
+:root {
+  --hg-space-page: clamp(1rem, 2vw, 2rem);
+  --hg-space-section: clamp(1.5rem, 3vw, 3rem);
+  --hg-control-height: 2.75rem;
+  --hg-control-height-large: 3.25rem;
+  --hg-content-readable: 72rem;
+  --hg-panel-padding: clamp(1rem, 2vw, 1.5rem);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  overflow-x: hidden;
+  background: var(--hg-surface);
+}
+
+body {
+  min-width: 320px;
+  margin: 0;
+  color: var(--hg-ink);
+  font-family: var(--hg-font-sans);
+  text-rendering: optimizeLegibility;
+}
+
+a { color: inherit; }
+
+button,
+input,
+select,
+textarea { font: inherit; }
+
+button,
+[role='button'] { min-height: var(--hg-control-height); }
+
+.hg-focus-ring:focus-visible,
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--hg-brand) 55%, white);
+  outline-offset: 3px;
+}
+
+.hg-skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  transform: translateY(-180%);
+  border-radius: var(--hg-radius-control);
+  background: var(--hg-ink);
+  padding: 0.75rem 1rem;
+  color: white;
+  font-weight: 700;
+  transition: transform 160ms ease;
+}
+
+.hg-skip-link:focus-visible { transform: translateY(0); }
+
+.hg-page {
+  width: min(100%, var(--hg-content-max));
+  margin-inline: auto;
+  padding-inline: var(--hg-space-page);
+}
+
+.hg-panel {
+  border: 1px solid var(--hg-line);
+  border-radius: var(--hg-radius-panel);
+  background: var(--hg-surface-raised);
+  box-shadow: var(--hg-shadow-soft);
+}
+
+.hg-control {
+  min-height: var(--hg-control-height);
+  border: 1px solid var(--hg-line);
+  border-radius: var(--hg-radius-control);
+  background: var(--hg-surface-raised);
+}
+
+.hg-eyebrow {
+  color: var(--hg-accent);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.hg-muted { color: var(--hg-muted); }
+
+.hg-page-title {
+  color: var(--hg-ink);
+  font-family: var(--hg-font-display);
+  font-size: clamp(1.75rem, 3vw, 2.75rem);
+  letter-spacing: -0.04em;
+  line-height: 1.08;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

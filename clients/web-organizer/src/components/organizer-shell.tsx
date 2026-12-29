@@ -31,6 +31,7 @@ export function OrganizerShell({ children, eventId, eventName }: { children: Rea
   }
 
   return <div className="min-h-screen bg-[var(--background)]">
+    <a className="hg-skip-link" href="#main-content">Aller au contenu principal</a>
     <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-white/95 backdrop-blur">
       <div className={layout.headerInner}>
         <div className="flex min-w-0 items-center gap-3">
@@ -72,7 +73,7 @@ export function OrganizerShell({ children, eventId, eventName }: { children: Rea
           <button onClick={logout} className="mt-1 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium text-[var(--muted)] hover:bg-[var(--hg-brand-soft)] hover:text-[var(--foreground)]"><LogOut size={18} /> Déconnexion</button>
         </div>
       </aside>
-      <main className={layout.content}><div className="fade-in">{children}</div></main>
+      <main id="main-content" tabIndex={-1} className={`${layout.content} outline-none`}><div className="fade-in">{children}</div></main>
     </div>
   </div>;
 }
@@ -97,6 +98,7 @@ export function OrganizerAccountShell({ children }: { children: React.ReactNode 
   }
 
   return <div className="min-h-screen bg-[var(--background)]">
+    <a className="hg-skip-link" href="#main-content">Aller au contenu principal</a>
     <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-white/95 backdrop-blur">
       <div className={layout.headerInner}>
         <div className="flex items-center gap-3">
@@ -116,7 +118,7 @@ export function OrganizerAccountShell({ children }: { children: React.ReactNode 
         </nav>
          <div className="border-t border-[var(--line)] p-4 md:hidden"><button onClick={logout} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium text-[var(--muted)] hover:bg-[var(--hg-brand-soft)] hover:text-[var(--foreground)]"><LogOut size={18} /> Déconnexion</button></div>
       </aside>
-      <main className={layout.content}><div className="fade-in">{children}</div></main>
+      <main id="main-content" tabIndex={-1} className={`${layout.content} outline-none`}><div className="fade-in">{children}</div></main>
     </div>
   </div>;
 }

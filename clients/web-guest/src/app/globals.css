@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "../../../../brand/happiguest-web-tokens.css";
+@import "../../../../brand/happiguest-web-foundation.css";
 
 :root { --ink: var(--hg-ink); --muted: var(--hg-muted); --line: var(--hg-line); --brand: var(--hg-brand); --brand-dark: var(--hg-brand-strong); --brand-soft: var(--hg-brand-soft); --surface: var(--hg-surface-raised); --background: var(--hg-surface); --success: var(--hg-success); }
 * { box-sizing: border-box; }

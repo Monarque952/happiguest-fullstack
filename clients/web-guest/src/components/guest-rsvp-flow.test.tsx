@@ -21,6 +21,8 @@ describe("GuestRsvpFlow", () => {
     render(<GuestRsvpFlow token="opaque-token" />);
     await waitFor(() => expect(screen.getByText("Célébration")).not.toBeNull());
     expect(screen.getByTestId("guest-rsvp-shell").className).toContain("min-h-[100dvh]");
+    expect(screen.getByRole("link", { name: "Aller au contenu principal" }).getAttribute("href")).toBe("#guest-content");
+    expect(screen.getByRole("region", { name: "Célébration" })).toBeTruthy();
     expect(screen.getByTestId("guest-brand")).not.toBeNull();
     expect(screen.getByTestId("guest-brand-mark")).not.toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /Je serai présent\(e\)/ }));
