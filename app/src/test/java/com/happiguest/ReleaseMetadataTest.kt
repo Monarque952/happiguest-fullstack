@@ -5,8 +5,8 @@ import org.junit.Test
 
 class ReleaseMetadataTest {
     @Test
-    fun androidReleaseMetadataIsVersion112() {
-        assertEquals(4, BuildConfig.VERSION_CODE)
-        assertEquals("1.1.2", BuildConfig.VERSION_NAME)
+    fun androidQualificationMetadataIsVersion114() {
+        assertEquals(6, BuildConfig.VERSION_CODE)
+        assertEquals("1.1.4", BuildConfig.VERSION_NAME)
     }
 }

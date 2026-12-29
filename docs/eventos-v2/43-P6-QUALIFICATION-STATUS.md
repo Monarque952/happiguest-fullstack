@@ -12,7 +12,7 @@ Ce registre sépare les preuves exécutées dans le dépôt des validations qui 
 
 | Lot | État | Preuves vérifiées | Manque bloquant |
 |---|---|---|---|
-| P6-01 E2E, sécurité, charge | `IN_PROGRESS` | suites backend, Web, Android et API contract présentes ; qualification E2E pilotable via `scripts/production-e2e-qualification.mjs` ; tests négatifs tenant/UQR/check-in présents | exécution E2E sur un environnement de qualification, UQR-01..16 complet, charge 2/10/50 scanners, compression/impression et appareils réels |
+| P6-01 E2E, sécurité, charge | `IN_PROGRESS` | suites backend, Web, Android et API contract présentes ; qualification E2E pilotable via `scripts/production-e2e-qualification.mjs` ; tests négatifs tenant/UQR/check-in présents ; Android instrumenté sur Pixel 6 Pro | E2E authentifié complet, UQR-01..16 complet, charge 2/10/50 scanners, compression/impression et appareils réels complémentaires |
 | P6-02 UX, a11y, langues, réseau | `IN_PROGRESS` | tests UI/états et composants clients présents ; règles 320 px/zoom 200 % documentées | audit visuel multi-client, lecteur d'écran/clavier, langues, bas débit et appareils représentatifs à exécuter |
 | P6-03 pilotes réels | `BLOCKED_EXTERNAL` | playbook opérateur et script E2E réversible disponibles | événement volontaire, consentements, coûts réels, incidents, satisfaction, marge et responsable de pilote non enregistrés |
 | P6-04 exploitation | `BLOCKED_EXTERNAL` | preflight, monitor, backup/restore disposable et rollback scripts présents ; tests de scripts présents | backup chiffré hors site indépendant restauré, RPO/RTO mesurés, réseau secondaire et exercice de panne réels non prouvés |
@@ -28,6 +28,19 @@ Ce registre sépare les preuves exécutées dans le dépôt des validations qui 
 - `main@38894e5` : Backend CI, API Contract CI, Android CI et CodeQL post-fusion — **PASS** ;
 - inspection statique des scripts `production-preflight`, `production-monitor`, `backup`, `restore-test`, `rollback` et qualification E2E — **PASS** comme présence de mécanismes, pas comme preuve d'exécution production ;
 - aucun test E2E réel, pilote, restore hors site, réseau secondaire ou validation juridique n'est déclaré exécuté par ce document.
+
+## Qualification Android exécutée
+
+Appareil : Google Pixel 6 Pro, Android 17, connecté par ADB.
+
+- `./gradlew testDebugUnitTest lintDebug assembleDebug -PHAPPIGUEST_API_BASE_URL=https://guest-api.happinesskolwezi.com/` — **PASS** ;
+- `./gradlew connectedDebugAndroidTest -PHAPPIGUEST_API_BASE_URL=https://guest-api.happinesskolwezi.com/` — **PASS**, 3 tests exécutés sur le Pixel ;
+- APK Preview installée sous `com.happiguest.app.preview`, `versionCode 6`, `versionName 1.1.4` — **PASS** ;
+- `https://guest-api.happinesskolwezi.com/health` — HTTP 200 `{"status":"ok"}` ;
+- activité launcher déclarée `screenOrientation="portrait"` — **PASS** ;
+- capture de lancement et absence de crash dans le journal de démarrage — **PASS** ;
+- l'application release existante `com.happiguest.app` n'a pas été désinstallée ni remplacée, car sa signature est différente de la clé debug locale ;
+- aucun login ou parcours métier authentifié n'a été exécuté sans compte de qualification explicitement disponible.
 
 ## Conditions de passage à G6
 
