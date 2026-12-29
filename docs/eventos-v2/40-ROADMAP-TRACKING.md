@@ -1,7 +1,7 @@
 # 40 — Matrice de suivi EventOS V2
 
 **Mise à jour :** 29 décembre 2026
-**Référence technique :** tranche backend P4 sur la branche `feature/p4-access-control-backend` — validation locale exécutée ; la fusion reste soumise à CI.
+**Référence technique :** `main@38894e581cb09be50d47de5d783177212e64e6a7` — P5 backend fusionné et CI post-fusion verte.
 **Source de vérité :** cette matrice, la roadmap [04](04-ROADMAP-ACCEPTATION.md), les gates [29](29-GATES-ROADMAP-ET-DECISIONS.md) et les registres de preuves [37](37-P1-CLOSURE-STATUS.md) et [39](39-P2-NONFINANCIAL-QUALIFICATION.md).
 
 ## Règle de calcul
@@ -43,8 +43,8 @@ Formule : `progression globale = somme(poids de phase × progression de phase)`.
 | P3 | 7 % | `IN_PROGRESS` | UQR fondation, import transactionnel idempotent, quotas/groupes, politique RSVP/consentement et analytics backend livrés en revue ; rendu Figma, communications réelles et production physique restent externes/non livrés | G1/G2 restent ouverts |
 | P4 | 60 % | `IN_PROGRESS` | backend, SDK Kotlin, scanner Android et portail opérateur Web reliés au resolver/check-in protégé ; concurrence multi-portes, qualification appareil/terrain, observabilité et tests de charge restent à prouver | G4 non validé |
 | P5 | 45 % | `IN_PROGRESS` | backend P5-01 à P5-06 partiellement livré : catégories, capacité, cycle ticket, credential UQR, admission idempotente, opérations, ressources, réservations et synthèse ; FairScale réel, checkout participant, fraude et G5 restent ouverts | G4/G5 non validés |
-| P6 | 0 % | `TODO` | E2E final, charge, pilotes, conformité et lancement non livrés | non ouvert |
-| **Total** | **53 %** | `NO-GO` commercial | couverture technique pondérée, non-readiness commerciale | — |
+| P6 | 10 % | `BLOCKED_EXTERNAL` | registre de qualification et matrice P6 établis ; E2E réel, charge, pilotes, conformité, restauration et rollout non livrés | G6 bloqué |
+| **Total** | **54 %** | `NO-GO` commercial | couverture technique pondérée, non-readiness commerciale | — |
 
 Le chiffre de référence actuel est donc **53 %**. Il sera recalculé à chaque clôture de lot selon cette matrice, et non à partir d'une impression ou d'un nombre de fichiers.
 
@@ -132,7 +132,9 @@ Backend d'abord : billets, catégories, transferts, annulations, remboursements,
 
 E2E, charge, accessibilité, localisation, réseau dégradé, monitoring SLO, runbooks, backups/restauration, pilote réel, CGV, confidentialité, contrats et lancement progressif.
 
-**Condition de clôture :** G6 validé. Aucun lancement global ne sera déduit du seul pourcentage.
+**État actuel :** `BLOCKED_EXTERNAL`. Le registre de qualification est documenté dans [43 — P6 qualification status](43-P6-QUALIFICATION-STATUS.md). Les mécanismes locaux et CI sont vérifiés, mais aucune preuve de pilote réel, de restauration hors site indépendante, de réseau secondaire, de PSP/légalité ou de rollback production n'est disponible dans ce lot.
+
+**Condition de clôture :** G6 validé avec preuves UQR/NS/CAT, E2E multi-client, charge, SLO, restauration indépendante, réseau de secours, pilote réel, validations juridiques/PSP et décision GO/NO-GO par périmètre. Aucun lancement global ne sera déduit du seul pourcentage.
 
 ## Discipline de suivi
 
