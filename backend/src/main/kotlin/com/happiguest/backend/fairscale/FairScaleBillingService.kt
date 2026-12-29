@@ -21,6 +21,57 @@ class FairScaleBillingService(
     private val client: FairScaleClient,
     private val webhookSecret: String,
 ) {
+    fun checkoutQuote(
+        organizationId: UUID,
+        request: FairScaleQuoteCheckoutRequest,
+        actor: CurrentUser,
+    ): FairScaleOrderCheckoutResponse {
+        requireOrganizationAccess(organizationId, actor)
+        val quoteId =
+            try {
+                UUID.fromString(request.quoteId.trim())
+            } catch (_: IllegalArgumentException) {
+                throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Devis invalide.")
+            }
+        val country = request.country.trim().uppercase()
+        val phone = request.phone.trim()
+        if (country.length !in 2..3 || phone.length !in 5..40) {
+            throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Pays ou téléphone invalides.")
+        }
+        val snapshot =
+            database.transaction {
+                prepareStatement(
+                    "SELECT id, sku, currency, total_minor FROM commerce_quotes WHERE id=? AND organization_id=? AND expires_at>CURRENT_TIMESTAMP",
+                ).use {
+                    it.setObject(1, quoteId)
+                    it.setObject(2, organizationId)
+                    it.executeQuery().use { rows ->
+                        if (!rows.next()) throw ApiException(404, ErrorCode.NOT_FOUND, "Devis introuvable ou expiré.")
+                        QuoteSnapshot(
+                            rows.getObject("id", UUID::class.java),
+                            rows.getString("sku"),
+                            rows.getString("currency").trim(),
+                            rows.getLong("total_minor"),
+                        )
+                    }
+                }
+            }
+        val externalRef = "happiguest:organization:$organizationId:quote:${snapshot.id}"
+        val existing = database.transaction { findByExternalRef(externalRef) }
+        if (existing != null) return existing.toOrderResponse(snapshot.id.toString())
+        return createOneTimeBilling(
+            organizationId,
+            FairScaleOrderCheckoutRequest(
+                orderRef = snapshot.id.toString(),
+                currency = snapshot.currency,
+                country = country,
+                phone = phone,
+                lineItems = listOf(FairScaleOrderLine(snapshot.sku, "HappiGuest ${snapshot.sku}", 1, snapshot.totalMinor)),
+            ),
+            externalRef,
+        )
+    }
+
     fun checkoutOrder(
         organizationId: UUID,
         request: FairScaleOrderCheckoutRequest,
@@ -33,6 +84,14 @@ class FairScaleBillingService(
         if (existing != null) {
             return existing.toOrderResponse(normalizedRequest.orderRef)
         }
+        return createOneTimeBilling(organizationId, normalizedRequest, externalRef)
+    }
+
+    private fun createOneTimeBilling(
+        organizationId: UUID,
+        normalizedRequest: FairScaleOrderCheckoutRequest,
+        externalRef: String,
+    ): FairScaleOrderCheckoutResponse {
         val remote =
             client.checkoutOrder(
                 externalRef,
@@ -73,6 +132,37 @@ class FairScaleBillingService(
             fairscaleInvoiceId = remote.invoiceId,
             fairscalePaymentIntentId = remote.paymentIntentId,
         )
+    }
+
+    fun list(
+        organizationId: UUID,
+        actor: CurrentUser,
+    ): List<FairScaleBillingSummary> {
+        requireOrganizationAccess(organizationId, actor)
+        return database.transaction {
+            prepareStatement(
+                "SELECT id, plan_code, billing_period, amount_minor, currency, status, created_at FROM fairscale_billing_records WHERE organization_id=? ORDER BY created_at DESC LIMIT 100",
+            ).use {
+                it.setObject(1, organizationId)
+                it.executeQuery().use { rows ->
+                    buildList {
+                        while (rows.next()) {
+                            add(
+                                FairScaleBillingSummary(
+                                    billingId = rows.getObject("id", UUID::class.java).toString(),
+                                    planCode = rows.getString("plan_code"),
+                                    billingPeriod = rows.getString("billing_period"),
+                                    amountMinor = rows.getLong("amount_minor").toString(),
+                                    currency = rows.getString("currency").trim(),
+                                    status = rows.getString("status"),
+                                    createdAt = rows.getTimestamp("created_at").toInstant().toString(),
+                                ),
+                            )
+                        }
+                    }
+                }
+            }
+        }
     }
 
     fun checkout(
@@ -171,13 +261,26 @@ class FairScaleBillingService(
                     else -> null
                 }
             if (status != null) {
-                prepareStatement("UPDATE fairscale_billing_records SET status = ?, last_event_id = ?, updated_at = CURRENT_TIMESTAMP WHERE fairscale_payment_intent_id = ? OR fairscale_invoice_id = ? OR fairscale_subscription_id = ?").use {
-                    it.setString(1, status)
-                    it.setString(2, id)
-                    it.setString(3, paymentIntentId)
-                    it.setString(4, invoiceId)
-                    it.setString(5, subscriptionId)
-                    it.executeUpdate()
+                val matches =
+                    prepareStatement("SELECT id, status FROM fairscale_billing_records WHERE fairscale_payment_intent_id = ? OR fairscale_invoice_id = ? OR fairscale_subscription_id = ? FOR UPDATE").use {
+                        it.setString(1, paymentIntentId)
+                        it.setString(2, invoiceId)
+                        it.setString(3, subscriptionId)
+                        it.executeQuery().use { rows ->
+                            buildList {
+                                while (rows.next()) add(rows.getObject("id", UUID::class.java) to rows.getString("status"))
+                            }
+                        }
+                    }
+                matches.forEach { (billingId, currentStatus) ->
+                    if (FairScaleStatusPolicy.shouldApply(currentStatus, status)) {
+                        prepareStatement("UPDATE fairscale_billing_records SET status = ?, last_event_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?").use {
+                            it.setString(1, status)
+                            it.setString(2, id)
+                            it.setObject(3, billingId)
+                            it.executeUpdate()
+                        }
+                    }
                 }
             }
             true
@@ -258,6 +361,13 @@ class FairScaleBillingService(
 
     private fun FairScaleBillingRow.toOrderResponse(orderRef: String) = FairScaleOrderCheckoutResponse(id.toString(), organizationId.toString(), orderRef, amountMinor, currency, status, invoiceId!!, paymentIntentId!!)
 }
+
+private data class QuoteSnapshot(
+    val id: UUID,
+    val sku: String,
+    val currency: String,
+    val totalMinor: Long,
+)
 
 private data class FairScaleBillingRow(
     val id: UUID,

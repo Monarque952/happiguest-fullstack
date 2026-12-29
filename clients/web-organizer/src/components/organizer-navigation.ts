@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { BarChart3, CalendarDays, Clock3, Mail, QrCode, Settings, Table2, UserCircle, UsersRound } from "lucide-react";
+import { BarChart3, CalendarDays, Clock3, Mail, QrCode, Settings, ShoppingBag, Table2, UserCircle, UsersRound } from "lucide-react";
 
 export interface OrganizerNavItem {
   href: string;
@@ -11,6 +11,7 @@ export interface OrganizerNavItem {
 export function getOrganizerAccountNavItems(): OrganizerNavItem[] {
   return [
     { href: "/events", label: "Vos événements", description: "Choisir un événement", icon: CalendarDays },
+    { href: "/commerce", label: "Commandes", description: "Offres et paiements", icon: ShoppingBag },
     { href: "/profile", label: "Mon profil", description: "Compte et sécurité", icon: UserCircle },
   ];
 }

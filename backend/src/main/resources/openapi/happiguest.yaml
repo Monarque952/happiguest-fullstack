@@ -859,7 +859,7 @@ paths:
   /api/v1/organizations/{organizationId}/billing/checkout:
     post:
       security: [{ bearerAuth: [] }]
-      description: Creates a customer-action-required FairScale subscription and starts its PawaPay Mobile Money payment. HappiGuest never calls PawaPay directly.
+      description: Creates a customer-action-required FairScale subscription and starts the provider payment managed by FairScale. HappiGuest never calls the provider directly.
       parameters: [{ name: organizationId, in: path, required: true, schema: { type: string, format: uuid } }]
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/FairScaleCheckoutRequest' } } } }
       responses:
@@ -869,12 +869,31 @@ paths:
   /api/v1/organizations/{organizationId}/billing/checkout-order:
     post:
       security: [{ bearerAuth: [] }]
-      description: Creates a one-time commerce order from HappiGuest line items and starts its FairScale payment. HappiGuest never calls PawaPay directly.
+      description: Creates a one-time commerce order from HappiGuest line items and starts its FairScale payment. HappiGuest never calls the provider directly.
       parameters: [{ name: organizationId, in: path, required: true, schema: { type: string, format: uuid } }]
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/FairScaleOrderCheckoutRequest' } } } }
       responses:
         '200': { description: One-time checkout started, content: { application/json: { schema: { $ref: '#/components/schemas/FairScaleOrderCheckoutResponse' } } } }
         '400': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+  /api/v1/organizations/{organizationId}/billing/checkout-quote:
+    post:
+      security: [{ bearerAuth: [] }]
+      description: Converts an unexpired HappiGuest quote into one FairScale one-time checkout. HappiGuest never calls PawaPay directly and the server owns the quoted amount.
+      parameters: [{ name: organizationId, in: path, required: true, schema: { type: string, format: uuid } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/FairScaleQuoteCheckoutRequest' } } } }
+      responses:
+        '200': { description: Checkout started, content: { application/json: { schema: { $ref: '#/components/schemas/FairScaleOrderCheckoutResponse' } } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/v1/organizations/{organizationId}/billing:
+    get:
+      security: [{ bearerAuth: [] }]
+      description: Lists non-sensitive billing states for the organization. Provider identifiers and payment credentials are not returned.
+      parameters: [{ name: organizationId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        '200': { description: Billing history, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/FairScaleBillingSummary' } } } } }
         '403': { $ref: '#/components/responses/Error' }
   /api/v1/organizations/{organizationId}/billing/{billingId}:
     get:
@@ -1448,6 +1467,24 @@ components:
         status: { type: string }
         fairscaleInvoiceId: { type: string }
         fairscalePaymentIntentId: { type: string }
+    FairScaleQuoteCheckoutRequest:
+      type: object
+      required: [quoteId, country, phone]
+      properties:
+        quoteId: { type: string, format: uuid }
+        country: { type: string, minLength: 2, maxLength: 3 }
+        phone: { type: string, minLength: 5 }
+    FairScaleBillingSummary:
+      type: object
+      required: [billingId, planCode, billingPeriod, amountMinor, currency, status, createdAt]
+      properties:
+        billingId: { type: string, format: uuid }
+        planCode: { type: string }
+        billingPeriod: { type: string }
+        amountMinor: { type: string }
+        currency: { type: string }
+        status: { type: string }
+        createdAt: { type: string, format: date-time }
     FeatureFlagRequest:
       type: object
       required: [enabled, rolloutPercent]
