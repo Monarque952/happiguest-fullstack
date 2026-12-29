@@ -39,6 +39,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Dependency audit
+        run: npm audit --audit-level=low
+
       - name: Unit tests
         run: npm test
 
@@ -51,8 +54,3 @@ jobs:
       - name: Production build
         run: npm run build
 
-      - name: Dependency audit
-        # Linting/TypeScript tooling is dev-only and currently reports a
-        # transitive advisory that is not included in the production image.
-        # Keep the release gate focused on dependencies shipped at runtime.
-        run: npm audit --omit=dev --audit-level=high
