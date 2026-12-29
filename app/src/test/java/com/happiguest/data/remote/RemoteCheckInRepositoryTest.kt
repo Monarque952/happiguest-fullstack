@@ -73,6 +73,31 @@ class RemoteCheckInRepositoryTest {
         assertNotEquals("", receivedKey)
     }
 
+    @Test
+    fun `canonical unified qr uses protected access resolver and check in`() = runTest {
+        val paths = mutableListOf<String>()
+        val engine = MockEngine { request ->
+            paths += request.url.encodedPath
+            when (request.url.encodedPath) {
+                "/api/v1/events/event-1/access/resolve-qr" -> respondJson("""{"decision":"ADMIT","invitationId":"inv-1","displayName":"Ameno","invitationStatus":"ACTIVE","capacity":2,"admittedCount":0,"remainingCount":2}""")
+                "/api/v1/events/event-1/access/check-in" -> respondJson("""{"checkInId":"check-1","invitationId":"inv-1","persons":1,"admittedCount":1,"remainingCount":1,"invitationStatus":"PARTIALLY_USED","createdAt":"2026-09-19T10:00:00Z"}""")
+                else -> error("Unexpected ${request.url.encodedPath}")
+            }
+        }
+        val client = RemoteHttpClient(
+            sessionStore = MemorySessionStore(),
+            baseUrl = "https://example.test/",
+            httpClient = HttpClient(engine) { install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) } },
+        )
+        client.setEventContext("event-1")
+        val repository = RemoteCheckInRepository(client, FakeInvitationRepository(FakeTableRepository()))
+
+        val result = repository.performCheckIn("https://invite.example.test/i/abcdefghijklmnopqrstuvwxyz123456", 1, "agent", "Agent", "uqr-k", null)
+
+        assertEquals(true, result is com.happiguest.domain.model.CheckInResult.Success)
+        assertEquals(listOf("/api/v1/events/event-1/access/resolve-qr", "/api/v1/events/event-1/access/check-in"), paths)
+    }
+
     private fun MockRequestHandleScope.respondJson(body: String) = respond(
         content = body,
         status = HttpStatusCode.OK,

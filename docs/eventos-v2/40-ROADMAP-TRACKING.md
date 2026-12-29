@@ -41,12 +41,12 @@ Formule : `progression globale = somme(poids de phase × progression de phase)`.
 | P1 | 86 % | `BLOCKED_EXTERNAL` | six lots code validés ; P1-05 opérationnel non prouvé sur infrastructure réelle | G1 bloqué |
 | P2 | 80 % | `IN_PROGRESS` | SMTP P2-01 prouvé en production ; recette FairScale, usages commerciaux, sauvegarde/restauration et conformité restent à prouver | G2 ouvert |
 | P3 | 7 % | `IN_PROGRESS` | UQR fondation, import transactionnel idempotent, quotas/groupes, politique RSVP/consentement et analytics backend livrés en revue ; rendu Figma, communications réelles et production physique restent externes/non livrés | G1/G2 restent ouverts |
-| P4 | 6 % | `IN_PROGRESS` | fondation backend des entitlements, zones/portes, résolution UQR protégée et admission contextualisée livrée en revue ; SDK/Android/Web, multi-connexions et procédure réseau dégradé restent à faire | G4 non validé |
+| P4 | 60 % | `IN_PROGRESS` | backend, SDK Kotlin, scanner Android et portail opérateur Web reliés au resolver/check-in protégé ; concurrence multi-portes, qualification appareil/terrain, observabilité et tests de charge restent à prouver | G4 non validé |
 | P5 | 0 % | `TODO` | ticketing et opérations élargies non livrés | non ouvert |
 | P6 | 0 % | `TODO` | E2E final, charge, pilotes, conformité et lancement non livrés | non ouvert |
-| **Total** | **41 %** | `NO-GO` commercial | couverture technique pondérée, non-readiness commerciale | — |
+| **Total** | **49 %** | `NO-GO` commercial | couverture technique pondérée, non-readiness commerciale | — |
 
-Le chiffre de référence actuel est donc **41 %**. Il sera recalculé à chaque clôture de lot selon cette matrice, et non à partir d'une impression ou d'un nombre de fichiers.
+Le chiffre de référence actuel est donc **49 %**. Il sera recalculé à chaque clôture de lot selon cette matrice, et non à partir d'une impression ou d'un nombre de fichiers.
 
 ## Détail des lots déjà ouverts
 
@@ -103,14 +103,16 @@ Backend d'abord : `AccessEntitlement`, `Credential`, zones, portes, sessions, r�
 
 | Lot | État | Preuve / prochaine condition |
 |---|---|---|
-| P4-01 | `READY_FOR_REVIEW` | migration V22 `access_entitlements`, résolution UQR strictement HTTPS et rejet des credentials révoqués/hors événement ; preuve ciblée `AccessControlServiceTest` |
-| P4-02 | `IN_PROGRESS` | zones et portes événementielles, sessions existantes réutilisées, affectation d’un entitlement à une session ; CRUD complet des politiques et fermeture opérationnelle restante |
-| P4-03 | `TODO` | adaptation SDK, Android Compose et portail opérateur ; aucun frontend modifié dans cette tranche backend |
-| P4-04 | `IN_PROGRESS` | décision `ADMIT/DENY/REVIEW`, admission contextualisée session/porte, RSVP/capacité et idempotence V1 préservés ; tests multi-portes et scans concurrents à compléter |
-| P4-05 | `TODO` | reprise réseau, observabilité temps réel, tests de charge et preuve qu’aucune admission offline n’est simulée |
+| P4-01 | `VALIDATED` pour la tranche code | migration V22 `access_entitlements`, résolution UQR strictement HTTPS et rejet des credentials révoqués/hors événement ; `AccessControlServiceTest` et CI verte |
+| P4-02 | `READY_FOR_REVIEW` | zones/portes événementielles, sessions existantes réutilisées, affectation d’un entitlement à une session et CRUD protégé de zone/porte |
+| P4-03 | `READY_FOR_REVIEW` pour l’intégration | SDK Kotlin, scanner Android et portail opérateur Web utilisent le resolver puis l’admission protégée ; saisie manuelle de secours et caméra navigateur progressive |
+| P4-04 | `IN_PROGRESS` | décision `ADMIT/DENY/REVIEW`, admission contextualisée session/porte, RSVP/capacité et idempotence V1 préservés ; preuve multi-portes et scans concurrents réalistes à compléter |
+| P4-05 | `IN_PROGRESS` | clients sans succès offline et retry idempotent ; procédure réseau secondaire, métriques, tests de charge et preuve terrain restent externes |
 
 **Tranche backend livrée en revue :** migration V22 forward-only, entitlements backfillés pour les invitations existantes, zones/portes, affectation session, `POST /api/v1/events/{eventId}/access/resolve-qr` sans admission et `POST /api/v1/events/{eventId}/access/check-in` avec autorisation serveur avant le check-in transactionnel. Le parseur accepte uniquement l’URL UQR HTTPS canonique autorisée et ne suit jamais le lien dans un navigateur.
 **Validation ciblée :** émission UQR, résolution dans le bon événement, rejet d’un domaine non autorisé et rejet après rotation couverts par `AccessControlServiceTest`; suite backend et ktlint exécutés.
+
+**Intégration client validée localement :** le SDK Kotlin expose `resolveAccess`/`accessCheckIn`; Android route une URL UQR vers les endpoints P4 et refuse toute admission sans serveur ; le portail opérateur expose `/events/{eventId}/access`, une caméra `BarcodeDetector` progressive et la saisie manuelle. Les builds/tests SDK, Android et Web ont été exécutés sur la tranche dédiée.
 
 **Condition d'ouverture :** P3 backend validé.
 **Condition de clôture :** tests multi-portes, capacité, reprise réseau et compatibilité V1.

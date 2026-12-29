@@ -192,3 +192,30 @@ export interface PublicRsvpSummary {
   declined: number;
   confirmedGuests: number;
 }
+
+export interface AccessGate {
+  id: string;
+  zoneId: string;
+  name: string;
+  status: "ACTIVE" | "INACTIVE";
+}
+
+export interface AccessZone {
+  id: string;
+  eventId: string;
+  name: string;
+  status: "ACTIVE" | "INACTIVE";
+  gates: AccessGate[];
+}
+
+export interface AccessDecision {
+  decision: "ADMIT" | "DENY" | "REVIEW";
+  invitationId?: string | null;
+  displayName?: string | null;
+  invitationStatus?: string | null;
+  rsvpStatus?: string | null;
+  capacity?: number | null;
+  admittedCount?: number | null;
+  remainingCount?: number | null;
+  reason?: string | null;
+}

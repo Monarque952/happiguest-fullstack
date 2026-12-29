@@ -50,6 +50,14 @@ class HappiGuestClient(
 
     suspend fun recordRefusal(reason: String, idempotencyKey: String, invitationId: String? = null, eventId: String? = null, requestId: String? = null): RefusalResponse = post<RefusalResponse>("/api/v1/access-refusals", RefusalRequest(reason, invitationId), eventId, requestId, idempotencyKey)
 
+    suspend fun listAccessZones(eventId: String, requestId: String? = null): List<AccessZone> = get("/api/v1/events/$eventId/access/zones", eventId, requestId)
+
+    suspend fun resolveAccess(qrContent: String, eventId: String, sessionId: String? = null, gateId: String? = null, requestId: String? = null): AccessDecision =
+        post("/api/v1/events/$eventId/access/resolve-qr", AccessResolveRequest(qrContent, sessionId, gateId), eventId, requestId)
+
+    suspend fun accessCheckIn(qrContent: String, persons: Int, idempotencyKey: String, eventId: String, sessionId: String? = null, gateId: String? = null, deviceId: String? = null, requestId: String? = null): CheckInResponse =
+        post("/api/v1/events/$eventId/access/check-in", AccessCheckInRequest(qrContent, persons, sessionId, gateId, deviceId, idempotencyKey), eventId, requestId, idempotencyKey)
+
     suspend fun dashboard(eventId: String? = null, requestId: String? = null): DashboardStatistics = get("/api/v1/statistics/dashboard", eventId, requestId)
 
     private suspend inline fun <reified T> get(path: String, eventId: String? = null, requestId: String? = null): T {

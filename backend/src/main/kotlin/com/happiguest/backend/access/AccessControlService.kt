@@ -97,6 +97,110 @@ class AccessControlService(
         writeAudit(actor, "ACCESS_SESSION_ASSIGNED", "ACCESS_ENTITLEMENT", entitlement, requestId = requestId, eventId = eventId)
     }
 
+    fun updateZone(
+        eventId: UUID,
+        zoneId: UUID,
+        request: UpdateAccessPolicyRequest,
+        actor: UUID,
+        requestId: String,
+    ): AccessZone =
+        database.transaction {
+            requireZone(eventId, zoneId)
+            val name = request.name?.trim()?.takeIf(String::isNotBlank)
+            val status = request.status?.uppercase()?.also { if (it !in setOf("ACTIVE", "INACTIVE")) throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Statut de zone invalide.") }
+            if (name == null && status == null) throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Aucune modification fournie.")
+            try {
+                prepareStatement("UPDATE access_zones SET name=COALESCE(?,name), status=COALESCE(?,status), updated_at=CURRENT_TIMESTAMP WHERE id=? AND event_id=?").use {
+                    it.setString(1, name)
+                    it.setString(2, status)
+                    it.setObject(3, zoneId)
+                    it.setObject(4, eventId)
+                    it.executeUpdate()
+                }
+            } catch (error: java.sql.SQLException) {
+                if (error.sqlState == "23505") throw ApiException(409, ErrorCode.CONFLICT, "Cette zone existe déjà pour l’événement.")
+                throw error
+            }
+            writeAudit(actor, "ACCESS_ZONE_UPDATED", "ACCESS_ZONE", zoneId, requestId = requestId, eventId = eventId)
+            readZone(eventId, zoneId)!!
+        }
+
+    fun updateGate(
+        eventId: UUID,
+        zoneId: UUID,
+        gateId: UUID,
+        request: UpdateAccessPolicyRequest,
+        actor: UUID,
+        requestId: String,
+    ): AccessGate =
+        database.transaction {
+            requireZone(eventId, zoneId)
+            val name = request.name?.trim()?.takeIf(String::isNotBlank)
+            val status = request.status?.uppercase()?.also { if (it !in setOf("ACTIVE", "INACTIVE")) throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Statut de porte invalide.") }
+            if (name == null && status == null) throw ApiException(400, ErrorCode.VALIDATION_ERROR, "Aucune modification fournie.")
+            try {
+                prepareStatement("UPDATE access_gates SET name=COALESCE(?,name), status=COALESCE(?,status), updated_at=CURRENT_TIMESTAMP WHERE id=? AND zone_id=?").use {
+                    it.setString(1, name)
+                    it.setString(2, status)
+                    it.setObject(3, gateId)
+                    it.setObject(4, zoneId)
+                    if (it.executeUpdate() == 0) throw ApiException(404, ErrorCode.NOT_FOUND, "Porte introuvable.")
+                }
+            } catch (error: java.sql.SQLException) {
+                if (error.sqlState == "23505") throw ApiException(409, ErrorCode.CONFLICT, "Cette porte existe déjà dans la zone.")
+                throw error
+            }
+            writeAudit(actor, "ACCESS_GATE_UPDATED", "ACCESS_GATE", gateId, requestId = requestId, eventId = eventId)
+            readGate(zoneId, gateId)!!
+        }
+
+    fun deleteZone(
+        eventId: UUID,
+        zoneId: UUID,
+        actor: UUID,
+        requestId: String,
+    ) = database.transaction {
+        requireZone(eventId, zoneId)
+        try {
+            prepareStatement("DELETE FROM access_zones WHERE id=? AND event_id=?").use {
+                it.setObject(1, zoneId)
+                it.setObject(2, eventId)
+                it.executeUpdate()
+            }
+        } catch (error: java.sql.SQLException) {
+            if (error.sqlState == "23503") throw ApiException(409, ErrorCode.CONFLICT, "Cette zone est encore référencée par des admissions.")
+            throw error
+        }
+        writeAudit(actor, "ACCESS_ZONE_DELETED", "ACCESS_ZONE", zoneId, requestId = requestId, eventId = eventId)
+    }
+
+    fun deleteGate(
+        eventId: UUID,
+        zoneId: UUID,
+        gateId: UUID,
+        actor: UUID,
+        requestId: String,
+    ) = database.transaction {
+        requireZone(eventId, zoneId)
+        try {
+            prepareStatement("DELETE FROM access_gates WHERE id=? AND zone_id=?").use {
+                it.setObject(1, gateId)
+                it.setObject(2, zoneId)
+                it.executeUpdate().also { count ->
+                    if (count ==
+                        0
+                    ) {
+                        throw ApiException(404, ErrorCode.NOT_FOUND, "Porte introuvable.")
+                    }
+                }
+            }
+        } catch (error: java.sql.SQLException) {
+            if (error.sqlState == "23503") throw ApiException(409, ErrorCode.CONFLICT, "Cette porte est encore référencée par des admissions.")
+            throw error
+        }
+        writeAudit(actor, "ACCESS_GATE_DELETED", "ACCESS_GATE", gateId, requestId = requestId, eventId = eventId)
+    }
+
     fun resolve(
         eventId: UUID,
         body: AccessResolveRequest,

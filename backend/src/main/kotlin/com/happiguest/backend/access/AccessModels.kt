@@ -30,6 +30,12 @@ data class CreateAccessGateRequest(
 )
 
 @Serializable
+data class UpdateAccessPolicyRequest(
+    val name: String? = null,
+    val status: String? = null,
+)
+
+@Serializable
 data class AssignAccessSessionRequest(
     val sessionId: String,
 )
