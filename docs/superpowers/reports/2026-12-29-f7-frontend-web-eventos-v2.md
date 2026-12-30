@@ -20,7 +20,7 @@ Rendre les surfaces Web cohérentes avec les contrats P5 déjà livrés, sans si
 
 - Le backend actuel ne fournit pas de contrat public distinct pour `PASS`/`ACCREDITATION`/`ANNOUNCEMENT`; aucune interface fictive n’a été créée.
 - L’interface organisateur ne lance pas de checkout participant : FairScale reste l’unique voie de confirmation et aucune route navigateur ne marque `PAID`.
-- La politique de transfert existe dans le backend mais n’est pas encore une action dédiée dans cette tranche Web; elle doit être ajoutée avec une UX titulaire et une preuve d’autorisation.
+- Le portail propose désormais le transfert lorsque la catégorie l’autorise, avec saisie du titulaire et de son e-mail facultatif; l’autorisation finale reste celle du backend.
 - Le remboursement/chargeback dépend du worker/webhook FairScale et n’est pas déclenché par le portail.
 - Les tests exécutés sont locaux. Aucun parcours authentifié de production, appareil réel, test de charge, test multi-portes ni preuve de restauration n’a été exécuté dans cette tranche.
 
