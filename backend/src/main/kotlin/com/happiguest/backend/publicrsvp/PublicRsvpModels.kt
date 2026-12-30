@@ -28,6 +28,19 @@ data class PublicEventView(
     val rsvpPolicy: String = "OPTIONAL",
     val consentRequired: Boolean = false,
     val consentVersion: String? = null,
+    val rsvpClosed: Boolean = false,
+)
+
+@Serializable
+data class PublicSessionView(
+    val id: String,
+    val name: String,
+    val startsAt: String,
+    val endsAt: String,
+    val status: String,
+    val venue: String? = null,
+    val address: String? = null,
+    val city: String? = null,
 )
 
 @Serializable
@@ -40,6 +53,7 @@ data class PublicInvitationView(
     val status: String,
     val confirmedGuestIds: List<String> = emptyList(),
     val preferences: Map<String, String> = emptyMap(),
+    val sessions: List<PublicSessionView>,
 )
 
 @Serializable

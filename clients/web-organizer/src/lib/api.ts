@@ -266,5 +266,15 @@ export interface AccessDecision {
   capacity?: number | null;
   admittedCount?: number | null;
   remainingCount?: number | null;
+  ticketId?: string | null;
+  credentialType?: string | null;
   reason?: string | null;
 }
+
+export interface TicketCategory { id: string; eventId: string; code: string; name: string; kind: string; currency: string; priceMinor: number; capacity?: number | null; reservedCount: number; issuedCount: number; saleStartsAt?: string | null; saleEndsAt?: string | null; status: string; transferPolicy: string; }
+export interface Ticket { id: string; categoryId: string; publicReference: string; status: string; issuedAt: string; credentialUrl?: string | null; }
+export interface TicketOrder { id: string; eventId: string; status: string; currency: string; totalMinor: number; expiresAt?: string | null; tickets: Ticket[]; }
+export interface EventTask { id: string; eventId: string; title: string; description?: string | null; status: string; priority: string; dueAt?: string | null; assigneeUserId?: string | null; }
+export interface EventProvider { id: string; eventId: string; name: string; category: string; contactName?: string | null; contactPhone?: string | null; contactEmail?: string | null; status: string; notes?: string | null; }
+export interface EventResource { id: string; eventId: string; name: string; kind: string; capacity: number; currency: string; unitCostMinor: number; status: string; }
+export interface OperationsSummary { tasksTodo: number; tasksInProgress: number; tasksDone: number; providersConfirmed: number; activeResources: number; reservationsRequested: number; reservationsConfirmed: number; ticketsIssued: number; ticketsUsed: number; ticketsRevoked: number; }

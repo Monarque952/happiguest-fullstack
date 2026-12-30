@@ -72,7 +72,7 @@ class PublicRsvpService(
             }
             database.transaction {
                 val access = repository.accessByToken(this, rawToken) ?: throw notFound()
-                val record = available(repository.loadInvitation(this, access.accessId))
+                val record = available(repository.loadInvitation(this, access.accessId), enforceDeadline = false)
                 repository.markUsed(this, access.accessId)
                 record.toView()
             }
@@ -84,7 +84,7 @@ class PublicRsvpService(
     ): PublicRsvpResponse =
         database.transaction {
             val access = requireAccess(this, accessId, rawToken)
-            available(repository.loadInvitation(this, access.accessId)).toRsvpResponse()
+            available(repository.loadInvitation(this, access.accessId), enforceDeadline = false).toRsvpResponse()
         }
 
     fun submit(
@@ -175,7 +175,20 @@ class PublicRsvpService(
         if (deadline != null && deadline.isBefore(java.time.Instant.now())) throw ApiException(409, ErrorCode.RSVP_DEADLINE_PASSED, "La date limite de réponse est dépassée.")
     }
 
-    private fun PublicInvitationRecord.toView() = PublicInvitationView(accessId.toString(), event, displayName, capacity, guests, rsvpStatus, confirmedGuestIds, preferences)
+    private fun PublicInvitationRecord.toView(): PublicInvitationView {
+        val deadline = event.rsvpDeadline?.let { runCatching { OffsetDateTime.parse(it).toInstant() }.getOrNull() }
+        return PublicInvitationView(
+            accessId.toString(),
+            event.copy(rsvpClosed = deadline?.isBefore(java.time.Instant.now()) == true),
+            displayName,
+            capacity,
+            guests,
+            rsvpStatus,
+            confirmedGuestIds,
+            preferences,
+            sessions,
+        )
+    }
 
     private fun PublicInvitationRecord.toRsvpResponse() = PublicRsvpResponse(accessId.toString(), rsvpStatus, confirmedGuestIds, preferences, version)
 
