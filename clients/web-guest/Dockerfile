@@ -6,6 +6,7 @@ FROM node:22-alpine AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY brand/happiguest-web-tokens.css /brand/happiguest-web-tokens.css
+COPY brand/happiguest-web-foundation.css /brand/happiguest-web-foundation.css
 COPY clients/web-guest/ .
 RUN npm run build
 FROM node:22-alpine AS runner

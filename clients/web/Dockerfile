@@ -7,6 +7,7 @@ COPY clients/web/package.json clients/web/package-lock.json ./
 RUN npm ci
 
 COPY brand/happiguest-web-tokens.css /brand/happiguest-web-tokens.css
+COPY brand/happiguest-web-foundation.css /brand/happiguest-web-foundation.css
 COPY clients/web/ .
 RUN npm run build
 
