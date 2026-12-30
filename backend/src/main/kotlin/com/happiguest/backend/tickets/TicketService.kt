@@ -348,7 +348,7 @@ class TicketService(
                     val tickets =
                         connection
                             .prepareStatement(
-                                "SELECT id,category_id,public_reference,status,issued_at FROM event_tickets t " +
+                                "SELECT t.id, t.category_id, t.public_reference, t.status, t.issued_at FROM event_tickets t " +
                                     "JOIN ticket_order_lines l ON l.id=t.order_line_id " +
                                     "WHERE l.order_id=? ORDER BY t.issued_at,t.id",
                             ).use { s ->
