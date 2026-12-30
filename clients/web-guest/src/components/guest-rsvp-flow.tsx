@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
-import { guestFetch, type PublicInvitationView, type PublicRsvpResponse } from "@/lib/api";
+import { guestFetch, type PublicInvitationView, type PublicRsvpResponse, type PublicTicketView } from "@/lib/api";
 
 type Attendance = "ACCEPTED" | "DECLINED";
 type Step = "choice" | "guests" | "review" | "success";
@@ -36,6 +36,7 @@ function GuestBrand() {
 
 export function GuestRsvpFlow({ token }: { token: string }) {
   const [invitation, setInvitation] = useState<PublicInvitationView>();
+  const [ticket, setTicket] = useState<PublicTicketView>();
   const [attendance, setAttendance] = useState<Attendance>();
   const [selectedGuests, setSelectedGuests] = useState<string[]>([]);
   const [preferences, setPreferences] = useState<Record<string, string>>({});
@@ -50,9 +51,16 @@ export function GuestRsvpFlow({ token }: { token: string }) {
     setLoading(true); setError(null);
     try {
       const next = await guestFetch<PublicInvitationView>("/api/v1/public/invitation-links/resolve", { method: "POST", body: JSON.stringify({ token }) });
+      setTicket(undefined);
       setInvitation(next); setAttendance(next.status === "PENDING" ? undefined : next.status); setSelectedGuests(next.confirmedGuestIds); setPreferences(next.preferences); setStep("choice");
       if (typeof window !== "undefined") window.history.replaceState(null, "", "/i");
-    } catch (caught) { setError(guestErrorMessage(caught)); } finally { setLoading(false); }
+    } catch (invitationError) {
+      try {
+        const next = await guestFetch<PublicTicketView>("/api/v1/public/ticket-links/resolve", { method: "POST", body: JSON.stringify({ token }) });
+        setInvitation(undefined); setTicket(next);
+        if (typeof window !== "undefined") window.history.replaceState(null, "", "/i");
+      } catch { setError(guestErrorMessage(invitationError)); }
+    } finally { setLoading(false); }
   }, [token]);
 
   useEffect(() => {
@@ -74,7 +82,8 @@ export function GuestRsvpFlow({ token }: { token: string }) {
   }
 
   if (loading) return <main data-testid="guest-rsvp-shell" className="shell hg-page min-h-[100dvh]"><a className="hg-skip-link" href="#guest-content">Aller au contenu principal</a><GuestBrand /><div id="guest-content" className="card center"><div className="spinner" aria-hidden="true" /><p>Ouverture de votre invitation…</p></div></main>;
-  if (error && !invitation) return <main data-testid="guest-rsvp-shell" className="shell hg-page min-h-[100dvh]"><a className="hg-skip-link" href="#guest-content">Aller au contenu principal</a><GuestBrand /><div id="guest-content" className="card center"><span className="eyebrow">Invitation HappiGuest</span><h1>Invitation indisponible</h1><p>{error}</p><button className="button secondary hg-focus-ring" onClick={() => void resolve()}>Réessayer</button></div></main>;
+  if (error && !invitation && !ticket) return <main data-testid="guest-rsvp-shell" className="shell hg-page min-h-[100dvh]"><a className="hg-skip-link" href="#guest-content">Aller au contenu principal</a><GuestBrand /><div id="guest-content" className="card center"><span className="eyebrow">HappiGuest</span><h1>Lien indisponible</h1><p>{error}</p><button className="button secondary hg-focus-ring" onClick={() => void resolve()}>Réessayer</button></div></main>;
+  if (ticket) return <main data-testid="guest-ticket-shell" className="shell hg-page min-h-[100dvh]"><a className="hg-skip-link" href="#guest-content">Aller au contenu principal</a><GuestBrand /><section id="guest-content" className="card" aria-labelledby="guest-ticket-title"><span className="eyebrow">Votre billet</span><h1 id="guest-ticket-title">{ticket.eventName}</h1><p className="lead">Présentez ce billet à l’entrée de l’événement.</p><div className="status-banner" data-status={ticket.status}><span className="status-dot" aria-hidden="true" /><strong>{ticket.status === "USED" ? "Billet déjà utilisé" : ticket.status === "ISSUED" ? "Billet valide" : "Statut à vérifier"}</strong></div><div className="event-facts"><div><span className="fact-label">Catégorie</span><strong>{ticket.categoryName}</strong></div><div><span className="fact-label">Référence</span><strong>{ticket.publicReference}</strong></div>{ticket.holderName && <div><span className="fact-label">Titulaire</span><strong>{ticket.holderName}</strong></div>}</div><div className="notice"><h2>Contrôle à l’entrée</h2><p>La validation finale est effectuée par l’équipe d’accueil depuis son outil de contrôle. Ce billet ne garantit pas l’admission avant la décision du serveur.</p></div></section><p className="footer-note">Un problème avec ce billet ? Contactez l’organisateur.</p></main>;
   if (!invitation) return null;
 
   const rsvpDisabled = invitation.event.rsvpPolicy === "NOT_REQUIRED";

@@ -144,6 +144,14 @@ E2E, charge, accessibilité, localisation, réseau dégradé, monitoring SLO, ru
 |---|---|---|
 | F6-01 | `READY_FOR_REVIEW` | Guest Web enrichi avec statut, informations pratiques, programme des sessions autorisées, politique RSVP, échéance lisible et consentement versionné ; backend et Web validés localement. Les tickets/pass restent hors F6 et nécessitent le contrat public F7 ; E2E navigateur/appareil et preuve de déploiement restent à exécuter. Voir [rapport F6](../superpowers/reports/2026-12-29-f6-guest-web-pwa.md). |
 
+### F7 — Frontend Web EventOS V2
+
+| Lot | État | Preuve / prochaine condition |
+|---|---|---|
+| F7-01 | `READY_FOR_REVIEW` | Portail organisateur raccordé aux contrats tickets/opérations/réservations : catégories, capacité, commandes, émission gratuite, annulation, synthèse, tâches, prestataires, ressources et réservations. |
+| F7-02 | `READY_FOR_REVIEW` | Guest Web sait résoudre un lien billet `/i/{token}` via une projection publique sans renvoyer le bearer; admission Web accepte invitation et billet. Test négatif et builds locaux exécutés. |
+| F7-03 | `BLOCKED_EXTERNAL` | Transfert avec UX titulaire, remboursement/chargeback FairScale, contrats PASS/ACCREDITATION et recette authentifiée de production restent à traiter avant validation finale. Voir [rapport F7](../superpowers/reports/2026-12-29-f7-frontend-web-eventos-v2.md). |
+
 ## Discipline de suivi
 
 1. Une PR par lot testable et réversible.

@@ -12,6 +12,7 @@ export interface PublicInvitationView {
   sessions: PublicSessionView[];
 }
 export interface PublicRsvpResponse { accessId: string; status: "PENDING" | "ACCEPTED" | "DECLINED"; confirmedGuestIds: string[]; preferences: Record<string, string>; version: number; consentGiven?: boolean; consentVersion?: string | null; }
+export interface PublicTicketView { eventId: string; eventName: string; categoryName: string; publicReference: string; status: "ISSUED" | "USED" | string; issuedAt: string; holderName?: string | null; }
 
 export class GuestApiError extends Error {
   constructor(public readonly code: string, message: string, public readonly status: number) { super(message); this.name = "GuestApiError"; }

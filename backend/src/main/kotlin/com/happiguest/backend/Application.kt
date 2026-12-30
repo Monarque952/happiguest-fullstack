@@ -50,8 +50,10 @@ import com.happiguest.backend.statistics.StatisticsService
 import com.happiguest.backend.statistics.statisticsRoutes
 import com.happiguest.backend.tables.TableService
 import com.happiguest.backend.tables.tableRoutes
+import com.happiguest.backend.tickets.PublicTicketService
 import com.happiguest.backend.tickets.TicketCheckInService
 import com.happiguest.backend.tickets.TicketService
+import com.happiguest.backend.tickets.publicTicketRoutes
 import com.happiguest.backend.tickets.ticketRoutes
 import com.happiguest.backend.unifiedqr.UnifiedQrCrypto
 import com.happiguest.backend.unifiedqr.UnifiedQrService
@@ -192,6 +194,7 @@ fun Application.module(
 
     routing {
         publicRsvpRoutes(publicRsvpService)
+        publicTicketRoutes(PublicTicketService(database))
         organizerPublicRsvpRoutes(publicRsvpService, database, unifiedQrService)
         val sandboxEnabled = config.environment == "test" && System.getenv("COMMERCE_SANDBOX_ENABLED") == "true"
         commerceRoutes(CommerceService(database, sandboxEnabled), database)

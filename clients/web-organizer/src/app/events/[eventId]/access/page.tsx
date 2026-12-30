@@ -40,7 +40,7 @@ export default function AccessControlPage({ params }: { params: Promise<{ eventI
   }
 
   async function admit() {
-    if (!eventId || !qrContent.trim() || !decision?.invitationId) return;
+    if (!eventId || !qrContent.trim() || (!decision?.invitationId && !decision?.ticketId)) return;
     const count = Number(persons);
     if (!Number.isInteger(count) || count < 1) { setError("Le nombre de personnes doit être positif."); return; }
     setError(null); setMessage(null);
